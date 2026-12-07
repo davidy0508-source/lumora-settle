@@ -59,7 +59,7 @@ button{cursor:pointer}
 @media(max-width:480px){.cards{grid-template-columns:minmax(0,1fr)}.bar input{width:100%}}
 </style>
 <main id="app">
-<header class="top"><div><h1>주식회사 루모라 · 정산 관리자</h1><p id="upd"></p></div><div style="display:flex;gap:8px"><button class="btn" id="csv" type="button">CSV 다운로드</button><button class="btn" id="out" type="button">로그아웃</button></div></header>
+<header class="top"><div><h1>주식회사 루모라 · 정산 관리자</h1><p id="upd"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="xw" type="button">주간 정산 엑셀</button><button class="btn" id="xm" type="button">월간 정산 엑셀</button><button class="btn" id="xi" type="button">기사 정보 엑셀</button><button class="btn" id="out" type="button">로그아웃</button></div></header>
 <div class="tabs" role="tablist" style="grid-template-columns:1fr 1fr 1fr"><button type="button" role="tab" id="t-w" aria-selected="true">주간 정산</button><button type="button" role="tab" id="t-d" aria-selected="false">일간(익일정산)</button><button type="button" role="tab" id="t-i" aria-selected="false">기사 정보</button></div>
 <div class="bar"><button class="ar" id="prev" type="button" aria-label="이전">‹</button><select id="sel" aria-label="기간 선택"></select><button class="ar" id="next" type="button" aria-label="다음">›</button><span class="sp"></span><input id="q" placeholder="기사 이름·아이디 검색" aria-label="검색"></div>
 <section class="cards" id="cards"></section>
@@ -120,7 +120,7 @@ function agg(r,wk){
   for(const w of r.weekly){if(w.wk!==wk)continue;hit=true;for(const k of ['n','base','hal','pro','etc','pre','emp','ind','time','pay','tax'])o[k]+=w[k]||0;o.cfee+=w.fee||0;if(!o.brs.includes(w.br))o.brs.push(w.br);if(!o.ids.includes(w.id))o.ids.push(w.id);}
   const s=(r.settle||{})[wk];if(!hit&&!s)return null;
   o.s=s||null;o.ins=o.emp+o.ind+o.time;
-  if(s){o.exp=s.exp;o.add=s.pro+s.inc;o.wtax=s.tax;o.rent=s.rent;o.adv=s.adv;o.oth=s.etc+(s.fee||0);o.ten=s.ten;o.kind=s.adv>0?'익일':'주';o.holder=s.holder||'';o.acct=((s.bank||'')+' '+(s.acct||'')).trim();o.fin=s.fin;}
+  if(s){o.exp=s.exp;o.add=s.pro+s.inc;o.wtax=s.tax;o.rent=s.rent;o.adv=s.adv;o.oth=s.etc+(s.fee||0);o.ten=s.ten;o.kind=s.adv>0?'익일':'주';o.taxbase=s.taxbase;o.holder=s.holder||'';o.acct=((s.bank||'')+' '+(s.acct||'')).trim();o.fin=s.fin;}
   else{o.kind='-';o.holder='';o.acct='';o.exp=o.pay;o.add=0;o.wtax=o.tax;o.rent=0;o.adv=0;o.oth=0;o.fin=o.pay-o.tax;}
   return o;
 }
@@ -246,11 +246,34 @@ $('next').addEventListener('click',()=>{if(tab==='w')wi--;else di--;render();});
 $('q').addEventListener('input',render);
 $('th').addEventListener('click',e=>{const t=e.target.closest('th[data-k]');if(!t)return;const k=t.dataset.k;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=['name','id','br','kind','holder','acct'].includes(k)?1:-1;}render();});
 $('tb').addEventListener('click',e=>{const t=e.target.closest('tr[data-j]');if(!t)return;const r=ROWS[+t.dataset.j].r;if(tab==='i')editForm(r);else detail(r);});
-$('csv').addEventListener('click',()=>{
-  const cols=tab==='w'?COLW:tab==='i'?COLI:COLD;const L=[cols.map(c=>c[1]).join(',')].concat(ROWS.map(x=>cols.map(([k])=>{const v=x[k];return typeof v==='number'?v:(/^[0-9-]{6,}$/.test(String(v))?`="${v}"`:`"${String(v??'').replace(/"/g,'""')}"`);}).join(',')));
-  const name=tab==='w'?`루모라_주간정산_${WEEKS[wi].start}.csv`:tab==='i'?'루모라_기사정보.csv':`루모라_익일정산_${DAYS[di]}.csv`;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\n')],{type:'text/csv'}));a.download=name;a.click();
-});
+let XL=null;
+function loadXL(){if(XL)return XL;XL=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('엑셀 모듈을 불러오지 못했습니다.'))};document.head.appendChild(s);});return XL;}
+const sp=t=>{const i=Math.round(t/1.1/10)*10;return [i,t-i];};
+function wrow(x){const i=x.r.info||{};const tb=x.s?(x.s.taxbase||x.exp+x.add):x.exp;const [it,lt]=sp(x.wtax);
+  return {'이름':x.name,'쿠팡 아이디':x.id,'주민번호':i.rrn||'','지점':x.br,'정산구분':i.kind||'','상태':x.s?'확정':'예상','건수':x.n,'세전 정산':x.pre,'보험':-x.ins,'정산예정':x.exp,'프로모션·기타':x.add,'세금신고금액':tb,'원천세 합계':-x.wtax,'소득세':-it,'지방소득세':-lt,'렌탈료':-x.rent,'선정산':-x.adv,'기타공제':-x.oth,'최종 지급':x.fin,'은행':i.bank||'','계좌번호':i.acct||'','예금주':i.holder||''};}
+function sheet(X,rows,widths){const ws=X.utils.json_to_sheet(rows);ws['!cols']=(widths||[]).map(w=>({wch:w}));const r=X.utils.decode_range(ws['!ref']||'A1');
+  for(let R=1;R<=r.e.r;R++)for(let C=0;C<=r.e.c;C++){const c=ws[X.utils.encode_cell({r:R,c:C})];if(c&&c.t==='n')c.z='#,##0';}return ws;}
+const WID=[8,18,16,16,9,6,7,12,10,12,12,12,11,10,10,10,11,10,12,14,18,12];
+async function xlWeekly(){const X=await loadXL();const wb=X.utils.book_new();
+  const sum=WEEKS.map(w=>{const rs=weekRows(w.wk);const S=k=>rs.reduce((t,x)=>t+(x[k]||0),0);return {'주차':`${w.start} ~ ${w.end}`,'지급일':w.payday,'기사 수':rs.length,'확정':rs.filter(x=>x.s).length,'건수':S('n'),'세전 정산':S('pre'),'정산예정':S('exp'),'프로모션·기타':S('add'),'원천세':-S('wtax'),'렌탈료':-S('rent'),'선정산':-S('adv'),'기타공제':-S('oth'),'최종 지급':S('fin')};});
+  X.utils.book_append_sheet(wb,sheet(X,sum,[24,12,8,6,8,14,14,12,12,12,14,12,14]),'주차별 요약');
+  for(const w of WEEKS){const rs=weekRows(w.wk).sort((a,b)=>a.name.localeCompare(b.name));X.utils.book_append_sheet(wb,sheet(X,rs.map(wrow),WID),`${md(w.start).replace('/','.')}-${md(w.end).replace('/','.')}`);}
+  X.writeFile(wb,`루모라_주간정산_${WEEKS.at(-1).start}_${WEEKS[0].end}.xlsx`);}
+async function xlMonthly(){const X=await loadXL();const wb=X.utils.book_new();const M={};
+  for(const w of WEEKS){const ym=w.payday.slice(0,7);for(const x of weekRows(w.wk)){const k=ym+'|'+x.name+'|'+x.r.ids.join(',');const o=M[k]||(M[k]={ym,x,wk:0,n:0,pre:0,exp:0,add:0,tb:0,wtax:0,rent:0,adv:0,oth:0,fin:0,est:0});const r=wrow(x);
+    o.wk++;o.n+=x.n;o.pre+=x.pre;o.exp+=x.exp;o.add+=x.add;o.tb+=r['세금신고금액'];o.wtax+=x.wtax;o.rent+=x.rent;o.adv+=x.adv;o.oth+=x.oth;o.fin+=x.fin;if(!x.s)o.est++;}}
+  const months=[...new Set(Object.values(M).map(o=>o.ym))].sort().reverse();
+  const tot=months.map(ym=>{const L=Object.values(M).filter(o=>o.ym===ym);const S=k=>L.reduce((t,o)=>t+o[k],0);const [it,lt]=sp(S('wtax'));return {'지급월':ym,'기사 수':L.length,'건수':S('n'),'세전 정산':S('pre'),'세금신고금액':S('tb'),'원천세 합계':-S('wtax'),'소득세':-it,'지방소득세':-lt,'렌탈료':-S('rent'),'선정산':-S('adv'),'기타공제':-S('oth'),'최종 지급':S('fin')};});
+  X.utils.book_append_sheet(wb,sheet(X,tot,[10,8,8,14,14,12,12,12,12,14,12,14]),'월별 요약');
+  for(const ym of months){const L=Object.values(M).filter(o=>o.ym===ym).sort((a,b)=>a.x.name.localeCompare(b.x.name));
+    X.utils.book_append_sheet(wb,sheet(X,L.map(o=>{const i=o.x.r.info||{};const [it,lt]=sp(o.wtax);return {'이름':o.x.name,'쿠팡 아이디':o.x.r.ids.join(', '),'주민번호':i.rrn||'','정산구분':i.kind||'','주 수':o.wk,'예상 포함':o.est?o.est+'주':'','건수':o.n,'세전 정산':o.pre,'정산예정':o.exp,'프로모션·기타':o.add,'세금신고금액':o.tb,'원천세 합계':-o.wtax,'소득세':-it,'지방소득세':-lt,'렌탈료':-o.rent,'선정산':-o.adv,'기타공제':-o.oth,'최종 지급':o.fin,'은행':i.bank||'','계좌번호':i.acct||'','예금주':i.holder||''};}),[8,18,16,9,5,8,7,12,12,12,12,11,10,10,10,11,10,12,14,18,12]),ym.replace('-','년 ')+'월');}
+  X.writeFile(wb,`루모라_월간정산_${months.at(-1)}_${months[0]}.xlsx`);}
+async function xlInfo(){const X=await loadXL();const wb=X.utils.book_new();
+  const rows=R.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>{const i=r.info||{};return {'이름':r.name,'쿠팡 아이디':r.ids.join(', '),'주민번호':i.rrn||'','휴대폰':i.phone||'','은행':i.bank||'','계좌번호':i.acct||'','예금주':i.holder||'','정산구분':i.kind||'','지점':i.br||'','렌탈':r.rent?`${r.rent.model} ${r.rent.plate} 일${won(r.rent.daily)}`:'','기사 조회':r.has_login?'가능':'불가','메모':i.memo||'','수정일':r.edited||''};});
+  X.utils.book_append_sheet(wb,sheet(X,rows,[8,20,16,14,14,18,12,9,22,26,8,20,16]),'기사정보');
+  const d=new Date();X.writeFile(wb,`루모라_기사정보_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.xlsx`);}
+for(const [id,fn] of [['xw',xlWeekly],['xm',xlMonthly],['xi',xlInfo]])$(id).addEventListener('click',async e=>{const b=e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='만드는 중…';try{await fn();}catch(x){alertBox(x.message);}finally{b.disabled=false;b.textContent=t;}});
+function alertBox(m){$('hint').textContent=m;$('hint').style.color='var(--red)';}
 $('out').addEventListener('click',()=>{R=null;$('tb').innerHTML='';$('det').innerHTML='';$('app').style.display='none';$('login').style.display='grid';});
 }
 </script></body></html>
