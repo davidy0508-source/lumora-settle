@@ -1,83 +1,103 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>루모라 정산 조회</title>
+<title>루모라 라이더 정산</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
-/* VOICE: 차분한 사무용, 숫자가 주인공
-   IDEA: 은행 거래명세서 한 장 - 위는 받을 돈, 아래는 뗀 돈
-   PICTURE: 조회 후 명세서 카드 자체가 그림, 입금액을 크게
-   COLOUR and TYPE: 흰 종이, 먹색, 프러시안 블루 한 가지, Pretendard
-   LAYOUT: 한 열, 폰 우선, 최대 460px */
-:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#0f1217);--paper:light-dark(#fff,#181c23);--ink:light-dark(#10131a,#e9ecf1);--sub:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6eb,#2a303a);--ac:light-dark(#0b4f8a,#7fb6ea);--acbg:light-dark(#e7f0f9,#16263a);--neg:light-dark(#b42318,#f19a92);--pos:light-dark(#1f6f43,#8fd3a9)}
+/* VOICE: 업무용 대시보드, 숫자가 주인공, 군더더기 없음
+   IDEA: 라이더 개인 정산 포털 - 위는 요약 카드, 아래는 주간·일간 내역표
+   PICTURE: 로그인 후 요약 카드 3장과 정산 내역표가 화면의 중심
+   COLOUR and TYPE: 회백 바탕, 흰 카드, 먹색 버튼, 파랑은 받을 돈, 빨강은 뗀 돈 / Pretendard
+   LAYOUT: 최대 1040px, 카드 3열은 760px 아래에서 1열, 표는 폰에서 좌우 스크롤 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#0f1217);--card:light-dark(#fff,#171b22);--ink:light-dark(#111827,#e8ebf0);--sub:light-dark(#6b7280,#9aa3b2);--line:light-dark(#e5e7eb,#2a303a);--soft:light-dark(#f3f4f6,#1f242d);--btn:light-dark(#0f172a,#e8ebf0);--btnink:light-dark(#fff,#0f172a);--blue:light-dark(#2563eb,#7fb0ff);--red:light-dark(#dc2626,#f59a9a);--green:light-dark(#15803d,#86d9a4);--bluebg:light-dark(#eff5ff,#16233a);--redbg:light-dark(#fef2f2,#2d1a1c);--greenbg:light-dark(#f0fdf4,#15281d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-.wrap{max-width:460px;margin:0 auto;padding:clamp(20px,5vw,40px) 16px 48px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button{font:inherit;cursor:pointer;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><main class="wrap">
+</style></head><body>
 <style>
-.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
-.logo{width:36px;height:36px;border-radius:9px;background:var(--ac);color:var(--paper);display:grid;place-items:center;font-weight:700;font-size:17px}
-.top h1{margin:0;font-size:20px;line-height:1.2;font-weight:700}.top p{margin:0;font-size:13px;color:var(--sub)}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
-label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
-.hint{font-size:13px;color:var(--sub);margin:6px 0 0}
-input{width:100%;height:50px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font:inherit;font-size:17px;background:var(--paper);color:var(--ink)}
-input:focus{outline:2px solid var(--ac);outline-offset:1px;border-color:transparent}
-.f+.f{margin-top:16px}
-button{font:inherit;cursor:pointer}
-.go{width:100%;height:52px;margin-top:20px;border:0;border-radius:10px;background:var(--ac);color:var(--paper);font-size:17px;font-weight:700}
+#login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.lcard{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:32px 24px 26px;text-align:center}
+.mark{width:52px;height:52px;margin:0 auto 14px;border-radius:14px;background:var(--btn);color:var(--btnink);display:grid;place-items:center;font-size:24px;font-weight:800;letter-spacing:-1px}
+.lcard h1{margin:0;font-size:22px;font-weight:700}.lcard .s{margin:4px 0 0;font-size:14px;color:var(--sub)}
+.f{text-align:left;margin-top:20px}.f label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.f input{width:100%;height:48px;border:1px solid var(--line);border-radius:8px;padding:0 14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.f input:focus{outline:2px solid var(--blue);outline-offset:0;border-color:transparent}
+.go{width:100%;height:50px;margin-top:22px;border:0;border-radius:8px;background:var(--btn);color:var(--btnink);font-size:16px;font-weight:700}
 .go[disabled]{opacity:.6;cursor:wait}
-.err{color:var(--neg);font-size:14px;margin:12px 0 0;min-height:1em}
-.note{font-size:13px;color:var(--sub);margin:16px 4px 0;line-height:1.6}
+.err{color:var(--red);font-size:13px;margin:12px 0 0;min-height:1em;text-align:left}
+.lfoot{margin:14px 0 0;font-size:12px;color:var(--sub)}
 </style>
-<header class="top"><div class="logo" aria-hidden="true">L</div><div><h1>정산 조회</h1><p>주식회사 루모라 · 쿠팡이츠플러스</p></div></header>
-<section id="login" class="card">
-<form id="fm" novalidate>
-<div class="f"><label for="uid">이름</label><input id="uid" autocomplete="name" placeholder="홍길동" autocapitalize="off" spellcheck="false"><p class="hint">쿠팡 계정에 등록된 이름입니다.</p></div>
-<div class="f"><label for="birth">생년월일 6자리</label><input id="birth" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="900101" type="password"><p class="hint">쿠팡 계정 명의자의 생년월일입니다.</p></div>
-<button class="go" id="go" type="submit">정산서 보기</button>
+<section id="login"><form class="lcard" id="fm" novalidate>
+<div class="mark" aria-hidden="true">L</div>
+<h1>루모라 라이더 정산</h1><p class="s">이름과 생년월일로 로그인하세요.</p>
+<div class="f"><label for="uid">이름</label><input id="uid" autocomplete="name" placeholder="쿠팡 계정 명의자 이름" autocapitalize="off" spellcheck="false"></div>
+<div class="f"><label for="birth">생년월일 6자리</label><input id="birth" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="예: 900101" type="password"></div>
+<button class="go" id="go" type="submit">로그인</button>
 <p class="err" id="err" role="alert"></p>
-</form>
-</section>
-<p class="note" id="note">정산서는 본인 이름과 생년월일로만 열립니다. 금액 문의는 관리자에게 연락해 주세요.<br><span id="upd"></span></p>
+<p class="lfoot">생년월일은 본인 확인 용도로만 사용하며 저장하지 않습니다.<br><span id="upd"></span></p>
+</form></section>
 <style>
-#view{display:none}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
-.tabs button{height:42px;border:0;border-radius:9px;background:transparent;color:var(--sub);font-size:15px;font-weight:600}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
-.tabs button:disabled{opacity:.4;cursor:default}
-.pick{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px;scroll-snap-type:x proximity}
-.pick button{flex:none;scroll-snap-align:start;height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:14px}
-.pick button[aria-pressed=true]{background:var(--ac);color:var(--paper);border-color:var(--ac)}
-.who{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.who b{display:block;font-size:20px;line-height:1.25}.who span{font-size:13px;color:var(--sub)}
-.dt{text-align:right;font-size:13px;color:var(--sub);line-height:1.6}
-.hero{margin:18px 0 6px;background:var(--acbg);border-radius:12px;padding:16px 18px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
-.hero small{display:block;font-size:13px;color:var(--ac);font-weight:600}
-.hero strong{font-size:clamp(30px,9vw,38px);line-height:1.05;color:var(--ac);letter-spacing:-.5px}
-.hero .cnt{font-size:14px;color:var(--sub)}
-h2{font-size:15px;margin:22px 0 4px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
-td:last-child{text-align:right}
-td em{display:block;font-style:normal;font-size:12px;color:var(--sub)}
-tr.sum td{font-weight:700;border-bottom:0}
-.neg{color:var(--neg)}.pos{color:var(--pos)}
-.total{display:flex;justify-content:space-between;border-top:2px solid var(--ink);margin-top:14px;padding-top:12px;font-size:18px;font-weight:700}
-.acct{margin-top:14px;background:var(--bg);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--sub)}
-.acct b{color:var(--ink);font-weight:600}
-.small{font-size:12px;color:var(--sub);margin:14px 0 0;line-height:1.6}
-.empty{text-align:center;color:var(--sub);padding:28px 0;font-size:15px}
-.out{margin-top:14px;width:100%;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:15px}
+#app{display:none;max-width:1040px;margin:0 auto;padding:28px 16px 0}
+.head{text-align:center;padding:4px 0 18px}
+.head h1{margin:0 0 6px;font-size:22px;font-weight:700}
+.head p{margin:0;font-size:14px;font-weight:600;color:var(--ink)}.head p span{color:var(--sub);font-weight:500}
+.head .s{margin-top:4px;font-size:13px;color:var(--sub);font-weight:400}
+.out{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:13px;font-weight:600}
+.outrow{display:flex;justify-content:flex-end;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 18px 16px}
+.c h2{margin:0 0 10px;font-size:15px;font-weight:700}
+.k{font-size:12px;color:var(--sub);margin-top:8px}.k:first-of-type{margin-top:0}
+.v{font-size:19px;font-weight:700;line-height:1.3}.v.big{font-size:24px}
+.blue{color:var(--blue)}.red{color:var(--red)}.green{color:var(--green)}
+.d{font-size:12px;font-weight:600;margin-left:6px}
+.c .muted{font-size:13px;color:var(--sub)}
+@media(max-width:760px){.cards{grid-template-columns:minmax(0,1fr)}.head h1{font-size:19px}}
 </style>
-<section id="view">
-<div class="tabs" role="tablist"><button type="button" role="tab" id="t-w" aria-selected="true">주간 정산</button><button type="button" role="tab" id="t-d" aria-selected="false">익일정산</button></div>
-<div class="pick" id="pick" aria-label="기간 선택"></div>
-<article class="card" id="stmt"></article>
-<button class="out" id="out" type="button">다른 이름으로 조회</button>
+<main id="app">
+<header class="head"><h1>소속 업체 : 주식회사 루모라</h1><p id="hname"></p><p id="hacct"></p><p class="s">라이더의 정산 내역을 확인하실 수 있습니다.</p></header>
+<div class="outrow"><button class="out" id="out" type="button"><span aria-hidden="true">⇦</span> 로그아웃</button></div>
+<section class="cards" id="cards"></section>
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:4px}
+.tabs button{height:40px;border:0;border-radius:7px;background:transparent;color:var(--sub);font-size:14px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink)}
+.pbody{padding:16px}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.nav button.ar{width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:15px}
+.nav button.ar:disabled{opacity:.35;cursor:default}
+.rng{height:36px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+.rng select{border:0;background:transparent;font:inherit;color:inherit;padding:0}
+.tw{border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th{font-weight:500;color:var(--sub);text-align:right;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+tbody tr.on{background:var(--bluebg)}
+.doc{display:inline-block;margin-left:6px;width:22px;height:22px;line-height:22px;text-align:center;border-radius:5px;background:var(--soft);font-size:12px;color:var(--sub)}
+.note{font-size:12px;color:var(--sub);margin:10px 2px 0}
+</style>
+<section class="panel">
+<div class="tabs" role="tablist"><button type="button" role="tab" id="t-w" aria-selected="true">주간 정산 내역</button><button type="button" role="tab" id="t-d" aria-selected="false">일간 정산 내역</button></div>
+<div class="pbody" id="pbody"></div>
 </section>
+<style>
+.sum{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:16px}
+.sum h3{margin:0 0 12px;font-size:15px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.t{background:var(--soft);border-radius:8px;padding:10px 12px}
+.t .k{margin:0}.t .v{font-size:17px}
+.t.g{background:var(--greenbg)}.t.r{background:var(--redbg)}.t.b{background:var(--bluebg);grid-column:1/-1}
+.t.b .v{font-size:22px}
+@media(max-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.foot{text-align:center;font-size:12px;color:var(--sub);padding:26px 0 30px;line-height:1.7}
+</style>
+<footer class="foot">주식회사 루모라 · 쿠팡이츠플러스 협력사<br>정산 관련 문의사항은 관리자에게 연락해 주세요.</footer>
 </main>
 <script>
 {
@@ -88,10 +108,10 @@ const norm=s=>s.replace(/\s+/g,'').toLowerCase();
 const ub=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 const te=new TextEncoder();
 const hex=buf=>[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('');
-const dd=s=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d);return {m,d,w:'일월화수목금토'[t.getDay()]};};
-const md=s=>{const x=dd(s);return `${x.m}/${x.d}`;};
-const mdw=s=>{const x=dd(s);return `${x.m}/${x.d}(${x.w})`;};
-let D=null,P=null,tab='w',cur=0;
+const dot=s=>s.replace(/-/g,'.');
+const kd=s=>{const [y,m,d]=s.split('-').map(Number);const w='일월화수목금토'[new Date(y,m-1,d).getDay()];return `${y}년 ${m}월 ${String(d).padStart(2,'0')}일 (${w})`;};
+const md=s=>{const [,m,d]=s.split('-').map(Number);return `${m}/${d}`;};
+let D=null,P=null,tab='w',wi=0,di=0;
 const ready=fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{D=j;$('upd').textContent='최근 업데이트 '+j.updated;}).catch(()=>{$('err').textContent='정산 자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';});
 try{const v=localStorage.getItem('lm_uid');if(v)$('uid').value=v;}catch(e){}
 async function dec(rec,key){
@@ -99,67 +119,90 @@ async function dec(rec,key){
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(rec.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(rec.i)},k,ub(rec.c))));
 }
-const idx=async k=>hex(await crypto.subtle.digest('SHA-256',te.encode('lumora|'+k))).slice(0,24);
 $('birth').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);$('err').textContent='';});
 $('uid').addEventListener('input',()=>{$('err').textContent='';});
 $('fm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const raw=norm($('uid').value),b=$('birth').value;
-  if(!raw){$('err').textContent='이름을 입력해 주세요.';$('uid').focus();return;}
+  const k=norm($('uid').value).replace(/\d+$/,''),b=$('birth').value;
+  if(!k){$('err').textContent='이름을 입력해 주세요.';$('uid').focus();return;}
   if(!/^\d{6}$/.test(b)){$('err').textContent='생년월일 6자리를 숫자로 입력해 주세요.';$('birth').focus();return;}
   if(!(window.crypto&&crypto.subtle)){$('err').textContent='이 브라우저에서는 조회할 수 없습니다. 크롬이나 사파리로 열어 주세요.';return;}
   $('go').disabled=true;$('go').textContent='확인 중…';
   try{
     await ready; if(!D) return;
-    const k=raw.replace(/\d+$/,'');
     P=null;
-    for(const r of (D.p[await idx(k)]||[])){try{P=await dec(r,k+'|'+b);break;}catch(x){}}
+    const h=hex(await crypto.subtle.digest('SHA-256',te.encode('lumora|'+k))).slice(0,24);
+    for(const r of (D.p[h]||[])){try{P=await dec(r,k+'|'+b);break;}catch(x){}}
     if(!P){$('err').textContent='이름이나 생년월일이 맞지 않습니다. 다시 확인해 주세요.';return;}
     try{localStorage.setItem('lm_uid',$('uid').value.trim());}catch(x){}
-    tab=P.weekly.length?'w':'d';cur=0;show();
+    tab=P.weekly.length?'w':'d';wi=0;di=0;open();
   }catch(x){$('err').textContent='조회 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.';}
-  finally{$('go').disabled=false;$('go').textContent='정산서 보기';$('birth').value='';}
+  finally{$('go').disabled=false;$('go').textContent='로그인';$('birth').value='';}
 });
-function row(l,v,sub,neg,sum){const s=neg?(v?'−':''):(v<0?'−':'');return `<tr class="${sum?'sum':''}"><td>${esc(l)}${sub?`<em>${esc(sub)}</em>`:''}</td><td class="num ${neg&&v?'neg':''}">${s}${won(Math.abs(v))}원</td></tr>`;}
-function earn(o){let a=row('기본 배달료',o.base,'픽업·배달·지역단가')+row('할증',o.hal,'거리·픽업지·도착지·기상')+row('프로모션',o.pro,'쿠팡 프로모션');if(o.etc)a+=row('지원금·차감',o.etc,'오배달 차감 등');return a+row('총 정산금액',o.pre,'세전',false,true);}
-function weekly(o){
-  const net=o.pay-o.tax;
-  let c=row('고용보험',o.emp,'주간 확정',true)+row('산재보험',o.ind,'주간 확정',true);
-  if(o.time)c+=row('시간제보험',o.time,'',true);
-  if(o.sog)c+=`<tr><td>보험료 소급<em>${o.sog>0?'환급':'추가 공제'}</em></td><td class="num ${o.sog>0?'pos':'neg'}">${o.sog>0?'+':'−'}${won(Math.abs(o.sog))}원</td></tr>`;
-  if(o.fee)c+=row('협력사 수수료',o.fee,'',true);
-  c+=row('원천세',o.tax,'사업소득 3.3%',true);
-  return `<div class="who"><div><b>${esc(o.id)}</b><span>${esc(o.br)}</span></div><div class="dt">${esc(mdw(o.start))} ~ ${esc(mdw(o.end))}<br>${esc(mdw(o.payday))} 지급분</div></div>
-<div class="hero"><div><small>주간 정산금액</small><strong class="num">${won(net)}원</strong></div><div class="cnt num">배달 ${o.n}건</div></div>
-<h2>정산 내역</h2><table>${earn(o)}</table><h2>공제 내역</h2><table>${c}</table>
-<div class="total"><span>주간 정산금액</span><span class="num">${won(net)}원</span></div>
-<p class="small">쿠팡 주간 정산서 기준 금액입니다. 루모라 자체 프로모션, 렌탈료, 가불, 익일정산으로 미리 받은 금액은 여기에 들어 있지 않아 실제 입금액과 다를 수 있습니다.</p>`;
+const net=w=>w.pay-w.tax;
+const ded=w=>w.emp+w.ind+w.time+(w.fee||0)+w.tax;
+function delta(a,b,unit){if(b==null)return '';const d=a-b;if(!d)return `<span class="d" style="color:var(--sub)">−</span>`;const up=d>0;const pct=b?Math.round(Math.abs(d)/Math.abs(b)*100):100;return `<span class="d ${up?'blue':'red'}">${up?'▲':'▼'}${unit==='%'?pct+'%':won(Math.abs(d))+unit}</span>`;}
+function cards(){
+  const W=P.weekly,cur=W[0],prev=W[1],dl=P.daily[0];
+  let a,b;
+  if(cur){
+    a=`<h2>이번 주 정산 요약</h2><div class="k">정산 기간</div><div class="v num" style="font-size:15px">${esc(md(cur.start))} ~ ${esc(md(cur.end))}</div><div class="k">총 배달 건수</div><div class="v num">${cur.n}건</div><div class="k">주간 정산 금액</div><div class="v big blue num">${won(net(cur))}원</div>`;
+    b=prev?`<h2>전 주 대비</h2><div class="k">전 주 배달 건수</div><div class="v num">${prev.n}건${delta(cur.n,prev.n,'건')}</div><div class="k">전 주 정산 금액</div><div class="v num">${won(net(prev))}원${delta(net(cur),net(prev),'%')}</div><div class="k">전 주 공제 합계</div><div class="v num red">${won(ded(prev))}원</div>`:`<h2>전 주 대비</h2><p class="muted">비교할 전 주 정산 내역이 없습니다.</p>`;
+  }else{
+    a=`<h2>최근 익일정산</h2><div class="k">수행일</div><div class="v num" style="font-size:15px">${esc(md(dl.work))}</div><div class="k">배달 건수</div><div class="v num">${dl.n}건</div><div class="k">입금액</div><div class="v big blue num">${won(dl.pay)}원</div>`;
+    b=`<h2>전 주 대비</h2><p class="muted">주간 정산 내역이 아직 없습니다.</p>`;
+  }
+  const rent=P.daily.find(x=>x.rent);
+  const c=`<h2>렌트/대여 정보</h2>${rent?`<div class="k">오토바이 렌탈료</div><div class="v num">일 ${won(rent.rent)}원</div><div class="k">최근 차감</div><div class="v num" style="font-size:15px">${esc(md(rent.work))} 익일정산</div>`:'<p class="muted">진행중인 렌트/대여 정보가 없습니다.</p>'}`;
+  $('cards').innerHTML=`<div class="c">${a}</div><div class="c">${b}</div><div class="c">${c}</div>`;
 }
-function daily(o){
-  const ds=o.emp+o.ind+o.time+o.tax+o.rent+o.fee;
-  let c=row('고용보험',o.emp,'',true)+row('산재보험',o.ind,'',true);
-  if(o.time)c+=row('시간제보험',o.time,'',true);
-  c+=row('원천세',o.tax,'사업소득 3.3%',true);
-  if(o.rent)c+=row('렌탈료',o.rent,'오토바이 일 렌탈료',true);
-  c+=row('일정산 수수료',o.fee,`${o.n}건 × 77원`,true)+row('공제 합계',ds,'',true,true);
-  return `<div class="who"><div><b>${esc(o.id)}</b><span>${esc(o.br)}</span></div><div class="dt">수행 ${esc(mdw(o.work))}<br>지급 ${esc(mdw(o.payday))}</div></div>
-<div class="hero"><div><small>입금액</small><strong class="num">${won(o.pay)}원</strong></div><div class="cnt num">배달 ${o.n}건</div></div>
-<h2>정산 내역</h2><table>${earn(o)}</table><h2>공제 내역</h2><table>${c}</table>
-<div class="total"><span>입금액</span><span class="num">${won(o.pay)}원</span></div>
-<div class="acct">입금 계좌 <b>${esc(o.bank)} ${esc(o.acct)}</b> · 예금주 <b>${esc(o.holder)}</b></div>
-<p class="small">고용·산재보험은 일정산에서 보수액 기준(0.8%, 0.88%)으로 먼저 떼고, 매주 확정 보험료와 비교해 차액을 정산합니다.</p>`;
+function tile(l,v,cls,neg){return `<div class="t ${cls||''}"><div class="k">${esc(l)}</div><div class="v num ${neg&&v?'red':cls==='g'?'green':''}">${neg&&v?'−':''}${won(v)}원</div></div>`;}
+function weekView(){
+  const W=P.weekly;
+  if(!W.length) return '<p class="note">주간 정산 내역이 없습니다.</p>';
+  const w=W[wi];
+  const rows=W.map((x,i)=>`<tr data-i="${i}" class="${i===wi?'on':''}"><td class="num">${esc(x.start)} ~ ${esc(x.end)}${W.filter(y=>y.start===x.start).length>1?' · '+esc(x.br.replace('(Z)','')):''}</td><td class="num">${x.n}건</td><td class="num ${x.etc<0?'red':''}">${won(x.etc)}원</td><td class="num">${won(x.pro)}원</td><td class="num">${won(x.pre)}원</td><td class="num"><b>${won(net(x))}원</b><span class="doc" aria-hidden="true">≡</span></td></tr>`).join('');
+  return `<div class="nav"><button class="ar" type="button" data-w="1" ${wi>=W.length-1?'disabled':''} aria-label="이전 주">‹</button><span class="rng num">${esc(dot(w.start))} - ${esc(dot(w.end))}</span><button class="ar" type="button" data-w="-1" ${wi<=0?'disabled':''} aria-label="다음 주">›</button></div>
+<div class="tw"><table><thead><tr><th>정산 기간</th><th>배달 건수</th><th>차감내역</th><th>쿠팡 프로모션</th><th>정산 금액(세전)</th><th>주간 정산 금액</th></tr></thead><tbody>${rows}</tbody></table></div>
+<div class="sum"><h3>- 정산 요약 (${esc(md(w.start))} ~ ${esc(md(w.end))}, ${esc(w.br)})</h3><div class="grid">
+<div class="t"><div class="k">총 배달 건수</div><div class="v num">${w.n}건</div></div>${tile('기본 배달료',w.base)}${tile('할증',w.hal)}${tile('쿠팡 프로모션',w.pro,'g')}
+${w.etc?tile('지원금·차감',w.etc,w.etc<0?'r':''):''}${tile('고용보험',w.emp,'',1)}${tile('산재보험',w.ind,'',1)}${tile('시간제보험',w.time,'',1)}${w.fee?tile('협력사 수수료',w.fee,'',1):''}${tile('원천세 3.3%',w.tax,'',1)}
+<div class="t b"><div class="k">주간 정산 금액 · ${esc(md(w.payday))}(금) 지급분</div><div class="v num blue">${won(net(w))}원</div></div></div></div>
+<p class="note">* 쿠팡 주간 정산서 기준 금액입니다. 루모라 자체 프로모션, 렌탈료, 가불, 익일정산으로 미리 받은 금액은 포함되지 않아 실제 입금액과 다를 수 있습니다.</p>`;
 }
-function show(){
-  const L=tab==='w'?P.weekly:P.daily;
+function dayView(){
+  const L=P.daily;
+  if(!L.length) return '<p class="note">익일정산(일간) 내역이 없습니다. 익일정산 대상 기사님만 표시됩니다.</p>';
+  const o=L[di];
+  const opts=L.map((x,i)=>`<option value="${i}" ${i===di?'selected':''}>${esc(kd(x.work))}</option>`).join('');
+  const rows=L.map((x,i)=>`<tr data-d="${i}" class="${i===di?'on':''}"><td class="num">${esc(dot(x.work))}</td><td class="num">${x.n}건</td><td class="num red">${x.tax?'−'+won(x.tax):0}원</td><td class="num red">${x.rent?'−'+won(x.rent):0}원</td><td class="num red">−${won(x.fee)}원</td><td class="num"><b>${won(x.pay)}원</b></td></tr>`).join('');
+  return `<div class="nav"><label class="rng">수행일 <select id="dsel" aria-label="수행일 선택">${opts}</select></label></div>
+<div class="sum" style="margin-top:0"><h3>- 정산 요약 (수행 ${esc(md(o.work))} · 지급 ${esc(md(o.payday))})</h3><div class="grid">
+<div class="t"><div class="k">총 배달 건수</div><div class="v num">${o.n}건</div></div>${tile('총 정산금액(세전)',o.pre)}${tile('쿠팡 프로모션',o.pro,'g')}${tile('고용보험',o.emp,'',1)}
+${tile('산재보험',o.ind,'',1)}${tile('시간제보험',o.time,'',1)}${tile('렌탈료',o.rent,'',1)}${tile('원천세 3.3%',o.tax,'',1)}${tile('일정산 수수료',o.fee,'',1)}
+<div class="t b"><div class="k">최종 정산금액 · ${esc(o.bank)} ${esc(o.acct)} (${esc(o.holder)})</div><div class="v num blue">${won(o.pay)}원</div></div></div></div>
+<div class="tw" style="margin-top:16px"><table><thead><tr><th>날짜</th><th>배달 건수</th><th>원천세</th><th>렌탈료</th><th>수수료</th><th>최종 정산금액</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="note">* 고용·산재보험은 일정산에서 보수액 기준(0.8%, 0.88%)으로 먼저 떼고, 매주 확정 보험료와 비교해 차액을 정산합니다.</p>`;
+}
+function render(){
   $('t-w').setAttribute('aria-selected',tab==='w');$('t-d').setAttribute('aria-selected',tab==='d');
-  $('t-w').disabled=!P.weekly.length;$('t-d').disabled=!P.daily.length;
-  $('pick').innerHTML=L.map((o,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===cur}">${tab==='w'?`${esc(md(o.start))}~${esc(md(o.end))}${L.filter(x=>x.start===o.start).length>1?' '+esc(o.br.replace('(Z)','')):''}`:esc(mdw(o.work))}</button>`).join('');
-  $('stmt').innerHTML=L.length?(tab==='w'?weekly(L[cur]):daily(L[cur])):'<p class="empty">아직 이 정산 내역이 없습니다.</p>';
-  $('login').style.display='none';$('note').style.display='none';$('view').style.display='block';
+  $('pbody').innerHTML=tab==='w'?weekView():dayView();
+  const s=$('dsel');if(s)s.addEventListener('change',e=>{di=+e.target.value;render();});
 }
-$('t-w').addEventListener('click',()=>{tab='w';cur=0;show();});
-$('t-d').addEventListener('click',()=>{tab='d';cur=0;show();});
-$('pick').addEventListener('click',e=>{const t=e.target.closest('button[data-i]');if(!t)return;cur=+t.dataset.i;show();});
-$('out').addEventListener('click',()=>{P=null;$('stmt').innerHTML='';$('view').style.display='none';$('login').style.display='block';$('note').style.display='block';$('birth').focus();});
+function open(){
+  $('hname').innerHTML=`라이더명 : ${esc(P.name)} <span>(${esc(P.ids.join(', '))})</span>`;
+  const a=P.daily[0];
+  $('hacct').textContent=a?`계좌정보 : ${a.bank} ${a.acct} (${a.holder})`:'';
+  cards();render();
+  $('login').style.display='none';$('app').style.display='block';window.scrollTo(0,0);
+}
+$('t-w').addEventListener('click',()=>{tab='w';render();});
+$('t-d').addEventListener('click',()=>{tab='d';render();});
+$('pbody').addEventListener('click',e=>{
+  const a=e.target.closest('button[data-w]');if(a){wi+=+a.dataset.w;render();return;}
+  const r=e.target.closest('tr[data-i]');if(r){wi=+r.dataset.i;render();return;}
+  const d=e.target.closest('tr[data-d]');if(d){di=+d.dataset.d;render();}
+});
+$('out').addEventListener('click',()=>{P=null;$('cards').innerHTML='';$('pbody').innerHTML='';$('app').style.display='none';$('login').style.display='grid';$('birth').focus();});
 }
 </script></body></html>
