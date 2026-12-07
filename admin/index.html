@@ -60,7 +60,7 @@ button{cursor:pointer}
 </style>
 <main id="app">
 <header class="top"><div><h1>주식회사 루모라 · 정산 관리자</h1><p id="upd"></p></div><div style="display:flex;gap:8px"><button class="btn" id="csv" type="button">CSV 다운로드</button><button class="btn" id="out" type="button">로그아웃</button></div></header>
-<div class="tabs" role="tablist"><button type="button" role="tab" id="t-w" aria-selected="true">주간 정산</button><button type="button" role="tab" id="t-d" aria-selected="false">일간(익일정산)</button></div>
+<div class="tabs" role="tablist" style="grid-template-columns:1fr 1fr 1fr"><button type="button" role="tab" id="t-w" aria-selected="true">주간 정산</button><button type="button" role="tab" id="t-d" aria-selected="false">일간(익일정산)</button><button type="button" role="tab" id="t-i" aria-selected="false">기사 정보</button></div>
 <div class="bar"><button class="ar" id="prev" type="button" aria-label="이전">‹</button><select id="sel" aria-label="기간 선택"></select><button class="ar" id="next" type="button" aria-label="다음">›</button><span class="sp"></span><input id="q" placeholder="기사 이름·아이디 검색" aria-label="검색"></div>
 <section class="cards" id="cards"></section>
 <style>
@@ -132,7 +132,9 @@ function weekRows(wk){return R.map(r=>{const o=agg(r,wk);return o?Object.assign(
 const COLW=[['name','이름'],['id','아이디'],['br','지점'],['kind','구분'],['holder','예금주'],['acct','계좌'],['n','건수'],['pre','세전 정산'],['ins','보험'],['exp','정산예정'],['add','프로모션·기타'],['wtax','원천세'],['rent','렌탈료'],['adv','선정산'],['oth','기타공제'],['fin','최종 지급']];
 const COLD=[['name','이름'],['id','아이디'],['br','지점'],['n','건수'],['pre','세전 정산'],['ins','보험'],['tax','원천세'],['rent','렌탈료'],['fee','수수료'],['pay','입금액']];
 function render(){
-  $('t-w').setAttribute('aria-selected',tab==='w');$('t-d').setAttribute('aria-selected',tab==='d');
+  $('t-w').setAttribute('aria-selected',tab==='w');$('t-d').setAttribute('aria-selected',tab==='d');$('t-i').setAttribute('aria-selected',tab==='i');
+  $('prev').style.visibility=$('next').style.visibility=$('sel').style.visibility=tab==='i'?'hidden':'visible';
+  if(tab==='i')return renderInfo();
   const L=tab==='w'?WEEKS:DAYS;const i=tab==='w'?wi:di;
   $('sel').innerHTML=L.map((x,j)=>`<option value="${j}" ${j===i?'selected':''}>${tab==='w'?`${x.start.replace(/-/g,'.')} ~ ${x.end.replace(/-/g,'.')}`:dw(x)}</option>`).join('');
   $('prev').disabled=i>=L.length-1;$('next').disabled=i<=0;
@@ -167,6 +169,20 @@ function render(){
   const S=k=>rows.reduce((t,x)=>t+(x[k]||0),0);
   $('tf').innerHTML='<tr>'+cols.map(([k],j)=>j===0?`<td>합계 ${rows.length}명</td>`:j<3?'<td></td>':`<td class="num">${k==='n'?won(S(k)):(neg.has(k)&&S(k)?'−':'')+sw(S(k))}</td>`).join('')+'</tr>';
 }
+const COLI=[['name','이름'],['ids','쿠팡 아이디'],['rrn','주민번호'],['phone','휴대폰'],['bank','은행'],['acct','계좌번호'],['holder','예금주'],['kind','정산구분'],['br','지점'],['rent','렌탈'],['login','조회']];
+function renderInfo(){
+  const q=$('q').value.trim().toLowerCase();
+  let rows=R.map(r=>Object.assign({},r.info,{r,name:r.name,ids:r.ids.join(', '),rent:r.rent?`${r.rent.model} ${r.rent.plate} 일${won(r.rent.daily)}`:'',login:r.has_login?'가능':'불가'}));
+  if(q)rows=rows.filter(x=>Object.values(x).some(v=>typeof v==='string'&&v.toLowerCase().includes(q)));
+  rows.sort((a,b)=>String(a[sortK]??'').localeCompare(String(b[sortK]??''))*sortD);
+  ROWS=rows;
+  const miss=k=>R.filter(r=>!(r.info||{})[k]).length;
+  $('cards').innerHTML=card('전체 기사',R.length+'명','10월~현재 정산 기록 기준')+card('주민번호 없음',miss('rrn')+'명','')+card('휴대폰 없음',miss('phone')+'명','')+card('계좌 없음',miss('acct')+'명','');
+  $('th').innerHTML='<tr>'+COLI.map(([k,l])=>`<th data-k="${k}" style="text-align:left">${l}${sortK===k?(sortD>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
+  $('tb').innerHTML=rows.map((x,j)=>`<tr data-j="${j}">`+COLI.map(([k])=>`<td class="l ${k==='rrn'||k==='acct'||k==='phone'?'num':''}">${k==='name'?'<b>'+esc(x[k])+'</b>':esc(x[k]||'')}</td>`).join('')+'</tr>').join('');
+  $('tf').innerHTML='';
+  $('hint').textContent='개인정보가 들어 있습니다. CSV 다운로드 파일은 보관에 주의하세요. 행을 누르면 정산 이력이 열립니다.';
+}
 function detail(r){
   const wk=WEEKS.map(w=>({w,o:agg(r,w.wk)})).filter(x=>x.o);
   const rt=r.rent;
@@ -179,6 +195,7 @@ ${drows?`<h2 style="margin-top:16px;font-size:15px">익일정산</h2><div class=
   $('det').style.display='block';$('det').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('t-w').addEventListener('click',()=>{tab='w';sortK='fin';sortD=-1;$('det').style.display='none';render();});
+$('t-i').addEventListener('click',()=>{tab='i';sortK='name';sortD=1;$('det').style.display='none';render();});
 $('t-d').addEventListener('click',()=>{tab='d';sortK='pay';sortD=-1;$('det').style.display='none';render();});
 $('sel').addEventListener('change',e=>{if(tab==='w')wi=+e.target.value;else di=+e.target.value;render();});
 $('prev').addEventListener('click',()=>{if(tab==='w')wi++;else di++;render();});
@@ -187,8 +204,8 @@ $('q').addEventListener('input',render);
 $('th').addEventListener('click',e=>{const t=e.target.closest('th[data-k]');if(!t)return;const k=t.dataset.k;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=['name','id','br','kind','holder','acct'].includes(k)?1:-1;}render();});
 $('tb').addEventListener('click',e=>{const t=e.target.closest('tr[data-j]');if(t)detail(ROWS[+t.dataset.j].r);});
 $('csv').addEventListener('click',()=>{
-  const cols=tab==='w'?COLW:COLD;const L=[cols.map(c=>c[1]).join(',')].concat(ROWS.map(x=>cols.map(([k])=>{const v=x[k];return typeof v==='number'?v:`"${String(v??'').replace(/"/g,'""')}"`;}).join(',')));
-  const name=tab==='w'?`루모라_주간정산_${WEEKS[wi].start}.csv`:`루모라_익일정산_${DAYS[di]}.csv`;
+  const cols=tab==='w'?COLW:tab==='i'?COLI:COLD;const L=[cols.map(c=>c[1]).join(',')].concat(ROWS.map(x=>cols.map(([k])=>{const v=x[k];return typeof v==='number'?v:(/^[0-9-]{6,}$/.test(String(v))?`="${v}"`:`"${String(v??'').replace(/"/g,'""')}"`);}).join(',')));
+  const name=tab==='w'?`루모라_주간정산_${WEEKS[wi].start}.csv`:tab==='i'?'루모라_기사정보.csv':`루모라_익일정산_${DAYS[di]}.csv`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\n')],{type:'text/csv'}));a.download=name;a.click();
 });
 $('out').addEventListener('click',()=>{R=null;$('tb').innerHTML='';$('det').innerHTML='';$('app').style.display='none';$('login').style.display='grid';});
