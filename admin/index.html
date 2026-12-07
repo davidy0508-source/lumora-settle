@@ -82,6 +82,8 @@ tfoot td{font-weight:700;background:var(--soft)}
 #det{display:none;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
 #det h2{margin:0 0 4px;font-size:17px}#det .meta{font-size:13px;color:var(--sub);margin-bottom:12px}
 #det table{min-width:900px}
+.ef{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ef label span{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}.ef input{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card)}.ef .full{grid-column:1/-1}
+@media(max-width:700px){.ef{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="det"></section>
 </main>
@@ -95,7 +97,11 @@ const ub=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 const md=s=>{const [,m,d]=s.split('-').map(Number);return `${m}/${d}`;};
 const dw=s=>{const [y,m,d]=s.split('-').map(Number);return `${m}/${d}(${'일월화수목금토'[new Date(y,m-1,d).getDay()]})`;};
 let R=null,tab='w',wi=0,di=0,sortK='fin',sortD=-1,WEEKS=[],DAYS=[],ROWS=[];
-let D=null;
+let D=null,PWD='',EDITS={};
+const REPO='davidy0508-source/lumora-settle',EPATH='admin/edits.json';
+const rkey=r=>r.name+'|'+r.ids.join(',');
+async function dkey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
 const ready=fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>D=j).catch(()=>{$('err').textContent='자료를 불러오지 못했습니다.';});
 $('fm').addEventListener('submit',async e=>{
   e.preventDefault();const pw=$('pw').value;if(!pw){$('err').textContent='비밀번호를 입력하세요.';return;}
@@ -105,7 +111,7 @@ $('fm').addEventListener('submit',async e=>{
     const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
     R=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.i)},k,ub(D.c)))).riders;
-    $('pw').value='';init();
+    PWD=pw;$('pw').value='';await loadEdits();init();
   }catch(x){$('err').textContent='비밀번호가 맞지 않습니다.';}
   finally{$('go').disabled=false;$('go').textContent='로그인';}
 });
@@ -169,10 +175,47 @@ function render(){
   const S=k=>rows.reduce((t,x)=>t+(x[k]||0),0);
   $('tf').innerHTML='<tr>'+cols.map(([k],j)=>j===0?`<td>합계 ${rows.length}명</td>`:j<3?'<td></td>':`<td class="num">${k==='n'?won(S(k)):(neg.has(k)&&S(k)?'−':'')+sw(S(k))}</td>`).join('')+'</tr>';
 }
-const COLI=[['name','이름'],['ids','쿠팡 아이디'],['rrn','주민번호'],['phone','휴대폰'],['bank','은행'],['acct','계좌번호'],['holder','예금주'],['kind','정산구분'],['br','지점'],['rent','렌탈'],['login','조회']];
+const COLI=[['name','이름'],['ids','쿠팡 아이디'],['rrn','주민번호'],['phone','휴대폰'],['bank','은행'],['acct','계좌번호'],['holder','예금주'],['kind','정산구분'],['br','지점'],['rent','렌탈'],['login','조회'],['memo','메모'],['edited','수정일']];
+async function loadEdits(){
+  try{const r=await fetch('edits.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    const k=await dkey(PWD,ub(j.s),j.iter);EDITS=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))));
+    for(const x of R){const e=EDITS[rkey(x)];if(e){x.info=Object.assign({},x.info,e.fields);x.edited=e.at;}}
+  }catch(e){console.log('edits load',e);}
+}
+async function saveEdits(){
+  const tok=(()=>{try{return localStorage.getItem('lm_gh')}catch(e){return null}})();
+  if(!tok)throw new Error('GitHub 저장 토큰을 먼저 입력해 주세요.');
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;
+  const k=await dkey(PWD,salt,iter);
+  const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(EDITS)));
+  const body=JSON.stringify({iter,s:b64(salt),i:b64(iv),c:b64(c)});
+  const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
+  const url=`https://api.github.com/repos/${REPO}/contents/${EPATH}`;
+  let sha;const g=await fetch(url,{headers:H,cache:'no-store'});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('GitHub 확인 실패 ('+g.status+'). 토큰 권한을 확인해 주세요.');
+  const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'기사 정보 수정 (관리자 페이지)',content:btoa(body),sha})});
+  if(!p.ok)throw new Error('저장 실패 ('+p.status+'). 토큰 권한(Contents 읽기/쓰기)을 확인해 주세요.');
+}
+const EF=[['rrn','주민번호'],['phone','휴대폰'],['bank','은행'],['acct','계좌번호'],['holder','예금주'],['kind','정산구분'],['memo','메모']];
+function editForm(r){
+  const i=r.info||{};let tok='';try{tok=localStorage.getItem('lm_gh')||''}catch(e){}
+  $('det').innerHTML=`<h2>${esc(r.name)} 정보 수정 <span class="mut" style="font-size:13px;font-weight:500">${esc(r.ids.join(', '))}</span></h2>
+<div class="meta">${r.edited?'마지막 수정 '+esc(r.edited):'수정 기록 없음'} · 저장하면 모든 관리자 화면에 바로 반영됩니다. 이름·생년월일 변경은 기사 로그인에 다음 갱신 때 반영됩니다.</div>
+<form id="ef" class="ef">${EF.map(([k,l])=>`<label><span>${l}</span><input name="${k}" value="${esc(i[k]||'')}"></label>`).join('')}
+<label class="full"><span>GitHub 저장 토큰 ${tok?'(이 기기에 저장됨)':''}</span><input name="tok" type="password" placeholder="${tok?'변경할 때만 입력':'github_pat_… (처음 한 번만)'}"></label>
+<div class="full" style="display:flex;gap:8px;align-items:center"><button class="btn dark" type="submit">저장</button><button class="btn" type="button" id="ecancel">닫기</button><span id="emsg" class="mut"></span></div></form>`;
+  $('det').style.display='block';$('det').scrollIntoView({behavior:'smooth',block:'start'});
+  $('ecancel').onclick=()=>{$('det').style.display='none';};
+  $('ef').onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);const t=String(f.get('tok')||'').trim();if(t){try{localStorage.setItem('lm_gh',t)}catch(e){}}
+    const fields={};for(const [k] of EF)fields[k]=String(f.get(k)||'').trim();
+    const prev=EDITS[rkey(r)];const now=new Date();const at=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    EDITS[rkey(r)]={fields,at};$('emsg').textContent='저장 중…';
+    try{await saveEdits();r.info=Object.assign({},r.info,fields);r.edited=at;$('emsg').textContent='저장됐습니다.';render();}
+    catch(e){if(prev)EDITS[rkey(r)]=prev;else delete EDITS[rkey(r)];$('emsg').textContent=e.message;$('emsg').style.color='var(--red)';}
+  };
+}
 function renderInfo(){
   const q=$('q').value.trim().toLowerCase();
-  let rows=R.map(r=>Object.assign({},r.info,{r,name:r.name,ids:r.ids.join(', '),rent:r.rent?`${r.rent.model} ${r.rent.plate} 일${won(r.rent.daily)}`:'',login:r.has_login?'가능':'불가'}));
+  let rows=R.map(r=>Object.assign({},r.info,{r,edited:r.edited||'',name:r.name,ids:r.ids.join(', '),rent:r.rent?`${r.rent.model} ${r.rent.plate} 일${won(r.rent.daily)}`:'',login:r.has_login?'가능':'불가'}));
   if(q)rows=rows.filter(x=>Object.values(x).some(v=>typeof v==='string'&&v.toLowerCase().includes(q)));
   rows.sort((a,b)=>String(a[sortK]??'').localeCompare(String(b[sortK]??''))*sortD);
   ROWS=rows;
@@ -181,7 +224,7 @@ function renderInfo(){
   $('th').innerHTML='<tr>'+COLI.map(([k,l])=>`<th data-k="${k}" style="text-align:left">${l}${sortK===k?(sortD>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
   $('tb').innerHTML=rows.map((x,j)=>`<tr data-j="${j}">`+COLI.map(([k])=>`<td class="l ${k==='rrn'||k==='acct'||k==='phone'?'num':''}">${k==='name'?'<b>'+esc(x[k])+'</b>':esc(x[k]||'')}</td>`).join('')+'</tr>').join('');
   $('tf').innerHTML='';
-  $('hint').textContent='개인정보가 들어 있습니다. CSV 다운로드 파일은 보관에 주의하세요. 행을 누르면 정산 이력이 열립니다.';
+  $('hint').textContent='개인정보가 들어 있습니다. CSV 파일 보관에 주의하세요. 행을 누르면 정보를 수정할 수 있습니다.';
 }
 function detail(r){
   const wk=WEEKS.map(w=>({w,o:agg(r,w.wk)})).filter(x=>x.o);
@@ -202,7 +245,7 @@ $('prev').addEventListener('click',()=>{if(tab==='w')wi++;else di++;render();});
 $('next').addEventListener('click',()=>{if(tab==='w')wi--;else di--;render();});
 $('q').addEventListener('input',render);
 $('th').addEventListener('click',e=>{const t=e.target.closest('th[data-k]');if(!t)return;const k=t.dataset.k;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=['name','id','br','kind','holder','acct'].includes(k)?1:-1;}render();});
-$('tb').addEventListener('click',e=>{const t=e.target.closest('tr[data-j]');if(t)detail(ROWS[+t.dataset.j].r);});
+$('tb').addEventListener('click',e=>{const t=e.target.closest('tr[data-j]');if(!t)return;const r=ROWS[+t.dataset.j].r;if(tab==='i')editForm(r);else detail(r);});
 $('csv').addEventListener('click',()=>{
   const cols=tab==='w'?COLW:tab==='i'?COLI:COLD;const L=[cols.map(c=>c[1]).join(',')].concat(ROWS.map(x=>cols.map(([k])=>{const v=x[k];return typeof v==='number'?v:(/^[0-9-]{6,}$/.test(String(v))?`="${v}"`:`"${String(v??'').replace(/"/g,'""')}"`);}).join(',')));
   const name=tab==='w'?`루모라_주간정산_${WEEKS[wi].start}.csv`:tab==='i'?'루모라_기사정보.csv':`루모라_익일정산_${DAYS[di]}.csv`;
