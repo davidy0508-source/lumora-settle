@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>루모라 익일정산 조회</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 차분한 사무용, 숫자가 주인공
+   IDEA: 은행 거래명세서 한 장 - 위는 받을 돈, 아래는 뗀 돈
+   PICTURE: 조회 후 명세서 카드 자체가 그림, 입금액을 크게
+   COLOUR and TYPE: 흰 종이, 먹색, 프러시안 블루 한 가지, Pretendard
+   LAYOUT: 한 열, 폰 우선, 최대 460px */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#0f1217);--paper:light-dark(#fff,#181c23);--ink:light-dark(#10131a,#e9ecf1);--sub:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6eb,#2a303a);--ac:light-dark(#0b4f8a,#7fb6ea);--acbg:light-dark(#e7f0f9,#16263a);--neg:light-dark(#b42318,#f19a92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:460px;margin:0 auto;padding:clamp(20px,5vw,40px) 16px 48px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main class="wrap">
+<style>
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--ac);color:var(--paper);display:grid;place-items:center;font-weight:700;font-size:17px}
+.top h1{margin:0;font-size:20px;line-height:1.2;font-weight:700}.top p{margin:0;font-size:13px;color:var(--sub)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.hint{font-size:13px;color:var(--sub);margin:6px 0 0}
+input{width:100%;height:50px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font:inherit;font-size:17px;background:var(--paper);color:var(--ink)}
+input:focus{outline:2px solid var(--ac);outline-offset:1px;border-color:transparent}
+.f+.f{margin-top:16px}
+button{font:inherit;cursor:pointer}
+.go{width:100%;height:52px;margin-top:20px;border:0;border-radius:10px;background:var(--ac);color:var(--paper);font-size:17px;font-weight:700}
+.go[disabled]{opacity:.6;cursor:wait}
+.err{color:var(--neg);font-size:14px;margin:12px 0 0;min-height:1em}
+.note{font-size:13px;color:var(--sub);margin:16px 4px 0;line-height:1.6}
+</style>
+<header class="top"><div class="logo" aria-hidden="true">L</div><div><h1>익일정산 조회</h1><p>주식회사 루모라 · 쿠팡이츠플러스</p></div></header>
+<section id="login" class="card">
+<form id="fm" novalidate>
+<div class="f"><label for="uid">이름</label><input id="uid" autocomplete="name" placeholder="홍길동" autocapitalize="off" spellcheck="false"><p class="hint">쿠팡 계정에 등록된 이름입니다.</p></div>
+<div class="f"><label for="birth">생년월일 6자리</label><input id="birth" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="900101" type="password"><p class="hint">쿠팡 계정 명의자의 생년월일입니다.</p></div>
+<button class="go" id="go" type="submit">정산서 보기</button>
+<p class="err" id="err" role="alert"></p>
+</form>
+</section>
+<p class="note" id="note">정산서는 본인 이름과 생년월일로만 열립니다. 금액 문의는 관리자에게 연락해 주세요.</p>
+<style>
+#view{display:none}
+.days{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}
+.days button{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:14px}
+.days button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.who{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.who b{display:block;font-size:20px;line-height:1.25}.who span{font-size:13px;color:var(--sub)}
+.dt{text-align:right;font-size:13px;color:var(--sub);line-height:1.6}
+.hero{margin:18px 0 6px;background:var(--acbg);border-radius:12px;padding:16px 18px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.hero small{display:block;font-size:13px;color:var(--ac);font-weight:600}
+.hero strong{font-size:clamp(30px,9vw,38px);line-height:1.05;color:var(--ac);letter-spacing:-.5px}
+.hero .cnt{font-size:14px;color:var(--sub)}
+h2{font-size:15px;margin:22px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right}
+td em{display:block;font-style:normal;font-size:12px;color:var(--sub)}
+tr.sum td{font-weight:700;border-bottom:0}
+.neg{color:var(--neg)}
+.total{display:flex;justify-content:space-between;border-top:2px solid var(--ink);margin-top:14px;padding-top:12px;font-size:18px;font-weight:700}
+.acct{margin-top:14px;background:var(--bg);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--sub)}
+.acct b{color:var(--ink);font-weight:600}
+.small{font-size:12px;color:var(--sub);margin:14px 0 0;line-height:1.6}
+.out{margin-top:14px;width:100%;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:15px}
+</style>
+<section id="view">
+<div class="days" id="days" aria-label="정산일 선택"></div>
+<article class="card" id="stmt"></article>
+<button class="out" id="out" type="button">다른 이름으로 조회</button>
+</section>
+</main>
+<script id="data" type="application/json">{"iter":200000,"days":[{"work":"2026-12-06","pay":"2026-12-07","branch":"\uad8c\uc120\uc911\uc5592(Z)","recs":{"503bc3427eaacc562e7fd2d9":{"s":"ESMrpEu/uH2+nZ2QMU807w==","i":"9ipfG8zfZfbG9Lax","c":"Zxd0Wxuaq2mMQr4rJ7Smi1uONUY+FBGF8CZdc87yQjVsxYo9TVjtDSU8skqk/U7frjc3UNUX2JeLW6/xhPrXbh67pVDuJlkj4eOIFo2Bfqg5dscNI2l+nF27fZGbtv+KsEEucivsyQPSRb1eK5CUHcmVkMVzOJy9hrjb3AmFS6D0qpVIxedhl3Z1kyyk5JmNvfxcsdnvgfW8BcNGl+WrUL1VP+Ukd/r1fYGVs3CKR0CTPqZR2MqLMKWLTuXeUtteptVTpemIKBy/v3L9dOXoTM0YRzSHkhyBgeDmeX2AUFrsnzj++sI1i4s/t60Tb5wmwEXa1i+yvBBaNWo+Eh0CerLYX5EOtkAIxKeDn5EnMkPurSVM"},"947218e3bf32b601ac682735":{"s":"I77aso78OOZDJCPY+4lJxw==","i":"wAcWIaQFqeqPcRp9","c":"cBQqobszxd13RFzisCSjPLlyDLtGcPvWUha/w/n8wiwuUTMbf5XiUVSqLj6GIfYVs1s7iBYCDbE82KBwVUkOo7RXCzYJOVIBQhSfT9sN60VPe1QUj7uyJ1oMgNGpk+a/L0XVhXPVCQSiT6LFaZR2Qsj8MGl+XNvZbNCBZAeueDaWfdVHCR1oOW/hLhlQmtzp45ta3Snvcx851Ot2jwhQ0D0Z0HkWowpsHAJJStWs2bThV8jvf9+fgA7pC11L92bIy/wKUqpHikOOr/LFn98DP4qJOqr7Yr11DJomxhBr6ApeUqAU0hul8pB7R5wH+1AV37dTcP8XpxVFFQ5aucnc75Z0xN27ZXK6lSS7x2SLHXoPIggp"},"2c2003c18279fecd29502f6f":{"s":"1rgWk0UgA+HcpOcnmo3tCg==","i":"VZqHm3Tek5kMcnXI","c":"2VV5JPY7dTjrPwR6bERlofT4xFA1hzmqjjAVUcwbLZKnPbwjWIdT6Ut78L5srH5coIWsfZr5w6198MEAmEB+1w+Q0Cpqq/J3r7p/M3MehUalBNiNmD6NHKlRQl6ohIwIiSxx1Ct8j0N9LYRzNZkpF5BSsMqwefP/UCvG4FgYZ7T+3OIxmQjCfC1rjRn4+qQCOm4ULoblNeuLg9BKk83p8XOtoArGzTJdypx/oh8fU+FXLUZl5SlzJ7Vt6xsFZJaH7UsKmrtsMNe2K9JkxJnOOf7iQq/ZhLF5J28JQE6qqggFW8x/2HgI7A/cNCMUSBr3+PH+oNWvWLPMJ7haZ1s5xY8EAbSBxs6Tk/kgPe4n3PFS5+KEpBBdAzw6"},"8f551557319f6df90c40285e":{"s":"zeLvL8No06jKS8NP4LLNZg==","i":"FaL5a9MpODUSTbZg","c":"gTSghEfE9XUQ6WRdVnhaWZMbIWH5/mUOU+7kQEtSMCR6cEL3VVipCnQB5pZl5hpjcy6nScQDc/5wslv1tf+7fRisYp4hk/FijHYmPq9NX1Ly5V/Z22GWHcuxEXfYOp5/kmCz1bWQZQleYwfSvj6CsqEa1c9xh8lHxIyKoQm8FW922lbBz9rGPf02r+B+XRlac2OfX2GR4hbDWmA+hub6bu2jt3+nUVOrllooKmmjCJ6rOBy0CRefekgY0LGFyDVjVSjwEnLxO58wyK5nDILC+BhKexyHCpc3uNkmH75G4NN+Uf3+GeKPMdwIg21hQEKvCPnMNOCDqhe9BRJCcN6y8PP3j9ZuI+8tg+i6PZaa4l27R6P4Fsfr18YT4A=="},"45d88b269829b6e12611bf31":{"s":"TlJbOuWfzTCz9yM5wiFX+w==","i":"wYd2cyI064jtlXLk","c":"ggUwCLpy1+tyV+vfF0bBH4BZVlpbETVOEnto3AcCfaYcr/uqk9bvVFgMw4yg9BO8RYBVGRopDiolOq2tjrC2x880cPIToXIiSRfoB+YTiLCOt84ysPBVlvEKVpA9/1WoUIQPLSkrSJ87x2JOAmiId7UwzViainIymS488PBf2Iikk2fx/A1kspdDcZPpedCOIbDCrZO/9+jel42auxMyuMWNudZsNlRqaGpCMvbTkmOpGsmGMHnb0ar9i4DsEVJjcB6rxcZwloFzzTdz46YhqQ/80uYZRyGJ3fG6fd/YSRKGM9mful9KGDSg7lD61NNW22nQS4xCv4dIbrSYfhP09t1t1Pg="},"8b485e5191186ac2f4bee73b":{"s":"IdZ+WtNxVCZUXPJ4o8zk5A==","i":"7P93KenPhEK4foMk","c":"wtzQiw1ZHz1cu9B53yJNlzXO4ipbGfboFBt2Z4+QmNEX2FfFtfcy84+8hTSOp1zR82rNHD5D7IlFy1IqlqDulBptOFuYdj8DU4kbOlAJwhTKXs2U+S5QbV7WxEUTFlDBa9ZaZ0esKy+kKmSN02NgaefUYqfszF+HS/PHDuS8lUje+PrGM7gQ38BAkF9C7r65f987i7eRSjPK/5KV3gM6AJ43AttF4csZI41eNvnW2SYTchLQrqIDg0wLnTTtOhNV2H4AbrOWaVm36VR3C1AmpIRaiVfzUOTDWfyi7JL9G3KNXckkAvBiRFu0RWN3hvbMO3tC1lSVnZ4N3qNL+wW2J7ziM8HqP2/zVVp4VUov6VgRHZ4EMSw="},"838f04333ae217fe7a8bad67":{"s":"UL2V325GlEsff8y9IHWDuA==","i":"A5jyu5LCmaupJ8Li","c":"58qawVdPrkWt51eC3nrxieuoc3xzN7DWz01gzdFzdawBdyNJFsf/ke268E67oD7pzrOiFlovKwizysnrRNhr+qVmFy3kXUvTECzohimgmOgnCj7KjfoaBb2l6Fe1BXiyYLNvXzq/4ZJU9qdVcqlfaVDLh7Y2KVc03UleASnh7NMTkj4t1eVmmjVQvhFmmTXenrNSFE1OJa8VTYDrs8USTdnPuc32F3CU6YIuzqLih9etG7CG8M1Gdzn5GvXqkatRl6F9iTEJejy+JGODK05IhbpR09QEeAmS9XDJHXy7yv7YtxdptBZTQcsTTOXwf/bUm+4k8X9RnDq4fNSZYaLccTOfRKn2rM0+u8M+YwO3WXfJ"},"6f34cfe51919bd7c5fa4f533":{"s":"Ib3q8eiN77EGkWn7FTAKMw==","i":"3ag9tEXYPh/YZy4H","c":"y0/MovipAq8Cvv9hq+GLXgfbmcs0cScUtol42iT+xsQf2BduNdT1EgFVOjv74/1f7D8xStCE9vYLWdrIQuApJOHxq35Km3Q5BpMklDohxxYfYmR2v/P60L5tYDL/oATtyBhKMFSykA8XQy5LR90NsUdpWOB+V+mjH2ipVDl4KaNPJVdayfSPvFBvLoAsfVIRC1oy1K3AheSyK6hnkFApAeJM/4h0NlKIn8NwMvxdsngvKEGobnJMkK7qVrEqaCfq3G5KDo9NZsbeDGiqUyUAkvzSuV641YaG/FuXZuIK3gQITKxf4QOE6S05VzLVqGDQxHIIH+3xZFkBQwGcvQIEco3s5Gd2uV52aNUzmt9Jx2v+sAy/4g=="},"2d4ced3a0a56e362bb3f7ff1":{"s":"YQhYPgTzXpiBHljFUNfkoQ==","i":"aLt4i3EcZ/bXgqPg","c":"2xRYg+3R5hulilKxF0kAuHtOGzvT2549wR7FZLsvgpTdZWExaL3qoMqlK/Ndeoa0kHhvIMFCkNS/rDKrTWRQlY5ygTjEoijr+XDequ4bj+8i3HM3V1u04JcRq/DRVewOX2fQyf8OwNt8CHTjNfJn1lRKoQp9CHzfpVDgSgf1eNGy7XZlisNBbffGyfxoiY7HdlmIJuJuxY77Q3Daa3kYznJ3+wxTXXK3sbpbZw1rdJ2b8ycC7FeEr6y2VygQ/9O0su4yMKnv6Qi4rL7jcH1dqusXwijwhO9hRV5AwUOmFuz+Jou+oNGNTYbno5YIjFA5mhbYP1mC5OapHDsfo0kmXMDZvk5Vjt9/"},"08dbc23aca7a46bd2ccaaeee":{"s":"plnpyzHRXMTZ3gj4a1J+Og==","i":"VdnJ2LwgxzF6ochJ","c":"HFQ3C0IBAeaY59eXomtOJ+tV63K3EJDudzpA7Tf5Le/V5DZ783NOIIebw5EUwrXnLK6bm6mf41ZrPByQZucqsdozYnaqYZtf/aouDgcjO0xsHuFdgYLdgWfSssJhfvlyev40tN+gH1pXxSO6ppsEpvns/rS9s1uIJoMDD6FSf0uYMl2OqLDSeTJppvaI4uxKNRb+CtjoUQkRep3xHKhbOZrQETUHqKyQwcsMYTCTT+EWgEj4gstS89UClxE+nao7tfLDkpoYVYnpfipxqdA2KG2goHUq6c2yoBosbO99Y+jCs2MxwhDj4RDJXv3FNyz5v+OH4ibmEbbY2+JIY5WFhr/meX1+BbvO43Gvi+Q="},"1b0512fe88c9a54c384b5214":{"s":"/lBRunK8fXQ14i8jtRR0bw==","i":"cW3GnfS74SgAJ6lj","c":"f3Tob9gptXdfxqtaAww/PDKEBHykhFF8fk7n001p9HEy2LPQHWK+GLo0geVn7K2DWSfbzcb/TeMIhJCYrl5cDV9xIq3uKqPIUERizwcGLtmhCp90o35zew2dUq5CPlQKiWjyz6AxtZZfCghuLa2CQKE7Y6thFdKYFMRnGdZJLeT8Y7gqWpPT3x+0ip7I2QOjGIwZFAtC6k8a2nktPAwxyvxCWF3yCmsQx2KfJUD1jVghM/ess7d80VtuLhAXg4b1wA8d/aFF012WbaxbZaVvC8XO5f0ZTVGS3dufvUu5/rFcT9ZbqHw1ovA12pqp/YMPmgWk16wNxkRP7kB+fJrhH+LQVM4t4dsuIapybUPPHA=="},"be0b5ada74b910eedf0fa028":{"s":"wlaBB+CWjfKq2hnucFfNgg==","i":"U8BH8zF86+AgDbi5","c":"LUJx9nz3O3+/wqYjhIA4DthXkFaqIj2/b7ruIijmcqHxuMgy3DGoQYB2Ul+FbF+OlaRczpTli7ciE9YDnOAp737+iOReBZ3SEd3HRbxJIjgxLwDEHdEm058+nKPTZfjjDlfm9KP+LGvMJbCCvQbQTxxFwc7K1/rTZWP9LDmXFocMkFqOEg4cuWOc428hDZUqcAu06In3H8cZ3OUCul7DwzVparzdgUUB1/eFRli6Hhj4+nxhNMSw9WCxYJjvszgcsPti2/3WnzDQKSrjHOW9VrH9pQ6bl/R+2SyrYe1emQMFt6Ot4937NnZdqoEQp3pRpz5uQ/lK1NLBhZuWbjHKfO2pp26SiQwONklMEPcfPq0e"},"10f228ac02cb67dac850cf04":{"s":"8AkiFzLWlZdz/eqyQETr3w==","i":"uJRH+yeau0OEdwrj","c":"un2HXlq9rj3FxFXm5VsfwDWdNfJS+li3JuRBx3MBQxlAfybJwO7VCaYJJ9F5kENFQejOcG7xZzD9p50CszhQ4zQEXJWG9ccQFR8jJIzC0O83GIkBxd5KMB4LZnoV6S360lZG0xXSJxD9jyeb+mcMiFUHKqUd5wJ3HMP32RDpSO/jCE+K/qiU2RqaxtVshXxFRaR3pj2twHxIQrglA4jc9shOIRoLLYSDBr6JAzzTWJGGMTCxe9mz6wR9S89D5xFniK+2rX7q9cA2NAx53unnbytu8+BvvbzDIrFmcB9Ye03gAhliZOUPHoiY+J3iAIq9E/tEgmficGyZvSCxskx6q1M9Ia5/y7AHQqzRzyp/GA=="},"da632e10031338bf10833ae1":{"s":"cza83PHsJ9cebtyzIshXdQ==","i":"dbRypp3QfdqsKHEW","c":"LEyLa9yGzEU7MPUAiuuzPPvJTm0u4pFqzS7AUuK/Phbnugcxoav56BvCGh6hi3VhBJ4YOiG3Ogh7bTqCQnXrD4ch7bvKtqBAKqujwHUB4IbxJ4JxTJGr+pdj7s7r3jpz158GyoGhjWe4Iy3IG6oTg78LolpT/r1XiCA8JyN05BmRZBpuVPP92KWEQWU73G9VSccvKwtc015+p8FZSPUip4YUzoDc8ySPhpldjhh2hsscFGOZSpwTI0pCxVWsiGGKrYVN2Xzhz6WA7GE1/rNshq/qGRQKWonGZKenO0Nu66xma88bx8hXKHkW2myL1G5Wqc6rP3is/tWy/xSLDse3+jdsQgaKqIXJVKkghqnAHg=="},"17a5a4b79a997b2a9d60afa3":{"s":"xdQoTR8rDDIQnaKktuTZqA==","i":"rRBny2DY+2LNKAhT","c":"9m9iqZFJPiVBBvOVeDfgqVNV+10TfIDq1i97a4ZHlhCR7FCDepe6WyF8nj3Q/+4SLsi0cFtS0On5W+M7r/DNRpNuyqeMebWgbGY6cNJ1WgYnUgJGvXCsw+s71KpzWi9VWDh+BKQp5tqokA8VkWAeUVT7waso2vaF4cVBuVaViLLmSjEQsOZrheDBcYQzZRa6AxGEsofCXAeHI1xy+QFNaqSXdVvhyU3fPMDVNIhDG/19Jxe1Cgm2nbKyHD4F82ztWUEQDPZVVnHSQNpb4d5gW7z3DGE/+0o1kP6LciG6qIMFKl4Rhe2c7X9sgCcC1OmL96U2cmiDtGLN9+wiuzEmUsJNftYvDnwkgkwtOPPQbu1f"},"a242fcee3c2717cabffa2c9a":{"s":"P1RI+Ba9BaaDzukOS/hVZw==","i":"tvdxjkatN8d7Ntg2","c":"6IU12Jp9WojoIrHCRN8HwQ9uusy77o5bHeegeJlVMdvoLeSTn9VVjI54Mt8/RIBqofiUzo7P42G6o4/F/NH88a6hDuaQhJOuHtohJ1aGt+70v14vEDJzaiZ8WBPa1VbbQ/yUZ/QArshaH/tWZRk5wRfWPdlf+605oeVqc6atwtcaga9N01fwEB6GJG6bTnIxRnrpBJyQiPiEAxtPSCYUpQF6ylSjhxOAxJp2/AFUkCjvkIIojyKRehhF7Kze47xoxaVezBqHzmU3K4/R1DtAUJ1lnT6U7ZPCinrw0+tqJzF+GGLnVq/aG3Xlh6iwsyaeteI8/b6hsCRR9sze3ovhqii78NXuWKB5EJEyVFM5ewQijJM72WNqyA=="},"dbf7a4a26dbe839813c37096":{"s":"/7CTMUmI97mGmfHqogII4g==","i":"eXsF3lP/AKfpSJbR","c":"kNqDpqBHcW7PCV7VFNPN0/1DsoauEq0f5QRqE1WJ4BPtF9UIeFnKPra9hOvM5T0eTRqoQF5LGT2wwOH6UmqOMhQFDpGQijvBZ4RHa/M0HaL12De/0HYnVtQeEho5FaYHbCBN0DLKLwY5Kk2NoN4o91ep7jFvFj2ZMtIh+J89EcXwslWFwYSJ2jyMQEvmNuILew3ZcKjA1QGXydfOngl/25tL+DZGDq7fH+Z8q1XFgbUW5XO4V53P7NH3BMZXhGrXgLQC2/WQFMY11LP9d5R4nRjZAnxLHdIGjqm9pWyb8YiojRdVHU3RT1PvAGR7Utz2uo2oDlCV14OHb6TD6VR7DkfGH2HOBK+TdA1j+cc4aILHr+JX"},"1d7f4c21d3d76e1ab074e980":{"s":"lHnAXG3IlFyl6BUOzgyL3w==","i":"W6X0cwiM+0mzcokz","c":"56Ydu8mHSSAf3Wh2FlJWb4UDsyV2HanpbofD1Dbou3EjnTDfpW7t04vUkGcNTxowfhKPP3NHWRxYV8jI0vg212gasdRX15i/T9e41cR4q8SyUAydXaIdBWascPtaazYd4a2WveDWLXWUuj1BP2Vb+IHTiVXCDIC7XHRfw0hCQrHxcK1LPUwimq1FvudmP7hJBU5sMAkC3DpXv40grHZNRWTVmr4xnH1NFctppQeO1V6e7yfdPXzPtib/mTZTbJtdX/Voov0dBcy2l2OCXpyoECCQCmlm32MSfry5pFw2k7KS9co4IQIfQLOEmDkXPDu6j7A6LJlOafD+eSSZ10CcXAiejL6AojnadU1y9/M0XSBetC6f8840uvZlCZM="},"68fce07fa99abae3a7e514d7":{"s":"Cc/wKIYYplzi5A66vufehg==","i":"ulh5hZwZSq5EVVwu","c":"/Mk1Qpjtxnkd2RVZeG1xkYAMcd2Yyaakg5kNlISqIT6kqczpFVwQKWcyX4fkq9SbNQo9rPIhfkvbbEA9WEcjQ/lIup1UqCHSxwk7R9c5iTB9Nqu1FxlJxgxupKe7aiXvjehICQI/7V81M+Usae2JIH2RItJ7L5SCN8Lm7ywYnydQmVvu1BJdieOwf9rGe4s6iAFpTGj8BelnP7tpwn4sxwRW6XGqPIZCSS6vQNqSDyGD92nHY5ANKy7mRfba2GUNWzgjFF2ge7iG9EjyVh47Ii0pp69dKaKj8R88cXbH8f6Mg+6iTBa8sk+dKsRsOPxz1wToqyPwtwBFd7N+KiiF480BFHOEGpasrLq+TRuAfCra3rU4NM6YwtLz8XU="},"4f4a2bcb5e40b1b9fb50cfe4":{"s":"KrsKggYamDIAd5I0SkER+w==","i":"c9mU7lbRsxZdZyN3","c":"vxFuMw3uFSC4gpF5ZF80SV52YqHQEXPBQpcEkqEYoKPRE6fKLDN+55GRMy65KU5qlqtB+F6PgYbojjSpxeNq4sH/24CnjV8PrKgfx9reOgyVGYniUV+aK7yPKY6h3r9ImMzkLScO23Bka8+PqhwbdDonoUtwYH2B15CIrkrw9BeZGWVGzpD32j+ihhqbDPAQ4S6jApm5E2rC0/1n8oVTI2E9vYCNsdVdgu05LY8y2XRbKo0n5ZdwDWU+rs8hDoGzcApYS4CYJZyE/xYHauIrGQcyN6zYdSrXi9sltpQaYD/YPvJX0F+fcZUZ8w7XKynJQ7f7XnI02vy9F+EKXc+7cNnyXMgvuo/FjTzRLmlVmp+LmTao3ZE7"},"655a026312d6f6a69c2b12cb":{"s":"49LlNcx1VIRxo9489cjjxQ==","i":"TJvQayaXKQxzs7sT","c":"tdf6UhX2Q/GZaE3eTuG3kGy9al0X4lnHw7oIopTtwqzfEQt/AVmO7hMDe+hTtxvcwCuSkhkvFKfwUDT5ePVm7mxFVn1kHUznM8IMifXRHMW+Rl28IrvTWMnQNpuzDAmkMWHiUWTlW1WjaG6pXseeO4uEruUD5tz6tVzHIDdEs0LZa5UNL2OqpNRbHj1+nDJrabmgncTJM0WcX7mBSsuNKE+f+I8lBnfXeSV9fH+3IC/Hk6YEly1FuameeA6BszoPApypSpOhX1cui9cDqqlRCuJ3R30yEf3W2/10k3yvF+A+L3eR1LDBRbG0Gm+6unbvm/sw3NyhtdcRGNGnxfjry3Z9xCLfvalL3AFa8XdaIdNmuFS0e0CCfQ=="},"990bb4bde76be392ad3cbfd0":{"s":"a+ANrBWmiuSbSp1TZyDUlA==","i":"MfaFWo/ubPgufz7K","c":"NvBoaT5l3G1DKD+9gzpRqr93L422oMD7SyWmOckejqwfd94372rqjwogPve0RgKc/VAD4jlixGof+aoNMi3e2GswVo9LMqHf684jB6cQZY+UsKiUqVi10sTa6G18pWgzDw1RGkVxe8k1YvXu8aQyTOQmhjQuA+W7w6pNKcYF3Q71Ul7pc3H7ZN0AWzMF3MTzSYTUlXw60voZU34iCwGhlynZwwCZqcC8bXtI8dwVW8uSoSiihTBglJy167ks+bQu8kqPy+PyCLY44n4Tc0zYKzJ2+ZS9sqGTh3s2+2IJW5RY5Wo0YE4MySVUUeecQP4fBnj6/bT4+b1K4VZi1zKKjQgvTZN2afxO405N/Kcxff8="},"8d99fac6ecdca72d422d9a3a":{"s":"97FNOO3VDnrxoTy3PVm2pA==","i":"xPL63Ns2xRnP7w8H","c":"MOL8ZnzT/IIIbPITosX5yS6fmmSdLuVJ/r/v4FR2vzTYeLZbdMi5cwsFnpk5HjuTmTq1WKdzt2G5lpbyfaOnPBpoZ9PlWzBY+mTbiURVGxYHTVSIxqNLU+HVNbPCuVrkLRvUa/xN9USjtK4FWMLRvv0H+cg6FsS5BKR3+uOhEsKCoki82MBMFuyqxPG/RwVIbJiRH8E9CoNOFx73E36oS5hW+scSsR3gWXVK2Aa1vUYbXGrRItLxrfOwosvu2ZTGH736fp/S0UW2VTPm6Y3qvGKt8J8/aTUHcrixUX+902o6UduvNKF9YBwS3bbN4wif8B0aPjWUxpMMOliU6zN0X2IK++QS2vM5s2EySwq2QLQ="},"906a93ab3967bceb86604a24":{"s":"YMQS03RyK+C4t1DO3BR1sg==","i":"pCoU55+1K99dQPLS","c":"752TCYi4IQkckWJ5zjkYsod+UNqBEVUfIno/0ZlT1Y/4u789FT5IMn3ZG7paL0b62jAUTfjHIK3tX8hG5R6otA2li7VkwLotZoixoriqNpDHqX81f9GBPbiMvME5X07WKnZoiVKDpSiooXceumSuT6DYa6pfAwNv1D1cMJwGsUAXaIhl26i43BrGpKMUAQF1PWbPCO7rIugTjQujhoTnejhc/4zqi59aZeX/DcmhMdnEf4yCuAAXHFgYiuo6zMJKEtDuNfF3GOizDIOijKCr/0cwMsXasmPtnUtPT5jaoT+8cRAGnQEWqMf0nOVirqAFXDLAfe4sSPHNYn4DBcdO4I2WdvO/qZuBF3Uang=="},"381b14b7d2ac5511d3840ed9":{"s":"R6BnSlZbqMx++KKKGeeqrg==","i":"Mfz+wHJKn1hQjA8E","c":"1/3Ws2HR1M3dRsUELKS3l0YJHtjIoSpEytE4R56QeMx4+/1hb3LC8yuNA4P/gtBWwhy0XbXPFzg3TOIogOtBre2gJ7e9pzpCg9l2Ikl6uFZ4Y7Qt/xyssJTMtGxbBFyZ6U8WdAJ69cRuaiMUo9A4MJ8ipSdccoPaKOkRdtYBmZozkyaAoupVu/r/t7YWVwV605CYr2sjlfAbLzP+kXkBR5xOzYxg8wW2lCIr0vkmJ2dCPQBH6PowFWesoBnnw5vDao359QEIIf8cOGkaUFkPEXdRHHS5BdJ+HtbhF3fgcMVY25UYwEBV/taJ1HSd+jOKiOAU+d9nwVO8SIgAhnNOO3TdLflipfZ2/4ZuZx1EW2IA5LcZ"},"387e06985bad2c656f80e513":{"s":"6KVyIJ26WEiecs+WLqw64Q==","i":"1myxcf/P3c0sI9Q0","c":"9xJciosffGL9jEq++rfXPq3YM7AG6QJDY+jNDMU4uqw3wDWPvrSiaz3fYEyl8yLVZ0OBXAndAxEKs4AAXD12i0KPR90Dd+YHHABAebXc+UalX+igbeHYjPeGW5XmUd+l+rb9AcRgOS0OR+ZAnqHmTAdO8QJMf950MrzVZeGypXxWSnuvg5jKrB5CHtOY57gqz//caUPmlsZsFfGYuM1S984aR4zGf9pwRxV3LfwSKpeXxW81EhbQUZm+32Cn/cmvuN54usifrqEyVM9ClajuF2zl9i7LVOxSh99i9tqqcQ9nUjnZ/c8QYFluavo5Z+ixkpAWwaB87SEk+YDAZUm+UFKSFOq9APKgj+/LlNEEMWVruGOqgg=="},"b07511d3793d57fca6688936":{"s":"29kkq/QMl5AeQKalNWnGpQ==","i":"y47IGWNfFlzL/5WQ","c":"RKCUqjTfXVbFVrtogJrLiYuH/FTrNr/QOB9TDDIAcHSps1VK64oNPIk7OhGWQczMKqZZffns4PHDsSmb9hkjhfytaoax6hUn0yg7eJuMAVldctXCaM9eiMwyxqD5aC78HD/WizoRJr4wUiVKKmliUTnsDvJpQcrADHTDEsXioVwd1a30+afIxJn9RhqbMj5DIOkRI59R+JcBnQniXMQpbcrH2Fy640HIwvzuflDxEuio5upia/CWg6i6sv4qVcM6m5yrmJF7i2ux/OJXZadmc2LxPPbznz+OK9EDSpciuyw0/7H5ren2kjif2XieXA00OQYHM7SzGkIlDwSHFgirKeiUq6zjt+zVsFZ1sJTn+Y7B9E4ghdp9"},"08291a6422fb2ce767fe0646":{"s":"GkXq98Q6NsaMDYBsde67tA==","i":"0JqsQw05D6dYqfxO","c":"3BH5VrcX2GqMx+8ERSt+RiS0GEe3W51bvXci6QTkC+P1CDLQoUCepweRHBAD+w3KC8oFdG000fqjhRyjHueG9xsFqRbaEKaGXqvgC8lVVvfkFyZhrFntIVp69zLADSZpVGYOGvurfq0FlsRSbxa93KbXsJHqwhjEzQI4rnrKN1fEe+7d/jCBCo0f95E6R6zYtPogqsMUj7iLCc1MtPYAWblh+v4qKFNVNvr3gqUEt/noE7lmIMG1s6XUo+jypzo0g/hthKbty2Z3Dd9VG4zDmiFrAyUrzhpibQjuCE+pAt/qGw4k5B4OyaNoeozcBKhhvwu4Yf+Aw3ETNq3QDdrfjmDvKC7qU4B2Sfqn"},"35dabdad1b9d075aec939c17":{"s":"Cv/SEl8f4jH6EC4ammnpxQ==","i":"v7X/Ld/pf1MVRfAx","c":"5j4NGBCjUQpPMtKwKFjzu338qKuHsFzWH5cWDdyZSabNFi/gI8GXINZpB8mbgl+kxBJc7K5tYKyP74sZwFT/hXOpezV94SP90c7Gd5T+1MM/Br59sPSI9Oc67lYyDETB3uxV23Zp6eCq44usZ/M8ilymAwB5bDu9GlJiYb3s+sSDzm1b+Gjn7s1FH7qiJhgSXmsmr66rK6aEFMeKojxbLITW9TjhUERyDmmYHOzSIB6XRPIm9pdlTUSgzni1l7yDh/7Tp05NwY88gqfE+EZofQetHZQoRy2orcTgja9J8jZc92o3EYVWvegmsB/4UPL+5TKofxxdEx0ZVfGnu/rpBqpTmDNvYGjklGa5P6RXwSvKP0kwVA=="},"b4649a73b961ab7e4b92823c":{"s":"wOSuWAaAmWlZIlq8zg13Xg==","i":"N5RC60TOyT6ekp4M","c":"fAbfWKWt5wz8+QxYAlh7EUeuoSLh+ZhudvJbAigj3r2FstivY0+sFPfOxj63d314rgIRFnt1X6BE1GagjJh+0Y71YkLd3SREosH+AE8BZA/5D4AA4ZSDi381y1ViGuHbObK3RCmsRle+gHlE9HDThTHShMuRQH9slYramlU6WZFgKK7M7R9nZR4iwiH938yaG52swipxcxCXYu9kJj5yAUSEH7TYC9CBjY9fYDGOU6mxUR70lYiwexkoboNA/H2/LdklPyPPhqGd7JWvVDrMgchTUH73XwLr7yy93DI9WMkO3PEgsJnz8x7mt5tsqu0SAq4GlPOA0FESnWu3Vg7c+cWJ+0CkVZUAD2Roed10+UFo"},"5f315de37ae09467f4187d47":{"s":"Bck9PWosfMChCbvL+NbMQw==","i":"OndZw1y0QQTHZnhT","c":"o4UU6FWHSASZkpnkSH3CXwOu0tR7G+vCp2SXmQHkuB2KWXEwnsG7/zGIEjXDWQAAGjmD0SLjiq+SvvrPKHIUjLsYN2h+QUfq5HM0J/oDabNmF6fKANkEkKrsi8CXx4Gl6Js53/V3NazaLVlkRL/C3IO9K5PB184iopfhaTe/AUk+v1fv36Jkpv6/+BetVPlPqrbnmFJeLSMpdml1vdHFmHhYAUJN0T4j1u/L3KYqemGSy+Q0OBQvtj0VCnfYcwViPgZCdAFyrt7HZGenm7srptVwMgBj1n8np9usK/MwzY4+EsvZo8N0gCJ3JMEoNzhx1SXTdfhOARFHg+U8nP9Fad9tanW6I3ILoQifhkz+oNI="},"ecc8bda053509c3f5364d2f9":{"s":"3zw2m6UhB+ZuJSYJLjAFPw==","i":"ElKoc23FyuDX8KAh","c":"NOUj8NaEEAEUC0gpbvfVZ+PLnzCwYHcGa45H6Ei+zKEhYIPhFVjX3UkbMYb8xcsZMns/hBTxUy2VtcXuyHUpBEGGB19m5Xz5cgWQYhR+ugntEsTj7RHmB+0GikEwpHTSrCyjFydlgDHNosHOsS5SV8a4dZxDui53n06IGgIdpkNlXxTfrOoweITORgDQrXChf50XAr2xBcsfl5iWvcqeN9a9OdtVXaGitCbWlinUqU8mLqTOUtwh+uidPLbHbvGZlk8cRlKVvxWbbTbVcOE+dYCAvvgun4qI+EnoCXCeEaAqJktavF8lOW+mhtOw6KpTxAnrogvUBPzyUx7KuTIs2QHLt7hZrFI2jTBw3LKeT2uCGZ/43A=="},"77c2a302f6507942aba52770":{"s":"JvE5+vcuuNUpPIuSR9GSuw==","i":"GBDH1UDt7gC+2ldH","c":"NIbzOqucucKRH4dW23mXXG3wtOSKInC9Mg3nhC9YwZjim9hOg8NNFO3iE0o2DOE3kqPxOYprsKa+i3oBJlVu9ET/DGDtXJue3LrGXI3JGZgjCHaDpohi4Vb5vIkdbZMxT4QfyOfiG0UFGsbY2H6KR2NpWCMlthuFY8qVBm2BfT/Howi7PONmPdq12pa0W+qSCrciW4xoBOPUVwj8gars+I5EtJKfUpnMMZwVbjU/sgeBs31e1VL3/Q2ejQt6d7WbqW/bsn9nulKntfmTtl0+6fOhpcVgGEP3+v8A9EwDD4LHAHaeNQQjCGpPW0nQgHBFy9vpOVmmsy/Fmlil/+LgVxQLQe5X64IkpKv5t8AtAaPXghWvQQ=="},"10cea723d9fd0350c862981e":{"s":"zXfV24Ep2cm1PKO7vh8CoA==","i":"LQxtMj3ymnsTQPTJ","c":"MwWGxSNKzVpp+x1yE7Ze92slo1NlW8QS3h6eexYC/h29Ru4h1s7ufe0mS7sA3iwD9695b5qUZCkANMGk2MRp85CDbL/6ro8b2+v+S0IRpSsgzJ8xYICaKWdJJQtvpz+/nqQVUisGZZXKPvLlo3wLnx7qW8ziOrt6rLWCzJEoPeSiSqWNxpWh07ZOQOuGTxT/V1izzW+cmUEemAt9dXepGzWER8YAoqxix/jcEXwttno+0jPzOZW15o+rgrwlWPq8z4M3yP2dPnEeQ9viCmBt8iCcXnX2KQOTT48qd6tTRdNzxu7NCJbRau8zXfAqjw1JrSxdjXyqXsdt6n0plWpQ+Iv1uq5yOQZaMQ7jP4ZiR91Yf09gfSdGzw=="},"7d9aff59ec9332f8eb031854":{"s":"RgI3oZrx5LNI7SkbDn/1lA==","i":"et3tNL0IOppv2IAv","c":"6YWcOdMv5zHj400LCne6V86feg6rEAH7guK67BQfXex8xxeWaDuE3T04PYvggm4jGOwJloenAwRutK2LH3HhO92YX0onaJV7TKlZ+vpVViJMcSmEiklb+9juWUK4MoGQ8Nu5KipJATidXRJBcn9d/hYNM5zuep4wvWbCiW+WUF3M9sG75F62QAFjAPm7TL7jDEqN8vjWYjrh8592gvmosVQ7hYRkr2Ddm9V7xae31UBL4W3Na7J/nDprIaVqtXmQGVSwNzY9titjKHqw6/dgujJcyve2tgLRB974K5bUkqbagQa8Q4UfxoW3PnGzAGdQE40+A2yYCTP328dpYfSvx6BLxN6ZPfYKWMNc5ZI="},"c02723a61bc7f8536f98185b":{"s":"cjgMD4RPCxIlfHxVM7GXUQ==","i":"bgzC2BLvk8sjMwD/","c":"vvKguvBH6w1+Lkf3FHVBgsEGBJj2bAjFRbTP3KvqZG9s41EkI8nP7a9jPv6l+AyrlABR9KJ40QalLgCBYOvNu85TEqH569MylOEDo1PMwXZY1gk2l4rrqi0LkgL1wfabw9CYVUJMuIC4RfVkYt/5JABOR4slrsJHWRTvS+O5lpjgJRmtPNY8tZEro/tKx09G/wJNwlCDO2j9JVHMkepQfVyM0BQtzRMykH3KuGiznm3k1itZSKN2GrRbLz36i4Du9ngIwClCdfjgA+9v+vw3qOg6YrHT1GVb1T9prYitE3/MMs/0OlT3iIqSei5/UcNjREZBFBW1azx7V3Cs+uBILnM27vQIHpxqZjEqP7Mw0AlRbrmdMA=="}}}]}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.replace(/\s+/g,'').replace(/\d+$/,'').toLowerCase();
+const ub=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const te=new TextEncoder();
+const hex=buf=>[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const wd=s=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d);return `${m}/${d}(${'일월화수목금토'[t.getDay()]})`;};
+let found=[],cur=0;
+try{const v=localStorage.getItem('lm_uid');if(v)$('uid').value=v;}catch(e){}
+async function dec(rec,key){
+  const base=await crypto.subtle.importKey('raw',te.encode(key),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(rec.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(rec.i)},k,ub(rec.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+$('birth').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);$('err').textContent='';});
+$('uid').addEventListener('input',()=>{$('err').textContent='';});
+$('fm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const uid=norm($('uid').value),b=$('birth').value;
+  if(!uid){$('err').textContent='이름을 입력해 주세요.';$('uid').focus();return;}
+  if(!/^\d{6}$/.test(b)){$('err').textContent='생년월일 6자리를 숫자로 입력해 주세요.';$('birth').focus();return;}
+  if(!(window.crypto&&crypto.subtle)){$('err').textContent='이 브라우저에서는 조회할 수 없습니다. 크롬이나 사파리로 열어 주세요.';return;}
+  $('go').disabled=true;$('go').textContent='확인 중…';
+  try{
+    const h=hex(await crypto.subtle.digest('SHA-256',te.encode('lumora|'+uid))).slice(0,24);
+    found=[];
+    for(const d of D.days){const r=d.recs[h];if(!r)continue;try{found.push({d,o:await dec(r,uid+'|'+b)});}catch(x){}}
+    if(!found.length){$('err').textContent='이름이나 생년월일이 맞지 않습니다. 다시 확인해 주세요.';return;}
+    try{localStorage.setItem('lm_uid',$('uid').value.trim());}catch(x){}
+    found.sort((a,b)=>b.d.work.localeCompare(a.d.work));cur=0;show();
+  }catch(x){$('err').textContent='조회 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.';}
+  finally{$('go').disabled=false;$('go').textContent='정산서 보기';$('birth').value='';}
+});
+function row(l,v,sub,neg,sum){return `<tr class="${sum?'sum':''}"><td>${esc(l)}${sub?`<em>${esc(sub)}</em>`:''}</td><td class="num ${neg&&v?'neg':''}">${neg&&v?'−':''}${won(v)}원</td></tr>`;}
+function show(){
+  const {d,o}=found[cur];
+  $('days').innerHTML=found.length>1?found.map((f,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===cur}">${wd(f.d.work)} 수행</button>`).join(''):'';
+  const dsum=o.emp+o.ind+o.time+o.tax+o.rent+o.fee;
+  let a=row('기본 배달료',o.base,'픽업·배달·지역단가')+row('할증',o.hal,'거리·픽업지·도착지·기상')+row('프로모션',o.pro,'쿠팡 프로모션');
+  if(o.etc)a+=row('지원금·차감',o.etc);
+  a+=row('총 정산금액',o.pre,'세전',false,true);
+  let c=row('고용보험',o.emp,'',true)+row('산재보험',o.ind,'',true);
+  if(o.time)c+=row('시간제보험',o.time,'',true);
+  c+=row('원천세',o.tax,'사업소득 3.3%',true);
+  if(o.rent)c+=row('렌탈료',o.rent,'오토바이 일 렌탈료',true);
+  c+=row('일정산 수수료',o.fee,`${o.n}건 × 77원`,true)+row('공제 합계',dsum,'',true,true);
+  $('stmt').innerHTML=`<div class="who"><div><b>${esc(o.id)}</b><span>${esc(d.branch)}</span></div><div class="dt">수행 ${esc(wd(d.work))}<br>지급 ${esc(wd(d.pay))}</div></div>
+<div class="hero"><div><small>입금액</small><strong class="num">${won(o.pay)}원</strong></div><div class="cnt num">배달 ${o.n}건</div></div>
+<h2>정산 내역</h2><table>${a}</table><h2>공제 내역</h2><table>${c}</table>
+<div class="total"><span>입금액</span><span class="num">${won(o.pay)}원</span></div>
+<div class="acct">입금 계좌 <b>${esc(o.bank)} ${esc(o.acct)}</b> · 예금주 <b>${esc(o.holder)}</b></div>
+<p class="small">고용·산재보험은 일정산에서 보수액 기준(0.8%, 0.88%)으로 먼저 떼고, 매주 금요일 확정 보험료와 비교해 차액을 정산합니다.</p>`;
+  $('login').style.display='none';$('note').style.display='none';$('view').style.display='block';window.scrollTo(0,0);
+}
+$('days').addEventListener('click',e=>{const t=e.target.closest('button[data-i]');if(!t)return;cur=+t.dataset.i;show();});
+$('out').addEventListener('click',()=>{found=[];$('stmt').innerHTML='';$('view').style.display='none';$('login').style.display='block';$('note').style.display='block';$('birth').focus();});
+}
+</script></body></html>
