@@ -59,7 +59,7 @@ button{cursor:pointer}
 @media(max-width:480px){.cards{grid-template-columns:minmax(0,1fr)}.bar input{width:100%}}
 </style>
 <main id="app">
-<header class="top"><div><h1>주식회사 루모라 · 정산 관리자</h1><p id="upd"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="xw" type="button">주간 정산 엑셀</button><button class="btn" id="xm" type="button">월간 정산 엑셀</button><button class="btn" id="xi" type="button">기사 정보 엑셀</button><button class="btn" id="out" type="button">로그아웃</button></div></header>
+<header class="top"><div><h1>주식회사 루모라 · 정산 관리자</h1><p id="upd"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="xw" type="button">주간 정산 엑셀</button><button class="btn" id="xm" type="button">월간 정산 엑셀</button><button class="btn" id="xi" type="button">기사 정보 엑셀</button><button class="btn dark" id="xd" type="button">익일정산 입금 엑셀</button><button class="btn" id="out" type="button">로그아웃</button></div></header>
 <div class="tabs" role="tablist" style="grid-template-columns:1fr 1fr 1fr"><button type="button" role="tab" id="t-w" aria-selected="true">주간 정산</button><button type="button" role="tab" id="t-d" aria-selected="false">일간(익일정산)</button><button type="button" role="tab" id="t-i" aria-selected="false">기사 정보</button></div>
 <div class="bar"><button class="ar" id="prev" type="button" aria-label="이전">‹</button><select id="sel" aria-label="기간 선택"></select><button class="ar" id="next" type="button" aria-label="다음">›</button><span class="sp"></span><input id="q" placeholder="기사 이름·아이디 검색" aria-label="검색"></div>
 <section class="cards" id="cards"></section>
@@ -272,7 +272,18 @@ async function xlInfo(){const X=await loadXL();const wb=X.utils.book_new();
   const rows=R.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>{const i=r.info||{};return {'이름':r.name,'쿠팡 아이디':r.ids.join(', '),'주민번호':i.rrn||'','휴대폰':i.phone||'','은행':i.bank||'','계좌번호':i.acct||'','예금주':i.holder||'','정산구분':i.kind||'','지점':i.br||'','렌탈':r.rent?`${r.rent.model} ${r.rent.plate} 일${won(r.rent.daily)}`:'','기사 조회':r.has_login?'가능':'불가','메모':i.memo||'','수정일':r.edited||''};});
   X.utils.book_append_sheet(wb,sheet(X,rows,[8,20,16,14,14,18,12,9,22,26,8,20,16]),'기사정보');
   const d=new Date();X.writeFile(wb,`루모라_기사정보_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.xlsx`);}
-for(const [id,fn] of [['xw',xlWeekly],['xm',xlMonthly],['xi',xlInfo]])$(id).addEventListener('click',async e=>{const b=e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='만드는 중…';try{await fn();}catch(x){alertBox(x.message);}finally{b.disabled=false;b.textContent=t;}});
+async function xlDaily(){const X=await loadXL();const d=DAYS[tab==='d'?di:0];if(!d)throw new Error('익일정산 데이터가 없습니다.');
+  const L=R.flatMap(r=>r.daily.filter(x=>x.work===d).map(x=>({r,x}))).sort((a,b)=>a.x.holder.localeCompare(b.x.holder)||a.x.id.localeCompare(b.x.id));
+  const wb=X.utils.book_new();
+  X.utils.book_append_sheet(wb,sheet(X,L.map(({x})=>({'은행명':x.bank,'계좌번호':x.acctfull||x.acct,'금액':x.pay,'예금주':x.holder,'ID':x.id})),[14,18,10,14,14]),'Sheet1');
+  const n=L.reduce((t,{x})=>t+x.n,0),rent=L.filter(({x})=>x.rent);
+  const rows=[{'구분':'수수료','내용':`건당 77원 x 정산 오더수 ${n}건`,'금액(원)':77*n}].concat(rent.map(({x})=>({'구분':'렌탈료 차감','내용':`${x.id} (일차감)`,'금액(원)':x.rent})));
+  rows.push({'구분':'합계','내용':'','금액(원)':rows.reduce((t,y)=>t+y['금액(원)'],0)});
+  rows.push({},{'구분':'참고','내용':'익일정산 출금액 합계','금액(원)':L.reduce((t,{x})=>t+x.pay,0)},{'구분':'참고','내용':'인원','금액(원)':L.length},{'구분':'참고','내용':'오더수','금액(원)':n});
+  X.utils.book_append_sheet(wb,sheet(X,rows,[12,32,14]),'협력사 수취');
+  const pd=(L[0]&&L[0].x.payday)||d;const f=s=>{const [,m,dd]=s.split('-').map(Number);return `${m}월${dd}일`;};
+  X.writeFile(wb,`익일정산_권선중앙2_${f(pd)}정산_${f(d)}수행.xlsx`);}
+for(const [id,fn] of [['xw',xlWeekly],['xm',xlMonthly],['xi',xlInfo],['xd',xlDaily]])$(id).addEventListener('click',async e=>{const b=e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='만드는 중…';try{await fn();}catch(x){alertBox(x.message);}finally{b.disabled=false;b.textContent=t;}});
 function alertBox(m){$('hint').textContent=m;$('hint').style.color='var(--red)';}
 $('out').addEventListener('click',()=>{R=null;$('tb').innerHTML='';$('det').innerHTML='';$('app').style.display='none';$('login').style.display='grid';});
 }
