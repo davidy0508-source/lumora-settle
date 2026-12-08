@@ -60,6 +60,7 @@ button{font:inherit;cursor:pointer}
 .hero strong{font-size:clamp(30px,9vw,38px);line-height:1.05;color:var(--ac);letter-spacing:-.5px}
 .hero .cnt{font-size:14px;color:var(--sub)}
 h2{font-size:15px;margin:22px 0 4px}
+.ded{border:1px solid var(--line);border-radius:10px;overflow:hidden}.dd{padding:10px 12px;border-top:1px solid var(--line)}.dd:first-child{border-top:0}.dh{display:flex;justify-content:space-between;font-size:14px}.ds{font-size:12.5px;color:var(--sub);margin-top:3px}.neg{color:var(--neg)}
 table{width:100%;border-collapse:collapse;font-size:15px}
 td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
 td:last-child{text-align:right}
@@ -161,6 +162,8 @@ function weekly(o){
 <div class="total"><span>주간 정산금액</span><span class="num">${won(net)}원</span></div>
 <p class="small">아직 루모라 주간 정산이 확정되지 않아 쿠팡 정산서 기준으로 계산한 예상 금액입니다. 자체 프로모션, 렌탈료, 선정산 등이 반영되면 실제 입금액이 바뀝니다.</p>`;
 }
+function dedBox(o){if(!o.ded||!o.ded.length)return '';
+  return `<h2>오배달 차감 내역</h2><div class="ded">${o.ded.map(d=>`<div class="dd"><div class="dh"><b>${esc(mdw(d.date))} ${esc(d.time)}</b><span class="num neg">−${won(d.amt)}원</span></div><div class="ds">${esc(d.store)} · ${esc(d.type)}</div><div class="ds">음식값 ${won(d.menu)}원 + 배달비 ${won(d.fee)}원</div></div>`).join('')}</div><p class="small">오배달 차감은 발생일이 아니라 쿠팡에 반영된 날의 정산에서 빠집니다. 이의가 있으면 사무실로 문의해 주세요.</p>`;}
 function daily(o){
   const ds=o.emp+o.ind+o.time+o.tax+o.rent+o.fee;
   let c=row('고용보험',o.emp,'',true)+row('산재보험',o.ind,'',true);
@@ -171,7 +174,7 @@ function daily(o){
   return `<div class="who"><div><b>${esc(o.id)}</b><span>${esc(o.br)}</span></div><div class="dt">수행 ${esc(mdw(o.work))}<br>지급 ${esc(mdw(o.payday))}</div></div>
 <div class="hero"><div><small>입금액</small><strong class="num">${won(o.pay)}원</strong></div><div class="cnt num">배달 ${o.n}건</div></div>
 <h2>정산 내역</h2><table>${earn(o)}</table><h2>공제 내역</h2><table>${c}</table>
-<div class="total"><span>입금액</span><span class="num">${won(o.pay)}원</span></div>
+<div class="total"><span>입금액</span><span class="num">${won(o.pay)}원</span></div>${dedBox(o)}
 <div class="acct">입금 계좌 <b>${esc(o.bank)} ${esc(o.acct)}</b> · 예금주 <b>${esc(o.holder)}</b></div>
 <p class="small">고용·산재보험은 일정산에서 보수액 기준(0.8%, 0.88%)으로 먼저 떼고, 매주 확정 보험료와 비교해 차액을 정산합니다.</p>`;
 }
