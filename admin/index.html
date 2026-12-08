@@ -162,7 +162,8 @@ function render(){
     const d=DAYS[di];if(!d){$('cards').innerHTML='';$('th').innerHTML='';$('tb').innerHTML='<tr><td>익일정산 데이터가 없습니다.</td></tr>';$('tf').innerHTML='';return;}
     rows=R.flatMap(r=>r.daily.filter(x=>x.work===d).map(x=>Object.assign({},x,{r,name:r.name,br:(x.br||'').replace('(Z)',''),ins:x.emp+x.ind+x.time})));
     const S=k=>rows.reduce((t,x)=>t+(x[k]||0),0);
-    cards=card('수행일',dw(d),`지급 ${dw(rows[0]?.payday||d)} · 기사 ${rows.length}명`)+card('총 배달 건수',won(S('n'))+'건')+card('세전 정산',won(S('pre'))+'원',`원천세 ${won(S('tax'))} · 보험 ${won(S('ins'))}`)+card('익일정산 출금액',won(S('pay'))+'원',`렌탈 ${won(S('rent'))} · 수수료 ${won(S('fee'))}`,'blue');
+    const pd=DAYS[di+1],pids=new Set(pd?R.flatMap(r=>r.daily.filter(x=>x.work===pd).map(x=>x.id)):[]),nw=rows.filter(x=>pd&&!pids.has(x.id)).length,zero=rows.filter(x=>x.pay<=0).length;
+    cards=card('익일정산 기사',rows.length+'명'+(pd?delta(rows.length,pids.size):''),`수행 ${dw(d)} · 지급 ${dw(rows[0]?.payday||d)}${pd?` · 전일 ${pids.size}명`:''}${nw?` · 신규 ${nw}명`:''}${zero?` · 0원 이하 ${zero}명`:''}`)+card('총 배달 건수',won(S('n'))+'건')+card('세전 정산',won(S('pre'))+'원',`원천세 ${won(S('tax'))} · 보험 ${won(S('ins'))}`)+card('익일정산 출금액',won(S('pay'))+'원',`렌탈 ${won(S('rent'))} · 수수료 ${won(S('fee'))}`,'blue');
     $('hint').textContent='행을 누르면 기사 상세가 열립니다.';
     cols=COLD;
   }
