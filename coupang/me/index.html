@@ -86,7 +86,7 @@ function el(tag,attrs,kids){
 function parseKst(s){const m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime():0;}
 const pct=n=>Math.max(0,Math.min(100,Number(n)||0));
 
-function level(rate,th){th=th||[5,10];return rate<th[0]?['ok','양호','지금처럼 유지하세요']:rate<th[1]?['warn','주의','거절·취소를 줄여 주세요']:['bad','위험','거절·취소가 많아요. 줄여야 해요'];}
+function level(rate,th){th=[8,10];return rate<th[0]?['ok','양호','지금처럼 유지하세요']:rate<th[1]?['warn','주의','10% 넘으면 프로모션 제외돼요']:['bad','위험','프로모션 기준(10% 미만)을 넘었어요'];}
 
 function render(r,updated){
   const v=$('view');v.textContent='';
@@ -102,7 +102,7 @@ function render(r,updated){
     b.addEventListener('click',()=>{MODE=a[0];render(r,updated);});seg.appendChild(b);});
   v.appendChild(seg);
 
-  const s=MODE==='today'?r.today:r.week;
+  const s0=MODE==='today'?r.today:r.week;const s=s0&&Object.assign({},s0,{rate:s0.done?(s0.rej+s0.can)/s0.done*100:0});
   if(!s){v.appendChild(el('div',{class:'card sub'},['아직 기록이 없어요.']));}
   else{
     const lv=level(s.rate,r.th);
@@ -138,7 +138,7 @@ function render(r,updated){
         el('div',{class:'bar'},[el('i',{style:'width:'+pct(p)+'%'})]),el('div',{class:'sub'},['달성 '+m.achieve+' / 목표 '+m.goal+' · '+p+'%'])]));});
     v.appendChild(c);
   }
-  v.appendChild(el('div',{class:'note'},['거절률 = 거절 ÷ (완료 + 거절 + 취소). 이번 주는 화요일부터 월요일까지예요. 쿠팡 앱·포털 수치와 몇 건 차이가 날 수 있으니 참고용으로 봐 주세요. 문의는 관리자에게 연락해 주세요.']));
+  v.appendChild(el('div',{class:'note'},['거절률 = (거절·무시 + 취소) ÷ 완료로, 프로모션 판정과 같은 방식이에요. 이번 주는 정산 주와 같은 수요일부터 화요일까지예요. 프로모션은 이번 주 누적 거절률이 10% 미만이어야 받을 수 있어요. 쿠팡 앱·포털 수치와 몇 건 차이가 날 수 있으니 참고용으로 봐 주세요. 문의는 관리자에게 연락해 주세요.']));
 }
 
 const DEMO_REC={name:'홍길동',th:[5,10],

@@ -476,10 +476,10 @@ function renderEst(wk){
 function renderCarry(){
   const C=D.carry;if(!C)return;const ex=$('ext');ex.style.display='block';
   const neg=C.neg.map(x=>`<tr><td>${esc(nameOf(x.id))}</td><td class="l">${esc(x.id)}</td><td>${md(x.since)}~</td><td><b>${won(x.amt)}</b></td></tr>`).join('');
-  const rent=C.rent.map(x=>`<tr><td>${esc(nameOf(x.id))}</td><td class="l">${esc(x.id)}</td><td>${won(x.rate)}</td><td>${md(x.lastfull)}</td><td>${x.days}일</td><td><b>${won(x.due)}</b></td></tr>`).join('');
+  const rent=C.rent.map(x=>{const u=(BK||[]).find(b=>String(b.ids||'').includes(x.id)),nm=nameOf(x.id);return x;}).map(x=>`<tr><td>${esc(nameOf(x.id))}${(()=>{const u=(BK||[]).find(b=>String(b.ids||'').includes(x.id));return u&&u.user&&u.user!==nameOf(x.id)?` <span class="mut">(${esc(u.user)})</span>`:'';})()}</td><td class="l">${esc(x.id)}</td><td>${won(x.rate)}</td><td>${md(x.lastfull)}</td><td>${x.days}일</td><td><b>${won(x.due)}</b></td></tr>`).join('');
   const ded=C.ded.map(x=>`<tr><td>${esc(nameOf(x.id))}</td><td class="l">${md(x.date)} ${esc(x.time||'')}</td><td class="l">${esc(x.store)}</td><td class="l">${esc(x.type)}</td><td>${won(x.amt)}</td><td>${md(x.work)} 정산</td></tr>`).join('');
   ex.innerHTML=`<div class="xg">${xbox(`지난 정산 마이너스 미회수 <span class="pill">${md(C.asof)} 기준</span>`,neg?`<table class="xt"><thead><tr><th>이름</th><th>아이디</th><th>발생</th><th>남은 금액</th></tr></thead><tbody>${neg}</tbody></table><p class="hint">루모라가 직접 지급한 날(12/7~)의 마이너스입니다. 루모라 직접 정산일에 자동 차감, 콰트로 지급일에는 빠지지 않습니다.</p>`:'<p class="hint">없음</p>')}
-${xbox('렌탈료 미차감 이월',rent?`<table class="xt"><thead><tr><th>이름</th><th>아이디</th><th>일 렌탈료</th><th>마지막 완납</th><th>경과</th><th>이월 금액</th></tr></thead><tbody>${rent}</tbody></table><p class="hint">다음 근무일 익일정산에서 합산 차감합니다.</p>`:'<p class="hint">없음</p>')}</div>
+${xbox('렌탈료 미차감 이월',rent?`<table class="xt"><thead><tr><th>이름</th><th>아이디</th><th>일 렌탈료</th><th>마지막 일차감</th><th>부족 일수</th><th>이월 금액</th></tr></thead><tbody>${rent}</tbody></table><p class="hint">이월 = 일 렌탈료 × 사용일수(차감 시작일~최근 정산일) − 그동안 일차감 합계. 다음 근무일 익일정산에서 합산 차감합니다. 입금(선불) 기사와 주정산 기사는 렌탈 탭 납부 현황에서 봅니다.</p>`:'<p class="hint">없음</p>')}</div>
 ${xbox('최근 2주 오배달 차감',ded?`<div class="xs"><table class="xt"><thead><tr><th>이름</th><th>오배달 일시</th><th>매장</th><th>사유</th><th>차감액</th><th>반영</th></tr></thead><tbody>${ded}</tbody></table></div>`:'<p class="hint">없음</p>')}`;
 }
 
