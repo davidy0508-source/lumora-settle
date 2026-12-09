@@ -126,6 +126,7 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2
  <p class="note">렌탈 차량 정비 단가입니다. 공임 포함 가격이고, 출처는 비앤씨 렌탈용 정비단가(2026-12-03)입니다. 일반 손님은 항목 이름만 정해 두고 금액은 정비할 때 직접 입력합니다.</p>
  <div id="pForm"></div>
  <button class="btn acc" id="pSave" style="width:100%">단가 저장</button>
+ <details class="pt"><summary style="font-weight:600;cursor:pointer">검색되는 정비 항목 전체 보기</summary><div id="catView" style="margin-top:8px;font-size:14px"></div></details>
  <div class="pt" style="margin-top:22px"><h3>이 기기 설정</h3>
   <p class="mute" style="font-size:14px;margin:0 0 10px" id="tokState"></p>
   <div class="fm"><label class="f">내 이름 (기록에 남음)<input id="meName" placeholder="윤창식"></label><label class="f">GitHub 저장 토큰<input id="tokIn" type="password" placeholder="github_pat_…"></label>
@@ -184,6 +185,8 @@ const stCls=s=>({운행:'run',대기:'idle',정비중:'fix'}[s]||'off');
 const TIERS=['기본형','쿼터급','미들급'];
 const TDESC={기본형:'PCX · NMAX',쿼터급:'포르자 · XMAX · ADV350',미들급:'500~750cc'};
 const DEF={tiers:{기본형:[['엔진오일',13000],['에어필터',20000],['앞 패드',20000],['뒤 패드',20000],['구동계',150000],['앞 타이어',80000],['뒤 타이어',85000]].map(([n,p])=>({n,p})),쿼터급:[['엔진오일',20000],['에어필터',25000],['앞 패드',30000],['뒤 패드',35000],['구동계',300000],['앞 타이어',105000],['뒤 타이어',110000]].map(([n,p])=>({n,p})),미들급:[]},cust:['엔진오일','에어필터','앞 패드','뒤 패드','구동계','앞 타이어','뒤 타이어','미션오일','점화플러그','배터리']};
+const CATALOG={"소모품": ["엔진오일", "미션오일", "오일필터", "에어필터", "점화플러그", "배터리", "냉각수", "브레이크액", "앞 패드", "뒤 패드", "앞 타이어", "뒤 타이어", "타이어 튜브", "공기압 점검"], "구동계": ["구동계(4종)", "구동벨트", "웨이트롤러", "슬라이드피스", "무브볼(변속풀리)", "클러치(클러치슈)", "센터스프링", "클러치 아우터", "구동계 청소", "구동계 커버 가스켓"], "브레이크": ["앞 디스크", "뒤 디스크", "캘리퍼 정비", "브레이크 레버", "브레이크 호스", "브레이크 케이블", "ABS 점검"], "전기": ["전조등 전구", "브레이크등 전구", "깜빡이 전구", "LED 교체", "번호판등", "퓨즈", "레귤레이터", "셀모터(스타터)", "시동 릴레이", "키박스", "스마트키 배터리", "경적(혼)", "계기판", "배선 수리", "충전기·USB 설치"], "엔진": ["스로틀바디 청소", "인젝터 청소", "밸브 간극 조정", "엔진 가스켓", "머플러", "머플러 가스켓", "라디에이터", "워터펌프", "써모스탯", "엔진오일 누유 수리", "엔진 오버홀"], "차체·조작": ["사이드미러", "그립", "스로틀 케이블", "핸들바", "앞 쇼바", "뒤 쇼바", "앞 포크 오일씰", "핸들 베어링", "휠 베어링", "휠 교체", "사이드스탠드", "센터스탠드", "카울 교체", "카울 도색", "앞 펜더", "뒤 펜더", "시트", "윈드스크린", "배달통(탑박스) 장착", "핸드폰 거치대", "열선 그립", "핸들 토시"], "수리·서비스": ["펑크 수리", "사고 수리", "용접", "기본점검", "정기검사 대행", "세차", "출장비", "견인(렉카)", "공임"]};
+const CAT_ALL=Object.entries(CATALOG).flatMap(([c,L])=>L.map(n=>({c,n})));
 const S={v:[],j:[],a:[],prices:null,sync:null,ready:false,err:''};
 const REPO='davidy0508-source/lumora-settle',FPATH='bnc/data.json';
 let PWD='',busy=false;
@@ -267,7 +270,8 @@ function rJobs(){const mi=$('#jMonth');if(!mi.value)mi.value=today().slice(0,7);
  const L=inM.filter(f).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0));
  $('#jList').innerHTML=L.map(jLine).join('')||`<div class="empty">${S.ready?(+m.slice(5))+'월 기록이 없습니다':esc(S.err||'불러오는 중')}</div>`}
 
-function rPrices(force){if(pWork&&!force)return;const p=P();
+function rCat(){const el=$('#catView');if(el&&!el.dataset.done){el.dataset.done=1;el.innerHTML=Object.entries(CATALOG).map(([c,L])=>`<p style="margin:0 0 8px"><b>${esc(c)}</b><br><span class="mute">${L.map(esc).join(' · ')}</span></p>`).join('')}}
+function rPrices(force){rCat();if(pWork&&!force)return;const p=P();
  $('#pForm').innerHTML=TIERS.map(t=>`<div class="pt"><h3>렌탈 ${t} <small>${TDESC[t]}</small></h3>${(p.tiers[t]||[]).map((r,i)=>`<div class="pr"><input aria-label="항목" data-pt="${t}" data-pi="${i}" data-pk="n" value="${esc(r.n)}"><input aria-label="단가" type="number" inputmode="numeric" data-pt="${t}" data-pi="${i}" data-pk="p" value="${+r.p||''}"><button class="lnk" data-pdel="${t}|${i}">삭제</button></div>`).join('')||'<p class="mute">아직 단가가 없습니다</p>'}<button class="lnk" data-padd="${t}">+ 항목 추가</button></div>`).join('')
  +`<div class="pt"><h3>일반 손님 항목 <small>금액은 정비 때 입력</small></h3>${p.cust.map((n,i)=>`<div class="pr" style="grid-template-columns:minmax(0,1fr) 52px"><input aria-label="항목" data-pc="${i}" value="${esc(n)}"><button class="lnk" data-pcdel="${i}">삭제</button></div>`).join('')}<button class="lnk" data-pcadd>+ 항목 추가</button></div>`}
 const work=()=>{if(!pWork)pWork=JSON.parse(JSON.stringify(P()));return pWork};
@@ -315,7 +319,8 @@ function openJ(vid,job){const v=vById(job?job.v:vid);cur={k:'j',id:job?.id||null
  <div class="f w" id="payBox" ${c?'hidden':''}><span>비용 부담</span><div class="seg"><label><input type="radio" name="payer" value="회사" ${job?.payer!=='기사'?'checked':''}><span>회사</span></label><label><input type="radio" name="payer" value="기사" ${job?.payer==='기사'?'checked':''}><span>기사</span></label></div></div>
  <div class="f w"><span id="jTier">항목</span><div class="chips" id="jChips" style="margin:0"></div></div>
  <div class="w" id="jItems"></div>
- <div class="w addrow"><input id="cN" placeholder="직접 입력 항목" aria-label="직접 입력 항목"><input id="cP" type="number" inputmode="numeric" placeholder="금액" aria-label="금액"><button type="button" class="btn" data-act="addc">추가</button></div>
+ <div class="w addrow"><input id="cN" placeholder="항목 검색 (예: 벨트, 전구)" aria-label="항목 검색" autocomplete="off"><input id="cP" type="number" inputmode="numeric" placeholder="금액" aria-label="금액"><button type="button" class="btn" data-act="addc">추가</button></div>
+ <div class="w" id="sugList"></div>
  <label class="f w">메모<textarea name="memo" rows="2">${esc(job?.memo||'')}</textarea></label>
  <div class="w total"><span class="mute">합계 (공임 포함)</span><b><span id="jTot">0</span>원</b></div>
  <button class="btn acc w" type="submit">저장</button></form>`;
@@ -326,6 +331,13 @@ function drawPick(){const el=$('#jfList');if(!el)return;const raw=$('#jfQ').valu
  const L=S.v.filter(v=>v.status!=='매각/폐차'&&[v.plate,v.rider,v.owner,v.model,v.phone].some(x=>keyOf(x).toLowerCase().includes(q))).slice(0,8);
  el.innerHTML=L.map(v=>`<button type="button" class="hr" data-pickv="${esc(v.id)}"><span>${plate(v.plate)} ${isC(v)?'<span class="tag cust">손님</span>':'<span class="tag">렌탈</span>'}</span><span>${esc(who(v)||v.model||'')}</span></button>`).join('')
  +`<button type="button" class="hr" data-act="pickNew"><span>+ '${esc(raw)}' 새 손님으로 등록</span><span class="mute">등록 후 정비 입력</span></button>`}
+
+function drawSug(){const el=$('#sugList');if(!el)return;const q=($('#cN').value||'').replace(/\s/g,'');if(!q){el.innerHTML='';return}
+ const v=vById(cur.vid);const P0=P();const tier=v&&!isC(v)?(P0.tiers[tierOf(v.model)]||[]):[];
+ const price=n=>{const r=tier.find(r=>r.n.replace(/\s/g,'')===n.replace(/\s/g,''));return r?r.p:0};
+ const names=[...new Map([...tier.map(r=>({c:'렌탈 단가',n:r.n})),...P0.cust.map(n=>({c:'손님 항목',n})),...CAT_ALL].map(x=>[x.n.replace(/\s/g,''),x])).values()];
+ const L=names.filter(x=>x.n.replace(/\s/g,'').includes(q)||x.c.includes(q)).slice(0,10);
+ el.innerHTML=L.length?`<div class="chips" style="margin:6px 0 0">${L.map(x=>`<button type="button" class="chip" data-sug="${esc(x.n)}">${esc(x.n)}${price(x.n)?` <small class="mute">${won(price(x.n))}</small>`:''}</button>`).join('')}</div>`:'<p class="mute" style="font-size:13px;margin:6px 0 0">목록에 없는 항목입니다. 금액을 넣고 추가를 누르세요</p>'}
 function drawChips(){const v=vById(cur.vid);const p=P();$('#payBox').hidden=!v||isC(v);
  if(!v){$('#jTier').textContent='항목';$('#jChips').innerHTML='<span class="mute">차량을 먼저 고르세요</span>';return}
  if(isC(v)){$('#jTier').textContent='일반 손님 항목 · 금액은 직접 입력';$('#jChips').innerHTML=p.cust.map((n,i)=>`<button type="button" class="chip" data-addc="${i}">${esc(n)}</button>`).join('');return}
@@ -429,7 +441,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.jf){jF=d.jf;return rJobs()}
  if(d.addp){const [tier,i]=d.addp.split('|');const r=P().tiers[tier][+i];return addItem(r.n,r.p)}
  if(d.addc!==undefined&&d.addc!==''){return addItem(P().cust[+d.addc],0)}
- if(d.act==='addc'){const n=$('#cN').value.trim(),p=+$('#cP').value||0;if(!n)return toast('항목 이름을 입력하세요');$('#cN').value='';$('#cP').value='';return addItem(n,p)}
+ if(d.sug){const v=vById(cur.vid);const tier=v&&!isC(v)?(P().tiers[tierOf(v.model)]||[]):[];const r=tier.find(r=>r.n.replace(/\s/g,'')===d.sug.replace(/\s/g,''));$('#cN').value='';$('#sugList').innerHTML='';return addItem(d.sug,r?r.p:(+$('#cP').value||0))}
+ if(d.act==='addc'){const n=$('#cN').value.trim(),p=+$('#cP').value||0;if(!n)return toast('항목 이름을 입력하세요');$('#cN').value='';$('#cP').value='';$('#sugList').innerHTML='';return addItem(n,p)}
  if(d.q){const [i,k]=d.q.split('|').map(Number);const it=cur.items[i];it.q+=k;if(it.q<1)cur.items.splice(i,1);return drawItems()}
  if(d.delj)return arm(t,async()=>{try{await mutate(st=>{delete st.j[d.delj]},'정비 기록 삭제');toast('삭제했습니다');close()}catch(err){fail(err)}});
  if(d.delv)return arm(t,async()=>{try{await mutate(st=>{delete st.v[d.delv]},'차량 삭제');toast('삭제했습니다');close()}catch(err){fail(err)}});
@@ -449,6 +462,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='vf')
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(t.id==='q')return rBikes();
  if(t.id==='ocrPlate')return drawCand();
+ if(t.id==='cN')return drawSug();
  if(t.id==='jfQ'){cur.vid='';$('#jfV').value='';drawChips();return drawPick()}
  if(d.ip!==undefined){cur.items[+d.ip].p=+t.value||0;return tot()}
  if(d.pt){const r=work().tiers[d.pt][+d.pi];r[d.pk]=d.pk==='p'?+t.value||0:t.value;return}
