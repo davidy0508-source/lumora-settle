@@ -80,6 +80,7 @@ tr.sum td{font-weight:700;border-bottom:0}
 .lseg{display:flex;gap:6px;margin:14px 0 4px}.lseg button{flex:1;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--sub);font-size:14px;font-weight:600}.lseg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .lhero{margin:12px 0 10px;border-radius:12px;padding:16px 18px}.lhero small{display:block;font-size:13px}.lhero strong{display:block;font-size:40px;line-height:1.15}.lhero em{font-style:normal;font-size:14px;font-weight:600}
 .lhero.ok{background:light-dark(#e6f5ec,#17301f);color:light-dark(#1f8a4c,#4cc980)}.lhero.warn{background:light-dark(#fff1dc,#33260f);color:light-dark(#b26a00,#f0b04a)}.lhero.bad{background:light-dark(#fdeceb,#3a1a18);color:light-dark(#c42d22,#ff6f63)}
+.lcard{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}.lct{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.lct span{font-size:12px;color:var(--sub)}.lrate{margin-top:8px;font-size:13px;border-radius:8px;padding:7px 10px}.lrate span{color:var(--sub);font-size:12px}.lrate.ok{background:light-dark(#e6f5ec,#17301f)}.lrate.warn{background:light-dark(#fff1dc,#33260f)}.lrate.bad{background:light-dark(#fdeceb,#3a1a18)}
 .lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lgrid div{background:var(--bg);border-radius:10px;padding:10px 6px;text-align:center}.lgrid b{display:block;font-size:22px}.lgrid span{font-size:12px;color:var(--sub)}.lgrid .wn{color:var(--neg)}
 .lpk{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:8px}.lpk>div:first-child{display:flex;justify-content:space-between;font-size:14px}.lpk small{font-size:12px;color:var(--sub)}.lbar{height:6px;background:var(--bg);border-radius:3px;margin:6px 0;overflow:hidden}.lbar i{display:block;height:100%;background:var(--ac)}
 </style>
@@ -208,26 +209,19 @@ async function liveLoad(){
 }
 function liveHtml(){
   if(!LIVE||!LIVE.rec)return '<p class="empty">실시간 기록이 아직 없습니다.<br>배달을 시작하면 5분 안에 이곳에 나타납니다.</p>';
-  const TD=LIVE.asof?mdw(LIVE.asof):'오늘',r=LIVE.rec,s0=LM==='today'?r.today:r.week,s=Object.assign({},s0,{rate:s0&&s0.done?(s0.rej+s0.can)/s0.done*100:0}),th=[8,10];
+  const r=LIVE.rec,T=LIVE.asof?mdw(LIVE.asof):'오늘';
   const m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(LIVE.upd||'');
   const age=m?Math.max(0,Math.round((Date.now()-new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime())/60000)):null;
-  const stale=age===null||age>40;
-  const lv=s.rate<th[0]?['ok','양호','지금처럼 유지하세요']:s.rate<th[1]?['warn','주의','10% 넘으면 프로모션 제외돼요']:['bad','위험','프로모션 기준(10% 미만)을 넘었어요'];
-  let h=`<div class="who"><div><b>${esc(r.name)}</b><span>권선중앙2 실시간</span></div><div class="dt">${LIVE.asof?esc(md(LIVE.asof))+' 기준':stale?'갱신 지연':age+'분 전 갱신'}</div></div>
-<div class="lseg"><button type="button" data-lm="today" aria-pressed="${LM==='today'}">${TD}</button><button type="button" data-lm="week" aria-pressed="${LM==='week'}">이번 주</button></div>
-<div class="lhero ${lv[0]}"><small>${LM==='today'?TD:'이번 주 누적'} 내 거절률</small><strong class="num">${s.rate.toFixed(1)}%</strong><em>${lv[1]} · ${lv[2]}</em></div>
-<div class="lgrid"><div><b class="num">${s.done}</b><span>완료</span></div><div><b class="num ${s.rej?'wn':''}">${s.rej}</b><span>거절</span></div><div><b class="num ${s.can?'wn':''}">${s.can}</b><span>취소</span></div></div>`;
-  if(s.rank)h+=`<p class="small">우리 지점 완료 순위 <b>${s.n}명 중 ${s.rank}위</b></p>`;
-  if(LM==='week'&&r.days&&r.days.length){
-    h+='<h2>날짜별</h2><table>'+r.days.map(d=>`<tr><td>${esc(d.d)} (${esc(d.w)})</td><td class="num">${d.done} / ${d.rej} / ${d.can}</td></tr>`).join('')+'</table><p class="small">완료 / 거절 / 취소</p>';
-  }
-  const st=r.store;
-  if(LM==='today'&&st){
-    h+=`<h2>오늘 우리 지점 · 온라인 ${esc(st.online||'-')}</h2>`;
-    (st.peaks||[]).forEach(p=>{const n=Math.max(0,Math.min(100,Number(p.pct)||0));
-      h+=`<div class="lpk"><div><span>${esc(p.label)}</span><span>${n>=100?'완료':n>0?'진행중':'대기'}</span></div><div class="lbar"><i style="width:${n}%"></i></div><small>${esc(p.done)} / 목표 ${esc(p.goal)} · ${esc(p.pct)}%</small></div>`;});
-  }
-  return h+'<p class="small">거절률 = (거절·무시 + 취소) ÷ 완료로, 프로모션 판정과 같은 방식입니다. 이번 주는 수요일부터 화요일까지이고, 이번 주 누적 거절률이 10% 미만이어야 프로모션 대상입니다. 쿠팡 수치와 몇 건 차이가 날 수 있는 참고용 정보입니다.</p>';
+  const f1=v=>{const n=Number(v)||0;return Number.isInteger(n)?won(n):n.toFixed(1);};
+  const card=(title,sub,s)=>{if(!s)return '';const rt=s.done?(s.rej+s.can)/s.done*100:0,cls=rt<8?'ok':rt<10?'warn':'bad';
+    return `<div class="lcard"><div class="lct"><b>${title}</b><span>${sub}</span></div>
+<div class="lgrid"><div><b class="num">${f1(s.done)}</b><span>완료</span></div><div><b class="num ${s.rej?'wn':''}">${f1(s.rej)}</b><span>거절</span></div><div><b class="num ${s.can?'wn':''}">${f1(s.can)}</b><span>취소</span></div></div>
+<div class="lrate ${cls}">거절률 <b class="num">${rt.toFixed(1)}%</b> <span>(거절+취소 ${f1(s.rej+s.can)} ÷ 완료 ${f1(s.done)})</span></div></div>`;};
+  let h=`<div class="who"><div><b>${esc(r.name)}</b><span>권선중앙2</span></div><div class="dt">${LIVE.asof?esc(md(LIVE.asof))+' 기준':age===null?'':age<=10?'실시간 · '+age+'분 전 갱신':'갱신 지연 · '+age+'분 전'}</div></div>`;
+  h+=card(LIVE.asof?T:'오늘 누적',LIVE.asof?'':'5분마다 갱신',r.today);
+  h+=card('이번 주 누적','수요일~화요일',r.week);
+  if(r.days&&r.days.length)h+='<h2>날짜별</h2><table>'+r.days.map(d=>`<tr><td>${esc(d.d)} (${esc(d.w)})</td><td class="num">${f1(d.done)} / ${f1(d.rej)} / ${f1(d.can)}</td></tr>`).join('')+'</table><p class="small">완료 / 거절 / 취소</p>';
+  return h+'<p class="small">거절률 = (거절 + 취소) ÷ 완료. 이번 주 누적이 10% 미만이어야 자체 프로모션 대상입니다. 쿠팡 수치와 몇 건 차이가 날 수 있습니다.</p>';
 }
 function show(){
   const L=tab==='w'?P.W:tab==='l'?[]:P.daily;
