@@ -277,7 +277,7 @@ const close=()=>{sheet.hidden=true;cur=null;panel.innerHTML=''};
 const fld=(k,l,v,t='text',w='')=>`<label class="f ${w}">${l}<input name="${k}" type="${t}" value="${esc(v||'')}" ${t==='number'?'inputmode="numeric"':''}></label>`;
 const sel=(k,l,v,opts,w='')=>`<label class="f ${w}">${l}<select name="${k}">${opts.map(o=>{const [val,lab]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${val===(v||'')?'selected':''}>${esc(lab)}</option>`}).join('')}</select></label>`;
 
-function openV(id,kind,pre){const v=id?vById(id):{kind,status:'대기',plate:pre||''};if(!v)return;cur={k:'v',id:id||null,orig:v};const c=isC(v);
+function openV(id,kind,pre){const v=id?vById(id):(/\d/.test(pre||'')||!pre?{kind,status:'대기',plate:pre||''}:{kind,status:'대기',plate:'',owner:pre});if(!v)return;cur={k:'v',id:id||null,orig:v};const c=isC(v);
  const fields=c?`${fld('plate','번호판',v.plate)}${fld('model','차종',v.model)}${fld('owner','손님 이름',v.owner)}${fld('phone','연락처',v.phone,'tel')}${fld('year','연식',v.year)}${fld('odo','최근 주행거리(km)',v.odo,'number')}<label class="f w">메모<textarea name="note" rows="2">${esc(v.note||'')}</textarea></label>`
  :`${fld('plate','번호판',v.plate)}${fld('model','차종',v.model)}${fld('year','연식',v.year)}${sel('status','상태',v.status,STATUS)}${fld('rider','기사',v.rider)}${fld('phone','연락처',v.phone,'tel')}${fld('age','나이',v.age)}${fld('start','사용 시작일',v.start,'date')}${fld('insurer','보험사',v.insurer)}${fld('insEnd','보험 만기',v.insEnd,'date')}${sel('gps','GPS',v.gps,[['','미설치'],['설치','설치']])}${fld('inspDue','정기검사 만기일',v.inspDue,'date')}${fld('inspBook','검사 예약일',v.inspBook,'date')}${fld('odo','최근 주행거리(km)',v.odo,'number')}<label class="f w">메모<textarea name="note" rows="2">${esc(v.note||'')}</textarea></label>`;
  const J=id?jobsOf(id):[];const tot=J.filter(j=>j.type!=='quote').reduce((s,j)=>s+(+j.total||0),0);
@@ -306,7 +306,7 @@ function vehOpts(sel){const R=S.v.filter(v=>!isC(v)&&v.status!=='매각/폐차')
 function openJ(vid,job){const v=vById(job?job.v:vid);cur={k:'j',id:job?.id||null,vid:v?.id||'',items:job?JSON.parse(JSON.stringify(job.items||[])):[],job};const c=isC(v);
  panel.innerHTML=`<div class="ph"><b>${job?'정비 기록 수정':'정비 · 견적 등록'}</b><button class="x" data-act="close" aria-label="닫기">×</button></div>
  <form id="jf" class="fm">
- <label class="f w">차량<select name="v" id="jfV">${vehOpts(cur.vid)}</select></label>
+ <div class="f w"><span>차량 (번호판·손님·기사 이름으로 검색)</span><input id="jfQ" autocomplete="off" placeholder="예: 2566, 홍길동" value="${v?esc(v.plate+' · '+(who(v)||v.model||'')):''}"><input type="hidden" name="v" id="jfV" value="${esc(cur.vid)}"><div id="jfList"></div></div>
  <div class="f w"><span>구분</span><div class="seg"><label><input type="radio" name="type" value="done" ${job?.type!=='quote'?'checked':''}><span>정비 완료</span></label><label><input type="radio" name="type" value="quote" ${job?.type==='quote'?'checked':''}><span>견적</span></label></div></div>
  <label class="f">날짜<input type="date" name="date" value="${esc(job?.date||today())}"></label>
  <label class="f">주행거리(km)<input type="number" inputmode="numeric" name="odo" value="${esc(job?.odo||'')}"></label>
@@ -319,6 +319,11 @@ function openJ(vid,job){const v=vById(job?job.v:vid);cur={k:'j',id:job?.id||null
  <button class="btn acc w" type="submit">저장</button></form>`;
  sheet.hidden=false;panel.scrollTop=0;drawChips();drawItems()}
 
+
+function drawPick(){const el=$('#jfList');if(!el)return;const raw=$('#jfQ').value.trim();const q=keyOf(raw).toLowerCase();if(!q){el.innerHTML='';return}
+ const L=S.v.filter(v=>v.status!=='매각/폐차'&&[v.plate,v.rider,v.owner,v.model,v.phone].some(x=>keyOf(x).toLowerCase().includes(q))).slice(0,8);
+ el.innerHTML=L.map(v=>`<button type="button" class="hr" data-pickv="${esc(v.id)}"><span>${plate(v.plate)} ${isC(v)?'<span class="tag cust">손님</span>':'<span class="tag">렌탈</span>'}</span><span>${esc(who(v)||v.model||'')}</span></button>`).join('')
+ +`<button type="button" class="hr" data-act="pickNew"><span>+ '${esc(raw)}' 새 손님으로 등록</span><span class="mute">등록 후 정비 입력</span></button>`}
 function drawChips(){const v=vById(cur.vid);const p=P();$('#payBox').hidden=!v||isC(v);
  if(!v){$('#jTier').textContent='항목';$('#jChips').innerHTML='<span class="mute">차량을 먼저 고르세요</span>';return}
  if(isC(v)){$('#jTier').textContent='일반 손님 항목 · 금액은 직접 입력';$('#jChips').innerHTML=p.cust.map((n,i)=>`<button type="button" class="chip" data-addc="${i}">${esc(n)}</button>`).join('');return}
@@ -410,6 +415,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.editj!==undefined)return openJ(null,S.j.find(x=>x.id===d.editj));
  if(t.id==='camBtn'){$('#camIn').value='';return $('#camIn').click()}
  if(d.act==='ocr')return runOcr();
+ if(d.pickv){const v=vById(d.pickv);cur.vid=v.id;$('#jfV').value=v.id;$('#jfQ').value=v.plate+' · '+(who(v)||v.model||'');$('#jfList').innerHTML='';return drawChips()}
+ if(d.act==='pickNew'){const q=$('#jfQ').value.trim();return openV(null,'cust',q)}
  if(d.act==='camRetry'){close();$('#camIn').value='';return $('#camIn').click()}
  if(d.act==='camNew'){const p=($('#ocrPlate')?.value||'').trim();const ex=S.v.find(v=>v.key===keyOf(p));return ex?openV(ex.id):openV(null,'cust',p)}
  if(t.id==='addV')return openV(null,'rental');
@@ -440,6 +447,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='vf')
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(t.id==='q')return rBikes();
  if(t.id==='ocrPlate')return drawCand();
+ if(t.id==='jfQ'){cur.vid='';$('#jfV').value='';drawChips();return drawPick()}
  if(d.ip!==undefined){cur.items[+d.ip].p=+t.value||0;return tot()}
  if(d.pt){const r=work().tiers[d.pt][+d.pi];r[d.pk]=d.pk==='p'?+t.value||0:t.value;return}
  if(d.pc!==undefined){work().cust[+d.pc]=t.value}});
