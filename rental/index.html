@@ -68,11 +68,16 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2
 .sums div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .sums span{display:block;font-size:13px;color:var(--mute)}.sums b{font-size:20px;white-space:nowrap}
 .empty{padding:16px;color:var(--mute);text-align:center}
+.fl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:10px 14px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;min-height:50px}
+#fleetList .fl:last-child{border-bottom:0}.fl .u{font-weight:600}.fl .e{text-align:right;white-space:nowrap;font-size:14px}
+.flh{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;padding:8px 14px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}
 </style>
 <section id="v-home" class="view">
  <div class="fleet"><div class="fnum"><b id="fTotal">-</b><span>렌탈 차량</span></div><div class="fbar" id="fBar"></div><div class="leg" id="fLeg"></div></div>
  <h2>처리할 일 <small id="todoN"></small></h2>
  <ul class="todo" id="todo"><li class="empty">불러오는 중</li></ul>
+ <h2>렌탈 차량 현황 <small>보험 만기 순</small></h2>
+ <div class="todo" id="fleetList"></div>
  <h2>이번 달 <small id="homeMonth"></small></h2>
  <div class="sums" id="homeSum"></div>
 </section>
@@ -220,7 +225,6 @@ function todos(){const L=[];for(const v of S.v){if(isC(v)||v.status==='매각/�
  const di=dday(v.insEnd);if(di!=null&&di<=7)L.push({s:di,v,t:'보험 만기 '+md(v.insEnd),d:dtxt(di),bad:di<=7});
  if(!v.insEnd)L.push({s:70,v,t:'보험 만기일 없음'});
  const dk=dday(v.inspDue);if(dk!=null&&dk<=30)L.push({s:dk,v,t:'정기검사 '+md(v.inspDue),d:dtxt(dk),bad:dk<=7});
- if(v.status==='운행'&&!v.cert)L.push({s:40,v,t:'가입증명서 없음',d:v.rider});
  if(v.rider&&(!v.phone||!v.age||v.age==='확인필요'))L.push({s:45,v,t:'기사 정보 확인필요',d:v.rider});
  if(v.status==='대기')L.push({s:60,v,t:'기사 미배정'});
  if(v.status==='정비중')L.push({s:35,v,t:'정비중'})}
@@ -233,6 +237,8 @@ function rHome(){const R=S.v.filter(v=>!isC(v)&&v.status!=='매각/폐차');cons
  $('#fLeg').innerHTML=segs.map(([s,c,k])=>`<span><i style="background:${c}"></i>${s} ${k}</span>`).join('')+`<span>손님 차량 ${S.v.filter(isC).length}</span>`;
  const L=todos();$('#todoN').textContent=L.length?L.length+'건':'';
  $('#todo').innerHTML=!S.ready?'<li class="empty">'+(S.err||'불러오는 중')+'</li>':L.length?L.map(x=>`<li><button data-${x.j?'job':'open'}="${esc(x.j?x.j.id:x.v.id)}"><span class="t">${plate(x.v.plate)}<span>${esc(x.t)}</span></span><span class="d ${x.bad?'bad':'mute'}">${esc(x.d||'')}</span></button></li>`).join(''):'<li class="empty">지금 처리할 일이 없습니다</li>';
+ const F=R.slice().sort((a,b)=>(a.insEnd||'9999').localeCompare(b.insEnd||'9999'));
+ $('#fleetList').innerHTML=!S.ready?'':'<div class="flh"><span>차량</span><span>사용자</span><span style="text-align:right">보험 만기</span></div>'+F.map(v=>{const d=dday(v.insEnd);return `<button class="fl" data-open="${esc(v.id)}"><span>${plate(v.plate)}</span><span class="u">${v.rider?esc(v.rider):'<span class="mute" style="font-weight:400">미배정</span>'}</span><span class="e ${d!=null&&d<=7?'bad':''}">${v.insEnd?md(v.insEnd)+' · '+dtxt(d):'<span class="mute">미입력</span>'}</span></button>`}).join('');
  const m=today().slice(0,7);$('#homeMonth').textContent=(+m.slice(5))+'월';$('#homeSum').innerHTML=sumHtml(S.j.filter(j=>(j.date||'').startsWith(m)))}
 
 function sumHtml(list){const done=list.filter(j=>j.type!=='quote');const rent=done.filter(j=>j.kind!=='cust'),cust=done.filter(j=>j.kind==='cust');
@@ -276,7 +282,7 @@ const sel=(k,l,v,opts,w='')=>`<label class="f ${w}">${l}<select name="${k}">${op
 
 function openV(id,kind,pre){const v=id?vById(id):{kind,status:'대기',plate:pre||''};if(!v)return;cur={k:'v',id:id||null,orig:v};const c=isC(v);
  const fields=c?`${fld('plate','번호판',v.plate)}${fld('model','차종',v.model)}${fld('owner','손님 이름',v.owner)}${fld('phone','연락처',v.phone,'tel')}${fld('year','연식',v.year)}${fld('odo','최근 주행거리(km)',v.odo,'number')}<label class="f w">메모<textarea name="note" rows="2">${esc(v.note||'')}</textarea></label>`
- :`${fld('plate','번호판',v.plate)}${fld('model','차종',v.model)}${fld('year','연식',v.year)}${sel('status','상태',v.status,STATUS)}${fld('rider','기사',v.rider)}${fld('phone','연락처',v.phone,'tel')}${fld('age','나이',v.age)}${fld('start','사용 시작일',v.start,'date')}${fld('insurer','보험사',v.insurer)}${fld('insEnd','보험 만기',v.insEnd,'date')}${sel('cert','가입증명서',v.cert,[['','없음'],['있음','있음']])}${sel('gps','GPS',v.gps,[['','미설치'],['설치','설치']])}${fld('inspDue','정기검사 예정일',v.inspDue,'date')}${fld('odo','최근 주행거리(km)',v.odo,'number')}<label class="f w">메모<textarea name="note" rows="2">${esc(v.note||'')}</textarea></label>`;
+ :`${fld('plate','번호판',v.plate)}${fld('model','차종',v.model)}${fld('year','연식',v.year)}${sel('status','상태',v.status,STATUS)}${fld('rider','기사',v.rider)}${fld('phone','연락처',v.phone,'tel')}${fld('age','나이',v.age)}${fld('start','사용 시작일',v.start,'date')}${fld('insurer','보험사',v.insurer)}${fld('insEnd','보험 만기',v.insEnd,'date')}${sel('gps','GPS',v.gps,[['','미설치'],['설치','설치']])}${fld('inspDue','정기검사 예정일',v.inspDue,'date')}${fld('odo','최근 주행거리(km)',v.odo,'number')}<label class="f w">메모<textarea name="note" rows="2">${esc(v.note||'')}</textarea></label>`;
  const J=id?jobsOf(id):[];const tot=J.filter(j=>j.type!=='quote').reduce((s,j)=>s+(+j.total||0),0);
  const A=id?S.a.filter(a=>a.v===id).sort((a,b)=>(b.from||'').localeCompare(a.from||'')):[];
  panel.innerHTML=`<div class="ph"><div>${id?plate(v.plate):`<b>${c?'손님 차량 등록':'렌탈 차량 추가'}</b>`} ${c?'<span class="tag cust">손님</span>':''}<div class="mute" style="font-size:14px;margin-top:4px">${id?esc(v.model||'')+(c?'':' · '+tierOf(v.model)+' 단가'):''}</div></div><button class="x" data-act="close" aria-label="닫기">×</button></div>
