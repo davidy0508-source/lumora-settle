@@ -338,7 +338,7 @@ function openJ(vid,job){const v=vById(job?job.v:vid);cur={k:'j',id:job?.id||null
  <div class="f w"><span>구분</span><div class="seg"><label><input type="radio" name="type" value="done" ${job?.type!=='quote'?'checked':''}><span>정비 완료</span></label><label><input type="radio" name="type" value="quote" ${job?.type==='quote'?'checked':''}><span>견적</span></label></div></div>
  <label class="f">날짜<input type="date" name="date" value="${esc(job?.date||today())}"></label>
  <label class="f">주행거리(km)<input type="number" inputmode="numeric" name="odo" value="${esc(job?.odo||'')}"></label>
- <div class="f w" id="payBox" ${c?'hidden':''}><span>비용 부담 (항목마다 바꿀 수 있음)</span><div class="seg"><label><input type="radio" name="payer" value="회사" ${job?.payer!=='기사'?'checked':''}><span>회사</span></label><label><input type="radio" name="payer" value="기사" ${job?.payer==='기사'?'checked':''}><span>기사</span></label></div></div>
+ <div class="f w" id="payBox" ${c?'hidden':''}><span>이제부터 넣는 항목 부담 (이미 넣은 항목은 그대로)</span><div class="seg"><label><input type="radio" name="payer" value="회사" ${job?.payer!=='기사'?'checked':''}><span>회사</span></label><label><input type="radio" name="payer" value="기사" ${job?.payer==='기사'?'checked':''}><span>기사</span></label></div></div>
  <div class="f w"><span id="jTier">항목</span><div class="chips" id="jChips" style="margin:0"></div></div>
  <div class="w" id="jItems"></div>
  <div class="w addrow"><input id="cN" placeholder="항목 검색 (예: 벨트, 전구)" aria-label="항목 검색" autocomplete="off"><input id="cP" type="number" inputmode="numeric" placeholder="금액" aria-label="금액"><button type="button" class="btn" data-act="addc">추가</button></div>
@@ -493,7 +493,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(t.id==='pq'){rPrices(true);const e=$('#pq');e.focus();e.setSelectionRange(e.value.length,e.value.length);return}
  if(d.pp){const w=work();const B=d.pm==='gen'?(w.gen=w.gen||{}):w.tiers;const L=B[d.pp]=B[d.pp]||[];const r=L.find(r=>nk(r.n)===nk(d.pn));const v=+t.value||0;if(r)r.p=v;else L.push({n:d.pn,p:v});return}
  if(d.pc!==undefined){work().cust[+d.pc]=t.value}});
-document.addEventListener('change',e=>{if(e.target.name==='pm'){pm=e.target.value;return rPrices(true)}if(e.target.name==='payer'&&cur?.items){cur.items.forEach(i=>i.b=e.target.value);drawItems()}if(e.target.id==='camIn'&&e.target.files[0])openCam(e.target.files[0]);if(e.target.id==='jMonth')rJobs();if(e.target.id==='jfV'){cur.vid=e.target.value;drawChips()}});
+document.addEventListener('change',e=>{if(e.target.name==='pm'){pm=e.target.value;return rPrices(true)}if(e.target.id==='camIn'&&e.target.files[0])openCam(e.target.files[0]);if(e.target.id==='jMonth')rJobs();if(e.target.id==='jfV'){cur.vid=e.target.value;drawChips()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)close()});
 addEventListener('hashchange',render);
 render();
