@@ -110,7 +110,7 @@ $('fm').addEventListener('submit',async e=>{
   try{await ready;if(!D)return;
     const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-    {const J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.i)},k,ub(D.c))));R=J.riders;BK=J.bikes||[];for(const k of ['pl','promo','carry','est','rate'])D[k]=J[k];}
+    {const J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.i)},k,ub(D.c))));R=J.riders;BK=J.bikes||[];for(const k of ['pl','promo','carry','est','rate','lpay','lpaid'])D[k]=J[k];}
     PWD=pw;$('pw').value='';await loadEdits();init();
   }catch(x){$('err').textContent='비밀번호가 맞지 않습니다.';}
   finally{$('go').disabled=false;$('go').textContent='로그인';}
@@ -410,8 +410,44 @@ render=function(){
   _render();
   if(tab==='w'&&WEEKS[wi]&&WEEKS[wi].est)renderEst(WEEKS[wi].wk);
   if(tab==='d')renderCarry();
+  if(tab==='r')renderLpay();
 };
 
+// ---------- 렌탈: 렌탈료 납부 현황 + 리스비 입금(엑셀) ----------
+let LPALL=false,LPOPEN=null;
+const dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const CP0='2026-09-30';
+function lpRows(){const L=D.lpay||{list:[]},X=D.lpaid||{pays:{},cp:{}},PD=X.pays||{},CPm=X.cp||{};
+  const i2n={};for(const [n,c] of Object.entries(CPm))for(const i of c.ids)i2n[i]=n;
+  return (BK||[]).filter(b=>b.user).map(b=>{const n=String(b.user).trim(),ids=String(b.ids||'').split(/[,\s]+/).filter(Boolean);
+    const names=[...new Set([n,...ids.map(i=>i2n[i]).filter(Boolean)])];
+    const sh=L.list.filter(x=>x.sheet===n||x.name===n).sort((a,c)=>String(c.start||'').localeCompare(String(a.start||'')))[0];
+    const cp=names.map(m=>CPm[m]).filter(Boolean),hasCp=cp.length>0,isIn=/입금/.test(b.pay||'');
+    let start=isIn&&sh&&sh.start?sh.start:(b.start||(sh&&sh.start)||''),base=start,why='';
+    if(!isIn&&start&&start<CP0){base=CP0;why='쿠팡 정산 기록 시작(9/30)부터';}
+    const rate=+b.daily||0,days=base?Math.max(0,dd(base,today())):null;
+    const seen=new Set(),pays=[];for(const m of names)for(const q of (PD[m]||[])){const k=q.src+q.d+q.amt+q.memo;if(!seen.has(k)&&base&&(q.to||q.d)>=base){seen.add(k);pays.push(Object.assign({who:m},q));}}
+    pays.sort((a,c)=>a.d.localeCompare(c.d));
+    const noData=!isIn&&!hasCp&&!pays.length;
+    const due=days!=null&&!noData?days*rate:null;
+    const ex=pays.filter(q=>q.src==='리스비 입금').reduce((t,q)=>t+q.amt,0),ded=pays.filter(q=>q.src!=='리스비 입금').reduce((t,q)=>t+q.amt,0),paid=ex+ded;
+    return {b,n,names,start,base,why,rate,days,due,pays,ex,ded,paid,noData,bal:due==null?null:paid-due,last:pays[pays.length-1]};});}
+function renderLpay(){
+  const L=D.lpay;const ex=$('ext');ex.style.display='block';const sg=n=>n==null?'—':(n<0?'−':'+')+won(Math.abs(n));
+  const R=lpRows().sort((a,c)=>(a.noData-c.noData)||((a.bal??0)-(c.bal??0))),owe=R.filter(r=>r.bal<0&&!r.noData),wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+  const rec=R.flatMap(r=>r.pays.filter(q=>q.d>=wk));
+  const body=R.map(r=>{const c=r.bal==null?'':r.bal<0?'color:var(--red);font-weight:700':'color:#2e7d32;font-weight:700',op=LPOPEN===r.n;
+    return `<tr data-lp="${esc(r.n)}" style="cursor:pointer"><td class="l"><b>${esc(r.n)}</b>${r.names.length>1?` <span class="mut">(${esc(r.names.filter(m=>m!==r.n).join(','))} 계정)</span>`:''}${r.noData?' <span class="tag">쿠팡 기록 없음</span>':''}</td><td class="l">${esc(r.b.plate)}</td><td>${won(r.rate)}</td><td class="l">${esc(r.b.pay||'')}</td><td>${r.start?r.start.slice(2).replace(/-/g,'.'):'<span style="color:var(--red)">시작일 없음</span>'}${r.why?`<div class="mut" style="font-size:11px">${md(r.base)}부터 계산</div>`:''}</td><td>${r.noData?'':r.days??''}</td><td>${r.due!=null?won(r.due):''}</td><td>${won(r.ex)}</td><td>${won(r.ded)}</td><td><b>${won(r.paid)}</b></td><td style="${c}">${sg(r.bal)}</td><td>${r.bal!=null&&r.rate?(r.bal<0?Math.ceil(-r.bal/r.rate)+'일분':''):''}</td><td>${r.last?md(r.last.d)+' '+won(r.last.amt):'<span class="mut">없음</span>'}</td></tr>`+
+    (op?`<tr><td colspan="13" class="l" style="background:#fafafa"><div class="tw"><table style="min-width:600px"><thead><tr><th style="text-align:left">날짜</th><th style="text-align:left">구분</th><th>금액</th><th style="text-align:left">사용 기간</th><th style="text-align:left">메모</th></tr></thead><tbody>${r.pays.slice().reverse().map(q=>`<tr><td class="l">${esc(q.d)}</td><td class="l">${esc(q.src)}${q.who!==r.n?' <span class="mut">('+esc(q.who)+')</span>':''}</td><td>${won(q.amt)}</td><td class="l">${q.fr&&q.to&&q.fr!==q.to?md(q.fr)+' ~ '+md(q.to):''}</td><td class="l mut">${esc(q.memo||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="l mut">사용 시작일 이후 납부 기록 없음</td></tr>'}</tbody></table></div></td></tr>`:'');}).join('');
+  let sheets='';if(LPALL&&L){sheets=`<div class="tw" style="margin-top:10px"><table class="xt" style="min-width:900px"><thead><tr><th style="text-align:left">시트</th><th style="text-align:left">메모</th><th>일 대여료</th><th>사용 시작</th><th style="text-align:left">반납</th><th>엑셀 입금 합계</th><th>마지막 입금</th></tr></thead><tbody>${L.list.map(x=>`<tr><td class="l"><b>${esc(x.sheet)}</b>${x.name&&x.name!==x.sheet?` <span class="mut">(${esc(x.name)})</span>`:''}</td><td class="l mut">${esc(x.title)}</td><td>${x.rate?won(x.rate):''}</td><td>${x.start?md(x.start):''}</td><td class="l">${esc(x.ret||'')}</td><td>${won(x.pays.reduce((t,q)=>t+q.amt,0))}</td><td>${x.pays.length?md(x.pays[x.pays.length-1].d):''}</td></tr>`).join('')}</tbody></table></div>`;}
+  ex.innerHTML=xbox(`렌탈료 납부 현황 <span class="mut" style="font-weight:400">· 사용 시작일부터 오늘까지 · 리스비 입금 엑셀${L?' ('+md(L.asof)+')':''} + 주정산 공제 + 익일정산 일차감</span>`,
+   `<div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 10px"><div><div class="mut">대여 중</div><b style="font-size:20px">${R.length}명</b></div><div><div class="mut">청구 합계</div><b style="font-size:20px">${won(R.reduce((t,r)=>t+(r.due||0),0))}원</b></div><div><div class="mut">납부 합계</div><b style="font-size:20px">${won(R.reduce((t,r)=>t+r.paid,0))}원</b></div><div><div class="mut">부족</div><b style="font-size:20px;color:var(--red)">${owe.length}명 · ${won(-owe.reduce((t,r)=>t+r.bal,0))}원</b></div><div><div class="mut">최근 7일 납부</div><b style="font-size:20px">${rec.length}건 · ${won(rec.reduce((t,q)=>t+q.amt,0))}원</b></div>
+   <label style="margin-left:auto;align-self:center"><input type="checkbox" id="lpall" ${LPALL?'checked':''}> 엑셀 시트 전체 보기 (반납 포함)</label></div>
+   <div class="tw"><table class="xt" style="min-width:1150px"><thead><tr><th style="text-align:left">기사</th><th style="text-align:left">차량</th><th>일 렌탈료</th><th style="text-align:left">납부</th><th>사용 시작</th><th>사용일</th><th>청구액</th><th>입금(엑셀)</th><th>정산 공제</th><th>납부 합계</th><th>부족(−)/선납(+)</th><th>부족 일수</th><th>최근 납부</th></tr></thead><tbody>${body}</tbody></table></div>${sheets}
+   <div class="mut" style="margin-top:6px">대상은 렌탈 차량표에 지금 배정된 기사입니다. 청구액 = 일 렌탈료 × (오늘 − 계산 시작일). 공제 기사는 차량표의 연결 쿠팡 계정과 이름으로 쿠팡 주정산 공제·익일정산 일차감을 모두 찾고, 9/30 이전(배민 시기)은 계산에서 뺍니다. 같은 주에 익일 일차감과 정산플러스 렌탈료가 같이 있으면 한 번만 셉니다. 입금 기사는 리스비 엑셀의 사용 시작일 기준입니다. 쿠팡 기록이 없는 공제 기사는 부족 합계에서 뺍니다. 행을 누르면 날짜별 납부 내역이 열립니다. 배민 프로그램사에서 공제된 렌탈료, 현금·다른 통장 입금은 여기 자료에 없어 부족으로 보일 수 있습니다. 사용 시작일·일 렌탈료는 위 차량표에서 고치면 바로 다시 계산됩니다.</div>`);
+  $('lpall').onchange=e=>{LPALL=e.target.checked;renderLpay();};
+  ex.querySelectorAll('[data-lp]').forEach(t=>t.onclick=()=>{const n=t.dataset.lp;LPOPEN=LPOPEN===n?null:n;renderLpay();});
+}
 // ---------- 이번 주 예상 주정산 ----------
 function bikeRate(id){const b=(BK||[]).find(b=>(b.ids||'').split(/,\s*/).includes(id)&&b.pay!=='입금'&&!(b.pay||'').includes('입금'));return b?+b.daily||0:0;}
 function renderEst(wk){
@@ -550,7 +586,7 @@ function renderPL(wk){
   ${xbox('5:5 분배',(x.bm?ln('배민 소계',sw(x.bms)):'')+ln('정산 대상 총액',sw(x.total),'t')+ln('1인당 기본 몫 (÷2)',sw(x.share))+(x.cin?ln('지난주 부족분 이월','−'+won(x.cin),'neg',x.E.carry!=null?'직접 입력값':'자동 연결'):'')+x.ded.map(d=>ln(d.t,'−'+won(+d.a||0),'neg')).join('')+ln('이민주 최종 입금액',won(x.pay),'t pos')+(x.next?ln('다음주 이월',won(x.next),'neg'):''))}</div>
   ${xbox(`조정 입력 <button class="btn dark" id="lsave" type="button">저장</button>`,`<div class="ef"><label><span>외국인 10% 공제 (비우면 자동 ${won((p.ten||[]).reduce((t,y)=>t+y.amt,0))})</span><input class="xin w" id="lten" value="${x.E.ten??''}"></label><label><span>자체 프로모션 합계 (비우면 자동 ${won(x.paid||x.autoPromo)})</span><input class="xin w" id="lpro" value="${x.E.promo??''}"></label><label><span>프로모션 인원</span><input class="xin w" id="lpn" value="${x.E.promoN??''}"></label><label><span>지난주 이월 (비우면 자동 ${won(x.E.carry!=null?0:x.cin)})</span><input class="xin w" id="lcar" value="${x.E.carry??''}"></label><label><span>배민 정산예정금액</span><input class="xin w" id="lbr" value="${x.bm?x.bm.rec:''}"></label><label><span>배민 라이더 지급액 / 자체프로모션</span><span style="display:flex;gap:6px"><input class="xin w" id="lbp" value="${x.bm?x.bm.pay:''}"><input class="xin w" id="lbm" value="${x.bm?x.bm.promo:''}"></span></label></div>
   <h4 style="margin:14px 0 4px">쿠팡 정정 항목 (+/−)</h4><div id="ladj">${rowsEditor('adj',x.adj,'정정')}</div><h4 style="margin:14px 0 4px">차감 (가불·보증금 등, 양수로 입력)</h4><div id="lded">${rowsEditor('ded',x.ded,'가불')}</div>`)}
-  ${xbox(`카톡 전송용 이미지 <button class="btn" id="lcopy" type="button">이미지 복사</button> <button class="btn" id="lsave" type="button">이미지 저장</button>`,`<img id="kimg" style="width:100%;max-width:540px;border:1px solid #ddd;border-radius:8px">`)}${monthlyBox()}`;
+  ${xbox(`카톡 전송용 이미지 <button class="btn" id="lcopy" type="button">이미지 복사</button> <button class="btn" id="lsave" type="button">이미지 저장</button>`,`<img id="kimg" style="width:100%;max-width:540px;border:1px solid #ddd;border-radius:8px">`)}`;
   const num=v=>v===''?null:+String(v).replace(/[^\d-]/g,'');
   ex.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const E=((EDITS.pl=EDITS.pl||{})[wk]=EDITS.pl[wk]||{});const k=b.dataset.add;E[k]=readRows(b.parentElement);E[k].push({t:'',a:0});render();});
   ex.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const box=b.closest('[data-list]'),k=box.dataset.list;const E=((EDITS.pl=EDITS.pl||{})[wk]=EDITS.pl[wk]||{});E[k]=readRows(box).filter((_,i)=>i!=b.dataset.del);render();});
