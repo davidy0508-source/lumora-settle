@@ -612,19 +612,28 @@ async function xlWHT(m){const X=await loadXL();const T=taxRows().filter(x=>x.m==
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,sheet(X,rows,[10,16,13,14,12,10,10]),'원천세');X.writeFile(wb,`원천세_${m}.xlsx`);}
 
 // ---------- 하나은행 HNB 대량이체 엑셀 ----------
-function monthPaid(id,m){let t=0;const r=riderOfId(id);if(!r)return 0;for(const d of r.daily)if(d.payday.startsWith(m)&&d.pay>0)t+=d.pay;for(const s of Object.values(r.settle||{}))if(s.payday.startsWith(m)&&s.fin>0)t+=s.fin;return t;}
+function monthPaid(id,m,before){let t=0;const r=riderOfId(id);if(!r)return 0;const ok=p=>p.startsWith(m)&&(!before||p<before);for(const d of r.daily)if(ok(d.payday)&&d.pay>0)t+=d.pay;for(const s of Object.values(r.settle||{}))if(ok(s.payday)&&s.fin>0)t+=s.fin;return t;}
+const GAOYU_SUB={bank:'신한은행',acct:'110015186982',holder:'Piao guixiang'};
 async function xlHNB(items,fname,kind){const X=await loadXL();
   const G={};for(const it of items){if(!(it.amt>0))continue;const r=riderOfId(it.id),d=r&&r.daily.find(x=>x.id===it.id&&x.acctfull),inf=(r&&r.info)||{};
     const g=G[it.id]=G[it.id]||{id:it.id,name:r?r.name:nameOf(it.id),bank:(d&&d.bank)||inf.bank||'',acct:String((d&&d.acctfull)||inf.acct||'').replace(/\D/g,''),holder:(d&&d.holder)||inf.holder||'',amt:0,memo:it.memo};g.amt+=it.amt;}
   const L=Object.values(G).sort((a,b)=>{const ea=/^[A-Za-z]/.test(a.holder||a.name),eb=/^[A-Za-z]/.test(b.holder||b.name);return ea-eb||(a.holder||a.name).localeCompare(b.holder||b.name,'ko');});
   const warn=[];const mm=new Date().toISOString().slice(0,7);
-  const rows=L.map(g=>{const ljh=g.id==='이지현6224';if(ljh){const cum=monthPaid(g.id,mm)+g.amt;if(cum>2500000)warn.push(`이지현(고유) 이번 달 누계 ${won(cum)}원 — 월 250만원 초과`);}
+  const today=new Date().toISOString().slice(0,10);
+  const rows=L.flatMap(g=>{const ljh=g.id==='이지현6224';
     if(!g.acct)warn.push(`${g.name} 계좌 없음`);
-    return {'입금은행':g.bank,'입금계좌번호':g.acct,'입금액':g.amt,'예상예금주':g.holder,'입금통장표시':ljh?'급여':'루모라','출금통장표시':g.name,'메모':`${kind||''} ${g.memo||''}`.trim(),'CMS코드':'','받는분 휴대폰번호':''};});
+    const row=(bank,acct,amt,holder,memo)=>({'입금은행':bank,'입금계좌번호':acct,'입금액':amt,'예상예금주':holder,'입금통장표시':ljh?'급여':'루모라','출금통장표시':g.name,'메모':memo,'CMS코드':'','받는분 휴대폰번호':''});
+    const memo=`${kind||''} ${g.memo||''}`.trim();
+    if(!ljh)return [row(g.bank,g.acct,g.amt,g.holder,memo)];
+    const prev=Math.min(monthPaid(g.id,mm,today),2500000),room=2500000-prev,a1=Math.min(g.amt,room),a2=g.amt-a1;
+    const out=[];if(a1>0)out.push(row(g.bank,g.acct,a1,g.holder,memo));
+    if(a2>0){out.push(row(GAOYU_SUB.bank,GAOYU_SUB.acct,a2,GAOYU_SUB.holder,(memo+' 고유 월250만 초과분').trim()));warn.push(`이지현(고유) 이번 달 고유 계좌 누계 ${won(prev+a1)}원 — 초과분 ${won(a2)}원은 제수씨(Piao guixiang) 계좌로 나눔`);}
+    return out;});
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,sheet(X,rows,[14,18,12,12,12,12,16,8,14]),'Sheet1');
   X.writeFile(wb,`HNB_${fname}.xls`,{bookType:'biff8'});
   if(warn.length)alertBox('확인 필요: '+warn.join(' / '));else{$('hint').style.color='';$('hint').textContent=`HNB 이체 엑셀 ${rows.length}건, 합계 ${won(rows.reduce((t,r)=>t+r['입금액'],0))}원`;}
 }
+window._xlHNB=(...a)=>xlHNB(...a);
 // 일간 탭에 HNB 버튼
 (()=>{const b=document.createElement('button');b.className='btn';b.id='xh';b.type='button';b.textContent='익일정산 HNB 이체 엑셀';$('xd').after(b);
   b.onclick=()=>{const d=DAYS[tab==='d'?di:0];const L=R.flatMap(r=>r.daily.filter(x=>x.work===d));const tot={};for(const x of L)tot[x.id]=(tot[x.id]||0)+x.pay;
