@@ -397,23 +397,23 @@ function showJ(id,jo){const j=jo||S.j.find(x=>x.id===id);if(!j)return;const v=vB
  ${!c?(()=>{const s=split(j);return `<div class="sums" style="margin-top:10px"><div><span>회사 부담</span><b>${won(s.co)}원</b></div><div><span>기사 부담 (기사에게 받을 금액)</span><b style="color:var(--accInk)">${won(s.ri)}원</b></div></div>`})():''}
  ${j.by?`<p class="mute" style="font-size:13px">등록 ${esc(j.by)}</p>`:''}
  ${j.type==='quote'?`<button class="btn acc" style="width:100%;margin-top:4px" data-tod="${esc(id)}">승인됨 · 정비 완료로 바꾸기</button>`:''}
- <div class="bar2"><button class="btn" data-act="copy">카톡용 복사</button><button class="btn" data-act="png">이미지 저장</button></div>
+ <button class="btn acc" style="width:100%;margin-top:12px" data-act="share">카톡으로 보내기</button><div class="bar2"><button class="btn" data-act="copy">카톡용 복사</button><button class="btn" data-act="png">이미지 저장</button></div>
  <div class="bar2"><button class="btn" data-editj="${esc(id)}">수정</button><button class="btn" data-open="${esc(j.v)}">차량 보기</button></div>
  <button class="lnk" style="margin-top:10px;color:var(--bad)" data-delj="${esc(id)}">기록 삭제</button>`;
  sheet.hidden=false;panel.scrollTop=0}
 
 function invText(j){const v=vById(j.v);return [`[비앤씨모터스 ${j.type==='quote'?'견적서':'정비 내역서'}]`,`날짜: ${j.date}`,`차량: ${j.plate}${v?.model?' ('+v.model+')':''}`,j.odo?`주행거리: ${won(j.odo)}km`:'','',...(isR(j)?(()=>{const I=(j.items||[]).map(x=>NI(j,x)),s=split(j);const sec=(t,k,sum)=>{const L=I.filter(i=>+i[k]);return L.length?[`[${t}]`,...L.map(i=>`- ${lbl(i)}${i.q>1?' x'+i.q:''}: ${won(i[k]*i.q)}원`),`소계: ${won(sum)}원`,'']:[]};return [...sec('회사 부담','p',s.co),...sec('기사 부담','r',s.ri)]})():(j.items||[]).map(i=>`- ${lbl(i)}${i.q>1?' x'+i.q:''}: ${won(i.p*i.q)}원`)),'',`합계: ${won(j.total)}원 (공임 포함)`,j.memo?`메모: ${j.memo}`:''].filter((l,i,a)=>l!==''||a[i-1]!=='').join('\n').trim()}
 
-async function savePng(j){const v=vById(j.v);const items=j.items||[];const W=720,H=300+(items.length*2+6)*52+(j.memo?50:0);const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+async function estBlob(j){const v=vById(j.v);const items=j.items||[];const W=720,H=300+(items.length*2+6)*52+(j.memo?50:0);const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,W,H);const F='Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
  x.fillStyle='#ff5a1f';x.fillRect(0,0,W,10);x.fillStyle='#15181a';x.font='700 34px '+F;x.fillText(j.type==='quote'?'견적서':'정비 내역서',40,70);
  x.font='500 22px '+F;x.fillStyle='#5b6369';x.textAlign='right';x.fillText(j.date,W-40,70);x.textAlign='left';x.fillText('비앤씨모터스',40,104);
  let y=150;const row=(a,b,bold)=>{x.fillStyle='#15181a';x.font=(bold?'700 ':'400 ')+'24px '+F;x.textAlign='left';x.fillText(a,40,y);x.textAlign='right';x.fillText(b,W-40,y);x.textAlign='left';x.fillStyle='#e3e6e8';x.fillRect(40,y+16,W-80,1);y+=52};
- row('차량',j.plate+(v?.model?' · '+v.model:''));if(j.odo)row('주행거리',won(j.odo)+'km');if(isR(j)){const I=items.map(x=>NI(j,x)),s=split(j);const sec=(t,k,sum)=>{const L=I.filter(i=>+i[k]);if(!L.length)return;row('['+t+']','',true);L.forEach(i=>row(lbl(i)+(i.q>1?' × '+i.q:''),won(i[k]*i.q)));row('소계',won(sum)+'원',true)};sec('회사 부담','p',s.co);sec('기사 부담','r',s.ri)}else items.forEach(i=>row(lbl(i)+(i.q>1?' × '+i.q:''),won(i.p*i.q)));
+ row('차량',j.plate+(v?.model?' · '+v.model:''));if(v&&who(v))row(isR(j)?'기사':'고객',who(v));if(j.odo)row('주행거리',won(j.odo)+'km');if(isR(j)){const I=items.map(x=>NI(j,x)),s=split(j);const sec=(t,k,sum)=>{const L=I.filter(i=>+i[k]);if(!L.length)return;row('['+t+']','',true);L.forEach(i=>row(lbl(i)+(i.q>1?' × '+i.q:''),won(i[k]*i.q)));row('소계',won(sum)+'원',true)};sec('회사 부담','p',s.co);sec('기사 부담','r',s.ri)}else items.forEach(i=>row(lbl(i)+(i.q>1?' × '+i.q:''),won(i.p*i.q)));
  y+=14;x.fillStyle='#5b6369';x.font='400 22px '+F;x.fillText('합계 (공임 포함)',40,y);x.fillStyle='#15181a';x.font='700 34px '+F;x.textAlign='right';x.fillText(won(j.total)+'원',W-40,y);x.textAlign='left';
  if(j.memo){y+=46;x.fillStyle='#5b6369';x.font='400 20px '+F;x.fillText(j.memo.slice(0,40),40,y)}
- const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
- try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`내역서_${keyOf(j.plate)}_${j.date}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('이미지를 저장했습니다')}catch(e){toast('이미지를 저장하지 못했습니다')}}
+ return await new Promise(r=>cropCv(cv,y+40).toBlob(r,'image/png'))}
+async function savePng(j){try{const blob=await estBlob(j);dlBlob(blob,`내역서_${keyOf(j.plate)}_${j.date}.png`)}catch(e){toast('이미지를 저장하지 못했습니다')}}
 
 
 /* 번호판 촬영 */
@@ -468,7 +468,7 @@ function openBill(){const cos=[...new Set(S.v.filter(v=>!isC(v)).map(coOf))].sor
  <label class="f w" id="bMonthBox" ${bill.mode==='month'?'':'hidden'}>월<input type="month" id="bMonth" value="${bill.month}"></label>
  <label class="rem w" style="font-size:14px"><input type="checkbox" id="bQuote" ${bill.quote?'checked':''}>견적(아직 정비 전)도 포함</label></div>
  <div id="billOut" style="margin-top:14px"></div>
- <div class="bar2"><button class="btn" data-act="billCopy">카톡용 복사</button><button class="btn" data-act="billPng">이미지 저장</button></div>
+ <button class="btn acc" style="width:100%;margin-top:12px" data-act="billShare">카톡으로 보내기</button><div class="bar2"><button class="btn" data-act="billCopy">카톡용 복사</button><button class="btn" data-act="billPng">이미지 저장</button></div>
  <p class="mute" style="font-size:13px">회사 부담 금액만 모읍니다. 기사 부담 추가금은 빠집니다. 업체는 차량 화면의 '업체 (청구 대상)'에서 바꿉니다.</p>`;
  sheet.hidden=false;panel.scrollTop=0;drawBill()}
 function drawBill(){const el=$('#billOut');if(!el)return;const [a,b]=billRange();const R=billRows();const tot=R.reduce((s,r)=>s+r.sum,0);
@@ -477,10 +477,23 @@ function drawBill(){const el=$('#billOut');if(!el)return;const [a,b]=billRange()
  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><span class="mu">청구 합계 (공임 포함)</span><b style="font-size:24px">${won(tot)}원</b></div></div>`}
 function billText(){const [a,b]=billRange();const R=billRows();const tot=R.reduce((s,r)=>s+r.sum,0);
  return [`[비앤씨모터스 정비 청구서]`,`업체: ${bill.co}`,`기간: ${a} ~ ${b} (${R.length}건)`,'',...R.flatMap(r=>[`${r.j.date} ${r.j.plate}${r.j.type==='quote'?' (견적)':''}`,...r.I.map(i=>`- ${lbl(i)}${i.q>1?' x'+i.q:''}: ${won(i.p*(+i.q||1))}원`),`  소계 ${won(r.sum)}원`,'']),`청구 합계: ${won(tot)}원 (공임 포함)`].join('\n')}
-async function billPng(){const L=billText().split('\n');const W=720,H=80+L.length*40;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const F='Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
- x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#ff5a1f';x.fillRect(0,0,W,10);let y=60;
- L.forEach((l,i)=>{x.fillStyle=l.startsWith('-')||l.startsWith('  ')?'#5b6369':'#15181a';x.font=(i===0||l.startsWith('청구 합계')?'700 30px ':l.startsWith('-')?'400 22px ':'600 24px ')+F;x.fillText(l,40,y);y+=40});
- const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`청구서_${bill.co}_${billRange()[0]}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('이미지를 저장했습니다')}
+function dlBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('이미지를 저장했습니다')}
+async function shareTo(blob,name,text){const f=new File([blob],name,{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}
+  if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);toast('이 기기에서는 바로 보내기가 안 됩니다. 내용을 복사했으니 카톡에 붙여 넣으세요')}catch(e){toast('보내기를 지원하지 않는 브라우저입니다')}}
+const cropCv=(cv,y)=>{const c=document.createElement('canvas');c.width=cv.width;c.height=Math.min(cv.height,Math.ceil(y));c.getContext('2d').drawImage(cv,0,0);return c};
+async function billBlob(){const [a0,b0]=billRange();const R=billRows();const tot=R.reduce((s,r)=>s+r.sum,0);const W=720,H=260+R.reduce((s,r)=>s+70+r.I.length*44,0);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const F='Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#ff5a1f';x.fillRect(0,0,W,10);
+ const t=(s,X,Y,f,c,al)=>{x.font=f+' '+F;x.fillStyle=c;x.textAlign=al||'left';x.fillText(s,X,Y);x.textAlign='left'};
+ t('정비 청구서',40,70,'700 34px','#15181a');t(a0+' ~ '+b0,W-40,70,'500 22px','#5b6369','right');t('비앤씨모터스 → '+bill.co+' · '+R.length+'건',40,104,'500 22px','#5b6369');
+ let y=160;for(const r of R){t(md(r.j.date)+'  '+r.j.plate+(r.j.type==='quote'?' (견적)':''),40,y,'700 24px','#15181a');t(won(r.sum)+'원',W-40,y,'700 24px','#15181a','right');y+=44;
+  for(const i of r.I){t(lbl(i)+(i.q>1?' × '+i.q:''),56,y,'400 22px','#5b6369');t(won(i.p*(+i.q||1)),W-40,y,'400 22px','#5b6369','right');y+=44}
+  x.fillStyle='#e3e6e8';x.fillRect(40,y-22,W-80,1);y+=26}
+ y+=10;t('청구 합계 (공임 포함)',40,y,'400 22px','#5b6369');t(won(tot)+'원',W-40,y,'700 34px','#15181a','right');
+ return await new Promise(r=>cropCv(cv,y+40).toBlob(r,'image/png'))}
+async function billPng(){dlBlob(await billBlob(),`청구서_${bill.co}_${billRange()[0]}.png`)}
 function arm(btn,fn){if(btn.dataset.armed){fn();return}btn.dataset.armed=1;const t=btn.textContent;btn.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t}},3000)}
 
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-act]');if(e.target===sheet)return close();if(!t)return;const d=t.dataset;
@@ -502,6 +515,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(t.id==='billBtn')return openBill();
  if(d.act==='billCopy'){try{await navigator.clipboard.writeText(billText());toast('복사했습니다')}catch(err){toast('복사하지 못했습니다')}return}
  if(d.act==='billPng')return billPng();
+ if(d.act==='billShare'){const bl=await billBlob();return shareTo(bl,`청구서_${bill.co}_${billRange()[0]}.png`,billText())}
+ if(d.act==='share'){const bl=await estBlob(cur.j);return shareTo(bl,`내역서_${keyOf(cur.j.plate)}_${cur.j.date}.png`,invText(cur.j))}
  if(d.vf){vF=d.vf;return rBikes()}
  if(d.jf){jF=d.jf;return rJobs()}
  if(d.addp){const [tier,i]=d.addp.split('|');const r=P().tiers[tier][+i];return addItem(r.n,r.p)}
