@@ -110,7 +110,7 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2
 .qt{font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px;border:1px dashed var(--acc);color:var(--accInk)}
 </style>
 <section id="v-jobs" class="view" hidden>
- <div class="tools"><input id="jMonth" type="month" style="flex:0 1 170px"><button class="btn acc" id="addJ" style="margin-left:auto">+ 정비 · 견적</button></div>
+ <div class="tools"><input id="jMonth" type="month" style="flex:0 1 170px"><button class="btn" id="billBtn" style="margin-left:auto">업체 청구서</button><button class="btn acc" id="addJ">+ 정비 · 견적</button></div>
  <div class="chips" id="jF"></div>
  <div class="sums" id="jSum"></div>
  <div id="jList" style="margin-top:12px"></div>
@@ -315,7 +315,7 @@ const sel=(k,l,v,opts,w='')=>`<label class="f ${w}">${l}<select name="${k}">${op
 
 function openV(id,kind,pre){const v=id?vById(id):(/\d/.test(pre||'')||!pre?{kind,status:'대기',plate:pre||''}:{kind,status:'대기',plate:'',owner:pre});if(!v)return;cur={k:'v',id:id||null,orig:v};const c=isC(v);
  const fields=c?`${fld('plate','번호판',v.plate)}${fld('model','차종',v.model)}${fld('owner','손님 이름',v.owner)}${fld('phone','연락처',v.phone,'tel')}${fld('year','연식',v.year)}${fld('odo','최근 주행거리(km)',v.odo,'number')}<label class="f w">메모<textarea name="note" rows="2">${esc(v.note||'')}</textarea></label>`
- :`${fld('plate','번호판',v.plate)}${fld('model','차종',v.model)}${fld('year','연식',v.year)}${sel('status','상태',v.status,STATUS)}${fld('rider','기사',v.rider)}${fld('phone','연락처',v.phone,'tel')}${fld('age','나이',v.age)}${fld('start','사용 시작일',v.start,'date')}${fld('insurer','보험사',v.insurer)}${fld('insEnd','보험 만기',v.insEnd,'date')}${sel('gps','GPS',v.gps,[['','미설치'],['설치','설치']])}${fld('inspDue','정기검사 만기일',v.inspDue,'date')}${fld('inspBook','검사 예약일',v.inspBook,'date')}${fld('odo','최근 주행거리(km)',v.odo,'number')}<label class="f w">메모<textarea name="note" rows="2">${esc(v.note||'')}</textarea></label>`;
+ :`${fld('plate','번호판',v.plate)}${fld('model','차종',v.model)}${fld('year','연식',v.year)}${sel('status','상태',v.status,STATUS)}${fld('rider','기사',v.rider)}${fld('phone','연락처',v.phone,'tel')}${fld('age','나이',v.age)}${fld('start','사용 시작일',v.start,'date')}${fld('co','업체 (청구 대상)',coOf(v),'text')}${fld('insurer','보험사',v.insurer)}${fld('insEnd','보험 만기',v.insEnd,'date')}${sel('gps','GPS',v.gps,[['','미설치'],['설치','설치']])}${fld('inspDue','정기검사 만기일',v.inspDue,'date')}${fld('inspBook','검사 예약일',v.inspBook,'date')}${fld('odo','최근 주행거리(km)',v.odo,'number')}<label class="f w">메모<textarea name="note" rows="2">${esc(v.note||'')}</textarea></label>`;
  const J=id?jobsOf(id):[];const tot=J.filter(j=>j.type!=='quote').reduce((s,j)=>s+(+j.total||0),0);
  const A=id?S.a.filter(a=>a.v===id).sort((a,b)=>(b.from||'').localeCompare(a.from||'')):[];
  panel.innerHTML=`<div class="ph"><div>${id?plate(v.plate):`<b>${c?'손님 차량 등록':'렌탈 차량 추가'}</b>`} ${c?'<span class="tag cust">손님</span>':''}<div class="mute" style="font-size:14px;margin-top:4px">${id?esc(v.model||'')+(c?'':' · '+tierOf(v.model)+' 단가'):''}</div></div><button class="x" data-act="close" aria-label="닫기">×</button></div>
@@ -451,6 +451,36 @@ function showOcr(p,raw){const out=$('#ocrOut');if(!out)return;
 function drawCand(){const el=$('#ocrCand');if(!el)return;const t=$('#ocrPlate').value.trim();const C=t?candidates(t):[];
  el.innerHTML=(C.length?`<p style="margin:10px 0 6px;font-weight:600">${C.length===1&&C[0].key===keyOf(t)?'등록된 차량입니다':'비슷한 등록 차량'}</p>`+C.map(v=>`<button class="hr" data-open="${esc(v.id)}"><span>${plate(v.plate)} ${isC(v)?'<span class="tag cust">손님</span>':''}</span><span>${esc(who(v)||v.model||'')}</span></button>`).join(''):(t?'<p class="mute" style="margin:10px 0">등록된 차량이 없습니다</p>':''))
  +`<div class="bar2"><button class="btn acc" data-act="camNew">새 손님으로 등록</button><button class="btn" data-act="camRetry">다시 찍기</button></div>`}
+
+/* 업체 청구서 */
+const coOf=v=>(v&&v.co)||'윤창식';
+let bill={mode:'month',co:'',date:today(),month:today().slice(0,7),quote:false};
+function weekRange(s){const d=pd(s)||pd(today());const k=(d.getDay()+6)%7;const a=new Date(d);a.setDate(d.getDate()-k);const b=new Date(a);b.setDate(a.getDate()+6);const f=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());return [f(a),f(b)]}
+function billRange(){if(bill.mode==='week')return weekRange(bill.date);const [y,m]=bill.month.split('-').map(Number);const last=new Date(y,m,0).getDate();return [bill.month+'-01',bill.month+'-'+pad(last)]}
+function billRows(){const [a,b]=billRange();const R=[];for(const j of S.j){if(!isR(j))continue;if(j.type==='quote'&&!bill.quote)continue;if(!(j.date>=a&&j.date<=b))continue;const v=vById(j.v);if(coOf(v)!==bill.co)continue;
+ const I=(j.items||[]).map(x=>NI(j,x)).filter(i=>+i.p);if(!I.length)continue;R.push({j,v,I,sum:I.reduce((s,i)=>s+i.p*(+i.q||1),0)})}
+ return R.sort((x,y)=>x.j.date.localeCompare(y.j.date)||keyOf(x.j.plate).localeCompare(keyOf(y.j.plate)))}
+function openBill(){const cos=[...new Set(S.v.filter(v=>!isC(v)).map(coOf))].sort();if(!bill.co||!cos.includes(bill.co))bill.co=cos[0]||'';cur={k:'bill'};
+ panel.innerHTML=`<div class="ph"><b>업체 청구서</b><button class="x" data-act="close" aria-label="닫기">×</button></div>
+ <div class="fm"><label class="f w">업체<select id="bCo">${cos.map(c=>`<option ${c===bill.co?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+ <div class="f w"><span>기간</span><div class="seg"><label><input type="radio" name="bMode" value="week" ${bill.mode==='week'?'checked':''}><span>주별</span></label><label><input type="radio" name="bMode" value="month" ${bill.mode==='month'?'checked':''}><span>월별</span></label></div></div>
+ <label class="f w" id="bWeekBox" ${bill.mode==='week'?'':'hidden'}>그 주의 아무 날짜<input type="date" id="bDate" value="${bill.date}"></label>
+ <label class="f w" id="bMonthBox" ${bill.mode==='month'?'':'hidden'}>월<input type="month" id="bMonth" value="${bill.month}"></label>
+ <label class="rem w" style="font-size:14px"><input type="checkbox" id="bQuote" ${bill.quote?'checked':''}>견적(아직 정비 전)도 포함</label></div>
+ <div id="billOut" style="margin-top:14px"></div>
+ <div class="bar2"><button class="btn" data-act="billCopy">카톡용 복사</button><button class="btn" data-act="billPng">이미지 저장</button></div>
+ <p class="mute" style="font-size:13px">회사 부담 금액만 모읍니다. 기사 부담 추가금은 빠집니다. 업체는 차량 화면의 '업체 (청구 대상)'에서 바꿉니다.</p>`;
+ sheet.hidden=false;panel.scrollTop=0;drawBill()}
+function drawBill(){const el=$('#billOut');if(!el)return;const [a,b]=billRange();const R=billRows();const tot=R.reduce((s,r)=>s+r.sum,0);
+ el.innerHTML=`<div class="inv"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:18px">정비 청구서</b><span class="mu">${esc(a)} ~ ${esc(b)}</span></div><div class="mu" style="margin:2px 0 10px">비앤씨모터스 → ${esc(bill.co)} · ${R.length}건</div>
+ ${R.map(r=>`<div style="padding:8px 0;border-bottom:1px solid #e3e6e8"><div style="display:flex;justify-content:space-between;gap:8px"><span><span class="mu">${md(r.j.date)}</span> <b>${esc(r.j.plate)}</b>${r.j.type==='quote'?' <span class="qt">견적</span>':''}</span><b>${won(r.sum)}</b></div><div class="mu" style="font-size:14px">${r.I.map(i=>esc(lbl(i))+(i.q>1?' ×'+i.q:'')+' '+won(i.p*(+i.q||1))).join(' · ')}</div></div>`).join('')||'<p class="mu">이 기간에 청구할 정비가 없습니다</p>'}
+ <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><span class="mu">청구 합계 (공임 포함)</span><b style="font-size:24px">${won(tot)}원</b></div></div>`}
+function billText(){const [a,b]=billRange();const R=billRows();const tot=R.reduce((s,r)=>s+r.sum,0);
+ return [`[비앤씨모터스 정비 청구서]`,`업체: ${bill.co}`,`기간: ${a} ~ ${b} (${R.length}건)`,'',...R.flatMap(r=>[`${r.j.date} ${r.j.plate}${r.j.type==='quote'?' (견적)':''}`,...r.I.map(i=>`- ${lbl(i)}${i.q>1?' x'+i.q:''}: ${won(i.p*(+i.q||1))}원`),`  소계 ${won(r.sum)}원`,'']),`청구 합계: ${won(tot)}원 (공임 포함)`].join('\n')}
+async function billPng(){const L=billText().split('\n');const W=720,H=80+L.length*40;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const F='Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#ff5a1f';x.fillRect(0,0,W,10);let y=60;
+ L.forEach((l,i)=>{x.fillStyle=l.startsWith('-')||l.startsWith('  ')?'#5b6369':'#15181a';x.font=(i===0||l.startsWith('청구 합계')?'700 30px ':l.startsWith('-')?'400 22px ':'600 24px ')+F;x.fillText(l,40,y);y+=40});
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`청구서_${bill.co}_${billRange()[0]}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('이미지를 저장했습니다')}
 function arm(btn,fn){if(btn.dataset.armed){fn();return}btn.dataset.armed=1;const t=btn.textContent;btn.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t}},3000)}
 
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-act]');if(e.target===sheet)return close();if(!t)return;const d=t.dataset;
@@ -469,6 +499,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(t.id==='addC')return openV(null,'cust');
  if(d.newc!==undefined)return openV(null,'cust',$('#q').value.trim());
  if(t.id==='addJ')return openJ('');
+ if(t.id==='billBtn')return openBill();
+ if(d.act==='billCopy'){try{await navigator.clipboard.writeText(billText());toast('복사했습니다')}catch(err){toast('복사하지 못했습니다')}return}
+ if(d.act==='billPng')return billPng();
  if(d.vf){vF=d.vf;return rBikes()}
  if(d.jf){jF=d.jf;return rJobs()}
  if(d.addp){const [tier,i]=d.addp.split('|');const r=P().tiers[tier][+i];return addItem(r.n,r.p)}
@@ -502,7 +535,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(t.id==='pq')return rPList();
  if(d.pp){const w=work();const B=d.pm==='gen'?(w.gen=w.gen||{}):w.tiers;const L=B[d.pp]=B[d.pp]||[];const r=L.find(r=>nk(r.n)===nk(d.pn));const v=+t.value||0;if(r)r.p=v;else L.push({n:d.pn,p:v});return}
  if(d.pc!==undefined){work().cust[+d.pc]=t.value}});
-document.addEventListener('change',e=>{if(e.target.name==='pm'){pm=e.target.value;return rPrices(true)}if(e.target.id==='camIn'&&e.target.files[0])openCam(e.target.files[0]);if(e.target.id==='jMonth')rJobs();if(e.target.id==='jfV'){cur.vid=e.target.value;drawChips()}});
+document.addEventListener('change',e=>{if(cur?.k==='bill'){const t=e.target;if(t.id==='bCo')bill.co=t.value;if(t.name==='bMode'){bill.mode=t.value;$('#bWeekBox').hidden=bill.mode!=='week';$('#bMonthBox').hidden=bill.mode!=='month'}if(t.id==='bDate')bill.date=t.value||today();if(t.id==='bMonth')bill.month=t.value||today().slice(0,7);if(t.id==='bQuote')bill.quote=t.checked;drawBill()}if(e.target.name==='pm'){pm=e.target.value;return rPrices(true)}if(e.target.id==='camIn'&&e.target.files[0])openCam(e.target.files[0]);if(e.target.id==='jMonth')rJobs();if(e.target.id==='jfV'){cur.vid=e.target.value;drawChips()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)close()});
 addEventListener('hashchange',render);
 render();
