@@ -124,7 +124,7 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2
 .pr input[type=number]{text-align:right}
 </style>
 <section id="v-prices" class="view" hidden>
- <p class="note">렌탈 차량 정비 단가입니다. 공임 포함 가격이고, 출처는 비앤씨 렌탈용 정비단가(2026-12-03)입니다. 일반 손님은 항목 이름만 정해 두고 금액은 정비할 때 직접 입력합니다.</p>
+ <p class="note">공임 포함 가격입니다. 위에서 일반 손님 단가와 렌탈 단가를 바꿔 볼 수 있습니다. 렌탈 단가 출처는 비앤씨 렌탈용 정비단가(2026-12-03)이고, 일반 단가 중 타이어(앞 85,000 / 뒤 95,000)는 사장님 일반 고객가 참고입니다. 단가가 없는 항목은 정비할 때 직접 입력합니다.</p>
  <div id="pForm"></div>
  <button class="btn acc" id="pSave" style="width:100%">단가 저장</button>
  <details class="pt"><summary style="font-weight:600;cursor:pointer">검색되는 정비 항목 전체 보기</summary><div id="catView" style="margin-top:8px;font-size:14px"></div></details>
@@ -213,7 +213,10 @@ const fail=e=>{if(e)toast(e.message||'저장하지 못했습니다')};
 let cur=null,pWork=null,vF='전체',jF='전체';
 const msgEl=$('#msg');let mt;
 const toast=t=>{msgEl.textContent=t;msgEl.hidden=false;clearTimeout(mt);mt=setTimeout(()=>msgEl.hidden=true,2600)};
-const P=()=>pWork||{tiers:{...DEF.tiers,...(S.prices?.tiers||{})},cust:S.prices?.cust||DEF.cust,extra:S.prices?.extra||[]};
+const DEFGEN={기본형:[{n:'앞 타이어',p:85000},{n:'뒤 타이어',p:95000}],쿼터급:[],미들급:[]};
+const P=()=>pWork||{tiers:{...DEF.tiers,...(S.prices?.tiers||{})},gen:{...DEFGEN,...(S.prices?.gen||{})},cust:S.prices?.cust||DEF.cust,extra:S.prices?.extra||[]};
+const priceList=v=>{if(!v)return [];const t=tierOf(v.model);if(isC(v))return v.model?(P().gen[t]||[]):[];return P().tiers[t]||[]};
+let pm='gen';
 const nk=s=>(s||'').replace(/\s/g,'');
 const catAll=()=>[...CAT_ALL,...(P().extra||[])];
 const vById=id=>S.v.find(x=>x.id===id);
@@ -278,17 +281,17 @@ function rJobs(){const mi=$('#jMonth');if(!mi.value)mi.value=today().slice(0,7);
  $('#jList').innerHTML=L.map(jLine).join('')||`<div class="empty">${S.ready?(+m.slice(5))+'월 기록이 없습니다':esc(S.err||'불러오는 중')}</div>`}
 
 function rCat(){const el=$('#catView');if(el&&!el.dataset.done){el.dataset.done=1;el.innerHTML=Object.entries(CATALOG).map(([c,L])=>`<p style="margin:0 0 8px"><b>${esc(c)}</b><br><span class="mute">${L.map(esc).join(' · ')}</span></p>`).join('')}}
-function allItems(p){const m=new Map();for(const t of TIERS)for(const r of (p.tiers[t]||[]))if(!m.has(nk(r.n)))m.set(nk(r.n),{n:r.n,c:'렌탈 단가'});
+function allItems(p){const m=new Map();for(const t of TIERS)for(const r of [...(p.gen?.[t]||[]),...(p.tiers[t]||[])])if(!m.has(nk(r.n)))m.set(nk(r.n),{n:r.n,c:'단가 있음'});
  for(const x of [...CAT_ALL,...(p.extra||[]).map(x=>({...x,ex:1}))]){const k=nk(x.n);if(!m.has(k))m.set(k,x);else if(x.ex)m.get(k).ex=1}return [...m.values()]}
-function rPrices(force){rCat();if(pWork&&!force)return;const p=P();const q=nk($('#pq')?.value).toLowerCase();
- const pr=(t,n)=>{const r=(p.tiers[t]||[]).find(r=>nk(r.n)===nk(n));return r?r.p:''};
+function rPrices(force){rCat();if(pWork&&!force)return;const p=P();const q=nk($('#pq')?.value).toLowerCase();const SRC=pm==='gen'?p.gen:p.tiers;
+ const pr=(t,n)=>{const r=(SRC[t]||[]).find(r=>nk(r.n)===nk(n));return r?r.p:''};
  let L=allItems(p);const priced=x=>TIERS.some(t=>pr(t,x.n));
  L=q?L.filter(x=>nk(x.n).toLowerCase().includes(q)||nk(x.c).includes(q)):L.filter(priced);
- $('#pForm').innerHTML=`<div class="pt"><h3>렌탈 단가 <small>공임 포함 · 기본형(PCX·NMAX) / 쿼터급(포르자·XMAX·ADV350) / 미들급</small></h3>
+ $('#pForm').innerHTML=`<div class="pt"><div class="seg" style="margin-bottom:10px"><label><input type="radio" name="pm" value="gen" ${pm==='gen'?'checked':''}><span>일반 손님 단가</span></label><label><input type="radio" name="pm" value="rent" ${pm!=='gen'?'checked':''}><span>렌탈 단가</span></label></div><h3>${pm==='gen'?'일반 손님':'렌탈'} 단가 <small>공임 포함 · 기본형(PCX·NMAX) / 쿼터급(포르자·XMAX·ADV350) / 미들급</small></h3>
  <input id="pq" type="search" placeholder="항목 검색 (예: 벨트, 전구)" autocomplete="off" value="${esc($('#pq')?.value||'')}" style="margin-bottom:8px">
  <p class="mute" style="font-size:13px;margin:0 0 8px">${q?`'${esc($('#pq').value)}' 검색 결과 ${L.length}개`:'단가가 있는 항목만 보입니다. 다른 항목은 검색하세요'}</p>
  <div class="prh"><span>항목</span><span>기본형</span><span>쿼터급</span><span>미들급</span></div>
- ${L.map(x=>`<div class="prr"><span>${esc(x.n)}<br><small class="mute">${esc(x.c)}${x.ex?` · <button class="lnk" style="padding:0;min-height:0;color:var(--bad)" data-exdel="${esc(x.n)}">항목 삭제</button>`:''}</small></span>${TIERS.map(t=>`<input type="number" inputmode="numeric" aria-label="${esc(x.n)} ${t}" data-pp="${t}" data-pn="${esc(x.n)}" value="${pr(t,x.n)}" placeholder="-">`).join('')}</div>`).join('')||'<p class="mute">맞는 항목이 없습니다. 아래에서 새 항목으로 추가하세요</p>'}
+ ${L.map(x=>`<div class="prr"><span>${esc(x.n)}<br><small class="mute">${esc(x.c)}${x.ex?` · <button class="lnk" style="padding:0;min-height:0;color:var(--bad)" data-exdel="${esc(x.n)}">항목 삭제</button>`:''}</small></span>${TIERS.map(t=>`<input type="number" inputmode="numeric" aria-label="${esc(x.n)} ${t}" data-pp="${t}" data-pm="${pm}" data-pn="${esc(x.n)}" value="${pr(t,x.n)}" placeholder="-">`).join('')}</div>`).join('')||'<p class="mute">맞는 항목이 없습니다. 아래에서 새 항목으로 추가하세요</p>'}
  </div>
  <div class="pt"><h3>정비 항목 추가</h3><div class="fm"><label class="f">항목 이름<input id="exN" placeholder="예: 사이드백 장착" value="${q&&!L.length?esc($('#pq').value):''}"></label><label class="f">분류<select id="exC">${Object.keys(CATALOG).map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><button class="btn w" id="exAdd">항목 추가</button></div><p class="mute" style="font-size:13px;margin:8px 0 0">추가한 항목은 정비 등록 검색에도 나옵니다. 저장을 눌러야 반영됩니다.</p></div>
  <div class="pt"><h3>일반 손님 빠른 버튼 <small>금액은 정비 때 입력</small></h3>${p.cust.map((n,i)=>`<div class="pr" style="grid-template-columns:minmax(0,1fr) 52px"><input aria-label="항목" data-pc="${i}" value="${esc(n)}"><button class="lnk" data-pcdel="${i}">삭제</button></div>`).join('')}<button class="lnk" data-pcadd>+ 버튼 추가</button></div>`;
@@ -352,14 +355,14 @@ function drawPick(){const el=$('#jfList');if(!el)return;const raw=$('#jfQ').valu
  +`<button type="button" class="hr" data-act="pickNew"><span>+ '${esc(raw)}' 새 손님으로 등록</span><span class="mute">등록 후 정비 입력</span></button>`}
 
 function drawSug(){const el=$('#sugList');if(!el)return;const q=($('#cN').value||'').replace(/\s/g,'');if(!q){el.innerHTML='';return}
- const v=vById(cur.vid);const P0=P();const tier=v&&!isC(v)?(P0.tiers[tierOf(v.model)]||[]):[];
+ const v=vById(cur.vid);const P0=P();const tier=priceList(v);
  const price=n=>{const r=tier.find(r=>r.n.replace(/\s/g,'')===n.replace(/\s/g,''));return r?r.p:0};
  const names=[...new Map([...tier.map(r=>({c:'렌탈 단가',n:r.n})),...P0.cust.map(n=>({c:'손님 항목',n})),...catAll()].map(x=>[x.n.replace(/\s/g,''),x])).values()];
  const L=names.filter(x=>x.n.replace(/\s/g,'').includes(q)||x.c.includes(q)).slice(0,10);
  el.innerHTML=L.length?`<div class="chips" style="margin:6px 0 0">${L.map(x=>`<button type="button" class="chip" data-sug="${esc(x.n)}">${esc(x.n)}${price(x.n)?` <small class="mute">${won(price(x.n))}</small>`:''}</button>`).join('')}</div>`:'<p class="mute" style="font-size:13px;margin:6px 0 0">목록에 없는 항목입니다. 금액을 넣고 추가를 누르세요</p>'}
 function drawChips(){const v=vById(cur.vid);if($('#jItems'))drawItems();const p=P();$('#payBox').hidden=!v||isC(v);
  if(!v){$('#jTier').textContent='항목';$('#jChips').innerHTML='<span class="mute">차량을 먼저 고르세요</span>';return}
- if(isC(v)){$('#jTier').textContent='일반 손님 항목 · 금액은 직접 입력';$('#jChips').innerHTML=p.cust.map((n,i)=>`<button type="button" class="chip" data-addc="${i}">${esc(n)}</button>`).join('');return}
+ if(isC(v)){const L=priceList(v);const pr=n=>(L.find(r=>nk(r.n)===nk(n))||{}).p||0;$('#jTier').textContent=v.model?'일반 '+tierOf(v.model)+' 단가 · 없는 금액은 직접 입력':'일반 손님 항목 · 차종을 넣으면 단가가 자동으로 들어갑니다';$('#jChips').innerHTML=p.cust.map((n,i)=>`<button type="button" class="chip" data-addc="${i}">${esc(n)}${pr(n)?` <small class="mute">${won(pr(n))}</small>`:''}</button>`).join('');return}
  const t=tierOf(v.model);$('#jTier').textContent='렌탈 '+t+' 단가';$('#jChips').innerHTML=(p.tiers[t]||[]).map((r,i)=>`<button type="button" class="chip" data-addp="${t}|${i}">${esc(r.n)} <small class="mute">${won(r.p)}</small></button>`).join('')||'<span class="mute">이 등급 단가가 없습니다. 직접 입력하세요</span>'}
 const defB=()=>document.querySelector('#jf [name=payer]:checked')?.value||'회사';
 const rentSel=()=>{const v=vById(cur.vid);return v&&!isC(v)};
@@ -461,8 +464,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.vf){vF=d.vf;return rBikes()}
  if(d.jf){jF=d.jf;return rJobs()}
  if(d.addp){const [tier,i]=d.addp.split('|');const r=P().tiers[tier][+i];return addItem(r.n,r.p)}
- if(d.addc!==undefined&&d.addc!==''){return addItem(P().cust[+d.addc],0)}
- if(d.sug){const v=vById(cur.vid);const tier=v&&!isC(v)?(P().tiers[tierOf(v.model)]||[]):[];const r=tier.find(r=>r.n.replace(/\s/g,'')===d.sug.replace(/\s/g,''));$('#cN').value='';$('#sugList').innerHTML='';return addItem(d.sug,r?r.p:(+$('#cP').value||0))}
+ if(d.addc!==undefined&&d.addc!==''){const n=P().cust[+d.addc];const r=priceList(vById(cur.vid)).find(r=>nk(r.n)===nk(n));return addItem(n,r?r.p:0)}
+ if(d.sug){const v=vById(cur.vid);const tier=priceList(v);const r=tier.find(r=>r.n.replace(/\s/g,'')===d.sug.replace(/\s/g,''));$('#cN').value='';$('#sugList').innerHTML='';return addItem(d.sug,r?r.p:(+$('#cP').value||0))}
  if(d.act==='addc'){const n=$('#cN').value.trim(),p=+$('#cP').value||0;if(!n)return toast('항목 이름을 입력하세요');$('#cN').value='';$('#cP').value='';$('#sugList').innerHTML='';return addItem(n,p)}
  if(d.pb){const it=cur.items[+d.pb];it.b=(it.b||'회사')==='기사'?'회사':'기사';return drawItems()}
  if(d.q){const [i,k]=d.q.split('|').map(Number);const it=cur.items[i];it.q+=k;if(it.q<1)cur.items.splice(i,1);return drawItems()}
@@ -471,11 +474,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.tod){const j=S.j.find(x=>x.id===d.tod)||cur.j;try{const o={...strip(j),type:'done',date:today(),edited:Date.now()};await mutate(st=>{st.j[d.tod]=o},'견적 승인 '+(j.plate||''));toast('정비 완료로 바꿨습니다');showJ(d.tod,o)}catch(err){fail(err)}return}
  if(d.act==='copy'){try{await navigator.clipboard.writeText(invText(cur.j));toast('복사했습니다. 카톡에 붙여 넣으세요')}catch(err){toast('복사하지 못했습니다')}return}
  if(d.act==='png')return savePng(cur.j);
- if(d.exdel){const w=work();w.extra=(w.extra||[]).filter(x=>x.n!==d.exdel);for(const k of TIERS)w.tiers[k]=(w.tiers[k]||[]).filter(r=>nk(r.n)!==nk(d.exdel));return rPrices(true)}
+ if(d.exdel){const w=work();w.extra=(w.extra||[]).filter(x=>x.n!==d.exdel);for(const k of TIERS){w.tiers[k]=(w.tiers[k]||[]).filter(r=>nk(r.n)!==nk(d.exdel));if(w.gen)w.gen[k]=(w.gen[k]||[]).filter(r=>nk(r.n)!==nk(d.exdel))}return rPrices(true)}
  if(t.id==='exAdd'){const n=$('#exN').value.trim();if(!n)return toast('항목 이름을 입력하세요');const w=work();if(allItems(w).some(x=>nk(x.n)===nk(n)))return toast('이미 있는 항목입니다');w.extra=[...(w.extra||[]),{c:$('#exC').value,n}];$('#pq').value=n;toast('추가했습니다. 단가를 넣고 저장하세요');return rPrices(true)}
  if(d.pcadd!==undefined){work().cust.push('');return rPrices(true)}
  if(d.pcdel!==undefined&&d.pcdel!==''){work().cust.splice(+d.pcdel,1);return rPrices(true)}
- if(t.id==='pSave'){const w=work();const clean={tiers:{},cust:w.cust.map(s=>s.trim()).filter(Boolean),extra:w.extra||[],updated:Date.now(),by:ME()};for(const k of TIERS)clean.tiers[k]=(w.tiers[k]||[]).filter(r=>r.n.trim()&&+r.p>0).map(r=>({n:r.n.trim(),p:+r.p}));
+ if(t.id==='pSave'){const w=work();const clean={tiers:{},cust:w.cust.map(s=>s.trim()).filter(Boolean),extra:w.extra||[],updated:Date.now(),by:ME()};clean.gen={};for(const k of TIERS){clean.tiers[k]=(w.tiers[k]||[]).filter(r=>r.n.trim()&&+r.p>0).map(r=>({n:r.n.trim(),p:+r.p}));clean.gen[k]=((w.gen||{})[k]||[]).filter(r=>r.n.trim()&&+r.p>0).map(r=>({n:r.n.trim(),p:+r.p}))}
   try{await mutate(st=>{st.prices=clean},'단가 수정');pWork=null;toast('단가를 저장했습니다');rPrices(true)}catch(err){fail(err)}}
  if(t.id==='setSave'){ls.set('bnc_me',$('#meName').value.trim());const tk=$('#tokIn').value.trim();if(tk)ls.set('lm_gh',tk);$('#tokIn').value='';setInfo();toast('설정을 저장했습니다');return render()}
  if(t.id==='logout'){ls.set('bnc_pw','');location.reload()}
@@ -488,9 +491,9 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(t.id==='jfQ'){cur.vid='';$('#jfV').value='';drawChips();return drawPick()}
  if(d.ip!==undefined){cur.items[+d.ip].p=+t.value||0;return tot()}
  if(t.id==='pq'){rPrices(true);const e=$('#pq');e.focus();e.setSelectionRange(e.value.length,e.value.length);return}
- if(d.pp){const w=work();const L=w.tiers[d.pp]=w.tiers[d.pp]||[];const r=L.find(r=>nk(r.n)===nk(d.pn));const v=+t.value||0;if(r)r.p=v;else L.push({n:d.pn,p:v});return}
+ if(d.pp){const w=work();const B=d.pm==='gen'?(w.gen=w.gen||{}):w.tiers;const L=B[d.pp]=B[d.pp]||[];const r=L.find(r=>nk(r.n)===nk(d.pn));const v=+t.value||0;if(r)r.p=v;else L.push({n:d.pn,p:v});return}
  if(d.pc!==undefined){work().cust[+d.pc]=t.value}});
-document.addEventListener('change',e=>{if(e.target.name==='payer'&&cur?.items){cur.items.forEach(i=>i.b=e.target.value);drawItems()}if(e.target.id==='camIn'&&e.target.files[0])openCam(e.target.files[0]);if(e.target.id==='jMonth')rJobs();if(e.target.id==='jfV'){cur.vid=e.target.value;drawChips()}});
+document.addEventListener('change',e=>{if(e.target.name==='pm'){pm=e.target.value;return rPrices(true)}if(e.target.name==='payer'&&cur?.items){cur.items.forEach(i=>i.b=e.target.value);drawItems()}if(e.target.id==='camIn'&&e.target.files[0])openCam(e.target.files[0]);if(e.target.id==='jMonth')rJobs();if(e.target.id==='jfV'){cur.vid=e.target.value;drawChips()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)close()});
 addEventListener('hashchange',render);
 render();
