@@ -30,7 +30,7 @@ input,select,textarea{width:100%;font-size:16px;padding:9px 10px;border:1px soli
 <style>
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .brand{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px max(4vw,14px) 4px;max-width:1100px;margin:auto}
-.brand b{font-size:19px;letter-spacing:-.01em}.brand span{font-size:13px;color:var(--mute);text-align:right}
+.brand b{white-space:nowrap;font-size:19px;letter-spacing:-.01em}.brand span{font-size:13px;color:var(--mute);text-align:right}
 .tabs{display:flex;max-width:1100px;margin:auto;padding:0 max(4vw,6px)}
 .tabs a{flex:1;text-align:center;padding:11px 0;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
 .tabs a.on{color:var(--ink);border-color:var(--acc)}
@@ -119,6 +119,7 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2
 <style>
 .pt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
 .pt h3{margin:0 0 8px;font-size:16px}.pt h3 small{font-weight:500;color:var(--mute)}
+.prh,.prr{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,68px);gap:4px;align-items:center}.prh{font-size:12px;color:var(--mute);padding:4px 0;border-bottom:1px solid var(--line)}.prr{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.prr input{text-align:right;padding:7px 3px;font-size:14px;-moz-appearance:textfield}.prr input::-webkit-inner-spin-button,.prr input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:6px;margin-bottom:6px;align-items:center}
 .pr input[type=number]{text-align:right}
 </style>
@@ -211,7 +212,9 @@ const fail=e=>{if(e)toast(e.message||'저장하지 못했습니다')};
 let cur=null,pWork=null,vF='전체',jF='전체';
 const msgEl=$('#msg');let mt;
 const toast=t=>{msgEl.textContent=t;msgEl.hidden=false;clearTimeout(mt);mt=setTimeout(()=>msgEl.hidden=true,2600)};
-const P=()=>pWork||{tiers:{...DEF.tiers,...(S.prices?.tiers||{})},cust:S.prices?.cust||DEF.cust};
+const P=()=>pWork||{tiers:{...DEF.tiers,...(S.prices?.tiers||{})},cust:S.prices?.cust||DEF.cust,extra:S.prices?.extra||[]};
+const nk=s=>(s||'').replace(/\s/g,'');
+const catAll=()=>[...CAT_ALL,...(P().extra||[])];
 const vById=id=>S.v.find(x=>x.id===id);
 const isC=v=>v&&v.kind==='cust';
 const who=v=>isC(v)?(v.owner||'손님'):(v.rider||'');
@@ -271,9 +274,21 @@ function rJobs(){const mi=$('#jMonth');if(!mi.value)mi.value=today().slice(0,7);
  $('#jList').innerHTML=L.map(jLine).join('')||`<div class="empty">${S.ready?(+m.slice(5))+'월 기록이 없습니다':esc(S.err||'불러오는 중')}</div>`}
 
 function rCat(){const el=$('#catView');if(el&&!el.dataset.done){el.dataset.done=1;el.innerHTML=Object.entries(CATALOG).map(([c,L])=>`<p style="margin:0 0 8px"><b>${esc(c)}</b><br><span class="mute">${L.map(esc).join(' · ')}</span></p>`).join('')}}
-function rPrices(force){rCat();if(pWork&&!force)return;const p=P();
- $('#pForm').innerHTML=TIERS.map(t=>`<div class="pt"><h3>렌탈 ${t} <small>${TDESC[t]}</small></h3>${(p.tiers[t]||[]).map((r,i)=>`<div class="pr"><input aria-label="항목" data-pt="${t}" data-pi="${i}" data-pk="n" value="${esc(r.n)}"><input aria-label="단가" type="number" inputmode="numeric" data-pt="${t}" data-pi="${i}" data-pk="p" value="${+r.p||''}"><button class="lnk" data-pdel="${t}|${i}">삭제</button></div>`).join('')||'<p class="mute">아직 단가가 없습니다</p>'}<button class="lnk" data-padd="${t}">+ 항목 추가</button></div>`).join('')
- +`<div class="pt"><h3>일반 손님 항목 <small>금액은 정비 때 입력</small></h3>${p.cust.map((n,i)=>`<div class="pr" style="grid-template-columns:minmax(0,1fr) 52px"><input aria-label="항목" data-pc="${i}" value="${esc(n)}"><button class="lnk" data-pcdel="${i}">삭제</button></div>`).join('')}<button class="lnk" data-pcadd>+ 항목 추가</button></div>`}
+function allItems(p){const m=new Map();for(const t of TIERS)for(const r of (p.tiers[t]||[]))if(!m.has(nk(r.n)))m.set(nk(r.n),{n:r.n,c:'렌탈 단가'});
+ for(const x of [...CAT_ALL,...(p.extra||[]).map(x=>({...x,ex:1}))]){const k=nk(x.n);if(!m.has(k))m.set(k,x);else if(x.ex)m.get(k).ex=1}return [...m.values()]}
+function rPrices(force){rCat();if(pWork&&!force)return;const p=P();const q=nk($('#pq')?.value).toLowerCase();
+ const pr=(t,n)=>{const r=(p.tiers[t]||[]).find(r=>nk(r.n)===nk(n));return r?r.p:''};
+ let L=allItems(p);const priced=x=>TIERS.some(t=>pr(t,x.n));
+ L=q?L.filter(x=>nk(x.n).toLowerCase().includes(q)||nk(x.c).includes(q)):L.filter(priced);
+ $('#pForm').innerHTML=`<div class="pt"><h3>렌탈 단가 <small>공임 포함 · 기본형(PCX·NMAX) / 쿼터급(포르자·XMAX·ADV350) / 미들급</small></h3>
+ <input id="pq" type="search" placeholder="항목 검색 (예: 벨트, 전구)" autocomplete="off" value="${esc($('#pq')?.value||'')}" style="margin-bottom:8px">
+ <p class="mute" style="font-size:13px;margin:0 0 8px">${q?`'${esc($('#pq').value)}' 검색 결과 ${L.length}개`:'단가가 있는 항목만 보입니다. 다른 항목은 검색하세요'}</p>
+ <div class="prh"><span>항목</span><span>기본형</span><span>쿼터급</span><span>미들급</span></div>
+ ${L.map(x=>`<div class="prr"><span>${esc(x.n)}<br><small class="mute">${esc(x.c)}${x.ex?` · <button class="lnk" style="padding:0;min-height:0;color:var(--bad)" data-exdel="${esc(x.n)}">항목 삭제</button>`:''}</small></span>${TIERS.map(t=>`<input type="number" inputmode="numeric" aria-label="${esc(x.n)} ${t}" data-pp="${t}" data-pn="${esc(x.n)}" value="${pr(t,x.n)}" placeholder="-">`).join('')}</div>`).join('')||'<p class="mute">맞는 항목이 없습니다. 아래에서 새 항목으로 추가하세요</p>'}
+ </div>
+ <div class="pt"><h3>정비 항목 추가</h3><div class="fm"><label class="f">항목 이름<input id="exN" placeholder="예: 사이드백 장착" value="${q&&!L.length?esc($('#pq').value):''}"></label><label class="f">분류<select id="exC">${Object.keys(CATALOG).map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><button class="btn w" id="exAdd">항목 추가</button></div><p class="mute" style="font-size:13px;margin:8px 0 0">추가한 항목은 정비 등록 검색에도 나옵니다. 저장을 눌러야 반영됩니다.</p></div>
+ <div class="pt"><h3>일반 손님 빠른 버튼 <small>금액은 정비 때 입력</small></h3>${p.cust.map((n,i)=>`<div class="pr" style="grid-template-columns:minmax(0,1fr) 52px"><input aria-label="항목" data-pc="${i}" value="${esc(n)}"><button class="lnk" data-pcdel="${i}">삭제</button></div>`).join('')}<button class="lnk" data-pcadd>+ 버튼 추가</button></div>`;
+ const pq=$('#pq');if(force&&document.activeElement!==pq&&pq.dataset.f){pq.focus()}}
 const work=()=>{if(!pWork)pWork=JSON.parse(JSON.stringify(P()));return pWork};
 
 
@@ -335,7 +350,7 @@ function drawPick(){const el=$('#jfList');if(!el)return;const raw=$('#jfQ').valu
 function drawSug(){const el=$('#sugList');if(!el)return;const q=($('#cN').value||'').replace(/\s/g,'');if(!q){el.innerHTML='';return}
  const v=vById(cur.vid);const P0=P();const tier=v&&!isC(v)?(P0.tiers[tierOf(v.model)]||[]):[];
  const price=n=>{const r=tier.find(r=>r.n.replace(/\s/g,'')===n.replace(/\s/g,''));return r?r.p:0};
- const names=[...new Map([...tier.map(r=>({c:'렌탈 단가',n:r.n})),...P0.cust.map(n=>({c:'손님 항목',n})),...CAT_ALL].map(x=>[x.n.replace(/\s/g,''),x])).values()];
+ const names=[...new Map([...tier.map(r=>({c:'렌탈 단가',n:r.n})),...P0.cust.map(n=>({c:'손님 항목',n})),...catAll()].map(x=>[x.n.replace(/\s/g,''),x])).values()];
  const L=names.filter(x=>x.n.replace(/\s/g,'').includes(q)||x.c.includes(q)).slice(0,10);
  el.innerHTML=L.length?`<div class="chips" style="margin:6px 0 0">${L.map(x=>`<button type="button" class="chip" data-sug="${esc(x.n)}">${esc(x.n)}${price(x.n)?` <small class="mute">${won(price(x.n))}</small>`:''}</button>`).join('')}</div>`:'<p class="mute" style="font-size:13px;margin:6px 0 0">목록에 없는 항목입니다. 금액을 넣고 추가를 누르세요</p>'}
 function drawChips(){const v=vById(cur.vid);const p=P();$('#payBox').hidden=!v||isC(v);
@@ -449,11 +464,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.tod){const j=S.j.find(x=>x.id===d.tod)||cur.j;try{const o={...strip(j),type:'done',date:today(),edited:Date.now()};await mutate(st=>{st.j[d.tod]=o},'견적 승인 '+(j.plate||''));toast('정비 완료로 바꿨습니다');showJ(d.tod,o)}catch(err){fail(err)}return}
  if(d.act==='copy'){try{await navigator.clipboard.writeText(invText(cur.j));toast('복사했습니다. 카톡에 붙여 넣으세요')}catch(err){toast('복사하지 못했습니다')}return}
  if(d.act==='png')return savePng(cur.j);
- if(d.padd){work().tiers[d.padd]=[...(work().tiers[d.padd]||[]),{n:'',p:0}];return rPrices(true)}
- if(d.pdel){const [tier,i]=d.pdel.split('|');work().tiers[tier].splice(+i,1);return rPrices(true)}
+ if(d.exdel){const w=work();w.extra=(w.extra||[]).filter(x=>x.n!==d.exdel);for(const k of TIERS)w.tiers[k]=(w.tiers[k]||[]).filter(r=>nk(r.n)!==nk(d.exdel));return rPrices(true)}
+ if(t.id==='exAdd'){const n=$('#exN').value.trim();if(!n)return toast('항목 이름을 입력하세요');const w=work();if(allItems(w).some(x=>nk(x.n)===nk(n)))return toast('이미 있는 항목입니다');w.extra=[...(w.extra||[]),{c:$('#exC').value,n}];$('#pq').value=n;toast('추가했습니다. 단가를 넣고 저장하세요');return rPrices(true)}
  if(d.pcadd!==undefined){work().cust.push('');return rPrices(true)}
  if(d.pcdel!==undefined&&d.pcdel!==''){work().cust.splice(+d.pcdel,1);return rPrices(true)}
- if(t.id==='pSave'){const w=work();const clean={tiers:{},cust:w.cust.map(s=>s.trim()).filter(Boolean),updated:Date.now(),by:ME()};for(const k of TIERS)clean.tiers[k]=(w.tiers[k]||[]).filter(r=>r.n.trim()).map(r=>({n:r.n.trim(),p:+r.p||0}));
+ if(t.id==='pSave'){const w=work();const clean={tiers:{},cust:w.cust.map(s=>s.trim()).filter(Boolean),extra:w.extra||[],updated:Date.now(),by:ME()};for(const k of TIERS)clean.tiers[k]=(w.tiers[k]||[]).filter(r=>r.n.trim()&&+r.p>0).map(r=>({n:r.n.trim(),p:+r.p}));
   try{await mutate(st=>{st.prices=clean},'단가 수정');pWork=null;toast('단가를 저장했습니다');rPrices(true)}catch(err){fail(err)}}
  if(t.id==='setSave'){ls.set('bnc_me',$('#meName').value.trim());const tk=$('#tokIn').value.trim();if(tk)ls.set('lm_gh',tk);$('#tokIn').value='';setInfo();toast('설정을 저장했습니다');return render()}
  if(t.id==='logout'){ls.set('bnc_pw','');location.reload()}
@@ -465,7 +480,8 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(t.id==='cN')return drawSug();
  if(t.id==='jfQ'){cur.vid='';$('#jfV').value='';drawChips();return drawPick()}
  if(d.ip!==undefined){cur.items[+d.ip].p=+t.value||0;return tot()}
- if(d.pt){const r=work().tiers[d.pt][+d.pi];r[d.pk]=d.pk==='p'?+t.value||0:t.value;return}
+ if(t.id==='pq'){rPrices(true);const e=$('#pq');e.focus();e.setSelectionRange(e.value.length,e.value.length);return}
+ if(d.pp){const w=work();const L=w.tiers[d.pp]=w.tiers[d.pp]||[];const r=L.find(r=>nk(r.n)===nk(d.pn));const v=+t.value||0;if(r)r.p=v;else L.push({n:d.pn,p:v});return}
  if(d.pc!==undefined){work().cust[+d.pc]=t.value}});
 document.addEventListener('change',e=>{if(e.target.id==='camIn'&&e.target.files[0])openCam(e.target.files[0]);if(e.target.id==='jMonth')rJobs();if(e.target.id==='jfV'){cur.vid=e.target.value;drawChips()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)close()});
