@@ -97,7 +97,7 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2
 .st-run{background:var(--ink);color:var(--bg)}.st-idle{background:var(--soft);color:var(--mute)}.st-fix{background:var(--acc);color:#fff}.st-off{background:var(--soft);color:var(--mute);text-decoration:line-through}
 </style>
 <section id="v-bikes" class="view" hidden>
- <div class="tools"><input id="q" type="search" placeholder="번호판, 기사, 손님, 차종 검색" autocomplete="off"><button class="btn acc" id="addC">+ 손님 차량</button><button class="btn" id="addV">+ 렌탈 차량</button></div>
+ <div class="tools"><button class="btn acc" id="camBtn" style="flex:1 1 100%">번호판 촬영으로 찾기·등록</button><input id="camIn" type="file" accept="image/*" capture="environment" hidden><input id="q" type="search" placeholder="번호판, 기사, 손님, 차종 검색" autocomplete="off"><button class="btn" id="addC">+ 손님 차량</button><button class="btn" id="addV">+ 렌탈 차량</button></div>
  <div class="chips" id="vF"></div>
  <div class="grid" id="bikeList"></div>
 </section>
@@ -157,6 +157,8 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2
 .inv{background:#fff;color:#15181a;border-radius:10px;padding:18px;border:1px solid #d6dadd}
 .inv .r{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #e3e6e8;font-size:15px}
 .inv .mu{color:#5b6369}
+.crop{position:relative;touch-action:none;user-select:none;border-radius:8px;overflow:hidden;background:#000}.crop img{display:block;width:100%}.crop i{position:absolute;border:3px solid var(--acc);box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+.ocrres{font-size:22px;font-weight:700;text-align:center}
 .bar2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 </style>
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
@@ -362,6 +364,42 @@ async function savePng(j){const v=vById(j.v);const items=j.items||[];const W=720
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`내역서_${keyOf(j.plate)}_${j.date}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('이미지를 저장했습니다')}catch(e){toast('이미지를 저장하지 못했습니다')}}
 
+
+/* 번호판 촬영 */
+let TS=null,camImg=null,cropR=null;
+const REG='서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주';
+function loadTess(){if(TS)return TS;TS=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=()=>ok(window.Tesseract);s.onerror=()=>{TS=null;no(new Error('인식 프로그램을 받지 못했습니다'))};document.head.appendChild(s)});return TS}
+function parsePlate(t){const s=t.replace(/[^가-힣0-9]/g,'');let m=s.match(new RegExp('('+REG+')([가-힣]{1,3}?)([가-힣])(\\d{4})'));
+ if(m)return [m[1],m[2],m[3],m[4]].filter(Boolean).join(' ');
+ m=s.match(/(\d{1,3})([가-힣])(\d{4,5})/);if(m)return m[1]+m[2]+' '+m[3];
+ m=s.match(/([가-힣])(\d{4})/);if(m)return m[1]+' '+m[2];return ''}
+function candidates(txt){const k=keyOf(txt);const dg=(k.match(/\d{4,5}$/)||[''])[0];const d4=dg.slice(-4);
+ const ex=S.v.filter(v=>v.key===k);if(ex.length)return ex;return d4?S.v.filter(v=>(v.key||'').endsWith(d4)):[]}
+function openCam(file){const url=URL.createObjectURL(file);cur={k:'cam'};
+ panel.innerHTML=`<div class="ph"><b>번호판 맞추기</b><button class="x" data-act="close" aria-label="닫기">×</button></div>
+ <p class="mute" style="margin:0 0 8px;font-size:14px">번호판만 들어가게 손가락으로 네모를 그려 주세요. 그대로 두면 가운데 부분을 읽습니다.</p>
+ <div class="crop" id="crop"><img id="camPic" alt="찍은 사진"><i id="cropBox"></i></div>
+ <button class="btn acc" style="width:100%;margin-top:10px" data-act="ocr">글자 읽기</button><div id="ocrOut" style="margin-top:12px"></div>`;
+ sheet.hidden=false;const img=$('#camPic');img.onload=()=>{camImg=img;cropR={x:.15,y:.3,w:.7,h:.4};drawCrop()};img.src=url;
+ const box=$('#crop');let st=null;const pt=e=>{const r=box.getBoundingClientRect();return {x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}};
+ box.addEventListener('pointerdown',e=>{st=pt(e);box.setPointerCapture(e.pointerId)});
+ box.addEventListener('pointermove',e=>{if(!st)return;const p=pt(e);cropR={x:Math.min(st.x,p.x),y:Math.min(st.y,p.y),w:Math.abs(p.x-st.x),h:Math.abs(p.y-st.y)};drawCrop()});
+ box.addEventListener('pointerup',()=>{st=null;if(cropR.w<.05||cropR.h<.03)cropR={x:.15,y:.3,w:.7,h:.4};drawCrop()})}
+function drawCrop(){const b=$('#cropBox');if(!b)return;Object.assign(b.style,{left:cropR.x*100+'%',top:cropR.y*100+'%',width:cropR.w*100+'%',height:cropR.h*100+'%'})}
+function prep(){const W=camImg.naturalWidth,H=camImg.naturalHeight;const sx=cropR.x*W,sy=cropR.y*H,sw=cropR.w*W,sh=cropR.h*H;const sc=Math.min(4,1000/sw);
+ const c=document.createElement('canvas');c.width=Math.round(sw*sc);c.height=Math.round(sh*sc);const x=c.getContext('2d');x.drawImage(camImg,sx,sy,sw,sh,0,0,c.width,c.height);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data,hist=new Array(256).fill(0);for(let i=0;i<p.length;i+=4){const g=Math.round(.299*p[i]+.587*p[i+1]+.114*p[i+2]);p[i]=g;hist[g]++}
+ let tot=p.length/4,sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sb=0,wb=0,mx=0,th=128;for(let i=0;i<256;i++){wb+=hist[i];if(!wb)continue;const wf=tot-wb;if(!wf)break;sb+=i*hist[i];const mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)**2;if(v>mx){mx=v;th=i}}
+ let dark=0;for(let i=0;i<p.length;i+=4){const v=p[i]>th?255:0;if(!v)dark++;p[i]=p[i+1]=p[i+2]=v}
+ if(dark>tot/2)for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=255-p[i];x.putImageData(d,0,0);return c}
+async function runOcr(){const out=$('#ocrOut');out.innerHTML='<p class="mute">인식 프로그램 준비 중… 처음 한 번은 1~2분 걸릴 수 있습니다</p>';
+ try{const T=await loadTess();out.innerHTML='<p class="mute">글자 읽는 중…</p>';const r=await T.recognize(prep(),'kor');const raw=(r.data.text||'').trim();showOcr(parsePlate(raw),raw)}
+ catch(e){showOcr('','');out.insertAdjacentHTML('afterbegin',`<p class="bad">${esc(e.message||'읽지 못했습니다')}. 번호판을 직접 입력해 주세요</p>`)}}
+function showOcr(p,raw){const out=$('#ocrOut');if(!out)return;
+ out.innerHTML=`<label class="f">읽은 번호판 (틀리면 고쳐 주세요)<input id="ocrPlate" value="${esc(p)}" placeholder="경기 수원 가 2345"></label>${raw?`<p class="mute" style="font-size:13px;margin:4px 0">인식한 글자: ${esc(raw.replace(/\s+/g,' '))}</p>`:''}<div id="ocrCand"></div>`;drawCand()}
+function drawCand(){const el=$('#ocrCand');if(!el)return;const t=$('#ocrPlate').value.trim();const C=t?candidates(t):[];
+ el.innerHTML=(C.length?`<p style="margin:10px 0 6px;font-weight:600">${C.length===1&&C[0].key===keyOf(t)?'등록된 차량입니다':'비슷한 등록 차량'}</p>`+C.map(v=>`<button class="hr" data-open="${esc(v.id)}"><span>${plate(v.plate)} ${isC(v)?'<span class="tag cust">손님</span>':''}</span><span>${esc(who(v)||v.model||'')}</span></button>`).join(''):(t?'<p class="mute" style="margin:10px 0">등록된 차량이 없습니다</p>':''))
+ +`<div class="bar2"><button class="btn acc" data-act="camNew">새 손님으로 등록</button><button class="btn" data-act="camRetry">다시 찍기</button></div>`}
 function arm(btn,fn){if(btn.dataset.armed){fn();return}btn.dataset.armed=1;const t=btn.textContent;btn.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t}},3000)}
 
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-act]');if(e.target===sheet)return close();if(!t)return;const d=t.dataset;
@@ -370,6 +408,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.job!==undefined)return showJ(d.job);
  if(d.newj!==undefined)return openJ(d.newj);
  if(d.editj!==undefined)return openJ(null,S.j.find(x=>x.id===d.editj));
+ if(t.id==='camBtn'){$('#camIn').value='';return $('#camIn').click()}
+ if(d.act==='ocr')return runOcr();
+ if(d.act==='camRetry'){close();$('#camIn').value='';return $('#camIn').click()}
+ if(d.act==='camNew'){const p=($('#ocrPlate')?.value||'').trim();const ex=S.v.find(v=>v.key===keyOf(p));return ex?openV(ex.id):openV(null,'cust',p)}
  if(t.id==='addV')return openV(null,'rental');
  if(t.id==='addC')return openV(null,'cust');
  if(d.newc!==undefined)return openV(null,'cust',$('#q').value.trim());
@@ -397,10 +439,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='vf')saveV(e.target);if(e.target.id==='jf')saveJ(e.target)});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(t.id==='q')return rBikes();
+ if(t.id==='ocrPlate')return drawCand();
  if(d.ip!==undefined){cur.items[+d.ip].p=+t.value||0;return tot()}
  if(d.pt){const r=work().tiers[d.pt][+d.pi];r[d.pk]=d.pk==='p'?+t.value||0:t.value;return}
  if(d.pc!==undefined){work().cust[+d.pc]=t.value}});
-document.addEventListener('change',e=>{if(e.target.id==='jMonth')rJobs();if(e.target.id==='jfV'){cur.vid=e.target.value;drawChips()}});
+document.addEventListener('change',e=>{if(e.target.id==='camIn'&&e.target.files[0])openCam(e.target.files[0]);if(e.target.id==='jMonth')rJobs();if(e.target.id==='jfV'){cur.vid=e.target.value;drawChips()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)close()});
 addEventListener('hashchange',render);
 render();
