@@ -93,6 +93,7 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2
 .vh{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .vm{font-size:14px;color:var(--mute);margin:6px 0 2px}
 .vf{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.vnote{margin-top:6px;font-size:13px;line-height:1.4;color:var(--accInk);background:light-dark(#fff1ea,#2a1b14);border-radius:6px;padding:5px 8px}
 .st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap}
 .st-run{background:var(--ink);color:var(--bg)}.st-idle{background:var(--soft);color:var(--mute)}.st-fix{background:var(--acc);color:#fff}.st-off{background:var(--soft);color:var(--mute);text-decoration:line-through}
 </style>
@@ -235,7 +236,7 @@ function rHome(){const R=S.v.filter(v=>!isC(v)&&v.status!=='매각/폐차');cons
  const L=todos();$('#todoN').textContent=L.length?L.length+'건':'';
  $('#todo').innerHTML=!S.ready?'<li class="empty">'+(S.err||'불러오는 중')+'</li>':L.length?L.map(x=>`<li><button data-${x.j?'job':'open'}="${esc(x.j?x.j.id:x.v.id)}"><span class="t">${plate(x.v.plate)}<span>${esc(x.t)}</span></span><span class="d ${x.bad?'bad':'mute'}">${esc(x.d||'')}</span></button></li>`).join(''):'<li class="empty">보험 만기 7일 이내, 정기검사 만기 30일 이내 차량이 없습니다</li>';
  const F=R.slice().sort((a,b)=>(a.insEnd||'9999').localeCompare(b.insEnd||'9999'));
- $('#fleetList').innerHTML=!S.ready?'':'<div class="flh"><span>차량</span><span>사용자</span><span style="text-align:right">보험 만기</span></div>'+F.map(v=>{const d=dday(v.insEnd);return `<button class="fl" data-open="${esc(v.id)}"><span>${plate(v.plate)}</span><span class="u">${v.rider?esc(v.rider):'<span class="mute" style="font-weight:400">미배정</span>'}</span><span class="e ${d!=null&&d<=7?'bad':''}">${v.insEnd?md(v.insEnd)+' · '+dtxt(d):'<span class="mute">미입력</span>'}</span></button>`}).join('');
+ $('#fleetList').innerHTML=!S.ready?'':'<div class="flh"><span>차량</span><span>사용자</span><span style="text-align:right">보험 만기</span></div>'+F.map(v=>{const d=dday(v.insEnd);return `<button class="fl" data-open="${esc(v.id)}"><span>${plate(v.plate)}</span><span class="u">${v.rider?esc(v.rider):'<span class="mute" style="font-weight:400">미배정</span>'}</span><span class="e ${d!=null&&d<=7?'bad':''}">${v.insEnd?md(v.insEnd)+' · '+dtxt(d):'<span class="mute">미입력</span>'}</span>${v.note?`<span class="vnote" style="grid-column:1/-1">${esc(v.note)}</span>`:''}</button>`}).join('');
  const m=today().slice(0,7);$('#homeMonth').textContent=(+m.slice(5))+'월';$('#homeSum').innerHTML=sumHtml(S.j.filter(j=>(j.date||'').startsWith(m)))}
 
 function sumHtml(list){const done=list.filter(j=>j.type!=='quote');const rent=done.filter(j=>j.kind!=='cust'),cust=done.filter(j=>j.kind==='cust');
@@ -246,7 +247,7 @@ function vCard(v){const d=dday(v.insEnd);const l=lastDone(v.id);
  const top=isC(v)?'<span class="tag cust">손님</span>':`<span class="st st-${stCls(v.status)}">${esc(v.status||'')}</span>`;
  const mid=isC(v)?`${esc(v.owner||'이름 없음')} <span class="mute">${esc(v.phone||'')}</span>`:(v.rider?`${esc(v.rider)} <span class="mute">${esc(v.phone||'')}</span>`:'<span class="mute">기사 미배정</span>');
  const foot=isC(v)?`<span>방문 ${jobsOf(v.id).filter(j=>j.type!=='quote').length}회</span>`:`<span class="${d!=null&&d<=7?'bad':''}">보험 ${d==null?'미입력':md(v.insEnd)+' · '+dtxt(d)}</span>`;
- return `<button class="vc" data-open="${esc(v.id)}"><div class="vh">${plate(v.plate)}${top}</div><div class="vm">${esc(v.model||'차종 미입력')}${v.year?' · '+esc(v.year):''}</div><div>${mid}</div><div class="vf">${foot}<span>정비 ${l?md(l.date):'기록 없음'}</span></div></button>`}
+ return `<button class="vc" data-open="${esc(v.id)}"><div class="vh">${plate(v.plate)}${top}</div><div class="vm">${esc(v.model||'차종 미입력')}${v.year?' · '+esc(v.year):''}</div><div>${mid}</div><div class="vf">${foot}<span>정비 ${l?md(l.date):'기록 없음'}</span></div>${v.note?`<div class="vnote">${esc(v.note)}</div>`:''}</button>`}
 
 function rBikes(){const q=keyOf($('#q').value).toLowerCase();const F=['전체','렌탈','손님','운행','대기','정비중'];
  const cnt=f=>S.v.filter(v=>match(v,f)).length;
