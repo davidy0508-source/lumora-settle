@@ -202,20 +202,20 @@ async function liveLoad(){
   try{
     const r=await fetch('coupang/riders.json?v='+Date.now(),{cache:'no-store'});
     if(!r.ok){LIVE=null;return;}
-    const f=await r.json();LIVE={upd:f.updated,rec:null};
+    const f=await r.json();LIVE={upd:f.updated,asof:f.asof,rec:null};
     for(const c of (f.p[await idx(LK)]||[])){try{LIVE.rec=await decL(c,LK+'|'+LB,f.iter);break;}catch(x){}}
   }catch(x){LIVE=null;}
 }
 function liveHtml(){
   if(!LIVE||!LIVE.rec)return '<p class="empty">실시간 기록이 아직 없습니다.<br>배달을 시작하면 5분 안에 이곳에 나타납니다.</p>';
-  const r=LIVE.rec,s0=LM==='today'?r.today:r.week,s=Object.assign({},s0,{rate:s0&&s0.done?(s0.rej+s0.can)/s0.done*100:0}),th=[8,10];
+  const TD=LIVE.asof?mdw(LIVE.asof):'오늘',r=LIVE.rec,s0=LM==='today'?r.today:r.week,s=Object.assign({},s0,{rate:s0&&s0.done?(s0.rej+s0.can)/s0.done*100:0}),th=[8,10];
   const m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(LIVE.upd||'');
   const age=m?Math.max(0,Math.round((Date.now()-new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime())/60000)):null;
   const stale=age===null||age>40;
   const lv=s.rate<th[0]?['ok','양호','지금처럼 유지하세요']:s.rate<th[1]?['warn','주의','10% 넘으면 프로모션 제외돼요']:['bad','위험','프로모션 기준(10% 미만)을 넘었어요'];
-  let h=`<div class="who"><div><b>${esc(r.name)}</b><span>권선중앙2 실시간</span></div><div class="dt">${stale?'갱신 지연':age+'분 전 갱신'}</div></div>
-<div class="lseg"><button type="button" data-lm="today" aria-pressed="${LM==='today'}">오늘</button><button type="button" data-lm="week" aria-pressed="${LM==='week'}">이번 주</button></div>
-<div class="lhero ${lv[0]}"><small>${LM==='today'?'오늘':'이번 주 누적'} 내 거절률</small><strong class="num">${s.rate.toFixed(1)}%</strong><em>${lv[1]} · ${lv[2]}</em></div>
+  let h=`<div class="who"><div><b>${esc(r.name)}</b><span>권선중앙2 실시간</span></div><div class="dt">${LIVE.asof?esc(md(LIVE.asof))+' 기준':stale?'갱신 지연':age+'분 전 갱신'}</div></div>
+<div class="lseg"><button type="button" data-lm="today" aria-pressed="${LM==='today'}">${TD}</button><button type="button" data-lm="week" aria-pressed="${LM==='week'}">이번 주</button></div>
+<div class="lhero ${lv[0]}"><small>${LM==='today'?TD:'이번 주 누적'} 내 거절률</small><strong class="num">${s.rate.toFixed(1)}%</strong><em>${lv[1]} · ${lv[2]}</em></div>
 <div class="lgrid"><div><b class="num">${s.done}</b><span>완료</span></div><div><b class="num ${s.rej?'wn':''}">${s.rej}</b><span>거절</span></div><div><b class="num ${s.can?'wn':''}">${s.can}</b><span>취소</span></div></div>`;
   if(s.rank)h+=`<p class="small">우리 지점 완료 순위 <b>${s.n}명 중 ${s.rank}위</b></p>`;
   if(LM==='week'&&r.days&&r.days.length){
