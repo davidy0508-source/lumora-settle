@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비앤씨 정비관리</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 정비소 작업대 위 관리대장 — 짧고 단단한 업무 말투
+   IDEA: 번호판이 열쇠. 모든 화면이 번호판 태그에서 시작한다
+   PICTURE: 첫 화면 = 차량 상태 막대 + 오늘 처리할 일 목록
+   COLOUR/TYPE: 알루미늄 바탕, 먹색, 정비 오렌지 한 색 / Pretendard
+   LAYOUT: 상단 탭, 한 열 카드, 넓으면 두 열, 하단에서 올라오는 시트 */
+:root{color-scheme:light dark;--bg:light-dark(#eceeee,#131516);--card:light-dark(#fff,#1c1f21);--ink:light-dark(#15181a,#eef0f1);--mute:light-dark(#5b6369,#9ba4aa);--line:light-dark(#d6dadd,#30363a);--soft:light-dark(#f4f5f5,#24282b);--acc:#ff5a1f;--accInk:light-dark(#b83a0c,#ff8a5c);--bad:light-dark(#c42d22,#ff6f63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.lnk{background:none;border:0;color:var(--mute);font-size:14px;padding:8px 4px;cursor:pointer;min-height:36px}
+.mute{color:var(--mute)}.bad{color:var(--bad);font-weight:600}
+.plate{display:inline-block;border:2px solid currentColor;border-radius:6px;padding:0 7px;font-weight:700;font-size:14px;line-height:1.6;white-space:nowrap;background:var(--card)}
+.tag{font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.tag.cust{background:light-dark(#ffe6db,#3a2219);color:var(--accInk)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px max(4vw,14px) 4px;max-width:1100px;margin:auto}
+.brand b{font-size:19px;letter-spacing:-.01em}.brand span{font-size:13px;color:var(--mute);text-align:right}
+.tabs{display:flex;max-width:1100px;margin:auto;padding:0 max(4vw,6px)}
+.tabs a{flex:1;text-align:center;padding:11px 0;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.tabs a.on{color:var(--ink);border-color:var(--acc)}
+main{max-width:1100px;margin:auto;padding:16px max(4vw,14px) 80px}
+h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2 small{font-size:14px;color:var(--mute);font-weight:500}
+.msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:30;max-width:92vw;font-size:15px}
+.note{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--mute)}
+</style>
+<header class="top">
+ <div class="brand"><b>비앤씨 정비관리</b><span id="syncInfo">불러오는 중</span></div>
+ <nav class="tabs"><a href="#home" data-v="home">현황</a><a href="#jobs" data-v="jobs">정비</a><a href="#bikes" data-v="bikes">차량</a><a href="#prices" data-v="prices">단가</a></nav>
+</header>
+<div id="msg" class="msg" hidden></div>
+<style>
+.login{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.lbox{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.lbox b{font-size:22px}.lbox form{display:grid;gap:10px;margin-top:6px}
+.rem{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}.rem input{width:20px;height:20px}
+</style>
+<section id="login" class="login"><div class="lbox"><b>비앤씨 정비관리</b><p class="mute" style="margin:4px 0 10px">접속 비밀번호를 입력하세요</p><form id="lf"><input id="lpw" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호"><label class="rem"><input type="checkbox" id="lrem">이 기기에서 기억</label><button class="btn acc" type="submit">들어가기</button><p id="lerr" class="bad" style="margin:0"></p></form></div></section>
+<main>
+
+<style>
+.fleet{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.fnum{display:flex;align-items:baseline;gap:6px}.fnum b{font-size:clamp(40px,9vw,52px);line-height:1}
+.fbar{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:12px 0 8px;background:var(--soft)}
+.fbar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute)}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.todo{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.todo li button{display:flex;width:100%;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;min-height:52px}
+.todo li:last-child button{border-bottom:0}
+.todo .t{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.todo .d{font-weight:700;white-space:nowrap}
+.sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.sums div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sums span{display:block;font-size:13px;color:var(--mute)}.sums b{font-size:20px;white-space:nowrap}
+.empty{padding:16px;color:var(--mute);text-align:center}
+.fl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:10px 14px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;min-height:50px}
+#fleetList .fl:last-child{border-bottom:0}.fl .u{font-weight:600}.fl .e{text-align:right;white-space:nowrap;font-size:14px}
+.flh{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;padding:8px 14px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}
+</style>
+<section id="v-home" class="view">
+ <div class="fleet"><div class="fnum"><b id="fTotal">-</b><span>렌탈 차량</span></div><div class="fbar" id="fBar"></div><div class="leg" id="fLeg"></div></div>
+ <h2>처리할 일 <small id="todoN"></small></h2>
+ <ul class="todo" id="todo"><li class="empty">불러오는 중</li></ul>
+ <h2>렌탈 차량 현황 <small>보험 만기 순</small></h2>
+ <div class="todo" id="fleetList"></div>
+ <h2>이번 달 <small id="homeMonth"></small></h2>
+ <div class="sums" id="homeSum"></div>
+</section>
+
+<style>
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools input[type=search]{flex:1 1 200px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
+.vc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.vh{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.vm{font-size:14px;color:var(--mute);margin:6px 0 2px}
+.vf{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.st-run{background:var(--ink);color:var(--bg)}.st-idle{background:var(--soft);color:var(--mute)}.st-fix{background:var(--acc);color:#fff}.st-off{background:var(--soft);color:var(--mute);text-decoration:line-through}
+</style>
+<section id="v-bikes" class="view" hidden>
+ <div class="tools"><input id="q" type="search" placeholder="번호판, 기사, 손님, 차종 검색" autocomplete="off"><button class="btn acc" id="addC">+ 손님 차량</button><button class="btn" id="addV">+ 렌탈 차량</button></div>
+ <div class="chips" id="vF"></div>
+ <div class="grid" id="bikeList"></div>
+</section>
+
+<style>
+.ji{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.jh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.jh b{margin-left:auto;white-space:nowrap}
+.its{margin:6px 0 2px;font-size:15px}.jf{font-size:13px;color:var(--mute)}
+.qt{font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px;border:1px dashed var(--acc);color:var(--accInk)}
+</style>
+<section id="v-jobs" class="view" hidden>
+ <div class="tools"><input id="jMonth" type="month" style="flex:0 1 170px"><button class="btn acc" id="addJ" style="margin-left:auto">+ 정비 · 견적</button></div>
+ <div class="chips" id="jF"></div>
+ <div class="sums" id="jSum"></div>
+ <div id="jList" style="margin-top:12px"></div>
+</section>
+
+<style>
+.pt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.pt h3{margin:0 0 8px;font-size:16px}.pt h3 small{font-weight:500;color:var(--mute)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:6px;margin-bottom:6px;align-items:center}
+.pr input[type=number]{text-align:right}
+</style>
+<section id="v-prices" class="view" hidden>
+ <p class="note">렌탈 차량 정비 단가입니다. 공임 포함 가격이고, 출처는 비앤씨 렌탈용 정비단가(2026-12-03)입니다. 일반 손님은 항목 이름만 정해 두고 금액은 정비할 때 직접 입력합니다.</p>
+ <div id="pForm"></div>
+ <button class="btn acc" id="pSave" style="width:100%">단가 저장</button>
+ <div class="pt" style="margin-top:22px"><h3>이 기기 설정</h3>
+  <p class="mute" style="font-size:14px;margin:0 0 10px" id="tokState"></p>
+  <div class="fm"><label class="f">내 이름 (기록에 남음)<input id="meName" placeholder="윤창식"></label><label class="f">GitHub 저장 토큰<input id="tokIn" type="password" placeholder="github_pat_…"></label>
+  <button class="btn acc" id="setSave">설정 저장</button><button class="btn" id="logout">로그아웃</button></div></div>
+</section>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px max(4vw,16px) 28px}
+@media(min-width:700px){.sheet{align-items:center}.panel{border-radius:16px}}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.x{width:44px;height:44px;border:0;background:var(--soft);border-radius:50%;font-size:22px;cursor:pointer}
+.fm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fm .w{grid-column:1/-1}
+.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.f>input,.f>select,.f>textarea{color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{flex:1}.seg input{position:absolute;opacity:0;width:1px}
+.seg span{display:block;text-align:center;padding:10px 0;font-size:15px;color:var(--ink);cursor:pointer;background:var(--card)}
+.seg input:checked+span{background:var(--ink);color:var(--bg);font-weight:600}
+.seg input:focus-visible+span{outline:2px solid var(--acc)}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.irow input{text-align:right;padding:7px 8px}
+.qty{display:flex;align-items:center;gap:2px}.qty button{width:36px;height:36px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer}
+.qty span{min-width:22px;text-align:center}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0}.total b{font-size:clamp(26px,7vw,32px)}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px}
+.hist{margin-top:18px}.hist h3{display:flex;justify-content:space-between;font-size:16px;margin:0 0 6px}
+.hr{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;cursor:pointer}
+.inv{background:#fff;color:#15181a;border-radius:10px;padding:18px;border:1px solid #d6dadd}
+.inv .r{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #e3e6e8;font-size:15px}
+.inv .mu{color:#5b6369}
+.bar2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+</style>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Math.round(+n||0).toLocaleString('ko-KR');
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const dday=s=>{const d=pd(s);return d?Math.round((d-pd(today()))/864e5):null};
+const md=s=>{const d=pd(s);return d?(d.getMonth()+1)+'/'+d.getDate():'-'};
+const dtxt=d=>d<0?(-d)+'일 지남':d===0?'오늘':'D-'+d;
+const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const keyOf=p=>(p||'').replace(/\s/g,'');
+const tierOf=m=>{m=(m||'').toUpperCase();if(/PCX|NMAX/.test(m))return'기본형';if(/포르자|FORZA|XMAX|ADV ?350/.test(m))return'쿼터급';return'미들급'};
+const STATUS=['운행','대기','정비중','매각/폐차'];
+const stCls=s=>({운행:'run',대기:'idle',정비중:'fix'}[s]||'off');
+const TIERS=['기본형','쿼터급','미들급'];
+const TDESC={기본형:'PCX · NMAX',쿼터급:'포르자 · XMAX · ADV350',미들급:'500~750cc'};
+const DEF={tiers:{기본형:[['엔진오일',13000],['에어필터',20000],['앞 패드',20000],['뒤 패드',20000],['구동계',150000],['앞 타이어',80000],['뒤 타이어',85000]].map(([n,p])=>({n,p})),쿼터급:[['엔진오일',20000],['에어필터',25000],['앞 패드',30000],['뒤 패드',35000],['구동계',300000],['앞 타이어',105000],['뒤 타이어',110000]].map(([n,p])=>({n,p})),미들급:[]},cust:['엔진오일','에어필터','앞 패드','뒤 패드','구동계','앞 타이어','뒤 타이어','미션오일','점화플러그','배터리']};
+const S={v:[],j:[],a:[],prices:null,sync:null,ready:false,err:''};
+const REPO='davidy0508-source/lumora-settle',FPATH='bnc/data.json';
+let PWD='',busy=false;
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+const TOK=()=>ls.get('lm_gh'),ME=()=>ls.get('bnc_me');
+const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)};
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dkey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function dec(j,pw){const k=await dkey(pw||PWD,ub(j.s),j.iter);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))))}
+async function enc(o){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;const k=await dkey(PWD,salt,iter);const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o)));return {iter,s:b64(salt),i:b64(iv),c:b64(c)}}
+const GH=()=>({Authorization:'Bearer '+TOK(),Accept:'application/vnd.github+json'});
+async function fetchFile(){if(TOK()){try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${FPATH}?t=${Date.now()}`,{headers:GH(),cache:'no-store'});if(r.ok){const g=await r.json();return {j:JSON.parse(atob(g.content.replace(/\s/g,''))),sha:g.sha}}}catch(e){}}
+ const r=await fetch('data.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('데이터 파일을 불러오지 못했습니다');return {j:await r.json(),sha:null}}
+function setState(st){const L=o=>Object.entries(o||{}).map(([id,x])=>({id,...x}));S.v=L(st.v);S.j=L(st.j);S.a=L(st.a);S.prices=st.prices||null;S.sync=st.sync||null;S.ready=true;S.err='';render()}
+async function mutate(fn,label){if(!TOK()){toast('저장하려면 단가 탭의 이 기기 설정에서 저장 토큰을 넣어 주세요');throw 0}
+ if(busy){toast('저장 중입니다. 잠시 후 다시 눌러 주세요');throw 0}busy=true;
+ try{for(let n=0;n<3;n++){const {j,sha}=await fetchFile();if(!sha)throw new Error('GitHub에 연결하지 못했습니다. 토큰을 확인해 주세요');const st=await dec(j);st.v=st.v||{};st.j=st.j||{};st.a=st.a||{};fn(st);st.updated=Date.now();
+  const p=await fetch(`https://api.github.com/repos/${REPO}/contents/${FPATH}`,{method:'PUT',headers:GH(),body:JSON.stringify({message:'렌탈관리: '+(label||'수정')+(ME()?' ('+ME()+')':''),content:btoa(JSON.stringify(await enc(st))),sha})});
+  if(p.ok){setState(st);return}if(p.status===409||p.status===422)continue;throw new Error('저장하지 못했습니다 ('+p.status+'). 토큰 권한을 확인해 주세요')}
+  throw new Error('다른 사람이 동시에 저장했습니다. 다시 눌러 주세요')}finally{busy=false}}
+const fail=e=>{if(e)toast(e.message||'저장하지 못했습니다')};
+let cur=null,pWork=null,vF='전체',jF='전체';
+const msgEl=$('#msg');let mt;
+const toast=t=>{msgEl.textContent=t;msgEl.hidden=false;clearTimeout(mt);mt=setTimeout(()=>msgEl.hidden=true,2600)};
+const P=()=>pWork||{tiers:{...DEF.tiers,...(S.prices?.tiers||{})},cust:S.prices?.cust||DEF.cust};
+const vById=id=>S.v.find(x=>x.id===id);
+const isC=v=>v&&v.kind==='cust';
+const who=v=>isC(v)?(v.owner||'손님'):(v.rider||'');
+const plate=p=>`<span class="plate">${esc(p||'?')}</span>`;
+const jobsOf=id=>S.j.filter(j=>j.v===id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0));
+const lastDone=id=>jobsOf(id).find(j=>j.type!=='quote');
+const strip=o=>{const c={...o};delete c.id;return c};
+
+function view(){const v=(location.hash||'#home').slice(1);const ok=['home','bikes','jobs','prices'].includes(v)?v:'home';
+ document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+ok);
+ document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));return ok}
+
+function render(){const v=view();
+ $('#syncInfo').textContent=S.err||((S.sync?`${S.sync.source||''} · ${md(S.sync.at)} 반영`:'')+(S.ready&&!TOK()?' · 보기 전용':''));
+ if(v==='home')rHome();if(v==='bikes')rBikes();if(v==='jobs')rJobs();if(v==='prices')rPrices()}
+
+function todos(){const L=[];for(const v of S.v){if(isC(v)||v.status==='매각/폐차')continue;
+ const di=dday(v.insEnd);if(di!=null&&di<=7)L.push({s:di,v,t:'보험 만기 '+md(v.insEnd)+(v.rider?' · '+v.rider:''),d:dtxt(di),bad:di<=3});
+ const dk=dday(v.inspDue);if(dk!=null&&dk<=30)L.push({s:dk,v,t:'정기검사 만기 '+md(v.inspDue)+(v.inspBook?' · 예약 '+md(v.inspBook):''),d:dtxt(dk),bad:dk<=7})}
+ return L.sort((a,b)=>a.s-b.s)}
+
+function rHome(){const R=S.v.filter(v=>!isC(v)&&v.status!=='매각/폐차');const n=R.length;$('#fTotal').textContent=S.ready?n:'-';
+ const segs=[['운행','var(--ink)'],['대기','light-dark(#b9c0c5,#4a5257)'],['정비중','var(--acc)']].map(([s,c])=>[s,c,R.filter(v=>v.status===s).length]);
+ $('#fBar').innerHTML=segs.map(([s,c,k])=>k?`<i style="width:${k/n*100}%;background:${c}" title="${s} ${k}"></i>`:'').join('');
+ $('#fLeg').innerHTML=segs.map(([s,c,k])=>`<span><i style="background:${c}"></i>${s} ${k}</span>`).join('')+`<span>손님 차량 ${S.v.filter(isC).length}</span>`;
+ const L=todos();$('#todoN').textContent=L.length?L.length+'건':'';
+ $('#todo').innerHTML=!S.ready?'<li class="empty">'+(S.err||'불러오는 중')+'</li>':L.length?L.map(x=>`<li><button data-${x.j?'job':'open'}="${esc(x.j?x.j.id:x.v.id)}"><span class="t">${plate(x.v.plate)}<span>${esc(x.t)}</span></span><span class="d ${x.bad?'bad':'mute'}">${esc(x.d||'')}</span></button></li>`).join(''):'<li class="empty">보험 만기 7일 이내, 정기검사 만기 30일 이내 차량이 없습니다</li>';
+ const F=R.slice().sort((a,b)=>(a.insEnd||'9999').localeCompare(b.insEnd||'9999'));
+ $('#fleetList').innerHTML=!S.ready?'':'<div class="flh"><span>차량</span><span>사용자</span><span style="text-align:right">보험 만기</span></div>'+F.map(v=>{const d=dday(v.insEnd);return `<button class="fl" data-open="${esc(v.id)}"><span>${plate(v.plate)}</span><span class="u">${v.rider?esc(v.rider):'<span class="mute" style="font-weight:400">미배정</span>'}</span><span class="e ${d!=null&&d<=7?'bad':''}">${v.insEnd?md(v.insEnd)+' · '+dtxt(d):'<span class="mute">미입력</span>'}</span></button>`}).join('');
+ const m=today().slice(0,7);$('#homeMonth').textContent=(+m.slice(5))+'월';$('#homeSum').innerHTML=sumHtml(S.j.filter(j=>(j.date||'').startsWith(m)))}
+
+function sumHtml(list){const done=list.filter(j=>j.type!=='quote');const rent=done.filter(j=>j.kind!=='cust'),cust=done.filter(j=>j.kind==='cust');
+ const t=a=>a.reduce((s,j)=>s+(+j.total||0),0);const co=t(rent.filter(j=>j.payer!=='기사'));
+ return `<div><span>손님 정비 매출 · ${cust.length}건</span><b>${won(t(cust))}원</b></div><div><span>렌탈 정비비 · ${rent.length}건</span><b>${won(t(rent))}원</b></div><div><span>렌탈 회사 / 기사 부담</span><b>${won(co)} / ${won(t(rent)-co)}</b></div>`}
+
+function vCard(v){const d=dday(v.insEnd);const l=lastDone(v.id);
+ const top=isC(v)?'<span class="tag cust">손님</span>':`<span class="st st-${stCls(v.status)}">${esc(v.status||'')}</span>`;
+ const mid=isC(v)?`${esc(v.owner||'이름 없음')} <span class="mute">${esc(v.phone||'')}</span>`:(v.rider?`${esc(v.rider)} <span class="mute">${esc(v.phone||'')}</span>`:'<span class="mute">기사 미배정</span>');
+ const foot=isC(v)?`<span>방문 ${jobsOf(v.id).filter(j=>j.type!=='quote').length}회</span>`:`<span class="${d!=null&&d<=7?'bad':''}">보험 ${d==null?'미입력':md(v.insEnd)+' · '+dtxt(d)}</span>`;
+ return `<button class="vc" data-open="${esc(v.id)}"><div class="vh">${plate(v.plate)}${top}</div><div class="vm">${esc(v.model||'차종 미입력')}${v.year?' · '+esc(v.year):''}</div><div>${mid}</div><div class="vf">${foot}<span>정비 ${l?md(l.date):'기록 없음'}</span></div></button>`}
+
+function rBikes(){const q=keyOf($('#q').value).toLowerCase();const F=['전체','렌탈','손님','운행','대기','정비중'];
+ const cnt=f=>S.v.filter(v=>match(v,f)).length;
+ $('#vF').innerHTML=F.map(f=>`<button class="chip ${vF===f?'on':''}" data-vf="${f}">${f} ${cnt(f)}</button>`).join('');
+ const L=S.v.filter(v=>match(v,vF)&&(!q||[v.plate,v.rider,v.owner,v.model,v.phone].some(x=>keyOf(x).toLowerCase().includes(q)))).sort((a,b)=>(isC(a)-isC(b))||((+a.no||999)-(+b.no||999))||keyOf(a.plate).localeCompare(keyOf(b.plate)));
+ $('#bikeList').innerHTML=L.map(vCard).join('')||`<div class="empty">${q?`'${esc($('#q').value)}' 차량이 없습니다. <button class="btn acc" data-newc>새 손님으로 등록</button>`:S.ready?'등록된 차량이 없습니다':esc(S.err||'불러오는 중')}</div>`}
+function match(v,f){if(f==='전체')return true;if(f==='손님')return isC(v);if(f==='렌탈')return !isC(v);return !isC(v)&&v.status===f}
+
+function jLine(j){const v=vById(j.v);return `<button class="ji" data-job="${esc(j.id)}"><div class="jh"><span class="mute">${md(j.date)}</span>${plate(v?v.plate:j.plate)}${j.kind==='cust'?'<span class="tag cust">손님</span>':''}${j.type==='quote'?'<span class="qt">견적</span>':''}<b>${won(j.total)}원</b></div><div class="its">${(j.items||[]).map(i=>esc(i.n)+(i.q>1?' ×'+i.q:'')).join(' · ')}</div><div class="jf">${esc(v?who(v):'')}${j.kind!=='cust'?' · '+esc(j.payer||'회사')+' 부담':''}${j.odo?' · '+won(j.odo)+'km':''}${j.memo?' · '+esc(j.memo):''}</div></button>`}
+
+function rJobs(){const mi=$('#jMonth');if(!mi.value)mi.value=today().slice(0,7);const m=mi.value;const F=['전체','렌탈','손님','견적'];
+ const inM=S.j.filter(j=>(j.date||'').startsWith(m));
+ const fx=x=>j=>x==='전체'||(x==='견적'?j.type==='quote':x==='손님'?j.kind==='cust':j.kind!=='cust');const f=fx(jF);
+ $('#jF').innerHTML=F.map(x=>`<button class="chip ${jF===x?'on':''}" data-jf="${x}">${x} ${inM.filter(fx(x)).length}</button>`).join('');
+ $('#jSum').innerHTML=sumHtml(inM);
+ const L=inM.filter(f).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0));
+ $('#jList').innerHTML=L.map(jLine).join('')||`<div class="empty">${S.ready?(+m.slice(5))+'월 기록이 없습니다':esc(S.err||'불러오는 중')}</div>`}
+
+function rPrices(force){if(pWork&&!force)return;const p=P();
+ $('#pForm').innerHTML=TIERS.map(t=>`<div class="pt"><h3>렌탈 ${t} <small>${TDESC[t]}</small></h3>${(p.tiers[t]||[]).map((r,i)=>`<div class="pr"><input aria-label="항목" data-pt="${t}" data-pi="${i}" data-pk="n" value="${esc(r.n)}"><input aria-label="단가" type="number" inputmode="numeric" data-pt="${t}" data-pi="${i}" data-pk="p" value="${+r.p||''}"><button class="lnk" data-pdel="${t}|${i}">삭제</button></div>`).join('')||'<p class="mute">아직 단가가 없습니다</p>'}<button class="lnk" data-padd="${t}">+ 항목 추가</button></div>`).join('')
+ +`<div class="pt"><h3>일반 손님 항목 <small>금액은 정비 때 입력</small></h3>${p.cust.map((n,i)=>`<div class="pr" style="grid-template-columns:minmax(0,1fr) 52px"><input aria-label="항목" data-pc="${i}" value="${esc(n)}"><button class="lnk" data-pcdel="${i}">삭제</button></div>`).join('')}<button class="lnk" data-pcadd>+ 항목 추가</button></div>`}
+const work=()=>{if(!pWork)pWork=JSON.parse(JSON.stringify(P()));return pWork};
+
+
+/* sheets */
+const sheet=$('#sheet'),panel=$('#panel');
+const close=()=>{sheet.hidden=true;cur=null;panel.innerHTML=''};
+const fld=(k,l,v,t='text',w='')=>`<label class="f ${w}">${l}<input name="${k}" type="${t}" value="${esc(v||'')}" ${t==='number'?'inputmode="numeric"':''}></label>`;
+const sel=(k,l,v,opts,w='')=>`<label class="f ${w}">${l}<select name="${k}">${opts.map(o=>{const [val,lab]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${val===(v||'')?'selected':''}>${esc(lab)}</option>`}).join('')}</select></label>`;
+
+function openV(id,kind,pre){const v=id?vById(id):{kind,status:'대기',plate:pre||''};if(!v)return;cur={k:'v',id:id||null,orig:v};const c=isC(v);
+ const fields=c?`${fld('plate','번호판',v.plate)}${fld('model','차종',v.model)}${fld('owner','손님 이름',v.owner)}${fld('phone','연락처',v.phone,'tel')}${fld('year','연식',v.year)}${fld('odo','최근 주행거리(km)',v.odo,'number')}<label class="f w">메모<textarea name="note" rows="2">${esc(v.note||'')}</textarea></label>`
+ :`${fld('plate','번호판',v.plate)}${fld('model','차종',v.model)}${fld('year','연식',v.year)}${sel('status','상태',v.status,STATUS)}${fld('rider','기사',v.rider)}${fld('phone','연락처',v.phone,'tel')}${fld('age','나이',v.age)}${fld('start','사용 시작일',v.start,'date')}${fld('insurer','보험사',v.insurer)}${fld('insEnd','보험 만기',v.insEnd,'date')}${sel('gps','GPS',v.gps,[['','미설치'],['설치','설치']])}${fld('inspDue','정기검사 만기일',v.inspDue,'date')}${fld('inspBook','검사 예약일',v.inspBook,'date')}${fld('odo','최근 주행거리(km)',v.odo,'number')}<label class="f w">메모<textarea name="note" rows="2">${esc(v.note||'')}</textarea></label>`;
+ const J=id?jobsOf(id):[];const tot=J.filter(j=>j.type!=='quote').reduce((s,j)=>s+(+j.total||0),0);
+ const A=id?S.a.filter(a=>a.v===id).sort((a,b)=>(b.from||'').localeCompare(a.from||'')):[];
+ panel.innerHTML=`<div class="ph"><div>${id?plate(v.plate):`<b>${c?'손님 차량 등록':'렌탈 차량 추가'}</b>`} ${c?'<span class="tag cust">손님</span>':''}<div class="mute" style="font-size:14px;margin-top:4px">${id?esc(v.model||'')+(c?'':' · '+tierOf(v.model)+' 단가'):''}</div></div><button class="x" data-act="close" aria-label="닫기">×</button></div>
+ <form id="vf" class="fm">${fields}<button class="btn acc w" type="submit">저장</button></form>
+ ${id?`<button class="btn" style="width:100%;margin-top:8px" data-newj="${esc(id)}">+ 이 차량 정비 · 견적</button>
+ <div class="hist"><h3><span>정비 이력 ${J.length}건</span><span>${won(tot)}원</span></h3>${J.map(j=>`<button class="hr" data-job="${esc(j.id)}"><span><span class="mute">${md(j.date)}${j.odo?' · '+won(j.odo)+'km':''}</span> ${j.type==='quote'?'<span class="qt">견적</span> ':''}${(j.items||[]).map(i=>esc(i.n)).join(' · ')}</span><span>${won(j.total)}</span></button>`).join('')||'<p class="mute">정비 기록이 없습니다</p>'}</div>
+ ${c?'':`<div class="hist"><h3><span>배정 이력</span></h3>${A.map(a=>`<div class="hr" style="cursor:default"><span>${esc(a.rider)}</span><span class="mute">${md(a.from)} ~ ${a.to?md(a.to):'현재'}</span></div>`).join('')||'<p class="mute">배정 기록이 없습니다</p>'}</div>`}
+ <button class="lnk" style="margin-top:14px;color:var(--bad)" data-delv="${esc(id)}">차량 삭제</button>`:''}`;
+ sheet.hidden=false;panel.scrollTop=0}
+
+async function saveV(f){const o=strip(cur.orig);for(const [k,val] of new FormData(f))o[k]=String(val).trim();
+ if(!o.plate)return toast('번호판을 입력하세요');o.key=keyOf(o.plate);o.updated=Date.now();o.by=ME();
+ const dup=S.v.find(x=>x.key===o.key&&x.id!==cur.id);if(dup){toast('이미 등록된 번호판입니다');return openV(dup.id)}
+ if(!isC(o)){if(o.rider&&o.status==='대기')o.status='운행';if(!o.rider&&o.status==='운행')o.status='대기'}
+ const id=cur.id||nid(isC(o)?'c':'v');const prevR=cur.orig.rider||'';
+ const isNew=!cur.id;
+ try{await mutate(st=>{st.v[id]=o;if(!isC(o)&&prevR!==(o.rider||'')){for(const a of Object.values(st.a))if(a.v===id&&!a.to)a.to=today();
+   if(o.rider)st.a[nid('a')]={v:id,plate:o.plate,rider:o.rider,from:o.start||today(),to:'',by:ME(),at:Date.now()}}},(isNew?'차량 추가 ':'차량 수정 ')+o.plate);
+  toast('저장했습니다');if(isNew)openV(id);else close()}catch(e){fail(e)}}
+
+function vehOpts(sel){const R=S.v.filter(v=>!isC(v)&&v.status!=='매각/폐차'),C=S.v.filter(isC);const o=v=>`<option value="${esc(v.id)}" ${v.id===sel?'selected':''}>${esc(v.plate)} · ${esc(who(v)||v.model||'')}</option>`;
+ return `<option value="">차량 선택</option><optgroup label="손님">${C.map(o).join('')}</optgroup><optgroup label="렌탈">${R.map(o).join('')}</optgroup>`}
+
+function openJ(vid,job){const v=vById(job?job.v:vid);cur={k:'j',id:job?.id||null,vid:v?.id||'',items:job?JSON.parse(JSON.stringify(job.items||[])):[],job};const c=isC(v);
+ panel.innerHTML=`<div class="ph"><b>${job?'정비 기록 수정':'정비 · 견적 등록'}</b><button class="x" data-act="close" aria-label="닫기">×</button></div>
+ <form id="jf" class="fm">
+ <label class="f w">차량<select name="v" id="jfV">${vehOpts(cur.vid)}</select></label>
+ <div class="f w"><span>구분</span><div class="seg"><label><input type="radio" name="type" value="done" ${job?.type!=='quote'?'checked':''}><span>정비 완료</span></label><label><input type="radio" name="type" value="quote" ${job?.type==='quote'?'checked':''}><span>견적</span></label></div></div>
+ <label class="f">날짜<input type="date" name="date" value="${esc(job?.date||today())}"></label>
+ <label class="f">주행거리(km)<input type="number" inputmode="numeric" name="odo" value="${esc(job?.odo||'')}"></label>
+ <div class="f w" id="payBox" ${c?'hidden':''}><span>비용 부담</span><div class="seg"><label><input type="radio" name="payer" value="회사" ${job?.payer!=='기사'?'checked':''}><span>회사</span></label><label><input type="radio" name="payer" value="기사" ${job?.payer==='기사'?'checked':''}><span>기사</span></label></div></div>
+ <div class="f w"><span id="jTier">항목</span><div class="chips" id="jChips" style="margin:0"></div></div>
+ <div class="w" id="jItems"></div>
+ <div class="w addrow"><input id="cN" placeholder="직접 입력 항목" aria-label="직접 입력 항목"><input id="cP" type="number" inputmode="numeric" placeholder="금액" aria-label="금액"><button type="button" class="btn" data-act="addc">추가</button></div>
+ <label class="f w">메모<textarea name="memo" rows="2">${esc(job?.memo||'')}</textarea></label>
+ <div class="w total"><span class="mute">합계 (공임 포함)</span><b><span id="jTot">0</span>원</b></div>
+ <button class="btn acc w" type="submit">저장</button></form>`;
+ sheet.hidden=false;panel.scrollTop=0;drawChips();drawItems()}
+
+function drawChips(){const v=vById(cur.vid);const p=P();$('#payBox').hidden=!v||isC(v);
+ if(!v){$('#jTier').textContent='항목';$('#jChips').innerHTML='<span class="mute">차량을 먼저 고르세요</span>';return}
+ if(isC(v)){$('#jTier').textContent='일반 손님 항목 · 금액은 직접 입력';$('#jChips').innerHTML=p.cust.map((n,i)=>`<button type="button" class="chip" data-addc="${i}">${esc(n)}</button>`).join('');return}
+ const t=tierOf(v.model);$('#jTier').textContent='렌탈 '+t+' 단가';$('#jChips').innerHTML=(p.tiers[t]||[]).map((r,i)=>`<button type="button" class="chip" data-addp="${t}|${i}">${esc(r.n)} <small class="mute">${won(r.p)}</small></button>`).join('')||'<span class="mute">이 등급 단가가 없습니다. 직접 입력하세요</span>'}
+function drawItems(){const I=cur.items;$('#jItems').innerHTML=I.map((it,i)=>`<div class="irow"><span>${esc(it.n)}</span><input type="number" inputmode="numeric" aria-label="${esc(it.n)} 금액" data-ip="${i}" value="${it.p||''}" placeholder="금액"><span class="qty"><button type="button" data-q="${i}|-1" aria-label="수량 줄이기">−</button><span>${it.q}</span><button type="button" data-q="${i}|1" aria-label="수량 늘리기">+</button></span></div>`).join('');tot()}
+const tot=()=>{$('#jTot').textContent=won(cur.items.reduce((s,i)=>s+(+i.p||0)*i.q,0))};
+function addItem(n,p){const ex=cur.items.find(i=>i.n===n&&(+i.p||0)===(+p||0));if(ex)ex.q++;else cur.items.push({n,p:+p||0,q:1});drawItems();if(!p){const ins=document.querySelectorAll('[data-ip]');ins[ins.length-1]?.focus()}}
+
+async function saveJ(f){const fd=new FormData(f);const v=vById(fd.get('v'));if(!v)return toast('차량을 고르세요');
+ const items=cur.items.filter(i=>i.n);if(!items.length)return toast('항목을 하나 이상 넣으세요');if(items.some(i=>!(+i.p)))return toast('금액이 비어 있는 항목이 있습니다');
+ const o={...(cur.job?strip(cur.job):{}),v:v.id,plate:v.plate,kind:isC(v)?'cust':'rental',type:fd.get('type')||'done',date:fd.get('date')||today(),odo:+fd.get('odo')||0,payer:isC(v)?'':(fd.get('payer')||'회사'),memo:String(fd.get('memo')||'').trim(),items,total:items.reduce((s,i)=>s+i.p*i.q,0),by:cur.job?.by||ME(),at:cur.job?.at||Date.now(),edited:cur.job?Date.now():0};
+ const id=cur.id||nid('j');
+ try{await mutate(st=>{st.j[id]=o;const vv=st.v[v.id];if(vv&&o.odo&&o.odo>(+vv.odo||0))vv.odo=String(o.odo)},(o.type==='quote'?'견적 ':'정비 ')+o.plate);
+  toast(o.type==='quote'?'견적을 저장했습니다':'정비 기록을 저장했습니다');showJ(id,o)}catch(e){fail(e)}}
+
+function showJ(id,jo){const j=jo||S.j.find(x=>x.id===id);if(!j)return;const v=vById(j.v);cur={k:'show',id,j};const c=j.kind==='cust';
+ panel.innerHTML=`<div class="ph"><b>${j.type==='quote'?'견적서':c?'정비 내역서':'정비 기록'}</b><button class="x" data-act="close" aria-label="닫기">×</button></div>
+ <div class="inv"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:19px">${j.type==='quote'?'견적서':'정비 내역서'}</b><span class="mu">${esc(j.date)}</span></div><div class="mu" style="margin:2px 0 12px">비앤씨모터스</div>
+ <div class="r"><span class="mu">차량</span><span>${esc(j.plate)}${v?.model?' · '+esc(v.model):''}</span></div>
+ ${v&&who(v)?`<div class="r"><span class="mu">${c?'고객':'기사'}</span><span>${esc(who(v))}</span></div>`:''}
+ ${j.odo?`<div class="r"><span class="mu">주행거리</span><span>${won(j.odo)}km</span></div>`:''}
+ ${(j.items||[]).map(i=>`<div class="r"><span>${esc(i.n)}${i.q>1?' × '+i.q:''}</span><span>${won(i.p*i.q)}</span></div>`).join('')}
+ <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><span class="mu">합계 (공임 포함)</span><b style="font-size:24px">${won(j.total)}원</b></div>
+ ${j.memo?`<p class="mu" style="margin:8px 0 0;font-size:14px">${esc(j.memo)}</p>`:''}</div>
+ ${!c?`<p class="mute" style="font-size:14px">${esc(j.payer||'회사')} 부담</p>`:''}
+ ${j.by?`<p class="mute" style="font-size:13px">등록 ${esc(j.by)}</p>`:''}
+ ${j.type==='quote'?`<button class="btn acc" style="width:100%;margin-top:4px" data-tod="${esc(id)}">승인됨 · 정비 완료로 바꾸기</button>`:''}
+ <div class="bar2"><button class="btn" data-act="copy">카톡용 복사</button><button class="btn" data-act="png">이미지 저장</button></div>
+ <div class="bar2"><button class="btn" data-editj="${esc(id)}">수정</button><button class="btn" data-open="${esc(j.v)}">차량 보기</button></div>
+ <button class="lnk" style="margin-top:10px;color:var(--bad)" data-delj="${esc(id)}">기록 삭제</button>`;
+ sheet.hidden=false;panel.scrollTop=0}
+
+function invText(j){const v=vById(j.v);return [`[비앤씨모터스 ${j.type==='quote'?'견적서':'정비 내역서'}]`,`날짜: ${j.date}`,`차량: ${j.plate}${v?.model?' ('+v.model+')':''}`,j.odo?`주행거리: ${won(j.odo)}km`:'','',...(j.items||[]).map(i=>`- ${i.n}${i.q>1?' x'+i.q:''}: ${won(i.p*i.q)}원`),'',`합계: ${won(j.total)}원 (공임 포함)`,j.memo?`메모: ${j.memo}`:''].filter((l,i,a)=>l!==''||a[i-1]!=='').join('\n').trim()}
+
+async function savePng(j){const v=vById(j.v);const items=j.items||[];const W=720,H=300+items.length*52+(j.memo?50:0);const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);const F='Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+ x.fillStyle='#ff5a1f';x.fillRect(0,0,W,10);x.fillStyle='#15181a';x.font='700 34px '+F;x.fillText(j.type==='quote'?'견적서':'정비 내역서',40,70);
+ x.font='500 22px '+F;x.fillStyle='#5b6369';x.textAlign='right';x.fillText(j.date,W-40,70);x.textAlign='left';x.fillText('비앤씨모터스',40,104);
+ let y=150;const row=(a,b,bold)=>{x.fillStyle='#15181a';x.font=(bold?'700 ':'400 ')+'24px '+F;x.textAlign='left';x.fillText(a,40,y);x.textAlign='right';x.fillText(b,W-40,y);x.textAlign='left';x.fillStyle='#e3e6e8';x.fillRect(40,y+16,W-80,1);y+=52};
+ row('차량',j.plate+(v?.model?' · '+v.model:''));if(j.odo)row('주행거리',won(j.odo)+'km');items.forEach(i=>row(i.n+(i.q>1?' × '+i.q:''),won(i.p*i.q)));
+ y+=14;x.fillStyle='#5b6369';x.font='400 22px '+F;x.fillText('합계 (공임 포함)',40,y);x.fillStyle='#15181a';x.font='700 34px '+F;x.textAlign='right';x.fillText(won(j.total)+'원',W-40,y);x.textAlign='left';
+ if(j.memo){y+=46;x.fillStyle='#5b6369';x.font='400 20px '+F;x.fillText(j.memo.slice(0,40),40,y)}
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`내역서_${keyOf(j.plate)}_${j.date}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('이미지를 저장했습니다')}catch(e){toast('이미지를 저장하지 못했습니다')}}
+
+function arm(btn,fn){if(btn.dataset.armed){fn();return}btn.dataset.armed=1;const t=btn.textContent;btn.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=t}},3000)}
+
+document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-act]');if(e.target===sheet)return close();if(!t)return;const d=t.dataset;
+ if(d.act==='close')return close();
+ if(d.open!==undefined)return openV(d.open);
+ if(d.job!==undefined)return showJ(d.job);
+ if(d.newj!==undefined)return openJ(d.newj);
+ if(d.editj!==undefined)return openJ(null,S.j.find(x=>x.id===d.editj));
+ if(t.id==='addV')return openV(null,'rental');
+ if(t.id==='addC')return openV(null,'cust');
+ if(d.newc!==undefined)return openV(null,'cust',$('#q').value.trim());
+ if(t.id==='addJ')return openJ('');
+ if(d.vf){vF=d.vf;return rBikes()}
+ if(d.jf){jF=d.jf;return rJobs()}
+ if(d.addp){const [tier,i]=d.addp.split('|');const r=P().tiers[tier][+i];return addItem(r.n,r.p)}
+ if(d.addc!==undefined&&d.addc!==''){return addItem(P().cust[+d.addc],0)}
+ if(d.act==='addc'){const n=$('#cN').value.trim(),p=+$('#cP').value||0;if(!n)return toast('항목 이름을 입력하세요');$('#cN').value='';$('#cP').value='';return addItem(n,p)}
+ if(d.q){const [i,k]=d.q.split('|').map(Number);const it=cur.items[i];it.q+=k;if(it.q<1)cur.items.splice(i,1);return drawItems()}
+ if(d.delj)return arm(t,async()=>{try{await mutate(st=>{delete st.j[d.delj]},'정비 기록 삭제');toast('삭제했습니다');close()}catch(err){fail(err)}});
+ if(d.delv)return arm(t,async()=>{try{await mutate(st=>{delete st.v[d.delv]},'차량 삭제');toast('삭제했습니다');close()}catch(err){fail(err)}});
+ if(d.tod){const j=S.j.find(x=>x.id===d.tod)||cur.j;try{const o={...strip(j),type:'done',date:today(),edited:Date.now()};await mutate(st=>{st.j[d.tod]=o},'견적 승인 '+(j.plate||''));toast('정비 완료로 바꿨습니다');showJ(d.tod,o)}catch(err){fail(err)}return}
+ if(d.act==='copy'){try{await navigator.clipboard.writeText(invText(cur.j));toast('복사했습니다. 카톡에 붙여 넣으세요')}catch(err){toast('복사하지 못했습니다')}return}
+ if(d.act==='png')return savePng(cur.j);
+ if(d.padd){work().tiers[d.padd]=[...(work().tiers[d.padd]||[]),{n:'',p:0}];return rPrices(true)}
+ if(d.pdel){const [tier,i]=d.pdel.split('|');work().tiers[tier].splice(+i,1);return rPrices(true)}
+ if(d.pcadd!==undefined){work().cust.push('');return rPrices(true)}
+ if(d.pcdel!==undefined&&d.pcdel!==''){work().cust.splice(+d.pcdel,1);return rPrices(true)}
+ if(t.id==='pSave'){const w=work();const clean={tiers:{},cust:w.cust.map(s=>s.trim()).filter(Boolean),updated:Date.now(),by:ME()};for(const k of TIERS)clean.tiers[k]=(w.tiers[k]||[]).filter(r=>r.n.trim()).map(r=>({n:r.n.trim(),p:+r.p||0}));
+  try{await mutate(st=>{st.prices=clean},'단가 수정');pWork=null;toast('단가를 저장했습니다');rPrices(true)}catch(err){fail(err)}}
+ if(t.id==='setSave'){ls.set('bnc_me',$('#meName').value.trim());const tk=$('#tokIn').value.trim();if(tk)ls.set('lm_gh',tk);$('#tokIn').value='';setInfo();toast('설정을 저장했습니다');return render()}
+ if(t.id==='logout'){ls.set('bnc_pw','');location.reload()}
+});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='vf')saveV(e.target);if(e.target.id==='jf')saveJ(e.target)});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(t.id==='q')return rBikes();
+ if(d.ip!==undefined){cur.items[+d.ip].p=+t.value||0;return tot()}
+ if(d.pt){const r=work().tiers[d.pt][+d.pi];r[d.pk]=d.pk==='p'?+t.value||0:t.value;return}
+ if(d.pc!==undefined){work().cust[+d.pc]=t.value}});
+document.addEventListener('change',e=>{if(e.target.id==='jMonth')rJobs();if(e.target.id==='jfV'){cur.vid=e.target.value;drawChips()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)close()});
+addEventListener('hashchange',render);
+render();
+
+function setInfo(){$('#meName').value=ME();$('#tokState').textContent=TOK()?'이 기기에는 저장 토큰이 있습니다. 입력하고 저장할 수 있습니다.':'이 기기에는 저장 토큰이 없어 보기만 할 수 있습니다. 토큰을 넣으면 입력할 수 있습니다.'}
+async function reload(){try{const {j}=await fetchFile();setState(await dec(j))}catch(e){}}
+async function login(pw,remember){const {j}=await fetchFile();const st=await dec(j,pw);PWD=pw;if(remember)ls.set('bnc_pw',pw);$('#login').hidden=true;setInfo();setState(st)}
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#lpw').value;if(!pw)return;$('#lerr').textContent='확인 중…';
+ if(!(window.crypto&&crypto.subtle)){$('#lerr').textContent='이 브라우저에서는 열 수 없습니다. 크롬이나 사파리로 열어 주세요';return}
+ try{await login(pw,$('#lrem').checked);$('#lpw').value=''}catch(err){$('#lerr').textContent=err&&err.name==='OperationError'?'비밀번호가 맞지 않습니다':'불러오지 못했습니다. 잠시 후 다시 시도해 주세요'}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PWD&&!busy)reload()});
+{const saved=ls.get('bnc_pw');if(saved)login(saved,false).catch(()=>{ls.set('bnc_pw','');$('#login').hidden=false})}
+}
+</script>
+</body></html>
