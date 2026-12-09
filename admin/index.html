@@ -479,7 +479,7 @@ function plCalc(wk,carryIn){
   const adj=E.adj||[],ded=E.ded||[],bm=E.bm||null;
   const cp=p?p.rec-p.pay+ten-promo+adj.reduce((t,x)=>t+(+x.a||0),0):0;
   const bms=bm?(+bm.rec||0)-(+bm.pay||0)-(+bm.promo||0):0;
-  const total=cp+bms,share=Math.floor(total/2);
+  const total=cp+bms,share=E.share!=null?+E.share:Math.floor(total/2);
   const cin=E.carry!=null?+E.carry:(carryIn||0);
   const dsum=cin+ded.reduce((t,x)=>t+(+x.a||0),0);
   const fin=share-dsum;
