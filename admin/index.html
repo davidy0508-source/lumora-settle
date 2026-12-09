@@ -578,7 +578,7 @@ function readRows(box){const out=[];box.querySelectorAll('[data-t]').forEach(t=>
 function renderPL(wk){
   const ex=$('ext');$('th').innerHTML=$('tb').innerHTML=$('tf').innerHTML='';
   const p=(D.pl||{})[wk];
-  if(!p){const e=(D.est||{})[wk];$('cards').innerHTML=card('손익',wkName(wk)+' (진행 중)','쿠팡 주간 정산서가 나오면 계산됩니다');ex.innerHTML=xbox('아직 정산서 없음','<p class="hint">이번 주는 쿠팡 주간 정산서(협력사 수령액)가 나와야 손익과 5:5 분배를 계산할 수 있습니다. 진행 상황은 주간 정산 탭의 예상 주정산에서 볼 수 있습니다.</p>')+monthlyBox();return;}
+  if(!p){const e=(D.est||{})[wk];$('cards').innerHTML=card('손익',wkName(wk)+' (진행 중)','쿠팡 주간 정산서가 나오면 계산됩니다');ex.innerHTML=xbox('아직 정산서 없음','<p class="hint">이번 주는 쿠팡 주간 정산서(협력사 수령액)가 나와야 손익과 5:5 분배를 계산할 수 있습니다. 진행 상황은 주간 정산 탭의 예상 주정산에서 볼 수 있습니다.</p>');return;}
   const x=plChain(wk);
   $('cards').innerHTML=card('쿠팡 협력사 수령액',won(p.rec)+'원',p.br.map(b=>b.br.replace('(Z)','')+' '+won(b.rec)).join(' · '))+card('라이더 지급액',won(p.pay)+'원',`차액 ${sw(p.rec-p.pay)}원`)+card('정산 대상 총액 (손익)',sw(x.total)+'원',`1인당 몫 ${sw(x.share)}원`,x.total<0?'red':'blue')+card('이민주 최종 입금액',won(x.pay)+'원',x.next?`다음주 이월 ${won(x.next)}원`:'이월 없음');
   const tenL=(p.ten||[]).map(t=>ln(t.name,'+'+won(t.amt),'sub')).join('');
