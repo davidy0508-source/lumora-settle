@@ -68,9 +68,9 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2
 .sums div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .sums span{display:block;font-size:13px;color:var(--mute)}.sums b{font-size:20px;white-space:nowrap}
 .empty{padding:16px;color:var(--mute);text-align:center}
-.fl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:10px 14px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;min-height:50px}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:10px 14px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;min-height:50px}
 #fleetList .fl:last-child{border-bottom:0}.fl .u{font-weight:600}.fl .e{text-align:right;white-space:nowrap;font-size:14px}
-.flh{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;padding:8px 14px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}
+.flh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 14px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}
 </style>
 <section id="v-home" class="view">
  <div class="fleet"><div class="fnum"><b id="fTotal">-</b><span>렌탈 차량</span></div><div class="fbar" id="fBar"></div><div class="leg" id="fLeg"></div></div>
@@ -173,6 +173,7 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const dday=s=>{const d=pd(s);return d?Math.round((d-pd(today()))/864e5):null};
+const ymd=s=>{const d=pd(s);return d?String(d.getFullYear()).slice(2)+'.'+(d.getMonth()+1)+'.'+d.getDate():'-'};
 const md=s=>{const d=pd(s);return d?(d.getMonth()+1)+'/'+d.getDate():'-'};
 const dtxt=d=>d<0?(-d)+'일 지남':d===0?'오늘':'D-'+d;
 const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -236,7 +237,7 @@ function rHome(){const R=S.v.filter(v=>!isC(v)&&v.status!=='매각/폐차');cons
  const L=todos();$('#todoN').textContent=L.length?L.length+'건':'';
  $('#todo').innerHTML=!S.ready?'<li class="empty">'+(S.err||'불러오는 중')+'</li>':L.length?L.map(x=>`<li><button data-${x.j?'job':'open'}="${esc(x.j?x.j.id:x.v.id)}"><span class="t">${plate(x.v.plate)}<span>${esc(x.t)}</span></span><span class="d ${x.bad?'bad':'mute'}">${esc(x.d||'')}</span></button></li>`).join(''):'<li class="empty">보험 만기 7일 이내, 정기검사 만기 30일 이내 차량이 없습니다</li>';
  const F=R.slice().sort((a,b)=>(a.insEnd||'9999').localeCompare(b.insEnd||'9999'));
- $('#fleetList').innerHTML=!S.ready?'':'<div class="flh"><span>차량</span><span>사용자</span><span style="text-align:right">보험 만기</span></div>'+F.map(v=>{const d=dday(v.insEnd);return `<button class="fl" data-open="${esc(v.id)}"><span>${plate(v.plate)}</span><span class="u">${v.rider?esc(v.rider):'<span class="mute" style="font-weight:400">미배정</span>'}</span><span class="e ${d!=null&&d<=7?'bad':''}">${v.insEnd?md(v.insEnd)+' · '+dtxt(d):'<span class="mute">미입력</span>'}</span>${v.note?`<span class="vnote" style="grid-column:1/-1">${esc(v.note)}</span>`:''}</button>`}).join('');
+ $('#fleetList').innerHTML=!S.ready?'':'<div class="flh"><span>차량 · 사용자</span><span style="text-align:right">보험 · 검사 만기</span></div>'+F.map(v=>{const d=dday(v.insEnd),k=dday(v.inspDue);return `<button class="fl" data-open="${esc(v.id)}"><span>${plate(v.plate)}<br><span class="u" style="display:inline-block;margin-top:4px">${v.rider?esc(v.rider):'<span class="mute" style="font-weight:400">미배정</span>'}</span></span><span class="e"><span class="${d!=null&&d<=7?'bad':''}">보험 ${v.insEnd?md(v.insEnd)+' · '+dtxt(d):'<span class="mute">미입력</span>'}</span><br><span class="${k!=null&&k<=30?'bad':'mute'}">검사 ${v.inspDue?ymd(v.inspDue)+(k!=null&&k<=30?' · '+dtxt(k):''):'미입력'}${v.inspBook&&dday(v.inspBook)>=0?' · 예약 '+md(v.inspBook):''}</span></span>${v.note?`<span class="vnote" style="grid-column:1/-1">${esc(v.note)}</span>`:''}</button>`}).join('');
  const m=today().slice(0,7);$('#homeMonth').textContent=(+m.slice(5))+'월';$('#homeSum').innerHTML=sumHtml(S.j.filter(j=>(j.date||'').startsWith(m)))}
 
 function sumHtml(list){const done=list.filter(j=>j.type!=='quote');const rent=done.filter(j=>j.kind!=='cust'),cust=done.filter(j=>j.kind==='cust');
