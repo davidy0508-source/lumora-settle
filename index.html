@@ -218,8 +218,18 @@ function liveHtml(){
 <div class="lgrid"><div><b class="num">${f1(s.done)}</b><span>완료</span></div><div><b class="num ${s.rej?'wn':''}">${f1(s.rej)}</b><span>거절</span></div><div><b class="num ${s.can?'wn':''}">${f1(s.can)}</b><span>취소</span></div></div>
 <div class="lrate ${cls}">거절률 <b class="num">${rt.toFixed(1)}%</b> <span>(거절+취소 ${f1(s.rej+s.can)} ÷ 완료 ${f1(s.done)})</span></div></div>`;};
   let h=`<div class="who"><div><b>${esc(r.name)}</b><span>권선중앙2</span></div><div class="dt">${LIVE.asof?esc(md(LIVE.asof))+' 기준':age===null?'':age<=10?'실시간 · '+age+'분 전 갱신':'갱신 지연 · '+age+'분 전'}</div></div>`;
-  h+=card(LIVE.asof?T:'오늘 누적',LIVE.asof?'':'5분마다 갱신',r.today);
-  h+=card('이번 주 누적','수요일~화요일',r.week);
+  const wst=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());t.setDate(t.getDate()-((t.getDay()+4)%7));return t;};
+  const ymd=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+  const now=new Date(),cw=wst(now),cwEnd=new Date(cw);cwEnd.setDate(cw.getDate()+6);
+  const old=LIVE.asof&&LIVE.asof<ymd(cw);
+  if(old){const ow=wst(new Date(LIVE.asof+'T00:00:00')),oe=new Date(ow);oe.setDate(ow.getDate()+6);
+    h+=`<div class="lcard"><div class="lct"><b>오늘 ${md(ymd(now))} · 이번 주 ${md(ymd(cw))}~${md(ymd(cwEnd))}</b></div><p class="small" style="margin:0">새 주간이 시작됐습니다. 오늘 배달 기록은 실시간 갱신(5분 단위)이 시작되면 여기에 쌓입니다.</p></div>`;
+    h+=card(`지난주 마지막 날 ${T}`,'',r.today);
+    h+=card(`지난주 누적`,`${md(ymd(ow))}~${md(ymd(oe))}`,r.week);
+  }else{
+    h+=card('오늘 누적','5분마다 갱신',r.today);
+    h+=card('이번 주 누적',`${md(ymd(cw))}~${md(ymd(cwEnd))} (수~화)`,r.week);
+  }
   if(r.days&&r.days.length)h+='<h2>날짜별</h2><table>'+r.days.map(d=>`<tr><td>${esc(d.d)} (${esc(d.w)})</td><td class="num">${f1(d.done)} / ${f1(d.rej)} / ${f1(d.can)}</td></tr>`).join('')+'</table><p class="small">완료 / 거절 / 취소</p>';
   return h+'<p class="small">거절률 = (거절 + 취소) ÷ 완료. 이번 주 누적이 10% 미만이어야 자체 프로모션 대상입니다. 쿠팡 수치와 몇 건 차이가 날 수 있습니다.</p>';
 }
