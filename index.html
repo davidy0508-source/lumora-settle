@@ -209,7 +209,7 @@ async function liveLoad(){
 }
 function liveHtml(){
   if(!LIVE||!LIVE.rec)return '<p class="empty">실시간 기록이 아직 없습니다.<br>배달을 시작하면 5분 안에 이곳에 나타납니다.</p>';
-  const r=LIVE.rec,T=LIVE.asof?mdw(LIVE.asof):'오늘';
+  const _n=new Date(),TODAY=`${_n.getFullYear()}-${String(_n.getMonth()+1).padStart(2,'0')}-${String(_n.getDate()).padStart(2,'0')}`;const r=LIVE.rec,T=LIVE.asof?mdw(LIVE.asof):'오늘';
   const m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(LIVE.upd||'');
   const age=m?Math.max(0,Math.round((Date.now()-new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime())/60000)):null;
   const f1=v=>{const n=Number(v)||0;return Number.isInteger(n)?won(n):n.toFixed(1);};
@@ -217,7 +217,7 @@ function liveHtml(){
     return `<div class="lcard"><div class="lct"><b>${title}</b><span>${sub}</span></div>
 <div class="lgrid"><div><b class="num">${f1(s.done)}</b><span>완료</span></div><div><b class="num ${s.rej?'wn':''}">${f1(s.rej)}</b><span>거절</span></div><div><b class="num ${s.can?'wn':''}">${f1(s.can)}</b><span>취소</span></div></div>
 <div class="lrate ${cls}">거절률 <b class="num">${rt.toFixed(1)}%</b> <span>(거절+취소 ${f1(s.rej+s.can)} ÷ 완료 ${f1(s.done)})</span></div></div>`;};
-  let h=`<div class="who"><div><b>${esc(r.name)}</b><span>권선중앙2</span></div><div class="dt">${LIVE.asof?esc(md(LIVE.asof))+' 기준':age===null?'':age<=10?'실시간 · '+age+'분 전 갱신':'갱신 지연 · '+age+'분 전'}</div></div>`;
+  let h=`<div class="who"><div><b>${esc(r.name)}</b><span>권선중앙2</span></div><div class="dt">${LIVE.asof&&LIVE.asof!==TODAY?esc(md(LIVE.asof))+' 기준':age===null?'':age<=10?'실시간 · '+age+'분 전 갱신':'갱신 지연 · '+age+'분 전'}</div></div>`;
   const wst=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());t.setDate(t.getDate()-((t.getDay()+4)%7));return t;};
   const ymd=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
   const now=new Date(),cw=wst(now),cwEnd=new Date(cw);cwEnd.setDate(cw.getDate()+6);
@@ -227,7 +227,7 @@ function liveHtml(){
     h+=card(`지난주 마지막 날 ${T}`,'',r.today);
     h+=card(`지난주 누적`,`${md(ymd(ow))}~${md(ymd(oe))}`,r.week);
   }else{
-    h+=card('오늘 누적','5분마다 갱신',r.today);
+    h+=card(!LIVE.asof||LIVE.asof===TODAY?'오늘 누적':`${T} 누적`,'5분마다 갱신',r.today);
     h+=card('이번 주 누적',`${md(ymd(cw))}~${md(ymd(cwEnd))} (수~화)`,r.week);
   }
   if(r.days&&r.days.length)h+='<h2>날짜별</h2><table>'+r.days.map(d=>`<tr><td>${esc(d.d)} (${esc(d.w)})</td><td class="num">${f1(d.done)} / ${f1(d.rej)} / ${f1(d.can)}</td></tr>`).join('')+'</table><p class="small">완료 / 거절 / 취소</p>';
