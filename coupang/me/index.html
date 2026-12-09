@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 쿠팡 현황 | 루모라</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#131516);--card:light-dark(#fff,#1c1f21);--ink:light-dark(#15181a,#eef0f1);--mute:light-dark(#5b6369,#9ba4aa);--line:light-dark(#dfe2e5,#30363a);--soft:light-dark(#f4f5f6,#24282b);--acc:#2f7de1;--ok:light-dark(#1f8a4c,#4cc980);--okbg:light-dark(#e6f5ec,#17301f);--warn:light-dark(#b26a00,#f0b04a);--warnbg:light-dark(#fff1dc,#33260f);--bad:light-dark(#c42d22,#ff6f63);--badbg:light-dark(#fdeceb,#3a1a18)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+main{max-width:520px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+h1{font-size:19px;font-weight:600;margin:0}
+h2{font-size:14px;font-weight:600;margin:0 0 10px;color:var(--mute)}
+.sub{font-size:13px;color:var(--mute)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px}
+.pill{font-size:12px;padding:4px 9px;border-radius:8px;background:var(--okbg);color:var(--ok);white-space:nowrap}
+.pill.stale{background:var(--badbg);color:var(--bad)}
+.hero{border-radius:14px;padding:18px 16px;margin-bottom:12px}
+.hero.ok{background:var(--okbg);color:var(--ok)}.hero.warn{background:var(--warnbg);color:var(--warn)}.hero.bad{background:var(--badbg);color:var(--bad)}
+.hero small{display:block;font-size:13px;opacity:.9}
+.hero strong{display:block;font-size:40px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero em{font-style:normal;font-size:14px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--soft);border-radius:10px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--mute)}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;padding:9px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rank{font-size:14px;margin-top:10px;color:var(--mute)}
+.rank b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+th{font-size:12px;font-weight:400;color:var(--mute);text-align:right;padding:6px 3px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 3px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.bad{color:var(--bad)}.warn{color:var(--warn)}.mute{color:var(--mute)}
+.peak{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;font-size:14px}
+.bar{height:6px;background:var(--soft);border-radius:3px;margin:7px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.bar i.done{background:var(--ok)}
+.tag.done{color:var(--ok)}.tag.go{color:var(--acc)}.tag.wait{color:var(--mute)}.tag.fail{color:var(--bad)}
+.tag{font-size:12px}
+.login{margin-top:10vh}
+.login input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;margin:8px 0}
+.login button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;margin-top:6px}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-top:8px}
+.note{font-size:12px;color:var(--mute);margin:6px 2px 24px;line-height:1.6}
+</style></head><body>
+<main>
+<div id="login" class="card login">
+  <h1>내 쿠팡 현황</h1>
+  <div class="sub">쿠팡 계정 명의자 이름과 생년월일 6자리로 열 수 있어요.</div>
+  <form id="fm" autocomplete="on">
+    <input id="uid" type="text" autocomplete="username" placeholder="이름 (예: 홍길동)">
+    <input id="birth" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="생년월일 6자리 (예: 900101)">
+    <button id="go" type="submit">내 현황 보기</button>
+  </form>
+  <div id="err" class="err" role="alert"></div>
+</div>
+<div id="view" hidden></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const te=new TextEncoder();
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hex=buf=>[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const DEMO=location.search.indexOf('demo')>=0;
+let FILE=null,KEY='',NAME='',TIMER=null,MODE='today';
+
+const idx=async k=>hex(await crypto.subtle.digest('SHA-256',te.encode('lumora|'+k))).slice(0,24);
+async function dec(rec,key,iter){
+  const base=await crypto.subtle.importKey('raw',te.encode(key),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(rec.s),iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(rec.i)},k,ub(rec.c))));
+}
+function el(tag,attrs,kids){
+  const e=document.createElement(tag);
+  if(attrs)for(const k in attrs){if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k]);}
+  (kids||[]).forEach(c=>{if(c==null)return;e.appendChild(typeof c==='string'||typeof c==='number'?document.createTextNode(String(c)):c);});
+  return e;
+}
+function parseKst(s){const m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime():0;}
+const pct=n=>Math.max(0,Math.min(100,Number(n)||0));
+
+function level(rate,th){th=th||[5,10];return rate<th[0]?['ok','양호','지금처럼 유지하세요']:rate<th[1]?['warn','주의','거절·취소를 줄여 주세요']:['bad','위험','거절·취소가 많아요. 줄여야 해요'];}
+
+function render(r,updated){
+  const v=$('view');v.textContent='';
+  const age=Date.now()-parseKst(updated),stale=!updated||age>40*60*1000;
+  const mins=Math.max(0,Math.round(age/60000));
+  v.appendChild(el('div',{class:'head'},[
+    el('div',null,[el('h1',null,[r.name+'님']),el('div',{class:'sub'},['권선중앙2 · 5분마다 자동 갱신'])]),
+    el('div',{class:'pill'+(stale?' stale':'')},[stale?'갱신 지연':(mins+'분 전')])]));
+
+  const seg=el('div',{class:'seg'});
+  [['today','오늘'],['week','이번 주']].forEach(a=>{
+    const b=el('button',{type:'button',class:MODE===a[0]?'on':''},[a[1]]);
+    b.addEventListener('click',()=>{MODE=a[0];render(r,updated);});seg.appendChild(b);});
+  v.appendChild(seg);
+
+  const s=MODE==='today'?r.today:r.week;
+  if(!s){v.appendChild(el('div',{class:'card sub'},['아직 기록이 없어요.']));}
+  else{
+    const lv=level(s.rate,r.th);
+    v.appendChild(el('div',{class:'hero '+lv[0]},[
+      el('small',null,[(MODE==='today'?'오늘':'이번 주 누적')+' 내 거절률']),
+      el('strong',null,[s.rate.toFixed(1)+'%']),
+      el('em',null,[lv[1]+' · '+lv[2]])]));
+    v.appendChild(el('div',{class:'card'},[
+      el('div',{class:'grid'},[
+        el('div',{class:'stat'},[el('b',null,[s.done]),el('span',null,['완료'])]),
+        el('div',{class:'stat'},[el('b',{class:s.rej?'warn':''},[s.rej]),el('span',null,['거절'])]),
+        el('div',{class:'stat'},[el('b',{class:s.can?'warn':''},[s.can]),el('span',null,['취소'])])]),
+      s.rank?el('div',{class:'rank'},['우리 지점 완료 순위 ',el('b',null,[s.n+'명 중 '+s.rank+'위'])]):null]));
+  }
+
+  if(MODE==='week'&&r.days&&r.days.length){
+    const t=el('table',null,[el('tr',null,[el('th',null,['날짜']),el('th',null,['완료']),el('th',null,['거절']),el('th',null,['취소'])])]);
+    r.days.forEach(d=>t.appendChild(el('tr',null,[el('td',null,[d.d+' ('+d.w+')']),el('td',null,[d.done]),
+      el('td',{class:d.rej?'warn':'mute'},[d.rej]),el('td',{class:d.can?'warn':'mute'},[d.can])])));
+    v.appendChild(el('div',{class:'card'},[el('h2',null,['날짜별']),t]));
+  }
+
+  const st=r.store;
+  if(st){
+    const c=el('div',{class:'card'},[el('h2',null,['오늘 우리 지점 · 온라인 '+(st.online||'-')])]);
+    (st.peaks||[]).forEach(p=>{const n=Number(p.pct)||0,t=n>=100?['완료','done']:n>0?['진행중','go']:['대기','wait'];
+      c.appendChild(el('div',{class:'peak'},[el('div',{class:'row'},[el('span',null,[p.label]),el('span',{class:'tag '+t[1]},[t[0]])]),
+        el('div',{class:'bar'},[el('i',{class:n>=100?'done':'',style:'width:'+pct(n)+'%'})]),
+        el('div',{class:'sub'},[p.done+' / 목표 '+p.goal+' · '+n+'%'])]));});
+    const ms=(st.missions&&st.missions.active)||[];
+    ms.forEach(m=>{const g=Number(m.goal)||0,p=g?Math.round(Number(m.achieve)/g*100):0;
+      c.appendChild(el('div',{class:'peak'},[el('div',{class:'row'},[el('span',null,['미션 · '+m.interval]),el('span',{class:'tag go'},['진행중'])]),
+        el('div',{class:'bar'},[el('i',{style:'width:'+pct(p)+'%'})]),el('div',{class:'sub'},['달성 '+m.achieve+' / 목표 '+m.goal+' · '+p+'%'])]));});
+    v.appendChild(c);
+  }
+  v.appendChild(el('div',{class:'note'},['거절률 = 거절 ÷ (완료 + 거절 + 취소). 이번 주는 화요일부터 월요일까지예요. 쿠팡 앱·포털 수치와 몇 건 차이가 날 수 있으니 참고용으로 봐 주세요. 문의는 관리자에게 연락해 주세요.']));
+}
+
+const DEMO_REC={name:'홍길동',th:[5,10],
+ today:{done:24,rej:1,can:1,rate:3.8,rank:5,n:18},week:{done:96,rej:6,can:3,rate:5.9,rank:4,n:41},
+ days:[{d:'12/09',w:'수',done:24,rej:1,can:1},{d:'12/08',w:'화',done:31,rej:3,can:1},{d:'12/07',w:'월',done:41,rej:2,can:1}],
+ store:{online:'18명',peaks:[{label:'점심',pct:109,done:120,goal:110},{label:'저녁',pct:72,done:86,goal:120}],
+  missions:{active:[{interval:'디너',goal:120,achieve:86}]}}};
+
+async function load(first){
+  if(DEMO){const n=new Date(),p=x=>String(x).padStart(2,'0');
+    render(DEMO_REC,n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+' '+p(n.getHours())+':'+p(n.getMinutes()));return true;}
+  const r=await fetch('../riders.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+  FILE=await r.json();
+  let rec=null;
+  for(const c of (FILE.p[await idx(NAME)]||[])){try{rec=await dec(c,NAME+'|'+KEY,FILE.iter);break;}catch(x){}}
+  if(!rec)throw new Error(first?'이름이나 생년월일이 맞지 않거나, 아직 기록이 없어요.':'');
+  render(rec,FILE.updated);return true;
+}
+
+$('birth').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);$('err').textContent='';});
+$('uid').addEventListener('input',()=>{$('err').textContent='';});
+try{const v=localStorage.getItem('lm_uid');if(v)$('uid').value=v;}catch(e){}
+$('fm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('uid').value.trim().replace(/\s+/g,'').replace(/\d+$/,''),b=$('birth').value;
+  if(!DEMO){
+    if(!name){$('err').textContent='이름을 입력해 주세요.';return;}
+    if(!/^\d{6}$/.test(b)){$('err').textContent='생년월일 6자리를 숫자로 입력해 주세요.';return;}
+    if(!(window.crypto&&crypto.subtle)){$('err').textContent='이 브라우저에서는 열 수 없어요. 크롬이나 사파리로 열어 주세요.';return;}
+  }
+  NAME=name;KEY=b;$('go').disabled=true;$('go').textContent='확인 중…';
+  try{
+    await load(true);
+    try{localStorage.setItem('lm_uid',$('uid').value.trim());}catch(x){}
+    $('login').hidden=true;$('view').hidden=false;$('birth').value='';
+    clearInterval(TIMER);TIMER=setInterval(()=>{load(false).catch(()=>{});},60000);
+  }catch(x){$('err').textContent=x.message||'열 수 없어요.';}
+  finally{$('go').disabled=false;$('go').textContent='내 현황 보기';}
+});
+if(DEMO){$('uid').placeholder='데모 모드 — 그냥 눌러서 열기';$('birth').placeholder='';}
+</script>
+</body></html>
