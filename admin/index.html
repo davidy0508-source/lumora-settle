@@ -495,6 +495,43 @@ function kakao(wk,x){const p=x.p,f=n=>won(n).padStart(12),sg=n=>(n<0?'-':'')+won
   s+=`쿠팡 소계            ${f(x.cp)}\n\n[정산]\n정산 대상 총액       ${f(x.total)}\n1인당 기본 몫(÷2)    ${f(x.share)}\n`;
   if(x.cin||x.ded.length){s+=`\n[차감]\n`;if(x.cin)s+=`지난주 부족분 이월   ${f(-x.cin)}\n`;for(const d of x.ded)s+=`${d.t}  ${f(-(+d.a||0))}\n`;}
   s+=`\n이민주 최종 입금액    ${f(x.pay)}\n`;if(x.next)s+=`다음주 이월          ${f(x.next)}\n(${sg(x.share)} - ${won(x.dsum)} = ${sg(x.fin)})\n`;return s;}
+function plImage(wk,x){
+  const p=x.p,W=1080,F='"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif',L=36,R=W-36;
+  const sg=n=>(n<0?'-':'')+won(Math.abs(n)),pl=n=>(n>0?'+':'')+sg(n);
+  const rows=[];const sec=(t,c)=>rows.push({k:'h',t,c});const row=(t,v,o={})=>rows.push({k:'r',t,v,...o});
+  if(x.bm){sec('배민플러스','#1565c0');row('협력사 정산예정금액',sg(+x.bm.rec||0),{b:1});row('라이더 지급액',sg(-(+x.bm.pay||0)),{neg:1});row('차액',sg((+x.bm.rec||0)-(+x.bm.pay||0)),{b:1});
+    row('자체 프로모션',sg(-(+x.bm.promo||0)),{neg:1});row('배민 소계',sg(x.bms)+'원',{tot:1,v0:x.bms});}
+  sec('쿠팡이츠플러스','#12a86f');row('협력사 수령액',sg(p.rec),{b:1});row('라이더 지급액 (정산서 실지급액)',sg(-p.pay),{neg:1});row('차액',sg(p.rec-p.pay),{b:1});
+  if(x.ten){const t=x.E.tenNote||(x.E.ten==null?(p.ten||[]).map(y=>`${y.name} ${won(y.amt)}`).join(' / '):'');row('외국인 10% 공제',pl(x.ten),{pos:1,sub:t});}
+  row(`자체 프로모션 (${x.promoN}명)`,sg(-x.promo),{neg:1});
+  for(const a of x.adj)row(a.t,pl(+a.a||0),(+a.a||0)<0?{neg:1}:{pos:1});
+  row('쿠팡 소계',sg(x.cp)+'원',{tot:1,v0:x.cp});
+  const dl=[];if(x.cin)dl.push(['전주 이월',-x.cin]);for(const d of x.ded)dl.push([d.t,-(+d.a||0)]);
+  let H=200;for(const r of rows)H+=r.k=='h'?100:r.tot?120:r.sub?118:85;H+=30+150+(dl.length?(dl.length+1)*68+30:68)+150+40+(x.next?170:150)+90;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);const T=(s,xx,yy,sz,col,wt,al)=>{g.font=`${wt||400} ${sz}px ${F}`;g.fillStyle=col;g.textAlign=al||'left';g.textBaseline='middle';g.fillText(s,xx,yy);};
+  const rr=(x0,y0,w,h,r,col,st)=>{g.beginPath();g.roundRect(x0,y0,w,h,r);if(col){g.fillStyle=col;g.fill();}if(st){g.strokeStyle=st;g.lineWidth=2;g.stroke();}};
+  T(`${wkName(wk)} 정산내역`,L,85,50,'#111',800);T(`${p.start.replace(/-/g,'.')}(수) ~ ${p.end.slice(5).replace('-','.')}(화)`,L,150,26,'#777');
+  let y=195,alt=0;
+  for(const r of rows){
+    if(r.k=='h'){y+=r.t=='배민플러스'?0:30;g.save();rr(L,y,R-L,100,24,r.c);g.fillRect(L,y+50,R-L,50);g.restore();T(r.t,L+30,y+52,32,'#fff',800);y+=100;alt=0;continue;}
+    const h=r.tot?120:r.sub?118:85;g.fillStyle=r.tot?'#eff1f4':(alt++%2?'#fff':'#f6f6f6');g.fillRect(L,y,R-L,h);g.fillStyle='#e6e6e6';g.fillRect(L,y+h-1,R-L,1);
+    const col=r.neg?'#d32f2f':r.pos?'#1565c0':'#111';
+    if(r.tot){const vc=r.v0<0?'#d32f2f':'#1565c0';T(r.t,L+30,y+h/2,36,vc,800);T(r.v,R-30,y+h/2,44,vc,800,'right');}
+    else if(r.sub){T(r.t,L+30,y+40,30,col,r.b?700:400);T(r.sub,L+30,y+84,21,'#888');T(r.v,R-30,y+h/2,30,col,r.b?700:400,'right');}
+    else{T(r.t,L+30,y+h/2,30,col,r.b?700:400);T(r.v,R-30,y+h/2,30,col,r.b?700:400,'right');}
+    y+=h;}
+  y+=35;const bh=150+(dl.length?(dl.length+1)*68+30:68)+150;rr(L,y,R-L,bh,24,'#222326');
+  let yy=y+65;T('정산 대상 총액',L+30,yy,30,'#bbb');T(sg(x.total)+'원',R-30,yy,30,'#fff',700,'right');yy+=68;T('1인당 기본 몫 (÷ 2)',L+30,yy,30,'#bbb');T(sg(x.share)+'원',R-30,yy,30,'#fff',700,'right');
+  yy+=45;g.fillStyle='#444';g.fillRect(L+30,yy,R-L-60,1);yy+=50;
+  if(dl.length){for(const [t,v] of dl){T(t,L+30,yy,30,'#bbb');T(sg(v)+'원',R-30,yy,30,'#fff',700,'right');yy+=68;}T('차감 합계',L+30,yy,30,'#bbb');T(sg(-x.dsum)+'원',R-30,yy,30,'#fff',700,'right');yy+=68;}
+  else{T('차감 합계',L+30,yy,30,'#bbb');T('0원',R-30,yy,30,'#fff',700,'right');yy+=68;}
+  yy-=20;g.fillStyle='#444';g.fillRect(L+30,yy,R-L-60,1);yy+=75;T('이민주 최종 입금액',L+30,yy,40,'#ffd02a',800);T(won(x.pay)+'원',R-30,yy,62,'#ffd02a',800,'right');
+  y+=bh+28;
+  if(x.next){rr(L,y,R-L,140,24,'#fff3e0','#f5b041');T('다음주로 이월 (부족분)',L+30,y+48,32,'#b35c00',800);T(`${sg(x.share)} - ${won(x.dsum)} = ${sg(x.fin)}`,L+30,y+100,28,'#b35c00');T(sg(x.fin)+'원',R-30,y+100,30,'#b35c00',800,'right');}
+  else{rr(L,y,R-L,140,24,'#e8f5e9','#4caf50');T('이월 없음',L+30,y+48,32,'#2e7d32',800);T(dl.length?'차감 후 잔액 지급':'가불·이월 없음',L+30,y+100,28,'#2e7d32');}
+  y+=170;T(`정산 대상 총액 = ${x.bm?'배민 소계 '+sg(x.bms)+' + ':''}쿠팡 소계 ${sg(x.cp)}`,L,y,22,'#888');
+  const out=document.createElement('canvas');out.width=W;out.height=y+40;out.getContext('2d').drawImage(c,0,0);return out;}
 function rowsEditor(id,list,label){return `<div data-list="${id}">${(list||[]).map((x,i)=>`<div style="display:flex;gap:6px;margin:4px 0"><input class="xin w" data-t="${i}" value="${esc(x.t)}" placeholder="${label}"><input class="xin" data-a="${i}" value="${x.a}"><button class="btn" type="button" data-del="${i}">삭제</button></div>`).join('')}<button class="btn" type="button" data-add="${id}">+ ${label} 추가</button></div>`;}
 function readRows(box){const out=[];box.querySelectorAll('[data-t]').forEach(t=>{const i=t.dataset.t,a=box.querySelector(`[data-a="${i}"]`);if(t.value.trim()||+a.value)out.push({t:t.value.trim(),a:+String(a.value).replace(/[^\d-]/g,'')||0});});return out;}
 function renderPL(wk){
@@ -513,7 +550,7 @@ function renderPL(wk){
   ${xbox('5:5 분배',(x.bm?ln('배민 소계',sw(x.bms)):'')+ln('정산 대상 총액',sw(x.total),'t')+ln('1인당 기본 몫 (÷2)',sw(x.share))+(x.cin?ln('지난주 부족분 이월','−'+won(x.cin),'neg',x.E.carry!=null?'직접 입력값':'자동 연결'):'')+x.ded.map(d=>ln(d.t,'−'+won(+d.a||0),'neg')).join('')+ln('이민주 최종 입금액',won(x.pay),'t pos')+(x.next?ln('다음주 이월',won(x.next),'neg'):''))}</div>
   ${xbox(`조정 입력 <button class="btn dark" id="lsave" type="button">저장</button>`,`<div class="ef"><label><span>외국인 10% 공제 (비우면 자동 ${won((p.ten||[]).reduce((t,y)=>t+y.amt,0))})</span><input class="xin w" id="lten" value="${x.E.ten??''}"></label><label><span>자체 프로모션 합계 (비우면 자동 ${won(x.paid||x.autoPromo)})</span><input class="xin w" id="lpro" value="${x.E.promo??''}"></label><label><span>프로모션 인원</span><input class="xin w" id="lpn" value="${x.E.promoN??''}"></label><label><span>지난주 이월 (비우면 자동 ${won(x.E.carry!=null?0:x.cin)})</span><input class="xin w" id="lcar" value="${x.E.carry??''}"></label><label><span>배민 정산예정금액</span><input class="xin w" id="lbr" value="${x.bm?x.bm.rec:''}"></label><label><span>배민 라이더 지급액 / 자체프로모션</span><span style="display:flex;gap:6px"><input class="xin w" id="lbp" value="${x.bm?x.bm.pay:''}"><input class="xin w" id="lbm" value="${x.bm?x.bm.promo:''}"></span></label></div>
   <h4 style="margin:14px 0 4px">쿠팡 정정 항목 (+/−)</h4><div id="ladj">${rowsEditor('adj',x.adj,'정정')}</div><h4 style="margin:14px 0 4px">차감 (가불·보증금 등, 양수로 입력)</h4><div id="lded">${rowsEditor('ded',x.ded,'가불')}</div>`)}
-  ${xbox(`카톡 전송용 <button class="btn" id="lcopy" type="button">복사</button>`,`<pre class="kk" id="kk">${esc(kakao(wk,x))}</pre>`)}${monthlyBox()}`;
+  ${xbox(`카톡 전송용 이미지 <button class="btn" id="lcopy" type="button">이미지 복사</button> <button class="btn" id="lsave" type="button">이미지 저장</button>`,`<img id="kimg" style="width:100%;max-width:540px;border:1px solid #ddd;border-radius:8px">`)}${monthlyBox()}`;
   const num=v=>v===''?null:+String(v).replace(/[^\d-]/g,'');
   ex.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const E=((EDITS.pl=EDITS.pl||{})[wk]=EDITS.pl[wk]||{});const k=b.dataset.add;E[k]=readRows(b.parentElement);E[k].push({t:'',a:0});render();});
   ex.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const box=b.closest('[data-list]'),k=box.dataset.list;const E=((EDITS.pl=EDITS.pl||{})[wk]=EDITS.pl[wk]||{});E[k]=readRows(box).filter((_,i)=>i!=b.dataset.del);render();});
@@ -521,7 +558,10 @@ function renderPL(wk){
     if(t!=null)E.ten=t;if(pr!=null)E.promo=pr;if(pn!=null)E.promoN=pn;if(c!=null)E.carry=c;
     const br=num($('lbr').value);if(br!=null)E.bm={rec:br,pay:num($('lbp').value)||0,promo:num($('lbm').value)||0};
     E.adj=readRows($('ladj'));E.ded=readRows($('lded'));EDITS.pl[wk]=E;exSave(e.currentTarget);};
-  $('lcopy').onclick=e=>{navigator.clipboard.writeText($('kk').textContent).then(()=>{e.target.textContent='복사됨';setTimeout(()=>e.target.textContent='복사',1500);});};
+  {const cv=plImage(wk,x),nm=`정산내역_${wkName(wk).replace(/ /g,'')}.png`;$('kimg').src=cv.toDataURL('image/png');
+  $('lsave').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download=nm;a.click();};
+  $('lcopy').onclick=e=>{cv.toBlob(b=>{const ok=()=>{e.target.textContent='복사됨';setTimeout(()=>e.target.textContent='이미지 복사',1500);};
+    try{navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(ok,()=>$('lsave').click());}catch(_){$('lsave').click();}});};}
 }
 // 월별 손익·원천세
 function monthKey(s){return s.slice(0,7);}
