@@ -151,7 +151,7 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2
 .seg input:focus-visible+span{outline:2px solid var(--acc)}
 .irow{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .irow input{text-align:right;padding:7px 8px}
-.pb{margin-top:4px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;cursor:pointer;min-height:28px}.pb.ri{background:var(--acc);border-color:var(--acc);color:#fff}
+.pbs{display:inline-flex;margin-top:4px;border:1px solid var(--line);border-radius:999px;overflow:hidden}.pb{font-size:12px;font-weight:600;border:0;background:var(--card);color:var(--mute);padding:4px 10px;cursor:pointer;min-height:30px}.pb.on{background:var(--ink);color:var(--bg)}.pb.ri.on{background:var(--acc);color:#fff}
 .qty{display:flex;align-items:center;gap:2px}.qty button{width:36px;height:36px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer}
 .qty span{min-width:22px;text-align:center}
 .total{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0}.total b{font-size:clamp(26px,7vw,32px)}
@@ -270,7 +270,7 @@ function rBikes(){const q=keyOf($('#q').value).toLowerCase();const F=['전체','
  $('#bikeList').innerHTML=L.map(vCard).join('')||`<div class="empty">${q?`'${esc($('#q').value)}' 차량이 없습니다. <button class="btn acc" data-newc>새 손님으로 등록</button>`:S.ready?'등록된 차량이 없습니다':esc(S.err||'불러오는 중')}</div>`}
 function match(v,f){if(f==='전체')return true;if(f==='손님')return isC(v);if(f==='렌탈')return !isC(v);return !isC(v)&&v.status===f}
 
-function jLine(j){const v=vById(j.v);return `<button class="ji" data-job="${esc(j.id)}"><div class="jh"><span class="mute">${md(j.date)}</span>${plate(v?v.plate:j.plate)}${j.kind==='cust'?'<span class="tag cust">손님</span>':''}${j.type==='quote'?'<span class="qt">견적</span>':''}<b>${won(j.total)}원</b></div><div class="its">${(j.items||[]).map(i=>esc(i.n)+(i.q>1?' ×'+i.q:'')).join(' · ')}</div><div class="jf">${esc(v?who(v):'')}${isR(j)?(()=>{const s=split(j);return s.co&&s.ri?` · 회사 ${won(s.co)} / 기사 ${won(s.ri)}`:' · '+(s.ri?'기사':'회사')+' 부담'})():''}${j.odo?' · '+won(j.odo)+'km':''}${j.memo?' · '+esc(j.memo):''}</div></button>`}
+function jLine(j){const v=vById(j.v);return `<button class="ji" data-job="${esc(j.id)}"><div class="jh"><span class="mute">${md(j.date)}</span>${plate(v?v.plate:j.plate)}${j.kind==='cust'?'<span class="tag cust">손님</span>':''}${j.type==='quote'?'<span class="qt">견적</span>':''}<b>${won(j.total)}원</b></div><div class="its">${(j.items||[]).map(i=>esc(i.n)+(i.q>1?' ×'+i.q:'')).join(' · ')}</div><div class="jf">${esc(v?who(v):'')}${isR(j)?(()=>{const s=split(j);return ` · 회사 ${won(s.co)} / 기사 ${won(s.ri)}`})():''}${j.odo?' · '+won(j.odo)+'km':''}${j.memo?' · '+esc(j.memo):''}</div></button>`}
 
 function rJobs(){const mi=$('#jMonth');if(!mi.value)mi.value=today().slice(0,7);const m=mi.value;const F=['전체','렌탈','손님','견적'];
  const inM=S.j.filter(j=>(j.date||'').startsWith(m));
@@ -366,7 +366,7 @@ function drawChips(){const v=vById(cur.vid);if($('#jItems'))drawItems();const p=
  const t=tierOf(v.model);$('#jTier').textContent='렌탈 '+t+' 단가';$('#jChips').innerHTML=(p.tiers[t]||[]).map((r,i)=>`<button type="button" class="chip" data-addp="${t}|${i}">${esc(r.n)} <small class="mute">${won(r.p)}</small></button>`).join('')||'<span class="mute">이 등급 단가가 없습니다. 직접 입력하세요</span>'}
 const defB=()=>document.querySelector('#jf [name=payer]:checked')?.value||'회사';
 const rentSel=()=>{const v=vById(cur.vid);return v&&!isC(v)};
-function drawItems(){const I=cur.items;const R=rentSel();$('#jItems').innerHTML=I.map((it,i)=>`<div class="irow"><span>${esc(it.n)}${R?`<br><button type="button" class="pb ${(it.b||'회사')==='기사'?'ri':''}" data-pb="${i}">${esc(it.b||'회사')} 부담</button>`:''}</span><input type="number" inputmode="numeric" aria-label="${esc(it.n)} 금액" data-ip="${i}" value="${it.p||''}" placeholder="금액"><span class="qty"><button type="button" data-q="${i}|-1" aria-label="수량 줄이기">−</button><span>${it.q}</span><button type="button" data-q="${i}|1" aria-label="수량 늘리기">+</button></span></div>`).join('');tot()}
+function drawItems(){const I=cur.items;const R=rentSel();$('#jItems').innerHTML=I.map((it,i)=>`<div class="irow"><span>${esc(it.n)}${R?`<br><span class="pbs"><button type="button" class="pb ${(it.b||'회사')==='회사'?'on':''}" data-pb="${i}|회사">회사 부담</button><button type="button" class="pb ri ${it.b==='기사'?'on':''}" data-pb="${i}|기사">기사 부담</button></span>`:''}</span><input type="number" inputmode="numeric" aria-label="${esc(it.n)} 금액" data-ip="${i}" value="${it.p||''}" placeholder="금액"><span class="qty"><button type="button" data-q="${i}|-1" aria-label="수량 줄이기">−</button><span>${it.q}</span><button type="button" data-q="${i}|1" aria-label="수량 늘리기">+</button></span></div>`).join('');tot()}
 const tot=()=>{$('#jTot').textContent=won(cur.items.reduce((s,i)=>s+(+i.p||0)*i.q,0));const el=$('#jSplit');if(!el)return;if(!rentSel()){el.textContent='';return}const s=split({items:cur.items});el.textContent=`회사 ${won(s.co)}원 · 기사 ${won(s.ri)}원`};
 function addItem(n,p){const ex=cur.items.find(i=>i.n===n&&(+i.p||0)===(+p||0));if(ex)ex.q++;else cur.items.push({n,p:+p||0,q:1,b:defB()});drawItems();if(!p){const ins=document.querySelectorAll('[data-ip]');ins[ins.length-1]?.focus()}}
 
@@ -394,7 +394,7 @@ function showJ(id,jo){const j=jo||S.j.find(x=>x.id===id);if(!j)return;const v=vB
  <button class="lnk" style="margin-top:10px;color:var(--bad)" data-delj="${esc(id)}">기록 삭제</button>`;
  sheet.hidden=false;panel.scrollTop=0}
 
-function invText(j){const v=vById(j.v);return [`[비앤씨모터스 ${j.type==='quote'?'견적서':'정비 내역서'}]`,`날짜: ${j.date}`,`차량: ${j.plate}${v?.model?' ('+v.model+')':''}`,j.odo?`주행거리: ${won(j.odo)}km`:'','',...(j.items||[]).map(i=>`- ${i.n}${i.q>1?' x'+i.q:''}: ${won(i.p*i.q)}원${isR(j)?' ('+ib(j,i)+' 부담)':''}`),'',`합계: ${won(j.total)}원 (공임 포함)`,...(isR(j)?(()=>{const s=split(j);return s.ri?[`기사 부담: ${won(s.ri)}원`,`회사 부담: ${won(s.co)}원`]:[]})():[]),j.memo?`메모: ${j.memo}`:''].filter((l,i,a)=>l!==''||a[i-1]!=='').join('\n').trim()}
+function invText(j){const v=vById(j.v);return [`[비앤씨모터스 ${j.type==='quote'?'견적서':'정비 내역서'}]`,`날짜: ${j.date}`,`차량: ${j.plate}${v?.model?' ('+v.model+')':''}`,j.odo?`주행거리: ${won(j.odo)}km`:'','',...(j.items||[]).map(i=>`- ${i.n}${i.q>1?' x'+i.q:''}: ${won(i.p*i.q)}원${isR(j)?' ('+ib(j,i)+' 부담)':''}`),'',`합계: ${won(j.total)}원 (공임 포함)`,...(isR(j)?(()=>{const s=split(j);return [`회사 부담: ${won(s.co)}원`,`기사 부담: ${won(s.ri)}원`]})():[]),j.memo?`메모: ${j.memo}`:''].filter((l,i,a)=>l!==''||a[i-1]!=='').join('\n').trim()}
 
 async function savePng(j){const v=vById(j.v);const items=j.items||[];const W=720,H=300+items.length*52+(j.memo?50:0);const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,W,H);const F='Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
@@ -467,7 +467,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.addc!==undefined&&d.addc!==''){const n=P().cust[+d.addc];const r=priceList(vById(cur.vid)).find(r=>nk(r.n)===nk(n));return addItem(n,r?r.p:0)}
  if(d.sug){const v=vById(cur.vid);const tier=priceList(v);const r=tier.find(r=>r.n.replace(/\s/g,'')===d.sug.replace(/\s/g,''));$('#cN').value='';$('#sugList').innerHTML='';return addItem(d.sug,r?r.p:(+$('#cP').value||0))}
  if(d.act==='addc'){const n=$('#cN').value.trim(),p=+$('#cP').value||0;if(!n)return toast('항목 이름을 입력하세요');$('#cN').value='';$('#cP').value='';$('#sugList').innerHTML='';return addItem(n,p)}
- if(d.pb){const it=cur.items[+d.pb];it.b=(it.b||'회사')==='기사'?'회사':'기사';return drawItems()}
+ if(d.pb){const [i,b]=d.pb.split('|');cur.items[+i].b=b;return drawItems()}
  if(d.q){const [i,k]=d.q.split('|').map(Number);const it=cur.items[i];it.q+=k;if(it.q<1)cur.items.splice(i,1);return drawItems()}
  if(d.delj)return arm(t,async()=>{try{await mutate(st=>{delete st.j[d.delj]},'정비 기록 삭제');toast('삭제했습니다');close()}catch(err){fail(err)}});
  if(d.delv)return arm(t,async()=>{try{await mutate(st=>{delete st.v[d.delv]},'차량 삭제');toast('삭제했습니다');close()}catch(err){fail(err)}});
