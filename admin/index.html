@@ -110,7 +110,7 @@ $('fm').addEventListener('submit',async e=>{
   try{await ready;if(!D)return;
     const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-    {const J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.i)},k,ub(D.c))));R=J.riders;BK=J.bikes||[];for(const k of ['pl','promo','carry','est','rate','lpay','lpaid','qt','wht','bmp'])D[k]=J[k];}
+    {const J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.i)},k,ub(D.c))));R=J.riders;BK=J.bikes||[];for(const k of ['pl','promo','carry','est','rate','lpay','lpaid','qt','wht','bmp','bms'])D[k]=J[k];}
     PWD=pw;$('pw').value='';await loadEdits();try{await acctApply();}catch(e){}init();
   }catch(x){$('err').textContent='비밀번호가 맞지 않습니다.';}
   finally{$('go').disabled=false;$('go').textContent='로그인';}
@@ -650,34 +650,36 @@ function renderWS(){const L=WEEKS.filter(w=>weekRows(w.wk).length);if(xi>=L.leng
 
 // ---------- 원천세 (월별 모음) ----------
 // 신고 끝난 달: 구글드라이브 'YYYYMM 법인(루모라) 원천세_최종' 파일 그대로(D.wht)
-// 아직 신고 전인 달: 쿠팡 = 주정산 세금신고금액(정산예정+프로모션)을 주정산 지급일 달에, 배민 = 자체프로모션(D.bmp)을 지급일 달에
+// 아직 신고 전인 달: 쿠팡 = 주정산 세금신고금액(정산예정+프로모션)을 주정산 지급일 달에, 배민 = 콜패스 정산(총배달료−운영비, D.bms)+자체프로모션(D.bmp)을 지급 달에
 const T3=a=>{const it=Math.floor(a*0.03/10)*10,lt=Math.floor(it*0.1/10)*10;return [it,lt];};
+function TX(x){return x.tax!=null?[x.tax,x.loc||0]:T3(x.amt);}
 function whtCalc(m){const L=[];
   for(const r of R){const info=r.info||{};for(const [wk,s] of Object.entries(r.settle||{})){if(monthKey(s.payday)!==m)continue;const amt=s.taxbase||((s.exp||0)+(s.inc||0));if(!amt)continue;
     L.push({kind:'쿠팡',name:info.tax_name||r.name,rrn:info.tax_rrn||info.rrn||'',amt,pre:(s.exp||0),inc:(s.inc||0),memo:wkName(wk)+(r.name==='윤창식'?' · 대표 계정':'')+(info.tax_name?` · ${r.name} 아이디`:'')});}}
+  for(const x of ((D.bms||{})[m]||[]))L.push({kind:'배민',name:x.name,rrn:x.rrn||'',amt:x.amt,pre:x.amt,inc:0,memo:'배민 정산 '+(x.week||'')});
   for(const x of ((D.bmp||{})[m]||[]))L.push({kind:'배민',name:x.name,rrn:x.rrn||'',amt:x.amt,pre:0,inc:x.amt,memo:'배민 자체프로모션 '+(x.week||'')});
   const G={};for(const x of L){const k=x.kind+'|'+x.name+'|'+x.rrn;const g=G[k]=G[k]||{kind:x.kind,name:x.name,rrn:x.rrn,amt:0,pre:0,inc:0,memo:[]};g.amt+=x.amt;g.pre+=x.pre;g.inc+=x.inc;if(!g.memo.includes(x.memo))g.memo.push(x.memo);}
   return Object.values(G).map(g=>Object.assign(g,{memo:g.memo.join(', ')}));}
-function whtMonths(){const s=new Set(Object.keys(D.wht||{}));for(const r of R||[])for(const v of Object.values(r.settle||{}))if(v.payday)s.add(monthKey(v.payday));for(const m of Object.keys(D.bmp||{}))s.add(m);return [...s].sort().reverse();}
-function whtOf(m){const F=(D.wht||{})[m];if(F)return {filed:true,L:F.map(x=>({kind:x.kind||'',name:x.name,rrn:x.rrn||'',amt:x.amt,memo:x.memo||''}))};return {filed:false,L:whtCalc(m)};}
+function whtMonths(){const s=new Set(Object.keys(D.wht||{}));for(const r of R||[])for(const v of Object.values(r.settle||{}))if(v.payday)s.add(monthKey(v.payday));for(const m of Object.keys(D.bmp||{}))s.add(m);for(const m of Object.keys(D.bms||{}))s.add(m);return [...s].sort().reverse();}
+function whtOf(m){const F=(D.wht||{})[m];if(F)return {filed:true,L:F.map(x=>({kind:x.kind||'',name:x.name,rrn:x.rrn||'',amt:x.amt,memo:x.memo||'',tax:x.tax,loc:x.loc,cp:x.cp,bm:x.bm}))};return {filed:false,L:whtCalc(m)};}
 function renderWHT(){const months=whtMonths();if(xi>=months.length)xi=0;
   $('sel').innerHTML=months.map((m,j)=>`<option value="${j}" ${j===xi?'selected':''}>${m.replace('-','년 ')}월 지급분${(D.wht||{})[m]?' (신고 완료)':''}</option>`).join('');$('prev').disabled=xi>=months.length-1;$('next').disabled=xi<=0;
-  const ov=months.map((m,j)=>{const {filed,L}=whtOf(m);const a=L.reduce((t,x)=>t+x.amt,0),cp=L.filter(x=>x.kind.includes('쿠팡')).reduce((t,x)=>t+x.amt,0),bm=L.filter(x=>x.kind==='배민').reduce((t,x)=>t+x.amt,0);let it=0,lt=0;for(const x of L){const [i,l]=T3(x.amt);it+=i;lt+=l;}
+  const ov=months.map((m,j)=>{const {filed,L}=whtOf(m);const a=L.reduce((t,x)=>t+x.amt,0),cp=L.reduce((t,x)=>t+(x.cp!=null?x.cp:(x.kind.includes('쿠팡')?x.amt:0)),0),bm=L.reduce((t,x)=>t+(x.bm!=null?x.bm:(x.kind==='배민'?x.amt:0)),0);let it=0,lt=0;for(const x of L){const [i,l]=TX(x);it+=i;lt+=l;}
     return `<tr style="${j===xi?'background:#eef5fc;font-weight:700':''};cursor:pointer" data-mj="${j}"><td class="l">${m.replace('-','년 ')}월</td><td>${filed?'<span class="pill ok">신고 완료</span>':'<span class="pill w">집계 중</span>'}</td><td>${L.length}</td><td>${won(cp)}</td><td>${won(bm)}</td><td>${won(a-cp-bm)}</td><td><b>${won(a)}</b></td><td>${won(it)}</td><td>${won(lt)}</td><td><b>${won(it+lt)}</b></td></tr>`;}).join('');
   const m=months[xi];const {filed,L}=whtOf(m);L.sort((a,b)=>(a.kind||'').localeCompare(b.kind||'')||a.name.localeCompare(b.name,'ko'));
-  let IT=0,LT=0;const body=L.map(x=>{const [it,lt]=T3(x.amt);IT+=it;LT+=lt;return `<tr><td class="l">${esc(x.kind||'-')}</td><td class="l">${esc(x.name)}</td><td class="l">${esc(x.rrn||'')}${x.rrn?'':' <span class="pill no">주민번호 없음</span>'}</td><td><b>${won(x.amt)}</b></td><td>${won(it)}</td><td>${won(lt)}</td><td class="l" style="white-space:normal;max-width:320px">${esc(x.memo||'')}</td></tr>`;}).join('');
+  let IT=0,LT=0;const body=L.map(x=>{const [it,lt]=TX(x);IT+=it;LT+=lt;return `<tr><td class="l">${esc(x.kind||'-')}</td><td class="l">${esc(x.name)}</td><td class="l">${esc(x.rrn||'')}${x.rrn?'':' <span class="pill no">주민번호 없음</span>'}</td><td><b>${won(x.amt)}</b></td><td>${won(it)}</td><td>${won(lt)}</td><td class="l" style="white-space:normal;max-width:320px">${esc(x.memo||'')}</td></tr>`;}).join('');
   const A=L.reduce((t,x)=>t+x.amt,0);
-  $('ext').innerHTML=xbox('원천세 월별 모음 (지급일 기준)',`<div class="xs"><table class="xt"><thead><tr><th class="l">지급월</th><th>상태</th><th>인원</th><th>쿠팡</th><th>배민 프로모션</th><th>구분 없음·기타</th><th>과세금액 합계</th><th>소득세(3%)</th><th>지방소득세</th><th>원천세 합계</th></tr></thead><tbody>${ov}</tbody></table></div><p class="hint">신고 완료 = 구글드라이브 '법인(루모라) 원천세_최종' 파일 그대로. 집계 중 = 쿠팡 주정산 세금신고금액(정산예정+프로모션)을 주정산 지급일 달에, 배민 자체프로모션을 지급일 달에 합산 — 정산서가 들어올 때마다 자동으로 늘어납니다. 다음 달 10일까지 신고·납부.</p>`)
-   +(m?xbox(`${m.replace('-','년 ')}월 기사별 과세금액 ${filed?'<span class="pill ok">신고 완료</span>':'<span class="pill w">집계 중</span>'} <button class="btn" type="button" id="whx">원천세 신고 엑셀 받기</button> <button class="btn" type="button" id="whh">홈택스 간이지급명세서 엑셀</button>`,`<div class="xs"><table class="xt"><thead><tr><th class="l">구분</th><th class="l">이름</th><th class="l">주민번호</th><th>과세금액</th><th>소득세</th><th>지방소득세</th><th class="l">비고</th></tr></thead><tbody>${body}<tr style="font-weight:700;border-top:2px solid var(--ink)"><td class="l">합계</td><td class="l">${L.length}명</td><td></td><td>${won(A)}</td><td>${won(IT)}</td><td>${won(LT)}</td><td class="l">3.3% ${won(Math.floor(A*0.033))}</td></tr></tbody></table></div>`):'');
+  $('ext').innerHTML=xbox('원천세 월별 모음 (지급일 기준)',`<div class="xs"><table class="xt"><thead><tr><th class="l">지급월</th><th>상태</th><th>인원</th><th>쿠팡</th><th>배민(정산+프로모션)</th><th>구분 없음·기타</th><th>과세금액 합계</th><th>소득세(3%)</th><th>지방소득세</th><th>원천세 합계</th></tr></thead><tbody>${ov}</tbody></table></div><p class="hint">신고 완료 = 홈택스 간이지급명세서 접수내역(8·10·11월, 레이스 제출분, 10월은 김동훈 수정신고 반영) 그대로, 그 외 달은 구글드라이브 '법인(루모라) 원천세_최종' 파일. 집계 중 = 쿠팡 주정산 세금신고금액(정산예정+프로모션)을 주정산 지급일 달에, 배민 정산(총배달료−운영비)과 배민 자체프로모션을 지급 달에 합산 — 정산서가 들어올 때마다 자동으로 늘어납니다. 다음 달 10일까지 신고·납부.</p>`)
+   +(m?xbox(`${m.replace('-','년 ')}월 기사별 과세금액 ${filed?'<span class="pill ok">신고 완료</span>':'<span class="pill w">집계 중</span>'} <button class="btn" type="button" id="whx">원천세 신고 엑셀 받기</button> <button class="btn" type="button" id="whh">홈택스 간이지급명세서 엑셀</button>`,`<div class="xs"><table class="xt"><thead><tr><th class="l">구분</th><th class="l">이름</th><th class="l">주민번호</th><th>과세금액</th><th>소득세</th><th>지방소득세</th><th class="l">비고</th></tr></thead><tbody>${body}<tr style="font-weight:700;border-top:2px solid var(--ink)"><td class="l">합계</td><td class="l">${L.length}명</td><td></td><td>${won(A)}</td><td>${won(IT)}</td><td>${won(LT)}</td><td class="l">원천세 ${won(IT+LT)}</td></tr></tbody></table></div>`):'');
   document.querySelectorAll('[data-mj]').forEach(t=>t.onclick=()=>{xi=+t.dataset.mj;render();});
   if($('whx'))$('whx').onclick=()=>xlWHT(m).catch(x=>alertBox(x.message));
   if($('whh'))$('whh').onclick=()=>xlHometax(m).catch(x=>alertBox(x.message));}
 // 홈택스 '간이지급명세서 일괄등록 양식(거주자 사업소득)' Sheet1 형식: 소득세=지급액×3%(원 미만 절사, 1천원 미만 소액부징수), 지방=소득세×10%(10원 미만 절사)
 async function xlHometax(m){const X=await loadXL();const {L}=whtOf(m);const [y,mm]=m.split('-');const G={};
-  for(const x of L){const r=String(x.rrn||'').replace(/\D/g,'');const k=r||('?'+x.name);const g=G[k]=G[k]||{name:x.name,rrn:r,amt:0};g.amt+=x.amt;}
+  for(const x of L){const r=String(x.rrn||'').replace(/\D/g,'');const k=r||('?'+x.name);const g=G[k]=G[k]||{name:x.name,rrn:r,amt:0,tax:null,loc:0};g.amt+=x.amt;if(x.tax!=null){g.tax=(g.tax||0)+x.tax;g.loc+=x.loc||0;}}
   const head=['일련번호\n1부터 순차로 기재','귀속연도',"귀속월\n예시) 1월인 경우  '01' ",'업종코드','소득자성명(상호)','주민(사업자)등록번호',"내외국인\n'1' 또는 '9' 기재",'지급액','세율','소득세','지방소득세'];
   const ok=Object.values(G).filter(g=>g.rrn.length===13&&g.amt>0).sort((a,b)=>a.name.localeCompare(b.name,'ko')),bad=Object.values(G).filter(g=>!(g.rrn.length===13&&g.amt>0));
-  const aoa=[head,...ok.map((g,i)=>{let it=Math.floor(g.amt*0.03),lt=Math.floor(it*0.1/10)*10;if(it<1000){it=0;lt=0;}return [i+1,y,mm,'940918',g.name,g.rrn,'5678'.includes(g.rrn[6])?'9':'1',g.amt,'3',it,lt];})];
+  const aoa=[head,...ok.map((g,i)=>{let it=Math.floor(g.amt*0.03),lt=Math.floor(it*0.1/10)*10;if(it<1000){it=0;lt=0;}if(g.tax!=null){it=g.tax;lt=g.loc;}return [i+1,y,mm,'940918',g.name,g.rrn,'5678'.includes(g.rrn[6])?'9':'1',g.amt,'3',it,lt];})];
   const ws=X.utils.aoa_to_sheet(aoa);for(let R=1;R<aoa.length;R++)for(const C of [1,2,3,4,5,6,8]){const c=ws[X.utils.encode_cell({r:R,c:C})];if(c){c.t='s';c.v=String(c.v);c.z='@';}}
   ws['!cols']=[6,8,8,8,14,16,8,12,6,10,10].map(w=>({wch:w}));const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Sheet1');X.writeFile(wb,`간이지급명세서_${y}${mm}.xlsx`);
   if(bad.length)alertBox(`주민번호가 없거나 13자리가 아닌 ${bad.length}명은 빠졌습니다: ${bad.map(g=>g.name).join(', ')}`);}
@@ -691,7 +693,7 @@ function monthlyBox(){
 }
 async function xlWHT(m){const X=await loadXL();const {L}=whtOf(m);const ym=m.replace('-','');const A=L.reduce((t,x)=>t+x.amt,0);
   const aoa=[['사업자명','주식회사 루모라','사업자등록번호','731-86-03518'],['','','','과세금액 합계',A,'3.3%',Math.floor(A*0.033)],['구분','소득월도','이름','주민번호','과세금액','비고','소득세','지방소득세']];
-  for(const x of L.slice().sort((a,b)=>(a.kind||'').localeCompare(b.kind||'')||a.name.localeCompare(b.name,'ko'))){const [it,lt]=T3(x.amt);aoa.push([x.kind||'',+ym,x.name,x.rrn||'',x.amt,x.memo||'',it,lt]);}
+  for(const x of L.slice().sort((a,b)=>(a.kind||'').localeCompare(b.kind||'')||a.name.localeCompare(b.name,'ko'))){const [it,lt]=TX(x);aoa.push([x.kind||'',+ym,x.name,x.rrn||'',x.amt,x.memo||'',it,lt]);}
   const ws=X.utils.aoa_to_sheet(aoa);ws['!cols']=[8,9,14,16,12,30,10,10].map(w=>({wch:w}));
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Sheet1');X.writeFile(wb,`${ym} 법인(루모라) 원천세.xlsx`);}
 
