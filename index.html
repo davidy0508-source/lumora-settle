@@ -18,6 +18,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"A
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .notice{background:var(--acbg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;position:relative}.notice b{display:block;color:var(--ac);margin-bottom:4px}.notice ul{margin:0;padding-left:18px;font-size:14px}.notice button{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--sub);font-size:18px;cursor:pointer}
 .odb{border:1px solid var(--neg);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--paper)}.odb b.t{color:var(--neg);display:block;margin-bottom:6px}.odb pre{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.55;margin:6px 0;background:var(--bg);padding:8px 10px;border-radius:8px}.odb .lk a.lbtn{display:inline-block;margin:6px 8px 0 0;padding:9px 14px;border-radius:9px;background:var(--ac);color:#fff;text-decoration:none;font-weight:600;font-size:14px}.odb pre a{color:var(--ac);word-break:break-all}.odb .mute{font-size:13px;color:var(--sub)}
+.pushbox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px}.pushbox button{border:0;border-radius:9px;background:var(--ac);color:#fff;font-weight:600;padding:9px 14px;font-size:14px;cursor:pointer}.pushbox .mute{color:var(--sub);font-size:13px}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#141826"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="루모라 정산">
 </head><body><main class="wrap">
 <style>
@@ -89,6 +90,7 @@ tr.sum td{font-weight:700;border-bottom:0}
 .lpk{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:8px}.lpk>div:first-child{display:flex;justify-content:space-between;font-size:14px}.lpk small{font-size:12px;color:var(--sub)}.lbar{height:6px;background:var(--bg);border-radius:3px;margin:6px 0;overflow:hidden}.lbar i{display:block;height:100%;background:var(--ac)}
 </style>
 <section id="view">
+<div id="pushbox"></div>
 <div id="odb"></div>
 <div class="rent" id="rent"></div>
 <div class="tabs" role="tablist"><button type="button" role="tab" id="t-w" aria-selected="true">주간 정산</button><button type="button" role="tab" id="t-d" aria-selected="false">익일정산</button><button type="button" role="tab" id="t-l" aria-selected="false">내 현황</button></div>
@@ -238,11 +240,30 @@ function liveHtml(){
   if(r.days&&r.days.length)h+='<h2>날짜별</h2><table>'+r.days.map(d=>`<tr><td>${esc(d.d)} (${esc(d.w)})</td><td class="num">${f1(d.done)} / ${f1(d.rej)} / ${f1(d.can)}</td></tr>`).join('')+'</table><p class="small">완료 / 거절 / 취소</p>';
   return h+'<p class="small">거절률 = (거절 + 취소) ÷ 완료. 이번 주 누적이 10% 미만이어야 자체 프로모션 대상입니다. 쿠팡 수치와 몇 건 차이가 날 수 있습니다.</p>';
 }
+const PUSHX='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
+async function pushHashes(){const out=[];for(const i of (P.ids||[])){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lumora|push|'+i));out.push([...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16));}return out;}
+function pushGrp(){const t=new Date(Date.now()-14*864e5).toISOString().slice(0,10);return (P.daily||[]).some(d=>d.work>=t)?'익일정산':'주정산';}
+function pushBox(){const el=$('pushbox');if(!el)return;const ios=/iphone|ipad/i.test(navigator.userAgent),sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)){el.innerHTML=ios&&!sa?'<div class="pushbox"><span class="mute">🔔 아이폰은 사파리 공유(□↑) → "홈 화면에 추가"로 설치한 앱에서 알림을 받을 수 있습니다.</span></div>':'';return;}
+ let done='';try{done=localStorage.getItem('lm_push')||''}catch(e){}
+ if(Notification.permission==='granted'&&done===(P.ids||[]).join(',')){el.innerHTML='';return;}
+ el.innerHTML='<div class="pushbox"><span>🔔 오배달·공지 알림을 이 폰으로 받기</span><button type="button" id="pushOn">알림 받기</button></div>';
+ $('pushOn').onclick=async()=>{const b=$('pushOn');b.disabled=true;b.textContent='설정 중…';try{
+  if(await Notification.requestPermission()!=='granted'){b.textContent='알림이 꺼져 있어요';return;}
+  const reg=await navigator.serviceWorker.ready;const k=(await (await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'vapid'})})).json()).key;
+  const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));
+  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});
+  const hs=await pushHashes(),grp=pushGrp();
+  await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'sub',sub:sub.toJSON(),hs,grp})});
+  const c=await caches.open('lumora-me');await c.put('/__me',new Response(JSON.stringify({hs,grp})));
+  try{localStorage.setItem('lm_push',(P.ids||[]).join(','))}catch(e){}
+  el.innerHTML='<div class="pushbox"><span>🔔 알림을 받도록 설정했습니다.</span></div>';
+ }catch(e){b.disabled=false;b.textContent='다시 시도';}};}
 function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');}
 function odbHtml(){const L=(P.odb||[]);if(!L.length)return '';return L.map(x=>`<div class="odb" role="alert"><b class="t">⚠ 오배달 차감 안내 · ${esc(x.date)} ${esc(x.store||'')}</b>${x.sure?'':`<p class="mute">이름이 가려진 안내라 같은 이름 기사님께 모두 보냈습니다. 정산서가 올라오면 해당 기사님에게만 남습니다.</p>`}<pre>${linkify(x.sms||'')}</pre>${(x.links||[]).length?`<div class="lk">${x.links.map(l=>`<a class="lbtn" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join('')}</div>`:''}<p class="mute">소명은 문자 받은 날로부터 7일 이내${x.appeal_by?` (${esc(x.appeal_by.slice(5).replace('-','/'))}까지)`:''} 협력사 대표가 접수합니다. 소명할 내용(사진 등)이 있으면 대표님께 바로 보내 주세요.</p></div>`).join('');}
 function show(){
   const L=tab==='w'?P.W:tab==='l'?[]:P.daily;
-  $('odb').innerHTML=odbHtml();
+  $('odb').innerHTML=odbHtml();pushBox();
   const r=P.rent;$('rent').style.display=r?'block':'none';if(r)$('rent').innerHTML=`렌탈 정보 · <b>${esc(r.model)} ${esc(r.plate)}</b><br>일 <b>${won(r.daily)}원</b>${r.start?' · '+esc(r.start.replace(/-/g,'.'))+' 사용 시작':''} · ${esc(r.pay)}`;
   $('t-w').setAttribute('aria-selected',tab==='w');$('t-d').setAttribute('aria-selected',tab==='d');
   $('t-l').setAttribute('aria-selected',tab==='l');$('t-w').disabled=!P.W.length;$('t-d').disabled=!P.daily.length;
