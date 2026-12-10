@@ -196,7 +196,7 @@ const REPO='davidy0508-source/lumora-settle',FPATH='bnc/data.json';
 let PWD='',busy=false;
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
 const TOK=()=>ls.get('lm_gh'),ME=()=>ls.get('bnc_me'),PIN=()=>ls.get('bnc_pin');
-const PROXY=''; // 저장 창구(Google Apps Script) 주소
+const PROXY='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec'; // 저장 창구(Google Apps Script, 시트 '비앤씨 사용자')
 const VIA=()=>!TOK()&&PROXY&&ME()&&PIN();const CAN=()=>!!(TOK()||VIA());
 async function px(o){const r=await fetch(PROXY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,name:ME(),pin:PIN()})});return r.json()}
 const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)};
