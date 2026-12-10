@@ -40,7 +40,7 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2
 .note{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--mute)}
 </style>
 <header class="top">
- <div class="brand"><b>비앤씨 정비관리</b><span id="syncInfo">불러오는 중</span></div>
+ <div class="brand"><b>비앤씨 정비관리</b><span id="syncInfo">불러오는 중</span><span id="who" style="margin-left:auto;font-size:13px;white-space:nowrap"></span><button class="btn" id="logout2" style="padding:4px 10px;font-size:13px;margin-left:8px">로그아웃</button></div>
  <nav class="tabs"><a href="#home" data-v="home">현황</a><a href="#jobs" data-v="jobs">정비</a><a href="#bikes" data-v="bikes">차량</a><a href="#prices" data-v="prices">단가</a></nav>
 </header>
 <div id="msg" class="msg" hidden></div>
@@ -548,7 +548,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(t.id==='setSave'){const nm=$('#meName').value.trim(),pn=$('#pinIn').value.trim(),tk=$('#tokIn').value.trim();ls.set('bnc_me',nm);if(tk)ls.set('lm_gh',tk);$('#tokIn').value='';
   if(pn){if(!PROXY){toast('저장 창구가 아직 준비되지 않았습니다');return}ls.set('bnc_pin',pn);$('#pinIn').value='';px({act:'login'}).then(r=>{if(r.ok){ls.set('bnc_price',r.price?'1':'');ls.set('bnc_admin',r.admin?'1':'')}if(!r.ok){ls.set('bnc_pin','');toast(r.err||'이름 또는 비밀번호가 맞지 않습니다')}else toast('확인되었습니다. 이제 입력할 수 있습니다');setInfo();render()}).catch(()=>toast('저장 창구에 연결하지 못했습니다'));return}
   setInfo();toast('설정을 저장했습니다');return render()}
- if(t.id==='logout'){['bnc_pw','bnc_pin','bnc_price','bnc_admin'].forEach(k=>ls.set(k,''));location.reload()}
+ if(t.id==='logout'||t.id==='logout2'){['bnc_pw','bnc_pin','bnc_price','bnc_admin'].forEach(k=>ls.set(k,''));location.reload()}
 });
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='vf')saveV(e.target);if(e.target.id==='jf')saveJ(e.target)});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
@@ -567,7 +567,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)close
 addEventListener('hashchange',render);
 render();
 
-function setInfo(){$('#meName').value=ME();$('#tokState').textContent=TOK()?'이 기기는 관리자 토큰으로 입력·저장할 수 있습니다.':VIA()?`${ME()} 님으로 입력·저장할 수 있습니다.`:'보기만 할 수 있습니다. 대표에게 받은 이름과 비밀번호를 넣으면 입력할 수 있습니다.'}
+function setInfo(){const w=document.getElementById('who');if(w)w.textContent=VIA()?ME()+' 님':(TOK()?'관리자(토큰)':'');$('#meName').value=ME();$('#tokState').textContent=TOK()?'이 기기는 관리자 토큰으로 입력·저장할 수 있습니다.':VIA()?`${ME()} 님으로 입력·저장할 수 있습니다.`:'보기만 할 수 있습니다. 대표에게 받은 이름과 비밀번호를 넣으면 입력할 수 있습니다.'}
 async function reload(){try{const {j}=await fetchFile();setState(await dec(j))}catch(e){}}
 async function login(pw,remember){const {j}=await fetchFile();const st=await dec(j,pw);PWD=pw;if(remember)ls.set('bnc_pw',pw);$('#login').hidden=true;setInfo();setState(st)}
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();let pw=$('#lpw').value;if(!pw)return;$('#lerr').textContent='확인 중…';
