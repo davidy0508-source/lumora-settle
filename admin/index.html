@@ -654,7 +654,7 @@ function renderWS(){const L=WEEKS.filter(w=>weekRows(w.wk).length);if(xi>=L.leng
 const T3=a=>{const it=Math.floor(a*0.03/10)*10,lt=Math.floor(it*0.1/10)*10;return [it,lt];};
 function whtCalc(m){const L=[];
   for(const r of R){const info=r.info||{};for(const [wk,s] of Object.entries(r.settle||{})){if(monthKey(s.payday)!==m)continue;const amt=s.taxbase||((s.exp||0)+(s.inc||0));if(!amt)continue;
-    L.push({kind:'쿠팡',name:r.name,rrn:info.rrn||'',amt,pre:(s.exp||0),inc:(s.inc||0),memo:wkName(wk)+(r.name==='윤창식'?' · 대표 계정':'')});}}
+    L.push({kind:'쿠팡',name:info.tax_name||r.name,rrn:info.tax_rrn||info.rrn||'',amt,pre:(s.exp||0),inc:(s.inc||0),memo:wkName(wk)+(r.name==='윤창식'?' · 대표 계정':'')+(info.tax_name?` · ${r.name} 아이디`:'')});}}
   for(const x of ((D.bmp||{})[m]||[]))L.push({kind:'배민',name:x.name,rrn:x.rrn||'',amt:x.amt,pre:0,inc:x.amt,memo:'배민 자체프로모션 '+(x.week||'')});
   const G={};for(const x of L){const k=x.kind+'|'+x.name+'|'+x.rrn;const g=G[k]=G[k]||{kind:x.kind,name:x.name,rrn:x.rrn,amt:0,pre:0,inc:0,memo:[]};g.amt+=x.amt;g.pre+=x.pre;g.inc+=x.inc;if(!g.memo.includes(x.memo))g.memo.push(x.memo);}
   return Object.values(G).map(g=>Object.assign(g,{memo:g.memo.join(', ')}));}
