@@ -211,8 +211,8 @@ async function fetchFile(){if(VIA()){const g=await px({act:'get'});if(!g.ok)thro
 function setState(st){const L=o=>Object.entries(o||{}).map(([id,x])=>({id,...x}));S.v=L(st.v);S.j=L(st.j);S.a=L(st.a);S.prices=st.prices||null;S.sync=st.sync||null;S.ready=true;S.err='';render()}
 async function mutate(fn,label){if(!CAN()){toast('저장하려면 단가 탭의 이 기기 설정에서 이름과 비밀번호를 넣어 주세요');throw 0}
  if(busy){toast('저장 중입니다. 잠시 후 다시 눌러 주세요');throw 0}busy=true;
- try{for(let n=0;n<3;n++){const {j,sha}=await fetchFile();if(!sha)throw new Error('저장소에 연결하지 못했습니다');const st=await dec(j);st.v=st.v||{};st.j=st.j||{};st.a=st.a||{};const PRC=ls.get('bnc_price')==='1';const snap=()=>JSON.stringify([PRC?0:(st.prices||null),st.a,Object.entries(st.v).filter(([k,x])=>!isC(x)).map(([k,x])=>[k,{...x,odo:0}])]);const before=VIA()?snap():'';
-  fn(st);if(VIA()&&snap()!==before)throw new Error(PRC?'렌탈 차량·배정은 대표만 수정할 수 있습니다':'렌탈 차량·배정·단가는 대표만 수정할 수 있습니다');st.updated=Date.now();
+ try{for(let n=0;n<3;n++){const {j,sha}=await fetchFile();if(!sha)throw new Error('저장소에 연결하지 못했습니다');const st=await dec(j);st.v=st.v||{};st.j=st.j||{};st.a=st.a||{};const PRC=ls.get('bnc_price')==='1';const snap=()=>JSON.stringify([PRC?0:(st.prices||null),st.a,Object.entries(st.v).filter(([k,x])=>!isC(x)).map(([k,x])=>[k,{...x,odo:0}])]);const ADM=ls.get('bnc_admin')==='1';const before=VIA()&&!ADM?snap():'';
+  fn(st);if(VIA()&&!ADM&&snap()!==before)throw new Error(PRC?'렌탈 차량·배정은 대표만 수정할 수 있습니다':'렌탈 차량·배정·단가는 대표만 수정할 수 있습니다');st.updated=Date.now();
   let ok,status;
   if(VIA()){const r=await px({act:'put',label:label||'수정',content:JSON.stringify(await enc(st)),sha});if(r.err&&!r.status)throw new Error(r.err);ok=r.ok;status=r.status}
   else{const p=await fetch(`https://api.github.com/repos/${REPO}/contents/${FPATH}`,{method:'PUT',headers:GH(),body:JSON.stringify({message:'렌탈관리: '+(label||'수정')+(ME()?' ('+ME()+')':''),content:btoa(JSON.stringify(await enc(st))),sha})});ok=p.ok;status=p.status}
@@ -546,9 +546,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(t.id==='pSave'){const w=work();const clean={tiers:{},cust:w.cust.map(s=>s.trim()).filter(Boolean),extra:w.extra||[],updated:Date.now(),by:ME()};clean.gen={};for(const k of TIERS){clean.tiers[k]=(w.tiers[k]||[]).filter(r=>r.n.trim()&&+r.p>0).map(r=>({n:r.n.trim(),p:+r.p}));clean.gen[k]=((w.gen||{})[k]||[]).filter(r=>r.n.trim()&&+r.p>0).map(r=>({n:r.n.trim(),p:+r.p}))}
   try{await mutate(st=>{st.prices=clean},'단가 수정');pWork=null;toast('단가를 저장했습니다');rPrices(true)}catch(err){fail(err)}}
  if(t.id==='setSave'){const nm=$('#meName').value.trim(),pn=$('#pinIn').value.trim(),tk=$('#tokIn').value.trim();ls.set('bnc_me',nm);if(tk)ls.set('lm_gh',tk);$('#tokIn').value='';
-  if(pn){if(!PROXY){toast('저장 창구가 아직 준비되지 않았습니다');return}ls.set('bnc_pin',pn);$('#pinIn').value='';px({act:'login'}).then(r=>{if(r.ok)ls.set('bnc_price',r.price?'1':'');if(!r.ok){ls.set('bnc_pin','');toast(r.err||'이름 또는 비밀번호가 맞지 않습니다')}else toast('확인되었습니다. 이제 입력할 수 있습니다');setInfo();render()}).catch(()=>toast('저장 창구에 연결하지 못했습니다'));return}
+  if(pn){if(!PROXY){toast('저장 창구가 아직 준비되지 않았습니다');return}ls.set('bnc_pin',pn);$('#pinIn').value='';px({act:'login'}).then(r=>{if(r.ok){ls.set('bnc_price',r.price?'1':'');ls.set('bnc_admin',r.admin?'1':'')}if(!r.ok){ls.set('bnc_pin','');toast(r.err||'이름 또는 비밀번호가 맞지 않습니다')}else toast('확인되었습니다. 이제 입력할 수 있습니다');setInfo();render()}).catch(()=>toast('저장 창구에 연결하지 못했습니다'));return}
   setInfo();toast('설정을 저장했습니다');return render()}
- if(t.id==='logout'){['bnc_pw','bnc_pin','bnc_price'].forEach(k=>ls.set(k,''));location.reload()}
+ if(t.id==='logout'){['bnc_pw','bnc_pin','bnc_price','bnc_admin'].forEach(k=>ls.set(k,''));location.reload()}
 });
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='vf')saveV(e.target);if(e.target.id==='jf')saveJ(e.target)});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
@@ -574,12 +574,12 @@ $('#lf').addEventListener('submit',async e=>{e.preventDefault();let pw=$('#lpw')
  const nm=$('#lnm').value.trim();
  if(nm){if(!PROXY){$('#lerr').textContent='개인 계정 로그인은 준비 중입니다';return}
   try{ls.set('bnc_me',nm);ls.set('bnc_pin',pw);const r=await px({act:'login'});if(!r.ok||!r.key){ls.set('bnc_pin','');$('#lerr').textContent=r.err||'이름 또는 비밀번호가 맞지 않습니다';return}
-   ls.set('bnc_price',r.price?'1':'');pw=r.key}catch(err){ls.set('bnc_pin','');$('#lerr').textContent='연결하지 못했습니다. 잠시 후 다시 시도해 주세요';return}}
+   ls.set('bnc_price',r.price?'1':'');ls.set('bnc_admin',r.admin?'1':'');pw=r.key}catch(err){ls.set('bnc_pin','');$('#lerr').textContent='연결하지 못했습니다. 잠시 후 다시 시도해 주세요';return}}
  if(!(window.crypto&&crypto.subtle)){$('#lerr').textContent='이 브라우저에서는 열 수 없습니다. 크롬이나 사파리로 열어 주세요';return}
  try{await login(pw,nm?false:$('#lrem').checked);$('#lpw').value=''}catch(err){$('#lerr').textContent=err&&err.name==='OperationError'?'비밀번호가 맞지 않습니다':'불러오지 못했습니다. 잠시 후 다시 시도해 주세요'}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PWD&&!busy)reload()});
 {const saved=ls.get('bnc_pw');
- if(PROXY&&ME()&&PIN())px({act:'login'}).then(r=>{if(!r.ok||!r.key){['bnc_pin','bnc_price'].forEach(k=>ls.set(k,''));$('#login').hidden=false;return}ls.set('bnc_price',r.price?'1':'');return login(r.key,false)}).catch(()=>{$('#login').hidden=false});
+ if(PROXY&&ME()&&PIN())px({act:'login'}).then(r=>{if(!r.ok||!r.key){['bnc_pin','bnc_price'].forEach(k=>ls.set(k,''));$('#login').hidden=false;return}ls.set('bnc_price',r.price?'1':'');ls.set('bnc_admin',r.admin?'1':'');return login(r.key,false)}).catch(()=>{$('#login').hidden=false});
  else if(saved)login(saved,false).catch(()=>{ls.set('bnc_pw','');$('#login').hidden=false})}
 }
 </script>
