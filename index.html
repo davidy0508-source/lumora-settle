@@ -151,7 +151,17 @@ function weeks(P){
 }
 function acct(s){if(s&&s.acct)return s;const L=Object.values(P.settle||{}).filter(x=>x.acct).sort((a,b)=>b.start.localeCompare(a.start));if(L[0])return L[0];const d=P.daily[0];return d&&d.acct?d:null;}
 function plus(l,v,sub){return v?`<tr><td>${esc(l)}${sub?`<em>${esc(sub)}</em>`:''}</td><td class="num pos">+${won(v)}원</td></tr>`:'';}
-function weekly(o){
+function promoBox(o){const M=(P.pst||{})[o.wk];if(!M)return '';const L=Object.entries(M);if(!L.length)return '';
+  const md=d=>{const x=d.split('-');return (+x[1])+'/'+(+x[2]);};
+  return '<h2>자체 프로모션 판정</h2>'+L.map(([id,x])=>`<div class="ded"><div class="dd"><div class="dh"><b>${L.length>1?esc(id)+' · ':''}${x.ok?'프로모션 대상':'이번 주 대상 아님'}</b><span class="num ${x.ok?'pos':'neg'}">${x.ok?'+'+won(x.amt)+'원':'미지급'}</span></div>
+<div class="ds">주간 건수 <b>${x.tot}건</b>${x.bm?` (쿠팡 ${x.cp} + 배민 수·목 ${x.bmn})`:''}</div>
+<div class="ds">하루 30건 이상 근무일 <b>${x.days}일</b> / 5일 필요 ${x.days>=5?'✓':'✗'}</div>
+<div class="ds">거절률 (거절+취소 ÷ 완료) <b>${x.rate==null?'-':x.rate+'%'}</b> / 10% 미만 필요 ${x.rate!=null&&x.rate<10?'✓':'✗'}</div>
+<div class="ds" style="margin-top:4px">${Object.entries(x.daily).map(([d,n])=>`<span style="display:inline-block;margin:2px 4px 0 0;padding:1px 6px;border-radius:8px;background:${n>=30?'#e3f4e8':'#f1f1f1'}">${md(d)} ${n}건</span>`).join('')}</div>
+${x.why.length?`<div class="ds" style="margin-top:6px;color:#c62828"><b>제외 사유</b><br>${x.why.map(esc).join('<br>')}</div>`:''}</div></div>`).join('')
+  +`<p class="small">조건: 하루 30건 이상 주 5일 · 거절률(거절+취소) 10% 미만 · 08:00~02:59 완료분 기준. 지급액은 (주간 건수 − 50) × 1,500원.${L.some(([,x])=>x.bm)?' 배민에서 옮겨 오신 분은 배민 수·목(12/2~12/3) 근무도 같은 조건으로 합산했습니다 (배민 거절률은 푸드 기준).':''}</p>`;}
+function weekly(o){return weekly0(o)+promoBox(o);}
+function weekly0(o){
   const s=o.s,id=o.ids.join(', ')||P.name,br=o.brs.join(', ')||'루모라';
   const acc=acct(s);const kind=s?(s.adv>0?'익일정산':'주정산'):(P.daily.some(d=>d.work>=o.start&&d.work<=o.end)?'익일정산':'주정산');
   const head=(lbl,v)=>`<div class="who"><div><b>${esc(id)}</b><span>${esc(br)}</span></div><div class="dt">${esc(mdw(o.start))} ~ ${esc(mdw(o.end))}<br>${esc(mdw(o.payday))} 지급분</div></div>
