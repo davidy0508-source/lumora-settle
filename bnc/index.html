@@ -248,7 +248,8 @@ function render(){const v=view();
 
 function todos(){const L=[];for(const v of S.v){if(isC(v)||v.status==='매각/폐차')continue;
  const di=dday(v.insEnd);if(di!=null&&di<=7)L.push({s:di,v,t:'보험 만기 '+md(v.insEnd)+(v.rider?' · '+v.rider:''),d:dtxt(di),bad:di<=3});
- const dk=dday(v.inspDue);if(dk!=null&&dk<=30)L.push({s:dk,v,t:'정기검사 만기 '+md(v.inspDue)+(v.inspBook?' · 예약 '+md(v.inspBook):''),d:dtxt(dk),bad:dk<=7})}
+ const dk=dday(v.inspDue);if(dk!=null&&dk<=30)L.push({s:dk,v,t:'정기검사 만기 '+md(v.inspDue)+(v.inspBook?' · 예약 '+md(v.inspBook)+(v.inspTime?' '+v.inspTime:''):''),d:dtxt(dk),bad:dk<=7});
+ else{const db=dday(v.inspBook);if(db!=null&&db>=0&&db<=14)L.push({s:db,v,t:'정기검사 예약 '+md(v.inspBook)+(v.inspTime?' '+v.inspTime:'')+(v.inspPlace?' '+v.inspPlace:'')+(v.rider?' · '+v.rider:''),d:dtxt(db),bad:db<=1})}}
  return L.sort((a,b)=>a.s-b.s)}
 
 function rHome(){const R=S.v.filter(v=>!isC(v)&&v.status!=='매각/폐차');const n=R.length;$('#fTotal').textContent=S.ready?n:'-';
