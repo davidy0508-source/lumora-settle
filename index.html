@@ -260,7 +260,8 @@ function pushGrp(){const t=new Date(Date.now()-14*864e5).toISOString().slice(0,1
 // ── 정산 계좌 변경 (기사 직접, 기록은 루모라에 남고 대표에게 알림) ──
 const BANKS=['국민','신한','우리','하나','농협','지역농협(단위농축협)','기업','카카오뱅크','토스뱅크','케이뱅크','새마을금고','신협','우체국','수협','SC제일','부산','대구','경남','광주','전북','제주','저축은행','씨티','산림조합','카카오페이증권'];
 async function acctCall(o){const r=await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({name:LK,birth:LB,tok:P.atok},o))});return r.json();}
-async function acctBox(){const el=$('acctbox');if(!el)return;el.innerHTML='';if(!P||!P.atok)return;
+const ACCT_TEST=['윤창식'];  // 시험 기간: 이 명단에게만 계좌 변경 노출 (전체 공개 시 빈 배열 대신 이 줄 조건 제거)
+async function acctBox(){const el=$('acctbox');if(!el)return;el.innerHTML='';if(!P||!P.atok||!ACCT_TEST.includes(P.name))return;
  let cur=null;try{const j=await acctCall({act:'acctget'});if(!j.ok)return;cur=j.cur;}catch(x){return;}
  const a=cur||acct(null)||{};const now=a.acct?`${esc(a.bank||'')} ${esc(a.acct)} (${esc(a.holder||'')})`:'등록된 계좌 없음';
  el.innerHTML=`<div class="pushbox"><span>💳 정산 받을 계좌<br><b class="num">${now}</b>${cur?`<br><small class="mute">${esc(cur.t.slice(0,10))} 직접 변경</small>`:''}</span><button type="button" id="acctOpen">계좌 변경</button></div><div id="acctForm"></div>`;
