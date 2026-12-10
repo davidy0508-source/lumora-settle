@@ -636,9 +636,9 @@ async function xlWHT(m){const X=await loadXL();const T=taxRows().filter(x=>x.m==
 function monthPaid(id,m,before){let t=0;const r=riderOfId(id);if(!r)return 0;const ok=p=>p.startsWith(m)&&(!before||p<before);for(const d of r.daily)if(ok(d.payday)&&d.pay>0)t+=d.pay;for(const s of Object.values(r.settle||{}))if(ok(s.payday)&&s.fin>0)t+=s.fin;return t;}
 const GAOYU_SUB={bank:'신한은행',acct:'110015186982',holder:'Piao guixiang'};
 async function xlHNB(items,fname,kind){const X=await loadXL();
-  const G={};for(const it of items){if(!(it.amt>0))continue;const r=riderOfId(it.id),d=r&&r.daily.find(x=>x.id===it.id&&x.acctfull),inf=(r&&r.info)||{};
+  const G={};for(const it of items){if(!(it.amt>0))continue;if(it.raw){G['raw:'+it.raw.acct]={id:'',name:it.raw.name,bank:it.raw.bank,acct:it.raw.acct,holder:it.raw.holder,amt:it.amt,memo:it.memo,top:1};continue;}const r=riderOfId(it.id),d=r&&r.daily.find(x=>x.id===it.id&&x.acctfull),inf=(r&&r.info)||{};
     const g=G[it.id]=G[it.id]||{id:it.id,name:r?r.name:nameOf(it.id),bank:(d&&d.bank)||inf.bank||'',acct:String((d&&d.acctfull)||inf.acct||'').replace(/\D/g,''),holder:(d&&d.holder)||inf.holder||'',amt:0,memo:it.memo};g.amt+=it.amt;}
-  const L=Object.values(G).sort((a,b)=>{const ea=/^[A-Za-z]/.test(a.holder||a.name),eb=/^[A-Za-z]/.test(b.holder||b.name);return ea-eb||(a.holder||a.name).localeCompare(b.holder||b.name,'ko');});
+  const L=Object.values(G).sort((a,b)=>{if(a.top||b.top)return (b.top||0)-(a.top||0);const ea=/^[A-Za-z]/.test(a.holder||a.name),eb=/^[A-Za-z]/.test(b.holder||b.name);return ea-eb||(a.holder||a.name).localeCompare(b.holder||b.name,'ko');});
   const warn=[];const mm=new Date().toISOString().slice(0,7);
   const today=new Date().toISOString().slice(0,10);
   const rows=L.flatMap(g=>{const ljh=g.id==='이지현6224';
@@ -659,6 +659,16 @@ window._xlHNB=(...a)=>xlHNB(...a);
 (()=>{const b=document.createElement('button');b.className='btn';b.id='xh';b.type='button';b.textContent='익일정산 HNB 이체 엑셀';$('xd').after(b);
   b.onclick=()=>{const d=DAYS[tab==='d'?di:0];const L=R.flatMap(r=>r.daily.filter(x=>x.work===d));const tot={};for(const x of L)tot[x.id]=(tot[x.id]||0)+x.pay;
     xlHNB(Object.entries(tot).map(([id,amt])=>({id,amt,memo:'익일정산 '+md(d)})),`익일정산_${d}`,'쿠팡').catch(x=>alertBox(x.message));};})();
+// 주간 탭: 콰트로 + 주정산 + 프로모션 대상자 이체 엑셀 (콰트로 사용 중)
+(()=>{const b=document.createElement('button');b.className='btn';b.id='xwq';b.type='button';b.textContent='주간 이체 엑셀 (콰트로·주정산·프로모션)';$('xh').after(b);
+  b.onclick=()=>{const wk=WEEKS[tab==='w'?wi:0];if(!wk){alertBox('주차를 고르세요');return;}const Q=(D.qt||{})[wk];const items=[];
+    if(Q)items.push({raw:{name:'콰트로랩스',bank:Q.bank,acct:Q.acct,holder:Q.holder},amt:Q.amt,memo:'콰트로 익일정산'});
+    let skip=0,skipN=0;
+    for(const r of R){const s=(r.settle||{})[wk];if(!s||!(s.fin>0))continue;const isD=(s.adv||0)>0,ju=!isD||/주정산/.test((r.info||{}).kind||'');
+      if(!ju&&!((s.inc||0)>0)){skip+=s.fin;skipN++;continue;}
+      items.push({id:r.ids[0],amt:s.fin,memo:ju?'주정산':'프로모션'});}
+    if(!Q)alertBox('이 주차 콰트로 입금요청 금액이 없습니다 — 입금요청서를 올려 주세요');
+    xlHNB(items,`주간이체_${wkName(wk).replace(/ /g,'')}`,'쿠팡').then(()=>{if(skipN)$('hint').textContent+=` · 프로모션 없는 익일 기사 잔액 ${skipN}명 ${won(skip)}원 제외`;}).catch(x=>alertBox(x.message));};})();
 /*EXT-END*/
 }
 </script></body></html>
