@@ -371,8 +371,8 @@ const ln=(k,v,cls,sub)=>`<div class="ln ${cls||''}"><span>${k}${sub?`<small>${su
 function exSave(btn,msg){btn.disabled=true;const t=btn.textContent;btn.textContent='저장 중…';saveEdits().then(()=>{btn.textContent='저장됨';setTimeout(()=>{btn.textContent=t;btn.disabled=false;},1500);render();}).catch(e=>{alertBox(e.message);btn.textContent=t;btn.disabled=false;});}
 
 (()=>{const tb=document.querySelector('.tabs');tb.style.display='flex';tb.style.maxWidth='100%';tb.style.overflowX='auto';for(const b of tb.children)b.style.flex='0 0 auto';
-  tb.insertAdjacentHTML('beforeend','<button type="button" role="tab" id="t-s" aria-selected="false">주간 정산표</button><button type="button" role="tab" id="t-p" aria-selected="false">프로모션</button><button type="button" role="tab" id="t-l" aria-selected="false">손익·수익분배</button><button type="button" role="tab" id="t-x" aria-selected="false">원천세 월별</button>');
-  for(const t of ['s','p','l','x']){tb.insertBefore($('t-'+t),$('t-i'));$('t-'+t).style.flex='0 0 auto';}
+  tb.insertAdjacentHTML('beforeend','<button type="button" role="tab" id="t-p" aria-selected="false">프로모션</button><button type="button" role="tab" id="t-l" aria-selected="false">손익·수익분배</button><button type="button" role="tab" id="t-x" aria-selected="false">원천세</button>');
+  for(const t of ['p','l','x']){tb.insertBefore($('t-'+t),$('t-i'));$('t-'+t).style.flex='0 0 auto';}
   document.querySelector('section.tw').insertAdjacentHTML('beforebegin','<section id="ext"></section>');
   document.head.insertAdjacentHTML('beforeend',`<style>
 #ext{display:none;margin-bottom:16px}
@@ -394,13 +394,12 @@ $('prev').addEventListener('click',e=>{if(tab==='p'||tab==='l'||tab==='s'||tab==
 $('next').addEventListener('click',e=>{if(tab==='p'||tab==='l'||tab==='s'||tab==='x'){e.stopImmediatePropagation();xi--;render();}},true);
 $('t-p').addEventListener('click',()=>{tab='p';$('det').style.display='none';render();});
 $('t-l').addEventListener('click',()=>{tab='l';$('det').style.display='none';render();});
-$('t-s').addEventListener('click',()=>{if(tab!=='s')xi=0;tab='s';$('det').style.display='none';render();});
 $('t-x').addEventListener('click',()=>{if(tab!=='x')xi=0;tab='x';$('det').style.display='none';render();});
 
 const _init=init;init=function(){_init();for(const [wk,e] of Object.entries(D.est||{}))if(!WEEKS.find(w=>w.wk===wk))WEEKS.push({wk,start:e.start,end:e.end,payday:e.payday,est:true});WEEKS.sort((a,b)=>b.start.localeCompare(a.start));render();};
 const _render=render;
 render=function(){
-  for(const t of ['p','l','s','x'])$('t-'+t).setAttribute('aria-selected',tab===t);
+  for(const t of ['p','l','x'])$('t-'+t).setAttribute('aria-selected',tab===t);toolsFor(tab);
   if(tab==='s'||tab==='x'){for(const t of ['w','d','i','r'])$('t-'+t).setAttribute('aria-selected',false);const tw=document.querySelector('section.tw'),ex=$('ext');tw.style.display='none';ex.style.display='block';$('prev').style.visibility=$('next').style.visibility=$('sel').style.visibility='visible';$('hint').textContent='';$('hint').style.color='';return tab==='s'?renderWS():renderWHT();}
   const tw=document.querySelector('section.tw'),ex=$('ext');
   if(tab==='p'||tab==='l'){for(const t of ['w','d','i','r'])$('t-'+t).setAttribute('aria-selected',false);
@@ -623,8 +622,10 @@ function renderPL(wk){
 function monthKey(s){return s.slice(0,7);}
 function taxRows(){const M={};
   for(const r of R){const nm=r.name,info=r.info||{};if(nm==='윤창식')continue;
-    for(const [wk,s] of Object.entries(r.settle||{})){const m=monthKey(s.payday);const k=m+'|'+nm+'|'+(info.rrn||'');const o=M[k]=M[k]||{m,name:nm,rrn:info.rrn||'',week:0,daily:0,base:0};const dt=(s.adv>0&&s.start)?r.daily.filter(d=>d.work>=s.start&&d.work<=s.end).reduce((t,d)=>t+(d.tax||0),0):0;o.week+=(s.tax||0)-dt;o.base+=s.taxbase||0;}
-    for(const d of r.daily){if(d.br&&!d.br.startsWith('권선')&&!d.br.startsWith('영통'))continue;const m=monthKey(d.payday);const k=m+'|'+nm+'|'+(info.rrn||'');const o=M[k]=M[k]||{m,name:nm,rrn:info.rrn||'',week:0,daily:0,base:0};o.daily+=d.tax||0;}
+    const nw=m=>{const k=m+'|'+nm+'|'+(info.rrn||'');return M[k]=M[k]||{m,name:nm,rrn:info.rrn||'',week:0,daily:0,base:0,pre:0,inc:0};};
+    for(const [wk,s] of Object.entries(r.settle||{})){const o=nw(monthKey(s.payday));const dl=(s.adv>0&&s.start)?r.daily.filter(d=>d.work>=s.start&&d.work<=s.end):[];
+      const dt=dl.reduce((t,d)=>t+(d.tax||0),0),dp=dl.reduce((t,d)=>t+(d.pre||0),0);o.week+=(s.tax||0)-dt;o.base+=s.taxbase||0;o.pre+=(s.pre||0)-dp;o.inc+=s.inc||0;}
+    for(const d of r.daily){if(d.br&&!d.br.startsWith('권선')&&!d.br.startsWith('영통'))continue;const o=nw(monthKey(d.payday));o.daily+=d.tax||0;o.pre+=d.pre||0;}
   }return Object.values(M);}
 
 // ---------- 주간 정산표 (주간 정산 엑셀 화면판) ----------
@@ -647,12 +648,12 @@ function renderWS(){const L=WEEKS.filter(w=>weekRows(w.wk).length);if(xi>=L.leng
 function renderWHT(){const T=taxRows(),months=[...new Set(T.map(x=>x.m))].sort().reverse();if(xi>=months.length)xi=0;
   $('sel').innerHTML=months.map((m,j)=>`<option value="${j}" ${j===xi?'selected':''}>${m.replace('-','년 ')}월 지급분</option>`).join('');$('prev').disabled=xi>=months.length-1;$('next').disabled=xi<=0;
   const sp2=v=>{const it=Math.round(v/1.1/10)*10;return [it,v-it];};
-  const ov=months.map((m,j)=>{const L=T.filter(x=>x.m===m&&(x.week||x.daily));const w=L.reduce((t,x)=>t+x.week,0),d=L.reduce((t,x)=>t+x.daily,0);const [it,lt]=sp2(w+d);return `<tr style="${j===xi?'background:#eef5fc;font-weight:700':''};cursor:pointer" data-mj="${j}"><td class="l">${m.replace('-','년 ')}월</td><td>${L.length}</td><td>${won(w)}</td><td>${won(d)}</td><td><b>${won(w+d)}</b></td><td>${won(it)}</td><td>${won(lt)}</td></tr>`;}).join('');
+  const ov=months.map((m,j)=>{const L=T.filter(x=>x.m===m&&(x.week||x.daily));const w=L.reduce((t,x)=>t+x.week,0),d=L.reduce((t,x)=>t+x.daily,0),pr=L.reduce((t,x)=>t+x.pre,0),inc=L.reduce((t,x)=>t+x.inc,0);const [it,lt]=sp2(w+d);return `<tr style="${j===xi?'background:#eef5fc;font-weight:700':''};cursor:pointer" data-mj="${j}"><td class="l">${m.replace('-','년 ')}월</td><td>${L.length}</td><td>${won(pr)}</td><td>${won(inc)}</td><td>${won(pr+inc)}</td><td><b>${won(w+d)}</b></td><td>${won(it)}</td><td>${won(lt)}</td></tr>`;}).join('');
   const m=months[xi];const L=T.filter(x=>x.m===m&&(x.week||x.daily)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-  const body=L.map(x=>{const t=x.week+x.daily,[it,lt]=sp2(t);return `<tr><td class="l">${esc(x.name)}</td><td class="l">${esc(x.rrn||'')}</td><td>${won(x.week)}</td><td>${won(x.daily)}</td><td><b>${won(t)}</b></td><td>${won(it)}</td><td>${won(lt)}</td></tr>`;}).join('');
-  const W=L.reduce((t,x)=>t+x.week,0),Dd=L.reduce((t,x)=>t+x.daily,0),[IT,LT]=sp2(W+Dd);
-  $('ext').innerHTML=xbox('월별 원천세 (지급일 기준)',`<div class="xs"><table class="xt"><thead><tr><th class="l">지급월</th><th>인원</th><th>주정산분</th><th>익일정산분</th><th>원천세 합계</th><th>소득세(3%)</th><th>지방소득세(0.3%)</th></tr></thead><tbody>${ov}</tbody></table></div><p class="hint">다음 달 10일까지 신고·납부. 윤창식 계정 제외. 줄을 누르면 그 달 기사별 명세가 나옵니다.</p>`)
-   +(m?xbox(`${m.replace('-','년 ')}월 기사별 원천세 <button class="btn" type="button" id="whx">원천세 엑셀 받기</button>`,`<div class="xs"><table class="xt"><thead><tr><th class="l">이름</th><th class="l">주민번호</th><th>주정산분</th><th>익일정산분</th><th>합계</th><th>소득세</th><th>지방소득세</th></tr></thead><tbody>${body}<tr style="font-weight:700;border-top:2px solid var(--ink)"><td class="l">합계</td><td class="l">${L.length}명</td><td>${won(W)}</td><td>${won(Dd)}</td><td>${won(W+Dd)}</td><td>${won(IT)}</td><td>${won(LT)}</td></tr></tbody></table></div>`):'');
+  const body=L.map(x=>{const t=x.week+x.daily,[it,lt]=sp2(t);return `<tr><td class="l">${esc(x.name)}</td><td class="l">${esc(x.rrn||'')}</td><td>${won(x.pre)}</td><td>${won(x.inc)}</td><td><b>${won(x.pre+x.inc)}</b></td><td><b>${won(t)}</b></td><td>${won(it)}</td><td>${won(lt)}</td></tr>`;}).join('');
+  const W=L.reduce((t,x)=>t+x.week,0),Dd=L.reduce((t,x)=>t+x.daily,0),[IT,LT]=sp2(W+Dd),PR=L.reduce((t,x)=>t+x.pre,0),IN=L.reduce((t,x)=>t+x.inc,0);
+  $('ext').innerHTML=xbox('월별 원천세 (지급일 기준)',`<div class="xs"><table class="xt"><thead><tr><th class="l">지급월</th><th>인원</th><th>배달 정산(세전)</th><th>프로모션</th><th>지급 합계</th><th>원천세</th><th>소득세(3%)</th><th>지방소득세(0.3%)</th></tr></thead><tbody>${ov}</tbody></table></div><p class="hint">다음 달 10일까지 신고·납부. 윤창식 계정 제외. 줄을 누르면 그 달 기사별 명세가 나옵니다.</p>`)
+   +(m?xbox(`${m.replace('-','년 ')}월 기사별 원천세 <button class="btn" type="button" id="whx">원천세 엑셀 받기</button>`,`<div class="xs"><table class="xt"><thead><tr><th class="l">이름</th><th class="l">주민번호</th><th>배달 정산(세전)</th><th>프로모션</th><th>지급 합계</th><th>원천세</th><th>소득세</th><th>지방소득세</th></tr></thead><tbody>${body}<tr style="font-weight:700;border-top:2px solid var(--ink)"><td class="l">합계</td><td class="l">${L.length}명</td><td>${won(PR)}</td><td>${won(IN)}</td><td>${won(PR+IN)}</td><td>${won(W+Dd)}</td><td>${won(IT)}</td><td>${won(LT)}</td></tr></tbody></table></div>`):'');
   document.querySelectorAll('[data-mj]').forEach(t=>t.onclick=()=>{xi=+t.dataset.mj;render();});
   if($('whx'))$('whx').onclick=()=>xlWHT(m).catch(x=>alertBox(x.message));}
 function monthlyBox(){
@@ -664,9 +665,9 @@ function monthlyBox(){
   return xbox('월별 손익·원천세 (지급일 기준)',`<div class="xs"><table class="xt"><thead><tr><th>월</th><th>주차</th><th>쿠팡 수령액</th><th>라이더 지급</th><th>차액</th><th>5:5 대상 총액</th><th>원천세(주정산)</th><th>원천세(익일정산)</th><th>원천세 합계</th><th>렌탈료 회수</th><th></th></tr></thead><tbody>${tr}</tbody></table></div><p class="hint">원천세는 정산플러스 원천세 + 익일정산에서 뗀 원천세, 윤창식 계정 제외. 렌탈료 회수는 법인이 아니라 개인 수입이라 5:5에 넣지 않습니다.</p>`);
 }
 async function xlWHT(m){const X=await loadXL();const T=taxRows().filter(x=>x.m===m&&(x.week||x.daily)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-  const rows=T.map(x=>({'이름':x.name,'주민번호':x.rrn,'주정산 원천세':x.week,'익일정산 원천세':x.daily,'원천세 합계':x.week+x.daily,'소득세':Math.round((x.week+x.daily)/1.1/10)*10,'지방소득세':x.week+x.daily-Math.round((x.week+x.daily)/1.1/10)*10}));
-  rows.push({'이름':'합계','주정산 원천세':T.reduce((a,x)=>a+x.week,0),'익일정산 원천세':T.reduce((a,x)=>a+x.daily,0),'원천세 합계':T.reduce((a,x)=>a+x.week+x.daily,0)});
-  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,sheet(X,rows,[10,16,13,14,12,10,10]),'원천세');X.writeFile(wb,`원천세_${m}.xlsx`);}
+  const rows=T.map(x=>({'이름':x.name,'주민번호':x.rrn,'배달 정산(세전)':x.pre,'프로모션':x.inc,'지급 합계':x.pre+x.inc,'원천세 합계':x.week+x.daily,'소득세':Math.round((x.week+x.daily)/1.1/10)*10,'지방소득세':x.week+x.daily-Math.round((x.week+x.daily)/1.1/10)*10}));
+  const tt=T.reduce((a,x)=>a+x.week+x.daily,0);rows.push({'이름':'합계','배달 정산(세전)':T.reduce((a,x)=>a+x.pre,0),'프로모션':T.reduce((a,x)=>a+x.inc,0),'지급 합계':T.reduce((a,x)=>a+x.pre+x.inc,0),'원천세 합계':tt,'소득세':rows.reduce((a,x)=>a+x['소득세'],0),'지방소득세':rows.reduce((a,x)=>a+x['지방소득세'],0)});
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,sheet(X,rows,[10,16,14,12,14,12,10,10]),'원천세');X.writeFile(wb,`원천세_${m}.xlsx`);}
 
 // ---------- 하나은행 HNB 대량이체 엑셀 ----------
 function monthPaid(id,m,before){let t=0;const r=riderOfId(id);if(!r)return 0;const ok=p=>p.startsWith(m)&&(!before||p<before);for(const d of r.daily)if(ok(d.payday)&&d.pay>0)t+=d.pay;for(const s of Object.values(r.settle||{}))if(ok(s.payday)&&s.fin>0)t+=s.fin;return t;}
@@ -709,7 +710,7 @@ window._xlHNB=(...a)=>xlHNB(...a);
     xlHNB(Object.entries(tot).map(([id,amt])=>({id,amt,memo:'익일정산 '+md(d)})),`익일정산_${d}`,'쿠팡').catch(x=>alertBox(x.message));};})();
 // 주간 탭: 콰트로 + 주정산 + 프로모션 대상자 이체 엑셀 (콰트로 사용 중)
 (()=>{const b=document.createElement('button');b.className='btn';b.id='xwq';b.type='button';b.textContent='주간 이체 엑셀 (콰트로·주정산·프로모션)';$('xh').after(b);
-  const ab=document.createElement('button');ab.className='btn';ab.type='button';ab.textContent='기사 계좌 변경 내역';b.after(ab);
+  const ab=document.createElement('button');ab.className='btn';ab.id='xac';ab.type='button';ab.textContent='기사 계좌 변경 내역';b.after(ab);
   ab.onclick=async()=>{ab.disabled=true;const A=await acctLoad(true);ab.disabled=false;const L=(A._list||[]).slice().reverse();
     $('ext').innerHTML=xbox(`기사 직접 계좌 변경 <span class="pill w">${L.length}건</span>`,L.length?`<div class="xs"><table class="xt"><thead><tr><th>변경 시각</th><th>이름</th><th>생년월일</th><th>새 은행</th><th>새 계좌번호</th><th>새 예금주</th><th>이전 계좌</th><th>비고</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.t?new Date(x.t).toLocaleString('ko-KR',{hour12:false}):'')}</td><td>${esc(x.name)}</td><td>${esc(x.birth)}</td><td>${esc(x.bank)}</td><td class="l">${esc(x.acct)}</td><td>${esc(x.holder)}</td><td class="l">${esc(x.prev)}</td><td>${x.holder&&x.holder!==x.name?'<b style="color:#c62828">타인 명의</b>':''}</td></tr>`).join('')}</tbody></table></div><p class="hint">기사가 정산조회에서 직접 바꾼 계좌입니다. 이체 엑셀은 같은 기사의 가장 최근 변경 계좌로 자동으로 나갑니다.</p>`:'<p class="hint">아직 기사 직접 변경 내역이 없습니다.</p>');};
   b.onclick=()=>{const has=k=>R.some(r=>((r.settle||{})[k]||{}).fin!=null);let W=WEEKS[tab==='w'?wi:0],wk=W&&(W.wk||W);if(!wk||!has(wk)){const f=WEEKS.map(x=>x.wk||x).find(has);if(f)wk=f;}if(!wk){alertBox('주차를 고르세요');return;}const Q=(D.qt||{})[wk];const items=[];
@@ -720,6 +721,14 @@ window._xlHNB=(...a)=>xlHNB(...a);
       const dl=(r.daily||[]).filter(x=>x.acctfull).sort((p,q)=>String(q.work||'').localeCompare(String(p.work||'')))[0];items.push({id:dl?dl.id:r.ids[0],amt:s.fin,memo:ju?'주정산':'프로모션'});}
     if(!Q)alertBox('이 주차 콰트로 입금요청 금액이 없습니다 — 입금요청서를 올려 주세요');
     xlHNB(items,`주간이체_${wkName(wk).replace(/ /g,'')}`,'쿠팡','xlsx').then(()=>{if(skipN)$('hint').textContent+=` · 프로모션 없는 익일 기사 잔액 ${skipN}명 ${won(skip)}원 제외`;}).catch(x=>alertBox(x.message));};})();
+
+// ---------- 상단 버튼 정리: 각 탭 안에 그 탭 엑셀만 ----------
+(()=>{const bar=document.querySelector('.bar');const tt=document.createElement('span');tt.id='tt';tt.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';bar.insertBefore(tt,$('q'));
+  const wx=document.createElement('button');wx.className='btn';wx.id='xwx';wx.type='button';wx.textContent='주간 정산 엑셀';wx.onclick=()=>xlWeekly().catch(x=>alertBox(x.message));
+  for(const id of ['xw','xm'])if($(id))$(id).style.display='none';
+  for(const el of [wx,$('xwq'),$('xd'),$('xh'),$('xi'),$('xac'),$('xb')])if(el)tt.appendChild(el);
+  $('xd').textContent='익일정산 입금 엑셀';$('xi').textContent='기사 정보 엑셀';$('xb').textContent='리스 관리대장 엑셀';})();
+function toolsFor(t){const show={w:['xwx','xwq'],d:['xd','xh'],i:['xi','xac'],r:['xb']}[t]||[];for(const el of $('tt').children)el.style.display=show.includes(el.id)?'':'none';$('q').style.display=(t==='p'||t==='l'||t==='x')?'none':'';}
 /*EXT-END*/
 }
 </script></body></html>
