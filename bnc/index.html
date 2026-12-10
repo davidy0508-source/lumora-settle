@@ -130,7 +130,8 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2
  <details class="pt"><summary style="font-weight:600;cursor:pointer">검색되는 정비 항목 전체 보기</summary><div id="catView" style="margin-top:8px;font-size:14px"></div></details>
  <div class="pt" style="margin-top:22px"><h3>이 기기 설정</h3>
   <p class="mute" style="font-size:14px;margin:0 0 10px" id="tokState"></p>
-  <div class="fm"><label class="f">내 이름 (기록에 남음)<input id="meName" placeholder="윤창식"></label><label class="f">GitHub 저장 토큰<input id="tokIn" type="password" placeholder="github_pat_…"></label>
+  <div class="fm"><label class="f">내 이름 (기록에 남음)<input id="meName" placeholder="윤창식"></label><label class="f">비밀번호 (대표에게 받은 것)<input id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호"></label>
+  <details style="grid-column:1/-1"><summary class="mute" style="font-size:13px;cursor:pointer">관리자용: GitHub 토큰</summary><input id="tokIn" type="password" placeholder="github_pat_…" style="margin-top:6px;width:100%"></details>
   <button class="btn acc" id="setSave">설정 저장</button><button class="btn" id="logout">로그아웃</button></div></div>
 </section>
 </main>
@@ -194,21 +195,28 @@ const S={v:[],j:[],a:[],prices:null,sync:null,ready:false,err:''};
 const REPO='davidy0508-source/lumora-settle',FPATH='bnc/data.json';
 let PWD='',busy=false;
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
-const TOK=()=>ls.get('lm_gh'),ME=()=>ls.get('bnc_me');
+const TOK=()=>ls.get('lm_gh'),ME=()=>ls.get('bnc_me'),PIN=()=>ls.get('bnc_pin');
+const PROXY=''; // 저장 창구(Google Apps Script) 주소
+const VIA=()=>!TOK()&&PROXY&&ME()&&PIN();const CAN=()=>!!(TOK()||VIA());
+async function px(o){const r=await fetch(PROXY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,name:ME(),pin:PIN()})});return r.json()}
 const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)};
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function dkey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function dec(j,pw){const k=await dkey(pw||PWD,ub(j.s),j.iter);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))))}
 async function enc(o){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;const k=await dkey(PWD,salt,iter);const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o)));return {iter,s:b64(salt),i:b64(iv),c:b64(c)}}
 const GH=()=>({Authorization:'Bearer '+TOK(),Accept:'application/vnd.github+json'});
-async function fetchFile(){if(TOK()){try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${FPATH}?t=${Date.now()}`,{headers:GH(),cache:'no-store'});if(r.ok){const g=await r.json();return {j:JSON.parse(atob(g.content.replace(/\s/g,''))),sha:g.sha}}}catch(e){}}
+async function fetchFile(){if(VIA()){const g=await px({act:'get'});if(!g.ok)throw new Error(g.err||'저장 창구에 연결하지 못했습니다');return {j:JSON.parse(new TextDecoder().decode(ub(g.content.replace(/\s/g,'')))),sha:g.sha}}
+ if(TOK()){try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${FPATH}?t=${Date.now()}`,{headers:GH(),cache:'no-store'});if(r.ok){const g=await r.json();return {j:JSON.parse(atob(g.content.replace(/\s/g,''))),sha:g.sha}}}catch(e){}}
  const r=await fetch('data.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('데이터 파일을 불러오지 못했습니다');return {j:await r.json(),sha:null}}
 function setState(st){const L=o=>Object.entries(o||{}).map(([id,x])=>({id,...x}));S.v=L(st.v);S.j=L(st.j);S.a=L(st.a);S.prices=st.prices||null;S.sync=st.sync||null;S.ready=true;S.err='';render()}
-async function mutate(fn,label){if(!TOK()){toast('저장하려면 단가 탭의 이 기기 설정에서 저장 토큰을 넣어 주세요');throw 0}
+async function mutate(fn,label){if(!CAN()){toast('저장하려면 단가 탭의 이 기기 설정에서 이름과 비밀번호를 넣어 주세요');throw 0}
  if(busy){toast('저장 중입니다. 잠시 후 다시 눌러 주세요');throw 0}busy=true;
- try{for(let n=0;n<3;n++){const {j,sha}=await fetchFile();if(!sha)throw new Error('GitHub에 연결하지 못했습니다. 토큰을 확인해 주세요');const st=await dec(j);st.v=st.v||{};st.j=st.j||{};st.a=st.a||{};fn(st);st.updated=Date.now();
-  const p=await fetch(`https://api.github.com/repos/${REPO}/contents/${FPATH}`,{method:'PUT',headers:GH(),body:JSON.stringify({message:'렌탈관리: '+(label||'수정')+(ME()?' ('+ME()+')':''),content:btoa(JSON.stringify(await enc(st))),sha})});
-  if(p.ok){setState(st);return}if(p.status===409||p.status===422)continue;throw new Error('저장하지 못했습니다 ('+p.status+'). 토큰 권한을 확인해 주세요')}
+ try{for(let n=0;n<3;n++){const {j,sha}=await fetchFile();if(!sha)throw new Error('저장소에 연결하지 못했습니다');const st=await dec(j);st.v=st.v||{};st.j=st.j||{};st.a=st.a||{};const snap=()=>JSON.stringify([st.prices||null,st.a,Object.entries(st.v).filter(([k,x])=>!isC(x)).map(([k,x])=>[k,{...x,odo:0}])]);const before=VIA()?snap():'';
+  fn(st);if(VIA()&&snap()!==before)throw new Error('렌탈 차량·배정·단가는 대표만 수정할 수 있습니다');st.updated=Date.now();
+  let ok,status;
+  if(VIA()){const r=await px({act:'put',label:label||'수정',content:JSON.stringify(await enc(st)),sha});if(r.err&&!r.status)throw new Error(r.err);ok=r.ok;status=r.status}
+  else{const p=await fetch(`https://api.github.com/repos/${REPO}/contents/${FPATH}`,{method:'PUT',headers:GH(),body:JSON.stringify({message:'렌탈관리: '+(label||'수정')+(ME()?' ('+ME()+')':''),content:btoa(JSON.stringify(await enc(st))),sha})});ok=p.ok;status=p.status}
+  if(ok){setState(st);return}if(status===409||status===422)continue;throw new Error('저장하지 못했습니다 ('+status+')')}
   throw new Error('다른 사람이 동시에 저장했습니다. 다시 눌러 주세요')}finally{busy=false}}
 const fail=e=>{if(e)toast(e.message||'저장하지 못했습니다')};
 let cur=null,pWork=null,vF='전체',jF='전체';
@@ -233,7 +241,7 @@ function view(){const v=(location.hash||'#home').slice(1);const ok=['home','bike
  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));return ok}
 
 function render(){const v=view();
- $('#syncInfo').textContent=S.err||((S.sync?`${S.sync.source||''} · ${md(S.sync.at)} 반영`:'')+(S.ready&&!TOK()?' · 보기 전용':''));
+ $('#syncInfo').textContent=S.err||((S.sync?`${S.sync.source||''} · ${md(S.sync.at)} 반영`:'')+(S.ready&&!CAN()?' · 보기 전용':''));
  if(v==='home')rHome();if(v==='bikes')rBikes();if(v==='jobs')rJobs();if(v==='prices')rPrices()}
 
 function todos(){const L=[];for(const v of S.v){if(isC(v)||v.status==='매각/폐차')continue;
@@ -537,7 +545,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.pcdel!==undefined&&d.pcdel!==''){work().cust.splice(+d.pcdel,1);return rPrices(true)}
  if(t.id==='pSave'){const w=work();const clean={tiers:{},cust:w.cust.map(s=>s.trim()).filter(Boolean),extra:w.extra||[],updated:Date.now(),by:ME()};clean.gen={};for(const k of TIERS){clean.tiers[k]=(w.tiers[k]||[]).filter(r=>r.n.trim()&&+r.p>0).map(r=>({n:r.n.trim(),p:+r.p}));clean.gen[k]=((w.gen||{})[k]||[]).filter(r=>r.n.trim()&&+r.p>0).map(r=>({n:r.n.trim(),p:+r.p}))}
   try{await mutate(st=>{st.prices=clean},'단가 수정');pWork=null;toast('단가를 저장했습니다');rPrices(true)}catch(err){fail(err)}}
- if(t.id==='setSave'){ls.set('bnc_me',$('#meName').value.trim());const tk=$('#tokIn').value.trim();if(tk)ls.set('lm_gh',tk);$('#tokIn').value='';setInfo();toast('설정을 저장했습니다');return render()}
+ if(t.id==='setSave'){const nm=$('#meName').value.trim(),pn=$('#pinIn').value.trim(),tk=$('#tokIn').value.trim();ls.set('bnc_me',nm);if(tk)ls.set('lm_gh',tk);$('#tokIn').value='';
+  if(pn){if(!PROXY){toast('저장 창구가 아직 준비되지 않았습니다');return}ls.set('bnc_pin',pn);$('#pinIn').value='';px({act:'login'}).then(r=>{if(!r.ok){ls.set('bnc_pin','');toast(r.err||'이름 또는 비밀번호가 맞지 않습니다')}else toast('확인되었습니다. 이제 입력할 수 있습니다');setInfo();render()}).catch(()=>toast('저장 창구에 연결하지 못했습니다'));return}
+  setInfo();toast('설정을 저장했습니다');return render()}
  if(t.id==='logout'){ls.set('bnc_pw','');location.reload()}
 });
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='vf')saveV(e.target);if(e.target.id==='jf')saveJ(e.target)});
@@ -557,7 +567,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)close
 addEventListener('hashchange',render);
 render();
 
-function setInfo(){$('#meName').value=ME();$('#tokState').textContent=TOK()?'이 기기에는 저장 토큰이 있습니다. 입력하고 저장할 수 있습니다.':'이 기기에는 저장 토큰이 없어 보기만 할 수 있습니다. 토큰을 넣으면 입력할 수 있습니다.'}
+function setInfo(){$('#meName').value=ME();$('#tokState').textContent=TOK()?'이 기기는 관리자 토큰으로 입력·저장할 수 있습니다.':VIA()?`${ME()} 님으로 입력·저장할 수 있습니다.`:'보기만 할 수 있습니다. 대표에게 받은 이름과 비밀번호를 넣으면 입력할 수 있습니다.'}
 async function reload(){try{const {j}=await fetchFile();setState(await dec(j))}catch(e){}}
 async function login(pw,remember){const {j}=await fetchFile();const st=await dec(j,pw);PWD=pw;if(remember)ls.set('bnc_pw',pw);$('#login').hidden=true;setInfo();setState(st)}
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#lpw').value;if(!pw)return;$('#lerr').textContent='확인 중…';
