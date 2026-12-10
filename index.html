@@ -38,7 +38,7 @@ button{font:inherit;cursor:pointer}
 .note{font-size:13px;color:var(--sub);margin:16px 4px 0;line-height:1.6}
 </style>
 <header class="top"><div class="logo" aria-hidden="true">L</div><div><h1>정산 조회</h1><p>주식회사 루모라 · 쿠팡이츠플러스</p></div></header>
-<div id="notices"></div>
+<div id="instbox"></div><div id="notices"></div>
 <section id="login" class="card">
 <form id="fm" novalidate>
 <div class="f"><label for="uid">이름</label><input id="uid" autocomplete="name" placeholder="홍길동" autocapitalize="off" spellcheck="false"><p class="hint">쿠팡 계정에 등록된 이름입니다.</p></div>
@@ -289,6 +289,18 @@ setInterval(()=>{if(P&&tab==='l')liveLoad().then(()=>{if(P&&tab==='l')show();});
 $('pick').addEventListener('click',e=>{const t=e.target.closest('button[data-i]');if(!t)return;cur=+t.dataset.i;show();});
 $('out').addEventListener('click',()=>{P=null;LIVE=null;$('stmt').innerHTML='';$('view').style.display='none';$('login').style.display='block';$('note').style.display='block';$('birth').focus();});
 }
+</script><script>
+(()=>{const el=document.getElementById('instbox');if(!el)return;
+ const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(sa)return;
+ const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+ const box=(t,btn)=>el.innerHTML=`<div class="pushbox"><span>📲 ${t}</span>${btn||''}</div>`;
+ if(inapp){box(ios?'카톡 안에서는 설치가 안 됩니다. 오른쪽 아래 ··· → <b>Safari로 열기</b> 후 공유(□↑) → <b>홈 화면에 추가</b>':'카톡 안에서는 설치가 안 됩니다. 오른쪽 위 ⋮ → <b>다른 브라우저로 열기</b>(크롬) 후 <b>앱 설치</b>');return;}
+ if(ios){box('앱으로 설치: 아래 공유(□↑) → <b>홈 화면에 추가</b> → 설치한 앱에서 알림 받기');return;}
+ let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;box('정산조회를 앱으로 설치하면 알림을 받을 수 있어요','<button type="button" id="instBtn">앱 설치</button>');
+  document.getElementById('instBtn').onclick=async()=>{dp.prompt();const r=await dp.userChoice;if(r.outcome==='accepted')el.innerHTML='';dp=null;};});
+ window.addEventListener('appinstalled',()=>{el.innerHTML='<div class="pushbox"><span>✅ 설치됐어요. 홈 화면의 루모라 정산 앱을 열고 로그인 후 <b>알림 받기</b>를 눌러 주세요.</span></div>';});
+ setTimeout(()=>{if(!dp&&!el.innerHTML)box('크롬 메뉴(⋮) → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>로 설치할 수 있어요');},2500);
+})();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{})</script>
 <script>(async()=>{try{const L=await (await fetch('/notice.json?v='+Date.now(),{cache:'no-store'})).json();const t=new Date().toISOString().slice(0,10);let hid=[];try{hid=JSON.parse(localStorage.getItem('lm_nh')||'[]')}catch(e){}
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
