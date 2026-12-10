@@ -167,9 +167,9 @@ function weekly(o){
     if(s.adv)c+=row('선정산',s.adv,'익일정산으로 미리 받은 금액',true);
     if(s.etc)c+=s.ten?row('10% 공제',s.etc,'정산금액의 10% 중 원천세(3.3%)를 뺀 나머지',true):row('기타 공제',s.etc,'가불·대여금 상환 등',true);
     const ad=plus('루모라 프로모션',s.pro,'자체 프로모션')+plus('프로모션·기타 지급',s.inc,'');
-    return head('입금액',s.fin)+(o.n?`<h2>정산 내역</h2><table>${earn(o)}</table>`:'<p class="small" style="margin-top:6px">이번 주 배달 내역이 없습니다.</p>')+(ad?`<h2>추가 지급</h2><table>${ad}</table>`:'')+`<h2>공제 내역</h2><table>${c}</table>
-<div class="total"><span>${s.fin<0?'미납 (다음 정산에서 차감)':'입금액'}</span><span class="num ${s.fin<0?'neg':''}">${s.fin<0?'−':''}${won(Math.abs(s.fin))}원</span></div>
-<p class="small">루모라 주간 정산 기준 실제 입금액입니다. 금액 문의는 관리자에게 연락해 주세요.</p>`;
+    return head(s.hold?'다음 주 합산':'입금액',s.fin)+(o.n?`<h2>정산 내역</h2><table>${earn(o)}</table>`:'<p class="small" style="margin-top:6px">이번 주 배달 내역이 없습니다.</p>')+(ad?`<h2>추가 지급</h2><table>${ad}</table>`:'')+`<h2>공제 내역</h2><table>${c}</table>
+<div class="total"><span>${s.fin<0?'미납 (다음 정산에서 차감)':s.hold?'다음 주 정산에 합산':'입금액'}</span><span class="num ${s.fin<0?'neg':''}">${s.fin<0?'−':''}${won(Math.abs(s.fin))}원</span></div>
+<p class="small">${s.hold?'금액이 작아 이번 주에는 보내지 않고 다음 주 정산 금액에 더해 함께 입금합니다. ':''}루모라 주간 정산 기준 실제 입금액입니다. 금액 문의는 관리자에게 연락해 주세요.</p>`;
   }
   const dl=(P.daily||[]).filter(d=>d.work>=o.start&&d.work<=o.end),adv=dl.reduce((t,d)=>t+(d.pay>0?d.pay:0),0),drent=dl.reduce((t,d)=>t+(d.rent||0),0),dfee=dl.reduce((t,d)=>t+(d.fee||0),0),dtax=dl.reduce((t,d)=>t+(d.tax||0),0);
   if(dl.length){const net=o.pay-dtax-dfee-drent-adv;
