@@ -546,11 +546,11 @@ function plCalc(wk,carryIn){
 function plChain(wk){const L=Object.keys(D.pl||{}).sort((a,b)=>wkStart(a).localeCompare(wkStart(b)));let c=0,res=null;for(const w of L){res=plCalc(w,c);c=res.next;if(w===wk)return res;}return plCalc(wk,c);}
 function kakao(wk,x){const p=x.p,f=n=>won(n).padStart(12),sg=n=>(n<0?'-':'')+won(Math.abs(n));
   let s=`${wkName(wk)} 정산내역\n${p.start.replace(/-/g,'.')}(수) ~ ${p.end.slice(5).replace('-','.')}(화)\n`;
-  if(x.bm)s+=`\n[배민플러스]\n협력사 정산예정금액  ${f(+x.bm.rec||0)}\n라이더 지급액        ${f(-(+x.bm.pay||0))}\n자체 프로모션        ${f(-(+x.bm.promo||0))}\n배민 소계            ${f(x.bms)}\n`;
+  if(x.bm)s+=`\n[배민플러스]\n협력사 정산예정금액  ${f(+x.bm.rec||0)}\n라이더 지급액        ${f(-(+x.bm.pay||0))}\n차액                 ${f((+x.bm.rec||0)-(+x.bm.pay||0))}\n자체 프로모션        ${f(-(+x.bm.promo||0))}\n배민 소계            ${f(x.bms)}\n`;
   s+=`\n[쿠팡이츠플러스]\n협력사 수령액        ${f(p.rec)}\n라이더 지급액        ${f(-p.pay)}\n차액                 ${f(p.rec-p.pay)}\n`;
   if(x.ten){s+=`\n외국인 10% 공제      ${f(x.ten)}\n`;const t=(p.ten||[]);if(x.E.ten==null&&t.length)s+=' '+t.map(y=>`${y.name} ${won(y.amt)}`).join(' / ')+'\n';}
   s+=`자체 프로모션(${x.promoN}명) ${f(-x.promo)}\n`;for(const a of x.adj)s+=`${a.t}  ${f(+a.a||0)}\n`;
-  s+=`쿠팡 소계            ${f(x.cp)}\n\n[정산]\n정산 대상 총액       ${f(x.total)}\n1인당 기본 몫(÷2)    ${f(x.share)}\n`;
+  s+=`쿠팡 소계            ${f(x.cp)}\n\n[정산]\n${x.bm?`배민 소계            ${f(x.bms)}\n쿠팡 소계            ${f(x.cp)}\n`:''}정산 대상 총액       ${f(x.total)}\n1인당 기본 몫(÷2)    ${f(x.share)}\n`;
   if(x.cin||x.ded.length){s+=`\n[차감]\n`;if(x.cin)s+=`지난주 부족분 이월   ${f(-x.cin)}\n`;for(const d of x.ded)s+=`${d.t}  ${f(-(+d.a||0))}\n`;}
   s+=`\n이민주 최종 입금액    ${f(x.pay)}\n`;if(x.next)s+=`다음주 이월          ${f(x.next)}\n(${sg(x.share)} - ${won(x.dsum)} = ${sg(x.fin)})\n`;return s;}
 function plImage(wk,x){
@@ -597,16 +597,20 @@ function renderPL(wk){
   const p=(D.pl||{})[wk];
   if(!p){const e=(D.est||{})[wk];$('cards').innerHTML=card('손익',wkName(wk)+' (진행 중)','쿠팡 주간 정산서가 나오면 계산됩니다');ex.innerHTML=xbox('아직 정산서 없음','<p class="hint">이번 주는 쿠팡 주간 정산서(협력사 수령액)가 나와야 손익과 5:5 분배를 계산할 수 있습니다. 진행 상황은 주간 정산 탭의 예상 주정산에서 볼 수 있습니다.</p>');return;}
   const x=plChain(wk);
-  $('cards').innerHTML=card('쿠팡 협력사 수령액',won(p.rec)+'원',p.br.map(b=>b.br.replace('(Z)','')+' '+won(b.rec)).join(' · '))+card('라이더 지급액',won(p.pay)+'원',`차액 ${sw(p.rec-p.pay)}원`)+card('정산 대상 총액 (손익)',sw(x.total)+'원',`1인당 몫 ${sw(x.share)}원`,x.total<0?'red':'blue')+card('이민주 최종 입금액',won(x.pay)+'원',x.next?`다음주 이월 ${won(x.next)}원`:'이월 없음');
+  const bR=x.bm?(+x.bm.rec||0):0,bP=x.bm?(+x.bm.pay||0):0;
+  $('cards').innerHTML=card('협력사 수령액 (배민+쿠팡)',won(p.rec+bR)+'원',(x.bm?`배민 ${won(bR)} · `:'')+'쿠팡 '+won(p.rec))+card('라이더 지급액 (배민+쿠팡)',won(p.pay+bP)+'원',`차액 ${sw(p.rec+bR-p.pay-bP)}원`+(x.bm?` (배민 ${sw(bR-bP)} · 쿠팡 ${sw(p.rec-p.pay)})`:''))+card('정산 대상 총액 (손익)',sw(x.total)+'원',`1인당 몫 ${sw(x.share)}원`,x.total<0?'red':'blue')+card('이민주 최종 입금액',won(x.pay)+'원',x.next?`다음주 이월 ${won(x.next)}원`:'이월 없음');
   const tenL=(p.ten||[]).map(t=>ln(t.name,'+'+won(t.amt),'sub')).join('');
-  ex.innerHTML=`<div class="xg">${xbox('쿠팡이츠플러스',
+  const bmBox=x.bm?xbox('배민플러스',ln('협력사 정산예정금액',won(+x.bm.rec||0))+ln('라이더 지급액','−'+won(+x.bm.pay||0),'neg')+ln('차액',sw((+x.bm.rec||0)-(+x.bm.pay||0)))+ln('자체 프로모션','−'+won(+x.bm.promo||0),'neg')+ln('배민 소계',sw(x.bms),'t')):'';
+  ex.innerHTML=`<div class="xg">${bmBox}${xbox('쿠팡이츠플러스',
     ln('협력사 수령액',won(p.rec),'',p.br.map(b=>`${b.br.replace('(Z)','')}: 공급가 ${won(b.sup)} + 부가세 ${won(b.vat)} ${b.ins<0?'− 보험 '+won(-b.ins):''} (관리비 ${won(b.mgmt)})`).join('<br>'))+
     ln('라이더 지급액 (정산서 실지급액)','−'+won(p.pay),'neg',p.rep?`대표자 반환(보험 소급) ${won(p.rep)} 포함`:'')+ln('차액',sw(p.rec-p.pay))+
     ln('외국인 10% 공제','+'+won(x.ten),'pos',x.E.ten!=null?'확정값':'정산플러스 기준')+tenL+
     ln(`자체 프로모션 (${x.promoN}명)`,'−'+won(x.promo),'neg',x.E.promo!=null?'확정값':(x.paid?'정산플러스 지급 기준':'프로모션 탭 계산 기준'))+
     x.adj.map(a=>ln(a.t,sw(+a.a||0))).join('')+ln('쿠팡 소계',sw(x.cp),'t'))}
-  ${xbox('5:5 분배',(x.bm?ln('배민 소계',sw(x.bms)):'')+ln('정산 대상 총액',sw(x.total),'t')+ln('1인당 기본 몫 (÷2)',sw(x.share))+(x.cin?ln('지난주 부족분 이월','−'+won(x.cin),'neg',x.E.carry!=null?'확정값':'자동 연결'):'')+x.ded.map(d=>ln(d.t,'−'+won(+d.a||0),'neg')).join('')+ln('이민주 최종 입금액',won(x.pay),'t pos')+(x.next?ln('다음주 이월',won(x.next),'neg'):''))}</div>
+  ${xbox('5:5 분배',(x.bm?ln('배민 소계',sw(x.bms))+ln('쿠팡 소계',sw(x.cp)):'')+ln('정산 대상 총액',sw(x.total),'t')+ln('1인당 기본 몫 (÷2)',sw(x.share))+(x.cin?ln('지난주 부족분 이월','−'+won(x.cin),'neg',x.E.carry!=null?'확정값':'자동 연결'):'')+x.ded.map(d=>ln(d.t,'−'+won(+d.a||0),'neg')).join('')+ln('이민주 최종 입금액',won(x.pay),'t pos')+(x.next?ln('다음주 이월',won(x.next),'neg'):''))}</div>
+  ${xbox(`카톡 전송용 텍스트 <button class="btn" id="ltcopy" type="button">텍스트 복사</button>`,`<textarea id="ktxt" readonly style="width:100%;max-width:540px;height:420px;font:13px/1.45 monospace;border:1px solid #ddd;border-radius:8px;padding:8px">${esc(kakao(wk,x))}</textarea>`)}
   ${xbox(`카톡 전송용 이미지 <button class="btn" id="lcopy" type="button">이미지 복사</button> <button class="btn" id="lsave" type="button">이미지 저장</button>`,`<img id="kimg" style="width:100%;max-width:540px;border:1px solid #ddd;border-radius:8px">`)}`;
+  $('ltcopy').onclick=()=>{const t=$('ktxt');t.select();try{navigator.clipboard.writeText(t.value).then(()=>{$('hint').textContent='정산내역 텍스트를 복사했습니다.';},()=>document.execCommand('copy'));}catch(e){document.execCommand('copy');}};
   {const cv=plImage(wk,x),nm=`정산내역_${wkName(wk).replace(/ /g,'')}.png`;$('kimg').src=cv.toDataURL('image/png');
   $('lsave').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download=nm;a.click();};
   $('lcopy').onclick=e=>{cv.toBlob(b=>{const ok=()=>{e.target.textContent='복사됨';setTimeout(()=>e.target.textContent='이미지 복사',1500);};
