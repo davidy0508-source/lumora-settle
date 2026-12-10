@@ -639,9 +639,13 @@ async function xlWHT(m){const X=await loadXL();const T=taxRows().filter(x=>x.m==
 // ---------- 하나은행 HNB 대량이체 엑셀 ----------
 function monthPaid(id,m,before){let t=0;const r=riderOfId(id);if(!r)return 0;const ok=p=>p.startsWith(m)&&(!before||p<before);for(const d of r.daily)if(ok(d.payday)&&d.pay>0)t+=d.pay;for(const s of Object.values(r.settle||{}))if(ok(s.payday)&&s.fin>0)t+=s.fin;return t;}
 const GAOYU_SUB={bank:'신한은행',acct:'110015186982',holder:'Piao guixiang'};
-async function xlHNB(items,fname,kind,fmt){const X=await loadXL();
+// ---------- 기사 직접 계좌 변경 (정산조회 → 저장창구 '계좌변경' 탭) ----------
+let ADMH='',ACCTS=null;const ACCT_URL='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
+(()=>{const f=document.getElementById('fm');if(f)f.addEventListener('submit',()=>{const v=(document.getElementById('pw')||{}).value||'';if(v)crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(h=>{ADMH=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');});},true);})();
+async function acctLoad(force){if(ACCTS&&!force)return ACCTS;const A={};try{const j=await (await fetch(ACCT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'acctlist',adm:ADMH})})).json();if(j.ok){A._list=j.list;for(const x of j.list)A[x.name+'|'+x.birth]=x;}}catch(e){}ACCTS=A;return A;}
+async function xlHNB(items,fname,kind,fmt){const X=await loadXL();const AC=await acctLoad();
   const G={};for(const it of items){if(!(it.amt>0))continue;if(it.raw){G['raw:'+it.raw.acct]={id:'',name:it.raw.name,bank:it.raw.bank,acct:it.raw.acct,holder:it.raw.holder,amt:it.amt,memo:it.memo,top:1};continue;}const r=riderOfId(it.id),d=r&&r.daily.filter(x=>x.id===it.id&&x.acctfull).sort((p,q)=>String(q.work||'').localeCompare(String(p.work||'')))[0],inf=(r&&r.info)||{};
-    const g=G[it.id]=G[it.id]||{id:it.id,name:r?r.name:nameOf(it.id),bank:(d&&d.bank)||inf.bank||'',acct:String((d&&d.acctfull)||inf.acct||'').replace(/\D/g,''),holder:(d&&d.holder)||inf.holder||'',amt:0,memo:it.memo};g.amt+=it.amt;}
+    const ov=r&&AC[r.key];const g=G[it.id]=G[it.id]||(ov?{id:it.id,name:r.name,bank:ov.bank,acct:String(ov.acct).replace(/\D/g,''),holder:ov.holder,amt:0,memo:it.memo,chg:1}:{id:it.id,name:r?r.name:nameOf(it.id),bank:(d&&d.bank)||inf.bank||'',acct:String((d&&d.acctfull)||inf.acct||'').replace(/\D/g,''),holder:(d&&d.holder)||inf.holder||'',amt:0,memo:it.memo});g.amt+=it.amt;}
   const L=Object.values(G).sort((a,b)=>{if(a.top||b.top)return (b.top||0)-(a.top||0);const ea=/^[A-Za-z]/.test(a.holder||a.name),eb=/^[A-Za-z]/.test(b.holder||b.name);return ea-eb||(a.holder||a.name).localeCompare(b.holder||b.name,'ko');});
   const warn=[];const mm=new Date().toISOString().slice(0,7);
   const today=new Date().toISOString().slice(0,10);
@@ -665,6 +669,9 @@ window._xlHNB=(...a)=>xlHNB(...a);
     xlHNB(Object.entries(tot).map(([id,amt])=>({id,amt,memo:'익일정산 '+md(d)})),`익일정산_${d}`,'쿠팡').catch(x=>alertBox(x.message));};})();
 // 주간 탭: 콰트로 + 주정산 + 프로모션 대상자 이체 엑셀 (콰트로 사용 중)
 (()=>{const b=document.createElement('button');b.className='btn';b.id='xwq';b.type='button';b.textContent='주간 이체 엑셀 (콰트로·주정산·프로모션)';$('xh').after(b);
+  const ab=document.createElement('button');ab.className='btn';ab.type='button';ab.textContent='기사 계좌 변경 내역';b.after(ab);
+  ab.onclick=async()=>{ab.disabled=true;const A=await acctLoad(true);ab.disabled=false;const L=(A._list||[]).slice().reverse();
+    $('ext').innerHTML=xbox(`기사 직접 계좌 변경 <span class="pill w">${L.length}건</span>`,L.length?`<div class="xs"><table class="xt"><thead><tr><th>변경 시각</th><th>이름</th><th>생년월일</th><th>새 은행</th><th>새 계좌번호</th><th>새 예금주</th><th>이전 계좌</th><th>비고</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.t?new Date(x.t).toLocaleString('ko-KR',{hour12:false}):'')}</td><td>${esc(x.name)}</td><td>${esc(x.birth)}</td><td>${esc(x.bank)}</td><td class="l">${esc(x.acct)}</td><td>${esc(x.holder)}</td><td class="l">${esc(x.prev)}</td><td>${x.holder&&x.holder!==x.name?'<b style="color:#c62828">타인 명의</b>':''}</td></tr>`).join('')}</tbody></table></div><p class="hint">기사가 정산조회에서 직접 바꾼 계좌입니다. 이체 엑셀은 같은 기사의 가장 최근 변경 계좌로 자동으로 나갑니다.</p>`:'<p class="hint">아직 기사 직접 변경 내역이 없습니다.</p>');};
   b.onclick=()=>{const has=k=>R.some(r=>((r.settle||{})[k]||{}).fin!=null);let W=WEEKS[tab==='w'?wi:0],wk=W&&(W.wk||W);if(!wk||!has(wk)){const f=WEEKS.map(x=>x.wk||x).find(has);if(f)wk=f;}if(!wk){alertBox('주차를 고르세요');return;}const Q=(D.qt||{})[wk];const items=[];
     if(Q)items.push({raw:{name:'콰트로랩스',bank:Q.bank,acct:Q.acct,holder:Q.holder},amt:Q.amt,memo:'콰트로 익일정산'});
     let skip=0,skipN=0;

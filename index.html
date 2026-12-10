@@ -19,7 +19,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"A
 .notice{background:var(--acbg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;position:relative}.notice b{display:block;color:var(--ac);margin-bottom:4px}.notice ul{margin:0;padding-left:18px;font-size:14px}.notice button{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--sub);font-size:18px;cursor:pointer}
 .odb{border:1px solid var(--neg);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--paper)}.odb b.t{color:var(--neg);display:block;margin-bottom:6px}.odb pre{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.55;margin:6px 0;background:var(--bg);padding:8px 10px;border-radius:8px}.odb .lk a.lbtn{display:inline-block;margin:6px 8px 0 0;padding:9px 14px;border-radius:9px;background:var(--ac);color:#fff;text-decoration:none;font-weight:600;font-size:14px}.odb pre a{color:var(--ac);word-break:break-all}.odb .mute{font-size:13px;color:var(--sub)}
 .instbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1565c0;color:#fff;border-radius:0 0 12px 12px;padding:11px 14px;margin:0 0 12px;font-size:14px;line-height:1.45;box-shadow:0 2px 8px rgba(0,0,0,.15)}.instbar b{color:#fff}.instbar button{flex:none;background:#fff;color:#1565c0;border:0;border-radius:8px;padding:8px 14px;font-weight:800;font-size:14px}.instbar .x{background:transparent;color:#fff;padding:4px 6px;font-weight:400}
-.pushbox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px}.pushbox button{border:0;border-radius:9px;background:var(--ac);color:#fff;font-weight:600;padding:9px 14px;font-size:14px;cursor:pointer}.pushbox .mute{color:var(--sub);font-size:13px}
+.pushbox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px}.abtn{width:100%;border:0;border-radius:10px;background:var(--ac);color:#fff;font-weight:700;padding:13px;font-size:16px;cursor:pointer}
+.pushbox button{border:0;border-radius:9px;background:var(--ac);color:#fff;font-weight:600;padding:9px 14px;font-size:14px;cursor:pointer}.pushbox .mute{color:var(--sub);font-size:13px}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#141826"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="루모라 정산">
 </head><body><main class="wrap"><div id="instbox"></div>
 <style>
@@ -92,6 +93,7 @@ tr.sum td{font-weight:700;border-bottom:0}
 </style>
 <section id="view">
 <div id="pushbox"></div>
+<div id="acctbox"></div>
 <div id="odb"></div>
 <div class="rent" id="rent"></div>
 <div class="tabs" role="tablist"><button type="button" role="tab" id="t-w" aria-selected="true">주간 정산</button><button type="button" role="tab" id="t-d" aria-selected="false">익일정산</button><button type="button" role="tab" id="t-l" aria-selected="false">내 현황</button></div>
@@ -254,6 +256,34 @@ function liveHtml(){
 const PUSHX='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
 async function pushHashes(){const out=[];for(const i of (P.ids||[])){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lumora|push|'+i));out.push([...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16));}return out;}
 function pushGrp(){const t=new Date(Date.now()-14*864e5).toISOString().slice(0,10);return (P.daily||[]).some(d=>d.work>=t)?'익일정산':'주정산';}
+
+// ── 정산 계좌 변경 (기사 직접, 기록은 루모라에 남고 대표에게 알림) ──
+const BANKS=['국민','신한','우리','하나','농협','지역농협(단위농축협)','기업','카카오뱅크','토스뱅크','케이뱅크','새마을금고','신협','우체국','수협','SC제일','부산','대구','경남','광주','전북','제주','저축은행','씨티','산림조합','카카오페이증권'];
+async function acctCall(o){const r=await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({name:LK,birth:LB,tok:P.atok},o))});return r.json();}
+async function acctBox(){const el=$('acctbox');if(!el)return;el.innerHTML='';if(!P||!P.atok)return;
+ let cur=null;try{const j=await acctCall({act:'acctget'});if(!j.ok)return;cur=j.cur;}catch(x){return;}
+ const a=cur||acct(null)||{};const now=a.acct?`${esc(a.bank||'')} ${esc(a.acct)} (${esc(a.holder||'')})`:'등록된 계좌 없음';
+ el.innerHTML=`<div class="pushbox"><span>💳 정산 받을 계좌<br><b class="num">${now}</b>${cur?`<br><small class="mute">${esc(cur.t.slice(0,10))} 직접 변경</small>`:''}</span><button type="button" id="acctOpen">계좌 변경</button></div><div id="acctForm"></div>`;
+ $('acctOpen').onclick=()=>{const f=$('acctForm');if(f.innerHTML){f.innerHTML='';return;}
+  f.innerHTML=`<div class="card" style="margin:-4px 0 12px;padding:14px">
+<div class="f"><label>은행</label><select id="aBank" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px"><option value="">선택</option>${BANKS.map(b=>`<option>${b}</option>`).join('')}</select></div>
+<div class="f"><label>계좌번호</label><input id="aNo" inputmode="numeric" placeholder="숫자만 입력" autocomplete="off"></div>
+<div class="f"><label>예금주</label><input id="aHolder" placeholder="통장 이름 그대로" autocomplete="off"></div>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:8px 0"><input type="checkbox" id="aAgree" style="margin-top:3px"><span>입력한 계좌가 정확하며, 잘못 입력하거나 타인 계좌를 입력해 생기는 문제는 본인 책임임을 확인합니다.</span></label>
+<p class="small">여기서 바꾼 계좌로 <b>주정산·프로모션</b> 입금이 나갑니다. 매일 받는 <b>익일정산</b>은 쿠팡이츠 앱에 등록된 계좌로 들어가니 쿠팡 앱에서도 바꿔 주세요.</p>
+<p class="err" id="aErr"></p><button type="button" id="aSave" class="abtn">이 계좌로 변경</button></div>`;
+  $('aNo').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,20);};
+  $('aSave').onclick=async()=>{const bank=$('aBank').value,no=$('aNo').value,h=$('aHolder').value.trim(),err=$('aErr');err.textContent='';
+   if(!bank||no.length<8||!h){err.textContent='은행·계좌번호·예금주를 정확히 입력해 주세요.';return;}
+   if(!$('aAgree').checked){err.textContent='본인 책임 확인에 체크해 주세요.';return;}
+   if(!confirm(`${bank} ${no} (${h})\n이 계좌로 변경할까요?`))return;
+   $('aSave').disabled=true;$('aSave').textContent='변경 중…';
+   try{const j=await acctCall({act:'acct',bank,acct:no,holder:h,agree:true,prev:a.acct?`${a.bank||''} ${a.acct} ${a.holder||''}`:''});
+    if(!j.ok){err.textContent=j.err||'변경하지 못했습니다.';return;}
+    $('acctbox').innerHTML='<div class="pushbox"><span>✅ 계좌를 변경했습니다. 다음 주정산·프로모션 입금부터 새 계좌로 보내드립니다.</span></div>';setTimeout(acctBox,2500);
+   }catch(x){err.textContent='연결에 실패했습니다. 잠시 후 다시 시도해 주세요.';}
+   finally{const b=$('aSave');if(b){b.disabled=false;b.textContent='이 계좌로 변경';}}};};
+}
 function pushBox(){const el=$('pushbox');if(!el)return;const ios=/iphone|ipad/i.test(navigator.userAgent),sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  if(!('serviceWorker' in navigator)||!('PushManager' in window)){el.innerHTML=ios&&!sa?'<div class="pushbox"><span class="mute">🔔 아이폰은 사파리 공유(□↑) → "홈 화면에 추가"로 설치한 앱에서 알림을 받을 수 있습니다.</span></div>':'';return;}
  let done='';try{done=localStorage.getItem('lm_push')||''}catch(e){}
@@ -274,7 +304,7 @@ function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" 
 function odbHtml(){const L=(P.odb||[]);if(!L.length)return '';return L.map(x=>`<div class="odb" role="alert"><b class="t">⚠ 오배달 차감 안내 · ${esc(x.date)} ${esc(x.store||'')}</b>${x.sure?'':`<p class="mute">이름이 가려진 안내라 같은 이름 기사님께 모두 보냈습니다. 정산서가 올라오면 해당 기사님에게만 남습니다.</p>`}<pre>${linkify(x.sms||'')}</pre>${(x.links||[]).length?`<div class="lk">${x.links.map(l=>`<a class="lbtn" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join('')}</div>`:''}<p class="mute">소명은 문자 받은 날로부터 7일 이내${x.appeal_by?` (${esc(x.appeal_by.slice(5).replace('-','/'))}까지)`:''} 협력사 대표가 접수합니다. 소명할 내용(사진 등)이 있으면 대표님께 바로 보내 주세요.</p></div>`).join('');}
 function show(){
   const L=tab==='w'?P.W:tab==='l'?[]:P.daily;
-  $('odb').innerHTML=odbHtml();pushBox();
+  $('odb').innerHTML=odbHtml();pushBox();acctBox();
   const r=P.rent;$('rent').style.display=r?'block':'none';if(r)$('rent').innerHTML=`렌탈 정보 · <b>${esc(r.model)} ${esc(r.plate)}</b><br>일 <b>${won(r.daily)}원</b>${r.start?' · '+esc(r.start.replace(/-/g,'.'))+' 사용 시작':''} · ${esc(r.pay)}`;
   $('t-w').setAttribute('aria-selected',tab==='w');$('t-d').setAttribute('aria-selected',tab==='d');
   $('t-l').setAttribute('aria-selected',tab==='l');$('t-w').disabled=!P.W.length;$('t-d').disabled=!P.daily.length;
