@@ -16,7 +16,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"A
 .wrap{max-width:460px;margin:0 auto;padding:clamp(20px,5vw,40px) 16px 48px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><main class="wrap">
+</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#141826"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="루모라 정산">
+</head><body><main class="wrap">
 <style>
 .top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
 .logo{width:36px;height:36px;border-radius:9px;background:var(--ac);color:var(--paper);display:grid;place-items:center;font-weight:700;font-size:17px}
@@ -250,4 +251,5 @@ setInterval(()=>{if(P&&tab==='l')liveLoad().then(()=>{if(P&&tab==='l')show();});
 $('pick').addEventListener('click',e=>{const t=e.target.closest('button[data-i]');if(!t)return;cur=+t.dataset.i;show();});
 $('out').addEventListener('click',()=>{P=null;LIVE=null;$('stmt').innerHTML='';$('view').style.display='none';$('login').style.display='block';$('note').style.display='block';$('birth').focus();});
 }
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{})</script>
+</body></html>
