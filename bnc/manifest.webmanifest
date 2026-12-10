@@ -1,0 +1,2 @@
+{"name":"비앤씨 정비관리","short_name":"비앤씨","start_url":"/bnc/","scope":"/bnc/","display":"standalone","background_color":"#f2f2f0","theme_color":"#ff5a1f",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

@@ -25,7 +25,8 @@ input,select,textarea{width:100%;font-size:16px;padding:9px 10px;border:1px soli
 .tag{font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;white-space:nowrap;background:var(--soft);color:var(--mute)}
 .tag.cust{background:light-dark(#ffe6db,#3a2219);color:var(--accInk)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ff5a1f"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="비앤씨">
+</head><body>
 
 <style>
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -583,4 +584,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PWD&&!bus
  else if(saved)login(saved,false).catch(()=>{ls.set('bnc_pw','');$('#login').hidden=false})}
 }
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body></html>
