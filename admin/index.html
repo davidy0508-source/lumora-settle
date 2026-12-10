@@ -661,7 +661,7 @@ window._xlHNB=(...a)=>xlHNB(...a);
     xlHNB(Object.entries(tot).map(([id,amt])=>({id,amt,memo:'익일정산 '+md(d)})),`익일정산_${d}`,'쿠팡').catch(x=>alertBox(x.message));};})();
 // 주간 탭: 콰트로 + 주정산 + 프로모션 대상자 이체 엑셀 (콰트로 사용 중)
 (()=>{const b=document.createElement('button');b.className='btn';b.id='xwq';b.type='button';b.textContent='주간 이체 엑셀 (콰트로·주정산·프로모션)';$('xh').after(b);
-  b.onclick=()=>{const wk=WEEKS[tab==='w'?wi:0];if(!wk){alertBox('주차를 고르세요');return;}const Q=(D.qt||{})[wk];const items=[];
+  b.onclick=()=>{const has=k=>R.some(r=>((r.settle||{})[k]||{}).fin!=null);let W=WEEKS[tab==='w'?wi:0],wk=W&&(W.wk||W);if(!wk||!has(wk)){const f=WEEKS.map(x=>x.wk||x).find(has);if(f)wk=f;}if(!wk){alertBox('주차를 고르세요');return;}const Q=(D.qt||{})[wk];const items=[];
     if(Q)items.push({raw:{name:'콰트로랩스',bank:Q.bank,acct:Q.acct,holder:Q.holder},amt:Q.amt,memo:'콰트로 익일정산'});
     let skip=0,skipN=0;
     for(const r of R){const s=(r.settle||{})[wk];if(!s||!(s.fin>0))continue;const isD=(s.adv||0)>0,ju=!isD||/주정산/.test((r.info||{}).kind||'');
