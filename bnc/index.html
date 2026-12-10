@@ -78,6 +78,7 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}h2
  <h2>처리할 일 <small id="todoN"></small></h2>
  <ul class="todo" id="todo"><li class="empty">불러오는 중</li></ul>
  <h2>렌탈 차량 현황 <small>보험 만기 순</small></h2>
+ <input id="hq" type="search" placeholder="번호판·사용자·차종 검색 (손님 차량 포함)" aria-label="차량 검색" autocomplete="off" style="width:100%;box-sizing:border-box;margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--paper);color:var(--ink)">
  <div class="todo" id="fleetList"></div>
  <h2>이번 달 <small id="homeMonth"></small></h2>
  <div class="sums" id="homeSum"></div>
@@ -256,8 +257,10 @@ function rHome(){const R=S.v.filter(v=>!isC(v)&&v.status!=='매각/폐차');cons
  $('#fLeg').innerHTML=segs.map(([s,c,k])=>`<span><i style="background:${c}"></i>${s} ${k}</span>`).join('')+`<span>손님 차량 ${S.v.filter(isC).length}</span>`;
  const L=todos();$('#todoN').textContent=L.length?L.length+'건':'';
  $('#todo').innerHTML=!S.ready?'<li class="empty">'+(S.err||'불러오는 중')+'</li>':L.length?L.map(x=>`<li><button data-${x.j?'job':'open'}="${esc(x.j?x.j.id:x.v.id)}"><span class="t">${plate(x.v.plate)}<span>${esc(x.t)}</span></span><span class="d ${x.bad?'bad':'mute'}">${esc(x.d||'')}</span></button></li>`).join(''):'<li class="empty">보험 만기 7일 이내, 정기검사 만기 30일 이내 차량이 없습니다</li>';
- const F=R.slice().sort((a,b)=>(a.insEnd||'9999').localeCompare(b.insEnd||'9999'));
- $('#fleetList').innerHTML=!S.ready?'':'<div class="flh"><span>차량 · 사용자</span><span style="text-align:right">보험 · 검사 만기</span></div>'+F.map(v=>{const d=dday(v.insEnd),k=dday(v.inspDue);return `<button class="fl" data-open="${esc(v.id)}"><span>${plate(v.plate)}<br><span class="u" style="display:inline-block;margin-top:4px">${v.rider?esc(v.rider):'<span class="mute" style="font-weight:400">미배정</span>'}</span></span><span class="e"><span class="${d!=null&&d<=7?'bad':''}">보험 ${v.insEnd?md(v.insEnd)+' · '+dtxt(d):'<span class="mute">미입력</span>'}</span><br><span class="${k!=null&&k<=30?'bad':'mute'}">검사 ${v.inspDue?ymd(v.inspDue)+(k!=null&&k<=30?' · '+dtxt(k):''):'미입력'}${v.inspBook&&dday(v.inspBook)>=0?' · 예약 '+md(v.inspBook):''}</span></span>${v.note?`<span class="vnote" style="grid-column:1/-1">${esc(v.note)}</span>`:''}</button>`}).join('');
+ const hq=(($('#hq')||{}).value||'').replace(/\s/g,'').toLowerCase();const mt=v=>[v.plate,v.rider,v.model,v.note,v.owner,v.phone,v.name].some(x=>x&&String(x).replace(/\s/g,'').toLowerCase().includes(hq));
+ const F=(hq?S.v.filter(v=>v.status!=='매각/폐차'||hq).filter(mt):R).slice().sort((a,b)=>(a.insEnd||'9999').localeCompare(b.insEnd||'9999'));
+ $('#fleetList').innerHTML=!S.ready?'':'<div class="flh"><span>차량 · 사용자</span><span style="text-align:right">보험 · 검사 만기</span></div>'+F.map(v=>{const d=dday(v.insEnd),k=dday(v.inspDue);return `<button class="fl" data-open="${esc(v.id)}"><span>${plate(v.plate)}<br><span class="u" style="display:inline-block;margin-top:4px">${isC(v)?'<span class="tag cust">손님</span> '+esc(v.owner||v.name||''):v.rider?esc(v.rider):'<span class="mute" style="font-weight:400">미배정</span>'}</span></span><span class="e"><span class="${d!=null&&d<=7?'bad':''}">보험 ${v.insEnd?md(v.insEnd)+' · '+dtxt(d):'<span class="mute">미입력</span>'}</span><br><span class="${k!=null&&k<=30?'bad':'mute'}">검사 ${v.inspDue?ymd(v.inspDue)+(k!=null&&k<=30?' · '+dtxt(k):''):'미입력'}${v.inspBook&&dday(v.inspBook)>=0?' · 예약 '+md(v.inspBook):''}</span></span>${v.note?`<span class="vnote" style="grid-column:1/-1">${esc(v.note)}</span>`:''}</button>`}).join('');
+ if(S.ready&&hq&&!F.length)$('#fleetList').innerHTML='<p class="empty" style="padding:12px">검색 결과가 없습니다</p>';
  const m=today().slice(0,7);$('#homeMonth').textContent=(+m.slice(5))+'월';$('#homeSum').innerHTML=sumHtml(S.j.filter(j=>(j.date||'').startsWith(m)))}
 
 const isR=j=>j.kind!=='cust';
@@ -584,5 +587,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PWD&&!bus
  else if(saved)login(saved,false).catch(()=>{ls.set('bnc_pw','');$('#login').hidden=false})}
 }
 </script>
+<script>document.getElementById('hq')&&document.getElementById('hq').addEventListener('input',()=>rHome());</script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body></html>
