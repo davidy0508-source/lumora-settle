@@ -301,7 +301,8 @@ $('out').addEventListener('click',()=>{P=null;LIVE=null;$('stmt').innerHTML='';$
  let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;box('정산조회를 앱으로 설치하면 알림을 받을 수 있어요','<button type="button" id="instBtn">앱 설치</button>');
   document.getElementById('instBtn').onclick=async()=>{dp.prompt();const r=await dp.userChoice;if(r.outcome==='accepted')el.innerHTML='';dp=null;};});
  window.addEventListener('appinstalled',()=>{el.innerHTML='<div class="pushbox"><span>✅ 설치됐어요. 홈 화면의 루모라 정산 앱을 열고 로그인 후 <b>알림 받기</b>를 눌러 주세요.</span></div>';});
- setTimeout(()=>{if(!dp&&!el.innerHTML)box('크롬 메뉴(⋮) → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>로 설치할 수 있어요');},2500);
+ setTimeout(async()=>{if(dp||el.innerHTML)return;let ins=false;try{ins=navigator.getInstalledRelatedApps&&(await navigator.getInstalledRelatedApps()).length>0}catch(e){}
+  box(ins?'이미 설치돼 있어요. 홈 화면의 <b>루모라 정산</b> 앱으로 열면 알림을 받을 수 있어요':'크롬 메뉴(⋮) → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>로 설치할 수 있어요. 이미 설치했다면 홈 화면의 <b>루모라 정산</b> 앱으로 열어 주세요');},2500);
 })();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{})</script>
 <script>(async()=>{try{const L=await (await fetch('/notice.json?v='+Date.now(),{cache:'no-store'})).json();const t=new Date().toISOString().slice(0,10);let hid=[];try{hid=JSON.parse(localStorage.getItem('lm_nh')||'[]')}catch(e){}
