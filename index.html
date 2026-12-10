@@ -139,7 +139,7 @@ $('fm').addEventListener('submit',async e=>{
     for(const r of (D.p[await idx(k)]||[])){try{P=await dec(r,k+'|'+b);break;}catch(x){}}
     if(!P){$('err').textContent='이름이나 생년월일이 맞지 않습니다. 다시 확인해 주세요.';return;}
     try{localStorage.setItem('lm_uid',$('uid').value.trim());}catch(x){}
-    P.W=weeks(P);tab=P.W.length?'w':'d';cur=0;LK=k;LB=b;LM='today';await liveLoad();show();
+    P.W=weeks(P);tab=P.W.length?'w':'d';cur=0;LK=k;LB=b;LM='today';await Promise.all([liveLoad(),acctFetch()]);show();
   }catch(x){$('err').textContent='조회 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.';}
   finally{$('go').disabled=false;$('go').textContent='정산서 보기';$('birth').value='';}
 });
@@ -152,7 +152,7 @@ function weeks(P){
   for(const [wk,s] of Object.entries(P.settle||{})){if(!m[wk]&&!s.exp)continue;const o=m[wk]||(m[wk]={wk,start:s.start,end:s.end,payday:s.payday,brs:[],ids:[],n:0,base:0,hal:0,pro:0,etc:0,pre:0,emp:0,ind:0,time:0,fee:0,pay:0,tax:0});o.s=s;}
   return Object.values(m).sort((a,b)=>b.start.localeCompare(a.start));
 }
-function acct(s){if(s&&s.acct)return s;const L=Object.values(P.settle||{}).filter(x=>x.acct).sort((a,b)=>b.start.localeCompare(a.start));if(L[0])return L[0];const d=P.daily[0];return d&&d.acct?d:null;}
+function acct(s){if(P&&P.ov&&(!s||!s.payday||s.payday>=P.ov.kd))return P.ov;if(s&&s.acct)return s;const L=Object.values(P.settle||{}).filter(x=>x.acct).sort((a,b)=>b.start.localeCompare(a.start));if(L[0])return L[0];const d=P.daily[0];return d&&d.acct?d:null;}
 function plus(l,v,sub){return v?`<tr><td>${esc(l)}${sub?`<em>${esc(sub)}</em>`:''}</td><td class="num pos">+${won(v)}원</td></tr>`:'';}
 function promoBox(o){const M=(P.pst||{})[o.wk];if(!M)return '';const L=Object.entries(M);if(!L.length)return '';
   const md=d=>{const x=d.split('-');return (+x[1])+'/'+(+x[2]);};
@@ -210,7 +210,7 @@ function daily(o){
 <div class="hero"><div><small>입금액</small><strong class="num">${won(o.pay)}원</strong></div><div class="cnt num">배달 ${o.n}건</div></div>
 <h2>정산 내역</h2><table>${earn(o)}</table><h2>공제 내역</h2><table>${c}</table>
 <div class="total"><span>입금액</span><span class="num">${won(o.pay)}원</span></div>${dedBox(o)}
-<div class="acct">입금 계좌 <b>${esc(o.bank)} ${esc(o.acct)}</b> · 예금주 <b>${esc(o.holder)}</b></div>
+${(()=>{const q=(P.ov&&String(o.payday||o.work||"")>=P.ov.kd)?P.ov:o;return `<div class="acct">입금 계좌 <b>${esc(q.bank)} ${esc(q.acct)}</b> · 예금주 <b>${esc(q.holder)}</b></div>`;})()}
 <p class="small">고용·산재보험은 일정산에서 보수액 기준(0.8%, 0.88%)으로 먼저 떼고, 매주 확정 보험료와 비교해 차액을 정산합니다.</p>`;
 }
 
@@ -261,17 +261,19 @@ function pushGrp(){const t=new Date(Date.now()-14*864e5).toISOString().slice(0,1
 const BANKS=['국민','신한','우리','하나','농협','지역농협(단위농축협)','기업','카카오뱅크','토스뱅크','케이뱅크','새마을금고','신협','우체국','수협','SC제일','부산','대구','경남','광주','전북','제주','저축은행','씨티','산림조합','카카오페이증권'];
 async function acctCall(o){const r=await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({name:LK,birth:LB,tok:P.atok},o))});return r.json();}
 const ACCT_TEST=['윤창식'];  // 시험 기간: 이 명단에게만 계좌 변경 노출 (전체 공개 시 빈 배열 대신 이 줄 조건 제거)
+function ovSet(c){if(!c){P.ov=null;return;}const kd=new Date(new Date(c.t).getTime()+9*3600e3).toISOString().slice(0,10);P.ov={bank:c.bank,acct:String(c.acct),holder:c.holder,t:c.t,kd};}
+async function acctFetch(){if(!P||!P.atok)return;P.acctOk=false;try{const j=await Promise.race([acctCall({act:'acctget'}),new Promise((_,r)=>setTimeout(()=>r(0),4000))]);if(j&&j.ok){P.acctOk=true;ovSet(j.cur);}}catch(x){}}
 async function acctBox(){const el=$('acctbox');if(!el)return;el.innerHTML='';if(!P||!P.atok||!ACCT_TEST.includes(P.name))return;
- let cur=null;try{const j=await acctCall({act:'acctget'});if(!j.ok)return;cur=j.cur;}catch(x){return;}
+ if(!P.acctOk)await acctFetch();if(!P.acctOk)return;const cur=P.ov;
  const a=cur||acct(null)||{};const now=a.acct?`${esc(a.bank||'')} ${esc(a.acct)} (${esc(a.holder||'')})`:'등록된 계좌 없음';
- el.innerHTML=`<div class="pushbox"><span>💳 정산 받을 계좌<br><b class="num">${now}</b>${cur?`<br><small class="mute">${esc(cur.t.slice(0,10))} 직접 변경</small>`:''}</span><button type="button" id="acctOpen">계좌 변경</button></div><div id="acctForm"></div>`;
+ el.innerHTML=`<div class="pushbox"><span>💳 정산 받을 계좌<br><b class="num">${now}</b>${cur?`<br><small class="mute">${esc(cur.kd)} 직접 변경</small>`:''}</span><button type="button" id="acctOpen">계좌 변경</button></div><div id="acctForm"></div>`;
  $('acctOpen').onclick=()=>{const f=$('acctForm');if(f.innerHTML){f.innerHTML='';return;}
   f.innerHTML=`<div class="card" style="margin:-4px 0 12px;padding:14px">
 <div class="f"><label>은행</label><select id="aBank" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px"><option value="">선택</option>${BANKS.map(b=>`<option>${b}</option>`).join('')}</select></div>
 <div class="f"><label>계좌번호</label><input id="aNo" inputmode="numeric" placeholder="숫자만 입력" autocomplete="off"></div>
 <div class="f"><label>예금주</label><input id="aHolder" placeholder="통장 이름 그대로" autocomplete="off"></div>
 <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:8px 0"><input type="checkbox" id="aAgree" style="margin-top:3px"><span>입력한 계좌가 정확하며, 잘못 입력하거나 타인 계좌를 입력해 생기는 문제는 본인 책임임을 확인합니다.</span></label>
-<p class="small">여기서 바꾼 계좌로 <b>주정산·프로모션</b> 입금이 나갑니다. 매일 받는 <b>익일정산</b>은 쿠팡이츠 앱에 등록된 계좌로 들어가니 쿠팡 앱에서도 바꿔 주세요.</p>
+<p class="small">변경하면 <b>익일정산·주정산·프로모션 등 모든 정산금</b>이 이 계좌로 입금됩니다. 저장하는 즉시 루모라에 반영됩니다.</p>
 <p class="err" id="aErr"></p><button type="button" id="aSave" class="abtn">이 계좌로 변경</button></div>`;
   $('aNo').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,20);};
   $('aSave').onclick=async()=>{const bank=$('aBank').value,no=$('aNo').value,h=$('aHolder').value.trim(),err=$('aErr');err.textContent='';
@@ -281,7 +283,7 @@ async function acctBox(){const el=$('acctbox');if(!el)return;el.innerHTML='';if(
    $('aSave').disabled=true;$('aSave').textContent='변경 중…';
    try{const j=await acctCall({act:'acct',bank,acct:no,holder:h,agree:true,prev:a.acct?`${a.bank||''} ${a.acct} ${a.holder||''}`:''});
     if(!j.ok){err.textContent=j.err||'변경하지 못했습니다.';return;}
-    $('acctbox').innerHTML='<div class="pushbox"><span>✅ 계좌를 변경했습니다. 다음 주정산·프로모션 입금부터 새 계좌로 보내드립니다.</span></div>';setTimeout(acctBox,2500);
+    ovSet({bank,acct:no,holder:h,t:new Date().toISOString()});show();$('acctbox').insertAdjacentHTML('afterbegin','<div class="pushbox"><span>✅ 계좌를 변경했습니다. 이제부터 모든 정산금(익일정산·주정산·프로모션)이 새 계좌로 입금됩니다.</span></div>');
    }catch(x){err.textContent='연결에 실패했습니다. 잠시 후 다시 시도해 주세요.';}
    finally{const b=$('aSave');if(b){b.disabled=false;b.textContent='이 계좌로 변경';}}};};
 }

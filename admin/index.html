@@ -111,7 +111,7 @@ $('fm').addEventListener('submit',async e=>{
     const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
     {const J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.i)},k,ub(D.c))));R=J.riders;BK=J.bikes||[];for(const k of ['pl','promo','carry','est','rate','lpay','lpaid','qt'])D[k]=J[k];}
-    PWD=pw;$('pw').value='';await loadEdits();init();
+    PWD=pw;$('pw').value='';await loadEdits();try{await acctApply();}catch(e){}init();
   }catch(x){$('err').textContent='비밀번호가 맞지 않습니다.';}
   finally{$('go').disabled=false;$('go').textContent='로그인';}
 });
@@ -343,7 +343,7 @@ async function xlInfo(){const X=await loadXL();const wb=X.utils.book_new();
 async function xlDaily(){const X=await loadXL();const d=DAYS[tab==='d'?di:0];if(!d)throw new Error('익일정산 데이터가 없습니다.');
   const L=R.flatMap(r=>r.daily.filter(x=>x.work===d).map(x=>({r,x}))).sort((a,b)=>a.x.holder.localeCompare(b.x.holder)||a.x.id.localeCompare(b.x.id));
   const wb=X.utils.book_new();
-  const G={};for(const {x} of L){const g=G[x.id]||(G[x.id]={'은행명':x.bank,'계좌번호':x.acctfull||x.acct,'금액':0,'예금주':x.holder,'ID':x.id});g['금액']+=x.pay;}
+  const G={};for(const {r,x} of L){const ov=r.acctOv,g=G[x.id]||(G[x.id]={'은행명':ov?ov.bank:x.bank,'계좌번호':ov?String(ov.acct).replace(/\D/g,''):(x.acctfull||x.acct),'금액':0,'예금주':ov?ov.holder:x.holder,'ID':x.id});g['금액']+=x.pay;}
   const pay=Object.values(G).filter(g=>g['금액']>0),neg=Object.values(G).filter(g=>g['금액']<=0);
   X.utils.book_append_sheet(wb,sheet(X,pay,[14,18,10,14,14]),'Sheet1');
   if(neg.length)X.utils.book_append_sheet(wb,sheet(X,neg.map(g=>({'ID':g.ID,'예금주':g['예금주'],'금액':g['금액'],'비고':'0원 이하 — 입금 제외, 다음 정산에서 차감'})),[14,14,10,36]),'입금제외');
@@ -642,6 +642,14 @@ const GAOYU_SUB={bank:'신한은행',acct:'110015186982',holder:'Piao guixiang'}
 // ---------- 기사 직접 계좌 변경 (정산조회 → 저장창구 '계좌변경' 탭) ----------
 let ADMH='',ACCTS=null;const ACCT_URL='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
 (()=>{const f=document.getElementById('fm');if(f)f.addEventListener('submit',()=>{const v=(document.getElementById('pw')||{}).value||'';if(v)crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(h=>{ADMH=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');});},true);})();
+// 로그인 직후: 기사 직접 변경 계좌를 우리 데이터 전체(기사정보·익일정산 파일·주정산·프로모션 이체)에 실시간 반영
+async function acctApply(){if(!ADMH&&typeof PWD==='string'&&PWD){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(PWD));ADMH=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+  const A=await acctLoad(true);let n=0;
+  for(const r of (R||[])){const ov=A[r.key];if(!ov)continue;n++;const kd=new Date(new Date(ov.t).getTime()+9*3600e3).toISOString().slice(0,10),a=String(ov.acct).replace(/\D/g,'');
+    r.acctOv=ov;r.info=Object.assign({},r.info||{},{bank:ov.bank,acct:a,holder:ov.holder});
+    for(const x of (r.daily||[]))if(String(x.payday||x.work||'')>=kd){x.bank=ov.bank;x.acct=a;x.acctfull=a;x.holder=ov.holder;}
+    for(const s of Object.values(r.settle||{}))if(String(s.payday||'')>=kd){s.bank=ov.bank;s.acct=a;s.holder=ov.holder;}}
+  return n;}
 async function acctLoad(force){if(ACCTS&&!force)return ACCTS;const A={};try{const j=await (await fetch(ACCT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'acctlist',adm:ADMH})})).json();if(j.ok){A._list=j.list;for(const x of j.list)A[x.name+'|'+x.birth]=x;}}catch(e){}ACCTS=A;return A;}
 async function xlHNB(items,fname,kind,fmt){const X=await loadXL();const AC=await acctLoad();
   const G={};for(const it of items){if(!(it.amt>0))continue;if(it.raw){G['raw:'+it.raw.acct]={id:'',name:it.raw.name,bank:it.raw.bank,acct:it.raw.acct,holder:it.raw.holder,amt:it.amt,memo:it.memo,top:1};continue;}const r=riderOfId(it.id),d=r&&r.daily.filter(x=>x.id===it.id&&x.acctfull).sort((p,q)=>String(q.work||'').localeCompare(String(p.work||'')))[0],inf=(r&&r.info)||{};
