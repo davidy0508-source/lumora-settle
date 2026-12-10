@@ -643,7 +643,7 @@ async function xlHNB(items,fname,kind,fmt){const X=await loadXL();
   const today=new Date().toISOString().slice(0,10);
   const rows=L.flatMap(g=>{const ljh=g.id==='이지현6224';
     if(!g.acct)warn.push(`${g.name} 계좌 없음`);
-    const wkx=fmt==='xlsx',typ=/프로모션/.test(g.memo||'')?'프로모션':'주정산';const row=(bank,acct,amt,holder,memo)=>({'입금은행':bank,'입금계좌번호':acct,'입금액':amt,'예상예금주':holder,'입금통장표시':ljh?'급여':g.top?'루모라':wkx?'쿠팡이츠플러스':'루모라','출금통장표시':wkx&&!g.top?`${g.name} ${typ}`:g.name,'메모':memo,'CMS코드':'','받는분 휴대폰번호':''});
+    const wkx=fmt==='xlsx',typ=/프로모션/.test(g.memo||'')?'프로모션':'주정산';const row=(bank,acct,amt,holder,memo)=>({'입금은행':bank,'입금계좌번호':acct,'입금액':amt,'예상예금주':holder,'입금통장표시':ljh?'급여':g.top?'루모라':wkx?'쿠팡이츠플러스':'루모라','출금통장표시':wkx&&!g.top?`${g.name} ${typ}`:g.name,'메모':wkx?'':memo,'CMS코드':'','받는분 휴대폰번호':''});
     const memo=`${kind||''} ${g.memo||''}`.trim();
     if(!ljh)return [row(g.bank,g.acct,g.amt,g.holder,memo)];
     const prev=Math.min(monthPaid(g.id,mm,today),2500000),room=2500000-prev,a1=Math.min(g.amt,room),a2=g.amt-a1;
