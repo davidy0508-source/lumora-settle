@@ -399,6 +399,7 @@ $('t-x').addEventListener('click',()=>{if(tab!=='x')xi=0;tab='x';$('det').style.
 const _init=init;init=function(){_init();for(const [wk,e] of Object.entries(D.est||{}))if(!WEEKS.find(w=>w.wk===wk))WEEKS.push({wk,start:e.start,end:e.end,payday:e.payday,est:true});WEEKS.sort((a,b)=>b.start.localeCompare(a.start));render();};
 const _render=render;
 render=function(){
+  {const eb=$('extb');if(eb)eb.innerHTML='';}
   for(const t of ['p','l','x'])$('t-'+t).setAttribute('aria-selected',tab===t);toolsFor(tab);
   if(tab==='s'||tab==='x'){for(const t of ['w','d','i','r'])$('t-'+t).setAttribute('aria-selected',false);const tw=document.querySelector('section.tw'),ex=$('ext');tw.style.display='none';ex.style.display='block';$('prev').style.visibility=$('next').style.visibility=$('sel').style.visibility='visible';$('hint').textContent='';$('hint').style.color='';return tab==='s'?renderWS():renderWHT();}
   const tw=document.querySelector('section.tw'),ex=$('ext');
@@ -456,7 +457,7 @@ function renderLpay(){
   const fbox=document.createElement('div');fbox.className='lpin';
   fbox.innerHTML=`<form id="lpf" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px;background:#fafafa">
    <b style="width:100%;font-size:14px">입금 등록</b>
-   <label class="mut" style="display:flex;flex-direction:column;font-size:12px">기사<select name="n" required style="min-width:130px"><option value="">선택</option>${R.map(r=>`<option value="${esc(r.n)}">${esc(r.n)} · ${esc(r.b.plate)}</option>`).join('')}</select></label>
+   <label class="mut" style="display:flex;flex-direction:column;font-size:12px">기사 (이름·차량번호 검색)<input name="n" list="lpnames" required autocomplete="off" placeholder="이름 입력" style="min-width:150px"><datalist id="lpnames">${R.map(r=>`<option value="${esc(r.n)}">${esc(r.n)} · ${esc(r.b.plate)}</option>`).join('')}</datalist></label>
    <label class="mut" style="display:flex;flex-direction:column;font-size:12px">입금일<input name="d" type="date" required value="${today()}"></label>
    <label class="mut" style="display:flex;flex-direction:column;font-size:12px">금액<input name="amt" inputmode="numeric" required placeholder="140000" style="width:110px"></label>
    <label class="mut" style="display:flex;flex-direction:column;font-size:12px">사용 기간(선택)<span><input name="fr" type="date"> ~ <input name="to" type="date"></span></label>
@@ -466,6 +467,7 @@ function renderLpay(){
   const lpm=t=>{const m=$('lpmsg');if(m)m.textContent=t;};
   $('lpf').onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);const amt=+String(f.get('amt')).replace(/\D/g,'');
     if(!f.get('n')||!amt){lpm('기사와 금액을 넣어 주세요.');return;}
+    if(!R.some(r=>r.n===f.get('n'))){lpm('목록에 있는 기사 이름을 골라 주세요.');return;}
     const prev=JSON.stringify(EDITS);EDITS.lp=EDITS.lp||[];
     EDITS.lp.push({id:Date.now(),name:f.get('n'),d:f.get('d'),amt,fr:f.get('fr')||'',to:f.get('to')||'',memo:String(f.get('memo')||'').trim(),at:nowStr()});
     EDITS.log.push({at:nowStr(),plate:(R.find(r=>r.n===f.get('n'))||{b:{}}).b.plate||'',type:'입금',user:f.get('n'),text:`${f.get('d')} ${won(amt)}원 입금${f.get('memo')?' · '+f.get('memo'):''}`});
@@ -503,7 +505,9 @@ function renderCarry(){
   const ded=C.ded.map(x=>`<tr><td>${esc(nameOf(x.id))}</td><td class="l">${md(x.date)} ${esc(x.time||'')}</td><td class="l">${esc(x.store)}</td><td class="l">${esc(x.type)}</td><td>${won(x.amt)}</td><td>${md(x.work)} 정산</td></tr>`).join('');
   ex.innerHTML=`<div class="xg">${xbox(`지난 정산 마이너스 미회수 <span class="pill">${md(C.asof)} 기준</span>`,neg?`<table class="xt"><thead><tr><th>이름</th><th>아이디</th><th>발생</th><th>남은 금액</th></tr></thead><tbody>${neg}</tbody></table><p class="hint">루모라가 직접 지급한 날(12/7~)의 마이너스입니다. 루모라 직접 정산일에 자동 차감, 콰트로 지급일에는 빠지지 않습니다.</p>`:'<p class="hint">없음</p>')}
 ${xbox('렌탈료 미차감 이월',rent?`<table class="xt"><thead><tr><th>이름</th><th>아이디</th><th>일 렌탈료</th><th>마지막 일차감</th><th>부족 일수</th><th>이월 금액</th></tr></thead><tbody>${rent}</tbody></table><p class="hint">이월 = 일 렌탈료 × 사용일수(차감 시작일~최근 정산일) − 그동안 일차감 합계. 다음 근무일 익일정산에서 합산 차감합니다. 입금(선불) 기사와 주정산 기사는 렌탈 탭 납부 현황에서 봅니다.</p>`:'<p class="hint">없음</p>')}</div>
-${xbox('최근 2주 오배달 차감',ded?`<div class="xs"><table class="xt"><thead><tr><th>이름</th><th>오배달 일시</th><th>매장</th><th>사유</th><th>차감액</th><th>반영</th></tr></thead><tbody>${ded}</tbody></table></div>`:'<p class="hint">없음</p>')}`;
+</div>`;
+  let eb=$('extb');if(!eb){eb=document.createElement('section');eb.id='extb';eb.style.marginTop='16px';document.querySelector('section.tw').after(eb);}
+  eb.innerHTML=xbox('최근 2주 오배달 차감',ded?`<div class="xs"><table class="xt"><thead><tr><th>이름</th><th>오배달 일시</th><th>매장</th><th>사유</th><th>차감액</th><th>반영</th></tr></thead><tbody>${ded}</tbody></table></div>`:'<p class="hint">없음</p>');
 }
 
 // ---------- 자체프로모션 ----------
