@@ -668,9 +668,19 @@ function renderWHT(){const months=whtMonths();if(xi>=months.length)xi=0;
   let IT=0,LT=0;const body=L.map(x=>{const [it,lt]=T3(x.amt);IT+=it;LT+=lt;return `<tr><td class="l">${esc(x.kind||'-')}</td><td class="l">${esc(x.name)}</td><td class="l">${esc(x.rrn||'')}${x.rrn?'':' <span class="pill no">주민번호 없음</span>'}</td><td><b>${won(x.amt)}</b></td><td>${won(it)}</td><td>${won(lt)}</td><td class="l" style="white-space:normal;max-width:320px">${esc(x.memo||'')}</td></tr>`;}).join('');
   const A=L.reduce((t,x)=>t+x.amt,0);
   $('ext').innerHTML=xbox('원천세 월별 모음 (지급일 기준)',`<div class="xs"><table class="xt"><thead><tr><th class="l">지급월</th><th>상태</th><th>인원</th><th>쿠팡</th><th>배민 프로모션</th><th>구분 없음·기타</th><th>과세금액 합계</th><th>소득세(3%)</th><th>지방소득세</th><th>원천세 합계</th></tr></thead><tbody>${ov}</tbody></table></div><p class="hint">신고 완료 = 구글드라이브 '법인(루모라) 원천세_최종' 파일 그대로. 집계 중 = 쿠팡 주정산 세금신고금액(정산예정+프로모션)을 주정산 지급일 달에, 배민 자체프로모션을 지급일 달에 합산 — 정산서가 들어올 때마다 자동으로 늘어납니다. 다음 달 10일까지 신고·납부.</p>`)
-   +(m?xbox(`${m.replace('-','년 ')}월 기사별 과세금액 ${filed?'<span class="pill ok">신고 완료</span>':'<span class="pill w">집계 중</span>'} <button class="btn" type="button" id="whx">원천세 신고 엑셀 받기</button>`,`<div class="xs"><table class="xt"><thead><tr><th class="l">구분</th><th class="l">이름</th><th class="l">주민번호</th><th>과세금액</th><th>소득세</th><th>지방소득세</th><th class="l">비고</th></tr></thead><tbody>${body}<tr style="font-weight:700;border-top:2px solid var(--ink)"><td class="l">합계</td><td class="l">${L.length}명</td><td></td><td>${won(A)}</td><td>${won(IT)}</td><td>${won(LT)}</td><td class="l">3.3% ${won(Math.floor(A*0.033))}</td></tr></tbody></table></div>`):'');
+   +(m?xbox(`${m.replace('-','년 ')}월 기사별 과세금액 ${filed?'<span class="pill ok">신고 완료</span>':'<span class="pill w">집계 중</span>'} <button class="btn" type="button" id="whx">원천세 신고 엑셀 받기</button> <button class="btn" type="button" id="whh">홈택스 간이지급명세서 엑셀</button>`,`<div class="xs"><table class="xt"><thead><tr><th class="l">구분</th><th class="l">이름</th><th class="l">주민번호</th><th>과세금액</th><th>소득세</th><th>지방소득세</th><th class="l">비고</th></tr></thead><tbody>${body}<tr style="font-weight:700;border-top:2px solid var(--ink)"><td class="l">합계</td><td class="l">${L.length}명</td><td></td><td>${won(A)}</td><td>${won(IT)}</td><td>${won(LT)}</td><td class="l">3.3% ${won(Math.floor(A*0.033))}</td></tr></tbody></table></div>`):'');
   document.querySelectorAll('[data-mj]').forEach(t=>t.onclick=()=>{xi=+t.dataset.mj;render();});
-  if($('whx'))$('whx').onclick=()=>xlWHT(m).catch(x=>alertBox(x.message));}
+  if($('whx'))$('whx').onclick=()=>xlWHT(m).catch(x=>alertBox(x.message));
+  if($('whh'))$('whh').onclick=()=>xlHometax(m).catch(x=>alertBox(x.message));}
+// 홈택스 '간이지급명세서 일괄등록 양식(거주자 사업소득)' Sheet1 형식: 소득세=지급액×3%(원 미만 절사, 1천원 미만 소액부징수), 지방=소득세×10%(10원 미만 절사)
+async function xlHometax(m){const X=await loadXL();const {L}=whtOf(m);const [y,mm]=m.split('-');const G={};
+  for(const x of L){const r=String(x.rrn||'').replace(/\D/g,'');const k=r||('?'+x.name);const g=G[k]=G[k]||{name:x.name,rrn:r,amt:0};g.amt+=x.amt;}
+  const head=['일련번호\n1부터 순차로 기재','귀속연도',"귀속월\n예시) 1월인 경우  '01' ",'업종코드','소득자성명(상호)','주민(사업자)등록번호',"내외국인\n'1' 또는 '9' 기재",'지급액','세율','소득세','지방소득세'];
+  const ok=Object.values(G).filter(g=>g.rrn.length===13&&g.amt>0).sort((a,b)=>a.name.localeCompare(b.name,'ko')),bad=Object.values(G).filter(g=>!(g.rrn.length===13&&g.amt>0));
+  const aoa=[head,...ok.map((g,i)=>{let it=Math.floor(g.amt*0.03),lt=Math.floor(it*0.1/10)*10;if(it<1000){it=0;lt=0;}return [i+1,y,mm,'940918',g.name,g.rrn,'5678'.includes(g.rrn[6])?'9':'1',g.amt,'3',it,lt];})];
+  const ws=X.utils.aoa_to_sheet(aoa);for(let R=1;R<aoa.length;R++)for(const C of [1,2,3,4,5,6,8]){const c=ws[X.utils.encode_cell({r:R,c:C})];if(c){c.t='s';c.v=String(c.v);c.z='@';}}
+  ws['!cols']=[6,8,8,8,14,16,8,12,6,10,10].map(w=>({wch:w}));const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Sheet1');X.writeFile(wb,`간이지급명세서_${y}${mm}.xlsx`);
+  if(bad.length)alertBox(`주민번호가 없거나 13자리가 아닌 ${bad.length}명은 빠졌습니다: ${bad.map(g=>g.name).join(', ')}`);}
 function monthlyBox(){
   const T=taxRows(),months=[...new Set(T.map(x=>x.m))].sort().reverse();
   const PL={};for(const [wk,p] of Object.entries(D.pl||{})){const m=monthKey(p.payday);const o=PL[m]=PL[m]||{rec:0,pay:0,weeks:0,total:0};o.rec+=p.rec;o.pay+=p.pay;o.weeks++;o.total+=plChain(wk).total;}
