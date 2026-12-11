@@ -139,7 +139,11 @@ $('fm').addEventListener('submit',async e=>{
   try{await ready;if(!D)return;
     const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-    {const J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.i)},k,ub(D.c))));R=J.riders;BK=J.bikes||[];for(const k of ['pl','promo','carry','est','rate','lpay','lpaid','qt','wht','bmp','bms','payacct'])D[k]=J[k];}
+    let J;try{J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.i)},k,ub(D.c))));window.ROLE='admin';}
+    catch(x){if(!D.v)throw x;const kv=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.v.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+      J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.v.i)},kv,ub(D.v.c))));window.ROLE='view';}
+    {R=J.riders;BK=J.bikes||[];for(const k of ['pl','promo','carry','est','rate','lpay','lpaid','qt','wht','bmp','bms','payacct','vpw'])D[k]=J[k];}
+    if(window.ROLE==='view')document.body.classList.add('viewer');
     PWD=pw;$('pw').value='';await loadEdits();try{await acctApply();}catch(e){}init();
   }catch(x){$('err').textContent='비밀번호가 맞지 않습니다.';}
   finally{$('go').disabled=false;$('go').textContent='로그인';}
@@ -211,7 +215,7 @@ function render(){
 const COLI=[['name','이름'],['ids','쿠팡 아이디'],['rrn','주민번호'],['phone','휴대폰'],['bank','은행'],['acct','계좌번호'],['holder','예금주'],['kind','정산구분'],['br','지점'],['rent','렌탈'],['login','조회'],['memo','메모'],['edited','수정일']];
 async function loadEdits(){
   try{const r=await fetch('edits.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
-    const k=await dkey(PWD,ub(j.s),j.iter);let E=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))));if(!E.r)E={r:E,b:{},log:[]};E.b=E.b||{};E.log=E.log||[];E.lp=E.lp||[];EDITS=E;
+    const jj=window.ROLE==='view'?j.v:j;if(!jj)return;const k=await dkey(PWD,ub(jj.s),j.iter);let E=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(jj.i)},k,ub(jj.c))));if(!E.r)E={r:E,b:{},log:[]};E.b=E.b||{};E.log=E.log||[];E.lp=E.lp||[];EDITS=E;
     for(const b of BK){const e=EDITS.b[b.plate];if(e){Object.assign(b,e.fields);b.edited=e.at;}}
     for(const x of R){const e=EDITS.r[rkey(x)];if(e){x.info=Object.assign({},x.info,e.fields);x.edited=e.at;}}
   }catch(e){console.log('edits load',e);}
@@ -220,8 +224,10 @@ async function saveEdits(){
   const tok=(()=>{try{return localStorage.getItem('lm_gh')}catch(e){return null}})();
   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;
   const k=await dkey(PWD,salt,iter);
+  if(window.ROLE!=='admin')throw new Error('보기 전용 계정은 수정할 수 없습니다.');
   const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(EDITS)));
-  const body=JSON.stringify({iter,s:b64(salt),i:b64(iv),c:b64(c)});
+  let v;if(D.vpw){const vs=crypto.getRandomValues(new Uint8Array(16)),vi=crypto.getRandomValues(new Uint8Array(12));const vk=await dkey(D.vpw,vs,iter);v={s:b64(vs),i:b64(vi),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv:vi},vk,new TextEncoder().encode(JSON.stringify(EDITS))))};}
+  const body=JSON.stringify({iter,s:b64(salt),i:b64(iv),c:b64(c),v});
   if(!tok||window.__proxyFirst!==false){try{await window.saveViaProxy(body);return;}catch(x){if(!tok)throw x;}}
   const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
   const url=`https://api.github.com/repos/${REPO}/contents/${EPATH}`;
@@ -812,5 +818,26 @@ window.saveViaProxy=async body=>{if(!ADMH)throw new Error('관리자 로그인 �
  el.innerHTML=`<div class="instbar"><span>📲 정산 관리자를 앱으로 설치하세요</span><span style="display:flex;gap:4px;align-items:center"><button type="button" class="ib" id="instBtn">앱 설치</button><button type="button" class="x" id="instX" aria-label="닫기">✕</button></span></div>`;
  document.getElementById('instBtn').onclick=install;document.getElementById('instX').onclick=close;
  window.addEventListener('appinstalled',()=>{el.innerHTML='';});
+})();
+</script><style>
+body.viewer #t-x,body.viewer #tt,body.viewer #lpf,body.viewer .lpin,body.viewer #bf,body.viewer #ef{display:none!important}
+body.viewer .vro-note{display:block}
+.vro-note{display:none;margin:6px 0;padding:6px 10px;border-radius:8px;background:#fff7e0;color:#8a6d00;font-size:12px}
+</style>
+<script>
+// 보기 전용(이민주) 계정: 원천세 탭 없음, 모든 수정·입금등록·엑셀 다운로드 금지 — 화면에서 숨기고, 기능 자체도 막음
+(()=>{const RX=/엑셀|다운로드|저장|등록|삭제|수정|반납|배정|HNB|xls|계좌 변경 내역/;
+ function lock(root){if(window.ROLE!=='view')return;
+  root.querySelectorAll('button,input[type=submit],a[download]').forEach(b=>{if(b.closest('.tabs')||b.id==='out'||b.id==='prev'||b.id==='next'||b.id==='go')return;const t=(b.textContent||b.value||'')+' '+(b.title||'');if(RX.test(t)||/^x/.test(b.id||'')){b.style.display='none';b.disabled=true;}});
+  root.querySelectorAll('#det form, form#bf, form#lpf, form#ef').forEach(f=>{f.querySelectorAll('input,select,textarea').forEach(i=>{i.disabled=true;});f.onsubmit=e=>{e.preventDefault();return false;};});}
+ const mo=new MutationObserver(()=>lock(document.body));
+ const start=()=>{if(window.ROLE!=='view')return;
+  try{loadXL=()=>Promise.reject(new Error('보기 전용 계정은 엑셀을 받을 수 없습니다.'));}catch(e){}
+  if(window.XLSX)window.XLSX.writeFile=()=>{throw new Error('보기 전용 계정은 엑셀을 받을 수 없습니다.');};
+  const t=document.getElementById('t-x');if(t){t.style.display='none';t.disabled=true;}
+  const hd=document.querySelector('header');if(hd&&!document.getElementById('vro')){const s=document.createElement('span');s.id='vro';s.textContent='이민주 · 보기 전용';s.style.cssText='font-size:12px;padding:3px 8px;border-radius:6px;background:#fff7e0;color:#8a6d00;margin-left:6px';(hd.querySelector('h1')||hd).appendChild(s);}
+  lock(document.body);mo.observe(document.body,{childList:true,subtree:true});};
+ const iv=setInterval(()=>{if(window.ROLE){clearInterval(iv);start();}},300);
+ document.addEventListener('submit',e=>{if(window.ROLE==='view'&&e.target.id!=='fm'){e.preventDefault();e.stopImmediatePropagation();}},true);
 })();
 </script></body></html>
