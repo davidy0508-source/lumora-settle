@@ -394,7 +394,7 @@ async function xlDaily(){const X=await loadXL();const d=DAYS[tab==='d'?di:0];if(
   X.writeFile(wb,`익일정산_권선중앙2_${f(pd)}정산_${f(d)}수행.xlsx`);}
 for(const [id,fn] of [['xw',xlWeekly],['xm',xlMonthly],['xi',xlInfo],['xd',xlDaily],['xb',xlBikes]])$(id).addEventListener('click',async e=>{const b=e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='만드는 중…';try{await fn();}catch(x){alertBox(x.message);}finally{b.disabled=false;b.textContent=t;}});
 function alertBox(m){$('hint').textContent=m;$('hint').style.color='var(--red)';}
-$('out').addEventListener('click',()=>{R=null;$('tb').innerHTML='';$('det').innerHTML='';$('app').style.display='none';$('login').style.display='grid';});
+$('out').addEventListener('click',()=>{R=null;try{$('tb').innerHTML='';$('det').innerHTML='';}catch(e){}location.reload();});
 /*EXT-START*/
 // ===== 추가 기능: 프로모션 · 손익·수익분배 · 미회수·이월 · 이번 주 예상 · HNB 이체 =====
 let xi=0;
