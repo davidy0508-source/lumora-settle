@@ -401,8 +401,8 @@ let xi=0;
 const TENP=new Set(['이민희4578','석해경']);
 const nameOf=id=>{const r=R&&R.find(x=>x.ids.includes(id));return r?r.name:String(id).replace(/\d{4}$/,'');};
 const riderOfId=id=>R&&R.find(x=>x.ids.includes(id));
-const wkName=wk=>{const [,m]=wk.split('_');const [a,b]=m.split('-');return `${+a}월 ${b}주차`;};
-const EXW=()=>{const s=new Set([...Object.keys(D.pl||{}).filter(k=>tab==='l'||!(D.pl[k]||{}).rawonly),...Object.keys(D.promo||{}),...Object.keys(D.est||{})]);return [...s].sort((a,b)=>wkStart(b).localeCompare(wkStart(a)));};
+const wkName=wk=>{const [,m]=wk.split('_');const [a,b]=m.split('-');return `${a}월 ${b}주차`;};
+const EXW=()=>{const s=new Set([...Object.keys(D.pl||{}),...Object.keys(D.promo||{}),...Object.keys(D.est||{})]);return [...s].sort((a,b)=>wkStart(b).localeCompare(wkStart(a)));};
 function wkStart(wk){const p=(D.pl||{})[wk]||(D.est||{})[wk];if(p)return p.start;const [y,m]=wk.split('_');const [mo,n]=m.split('-').map(Number);return `${y}-${String(mo).padStart(2,'0')}-${String(n*7).padStart(2,'0')}`;}
 const xbox=(t,b)=>`<div class="xb"><div class="xh">${t}</div>${b}</div>`;
 const ln=(k,v,cls,sub)=>`<div class="ln ${cls||''}"><span>${k}${sub?`<small>${sub}</small>`:''}</span><b class="num">${v}</b></div>`;
@@ -638,7 +638,20 @@ function plImage(wk,x){
   const out=document.createElement('canvas');out.width=W;out.height=y+40;out.getContext('2d').drawImage(c,0,0);return out;}
 function rowsEditor(id,list,label){return `<div data-list="${id}">${(list||[]).map((x,i)=>`<div style="display:flex;gap:6px;margin:4px 0"><input class="xin w" data-t="${i}" value="${esc(x.t)}" placeholder="${label}"><input class="xin" data-a="${i}" value="${x.a}"><button class="btn" type="button" data-del="${i}">삭제</button></div>`).join('')}<button class="btn" type="button" data-add="${id}">+ ${label} 추가</button></div>`;}
 function readRows(box){const out=[];box.querySelectorAll('[data-t]').forEach(t=>{const i=t.dataset.t,a=box.querySelector(`[data-a="${i}"]`);if(t.value.trim()||+a.value)out.push({t:t.value.trim(),a:+String(a.value).replace(/[^\d-]/g,'')||0});});return out;}
-function renderPL(wk){
+function renderPL(wk){renderPL0(wk);const ex=$('ext');ex.insertAdjacentHTML('afterbegin',monthBox(wk));ex.querySelectorAll('[data-mo]').forEach(h=>h.onclick=()=>{const d=ex.querySelector(`[data-mb="${h.dataset.mo}"]`);d.style.display=d.style.display==='none'?'':'none';});}
+function plMonths(){const M={};const L=Object.keys(D.pl||{}).sort((a,b)=>wkStart(a).localeCompare(wkStart(b)));
+  for(const w of L){const k=w.split('-')[0];if(k<'2026_10')continue;const x=plChain(w);if(x.E.pending)continue;(M[k]=M[k]||[]).push([w,x]);}
+  const ong=new Set(Object.keys(D.est||{}).filter(w=>!(D.pl||{})[w]).map(w=>w.split('-')[0]));
+  return Object.entries(M).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,W])=>{const S=f=>W.reduce((t,[w,x])=>t+f(w,x),0);
+    const fix=W.some(([w,x])=>x.E.fixShare!=null);const share=S((w,x)=>x.share),fshare=S((w,x)=>x.E.fixShare!=null?+x.E.fixShare:x.share);
+    return {k,W,fix,ong:ong.has(k),total:S((w,x)=>x.total),ftotal:S((w,x)=>x.E.fixTotal!=null?+x.E.fixTotal:x.total),share,fshare,ded:S((w,x)=>x.ded.reduce((t,d)=>t+(+d.a||0),0)),pay:S((w,x)=>x.pay),next:W[W.length-1][1].next,note:((EDITS.plNote||{})[k])||''};});}
+function monthBox(cur){const ms=plMonths();if(!ms.length)return '';const ck=cur.split('-')[0];
+  const tile=(k,v,c)=>`<div style="background:${c==='r'?'#fdecec':'#f3f4f6'};border-radius:8px;padding:9px 12px"><div style="font-size:12px;color:${c==='r'?'#c62828':'#666'}">${k}</div><div style="font-size:19px;font-weight:700;${c==='r'?'color:#c62828':''}">${v}</div></div>`;
+  return `<div style="display:grid;gap:10px;margin-bottom:14px">${ms.map(m=>{const mx=Math.max(...m.W.map(([w,x])=>Math.max(x.share,0)),1),over=m.share-m.fshare;
+    const tiles=m.fix?tile('기존 분배',won(m.share))+tile('정정 분배',won(m.fshare))+tile('더 나간 금액',won(over),'r'):tile('수익 합계',sw(m.total))+tile('분배액 (5:5)',sw(m.share))+tile('가불·차감',won(m.ded))+tile('실제 입금',won(m.pay));
+    const rows=m.W.map(([w,x])=>{const f=x.E.fixShare!=null?+x.E.fixShare:x.share,a=Math.max(x.share,0);return `<div style="display:grid;grid-template-columns:120px 1fr 110px;gap:8px;align-items:center;margin:5px 0;font-size:13px"><span style="color:#666">${x.p?md(x.p.start)+'~'+md(x.p.end):wkName(w)}</span><div style="position:relative;height:12px;background:#f3f4f6;border-radius:3px"><div style="position:absolute;left:0;top:0;height:12px;width:${a/mx*100}%;background:${m.fix?'#f7c1c1':'#9ec5ef'};border-radius:3px"></div>${m.fix?`<div style="position:absolute;left:0;top:0;height:12px;width:${Math.max(f,0)/mx*100}%;background:#888;border-radius:3px"></div>`:''}</div><span style="text-align:right;${m.fix?'color:#c62828':''}">${m.fix?'+'+won(x.share-f):won(x.share)}</span></div>`;}).join('');
+    return `<div style="background:#fff;border:1px solid ${m.k===ck?'#1565c0':'#e3e3e3'};border-radius:12px;padding:12px 14px"><div data-mo="${m.k}" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:10px"><b style="font-size:16px">${+m.k.split('_')[1]}월 정산 요약 <span style="font-size:12px;color:#888;font-weight:400">${m.W.length}주${m.ong?' · 정산 끝난 주까지':''}</span></b><span>${m.fix?'<span class="pill no">정정</span>':''}${m.ong?'<span class="pill w">진행 중</span>':''} <span style="color:#888;font-size:12px">주차별 ▾</span></span></div><div style="display:grid;grid-template-columns:repeat(${m.fix?3:4},minmax(0,1fr));gap:8px">${tiles}</div>${m.fix?`<div style="font-size:12px;color:#666;margin-top:8px">수익 합계 ${sw(m.total)} → 정정 ${sw(m.ftotal)} · 가불·차감 ${won(m.ded)} · 실제 입금 ${won(m.pay)} (정정 기준 ${won(m.pay-over)})</div>`:''}${m.next?`<div style="font-size:12px;color:#b35c00;margin-top:6px">다음 달로 이월 ${won(m.next)}원</div>`:''}<div data-mb="${m.k}" style="display:none;margin-top:10px;border-top:1px solid #eee;padding-top:6px">${rows}${m.fix?'<div style="font-size:11px;color:#888;margin-top:4px">회색 = 정정 분배 · 분홍 = 더 나간 부분</div>':''}${m.note?`<div style="font-size:12px;color:#666;margin-top:6px">원인: ${esc(m.note)}</div>`:''}</div></div>`;}).join('')}</div>`;}
+function renderPL0(wk){
   const ex=$('ext');$('th').innerHTML=$('tb').innerHTML=$('tf').innerHTML='';
   const p=(D.pl||{})[wk];
   if(!p){const e=(D.est||{})[wk];$('cards').innerHTML=card('손익',wkName(wk)+' (진행 중)','쿠팡 주간 정산서가 나오면 계산됩니다');ex.innerHTML=xbox('아직 정산서 없음','<p class="hint">이번 주는 쿠팡 주간 정산서(협력사 수령액)가 나와야 손익과 5:5 분배를 계산할 수 있습니다. 진행 상황은 주간 정산 탭의 예상 주정산에서 볼 수 있습니다.</p>');return;}
