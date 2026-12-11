@@ -47,7 +47,7 @@ button{cursor:pointer}
  input,select,textarea{font-size:16px!important}
  .lcard{padding:24px 18px}
 }
-</style><script>window.__bip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e;});</script><script>window.NH=b=>/농협|농축협/.test(String(b||""))?"농협":b;</script></head><body><div id="instbox"></div>
+</style><script>window.__bip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e;});</script><script>window.NH=b=>{const s=String(b||"");return /농협|농축협/.test(s)?"농협":/저축/.test(s)?"저축":b;};</script></head><body><div id="instbox"></div>
 <style>
 #login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
 .lcard{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:30px 24px;text-align:center}
