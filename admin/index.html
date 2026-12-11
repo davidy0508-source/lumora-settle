@@ -59,11 +59,13 @@ button{cursor:pointer}
 .err{color:var(--red);font-size:13px;min-height:1em;margin:10px 0 0;text-align:left}
 </style>
 <section id="login"><form class="lcard" id="fm" novalidate>
-<h1>루모라 정산 관리자</h1><p>관리자 비밀번호를 입력하세요.</p>
+<h1>루모라 정산 관리자</h1><p>아이디와 비밀번호를 입력하세요.</p>
+<input id="uid" type="text" autocomplete="username" placeholder="아이디 (윤창식 / 이민주)" aria-label="아이디" style="margin-bottom:8px">
 <input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="관리자 비밀번호">
 <button class="go" id="go" type="submit">로그인</button>
 <p class="err" id="err" role="alert"></p>
 </form></section>
+<script>try{const u=localStorage.getItem('lm_admin_uid');if(u)document.getElementById('uid').value=u;}catch(e){}</script>
 <style>
 #app{display:none;max-width:1280px;margin:0 auto;padding:22px 16px 40px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
@@ -139,13 +141,14 @@ $('fm').addEventListener('submit',async e=>{
   try{await ready;if(!D)return;
     const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-    let J;try{J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.i)},k,ub(D.c))));window.ROLE='admin';}
-    catch(x){if(!D.v)throw x;const kv=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.v.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const uid=($('uid').value||'').trim();try{localStorage.setItem('lm_admin_uid',uid)}catch(e){}
+    let J;try{if(uid==='이민주')throw 0;J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.i)},k,ub(D.c))));window.ROLE='admin';}
+    catch(x){if(!D.v||(uid&&uid!=='이민주'))throw x;const kv=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.v.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
       J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.v.i)},kv,ub(D.v.c))));window.ROLE='view';}
     {R=J.riders;BK=J.bikes||[];for(const k of ['pl','promo','carry','est','rate','lpay','lpaid','qt','wht','bmp','bms','payacct','vpw'])D[k]=J[k];}
     if(window.ROLE==='view')document.body.classList.add('viewer');
     PWD=pw;$('pw').value='';await loadEdits();try{await acctApply();}catch(e){}init();
-  }catch(x){$('err').textContent='비밀번호가 맞지 않습니다.';}
+  }catch(x){$('err').textContent='아이디 또는 비밀번호가 맞지 않습니다.';}
   finally{$('go').disabled=false;$('go').textContent='로그인';}
 });
 function agg(r,wk){
