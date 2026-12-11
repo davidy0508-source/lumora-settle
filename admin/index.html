@@ -398,8 +398,8 @@ let xi=0;
 const TENP=new Set(['이민희4578','석해경']);
 const nameOf=id=>{const r=R&&R.find(x=>x.ids.includes(id));return r?r.name:String(id).replace(/\d{4}$/,'');};
 const riderOfId=id=>R&&R.find(x=>x.ids.includes(id));
-const wkName=wk=>{const [,m]=wk.split('_');const [a,b]=m.split('-');return `${a}월 ${b}주차`;};
-const EXW=()=>{const s=new Set([...Object.keys(D.pl||{}),...Object.keys(D.promo||{}),...Object.keys(D.est||{})]);return [...s].sort((a,b)=>wkStart(b).localeCompare(wkStart(a)));};
+const wkName=wk=>{const [,m]=wk.split('_');const [a,b]=m.split('-');return `${+a}월 ${b}주차`;};
+const EXW=()=>{const s=new Set([...Object.keys(D.pl||{}).filter(k=>tab==='l'||!(D.pl[k]||{}).rawonly),...Object.keys(D.promo||{}),...Object.keys(D.est||{})]);return [...s].sort((a,b)=>wkStart(b).localeCompare(wkStart(a)));};
 function wkStart(wk){const p=(D.pl||{})[wk]||(D.est||{})[wk];if(p)return p.start;const [y,m]=wk.split('_');const [mo,n]=m.split('-').map(Number);return `${y}-${String(mo).padStart(2,'0')}-${String(n*7).padStart(2,'0')}`;}
 const xbox=(t,b)=>`<div class="xb"><div class="xh">${t}</div>${b}</div>`;
 const ln=(k,v,cls,sub)=>`<div class="ln ${cls||''}"><span>${k}${sub?`<small>${sub}</small>`:''}</span><b class="num">${v}</b></div>`;
@@ -578,7 +578,9 @@ function plCalc(wk,carryIn){
   const adj=E.adj||[],ded=E.ded||[],bm=E.bm||null;
   const cp=p?p.rec-p.pay+ten-promo+adj.reduce((t,x)=>t+(+x.a||0),0):0;
   const bms=bm?(+bm.rec||0)-(+bm.pay||0)-(+bm.promo||0):0;
-  const total=cp+bms,share=E.share!=null?+E.share:Math.floor(total/2);
+  let total=cp+bms,share=E.share!=null?+E.share:Math.floor(total/2);
+  if(E.pending){return {p,E,ten:0,promo:0,promoN:0,paid:0,autoPromo:0,adj:[],ded:[],bm:null,cp:0,bms:0,total:0,share:0,cin:0,dsum:0,fin:0,pay:0,next:0};}
+  if(E.raw){total=+E.total||0;share=E.share!=null?+E.share:Math.floor(total/2);}  // 당시 방식으로 확정해 보낸 주: 원문 금액 그대로
   const cin=E.carry!=null?+E.carry:(carryIn||0);
   const dsum=cin+ded.reduce((t,x)=>t+(+x.a||0),0);
   const fin=share-dsum;
@@ -638,6 +640,11 @@ function renderPL(wk){
   const p=(D.pl||{})[wk];
   if(!p){const e=(D.est||{})[wk];$('cards').innerHTML=card('손익',wkName(wk)+' (진행 중)','쿠팡 주간 정산서가 나오면 계산됩니다');ex.innerHTML=xbox('아직 정산서 없음','<p class="hint">이번 주는 쿠팡 주간 정산서(협력사 수령액)가 나와야 손익과 5:5 분배를 계산할 수 있습니다. 진행 상황은 주간 정산 탭의 예상 주정산에서 볼 수 있습니다.</p>');return;}
   const x=plChain(wk);
+  if(x.E.raw||x.E.pending){  // 10월 등 예전 방식 주차: 실제로 보낸 정산내역 원문 그대로 표시
+    $('cards').innerHTML=x.E.pending?card('정산내역 원문 필요',wkName(wk),'이민주님께 보낸 카톡 정산내역을 대화에 올려 주시면 채웁니다','red'):card('정산 대상 총액 (당시 확정)',sw(x.total)+'원',`1인당 몫 ${sw(x.share)}원`,x.total<0?'red':'blue')+card('이민주 최종 입금액',won(x.pay)+'원',x.next?`다음주 이월 ${won(x.next)}원`:'이월 없음');
+    ex.innerHTML=x.E.pending?xbox('아직 원문 없음','<p class="hint">이 주는 당시 보낸 5:5 정산내역이 대화에 없습니다. 원문을 받으면 그대로 넣습니다. 다음 주 이월 계산에는 0원으로 이어집니다.</p>'):
+      `<div class="xg">${xbox('당시 확정 정산내역 (실제 지급 기준)',`<pre style="white-space:pre-wrap;font:13px/1.5 monospace;margin:0">${esc(x.E.raw)}</pre>`)}${xbox('5:5 분배',ln('정산 대상 총액',sw(x.total),'t')+ln('1인당 기본 몫 (÷2)',sw(x.share))+(x.cin?ln('지난주 부족분 이월','−'+won(x.cin),'neg'):'')+x.ded.map(d=>ln(d.t,'−'+won(+d.a||0),'neg')).join('')+ln('이민주 최종 입금액',won(x.pay),'t pos')+(x.next?ln('다음주 이월',won(x.next),'neg'):''))}</div>`;
+    return;}
   const bR=x.bm?(+x.bm.rec||0):0,bP=x.bm?(+x.bm.pay||0):0;
   $('cards').innerHTML=card('협력사 수령액 (배민+쿠팡)',won(p.rec+bR)+'원',(x.bm?`배민 ${won(bR)} · `:'')+'쿠팡 '+won(p.rec))+card('라이더 지급액 (배민+쿠팡)',won(p.pay+bP)+'원',`차액 ${sw(p.rec+bR-p.pay-bP)}원`+(x.bm?` (배민 ${sw(bR-bP)} · 쿠팡 ${sw(p.rec-p.pay)})`:''))+card('정산 대상 총액 (손익)',sw(x.total)+'원',`1인당 몫 ${sw(x.share)}원`,x.total<0?'red':'blue')+card('이민주 최종 입금액',won(x.pay)+'원',x.next?`다음주 이월 ${won(x.next)}원`:'이월 없음');
   const tenL=(p.ten||[]).map(t=>ln(t.name,'+'+won(t.amt),'sub')).join('');
