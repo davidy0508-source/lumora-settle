@@ -845,7 +845,7 @@ body.viewer .vro-note{display:block}
   try{loadXL=()=>Promise.reject(new Error('보기 전용 계정은 엑셀을 받을 수 없습니다.'));}catch(e){}
   if(window.XLSX)window.XLSX.writeFile=()=>{throw new Error('보기 전용 계정은 엑셀을 받을 수 없습니다.');};
   const t=document.getElementById('t-x');if(t){t.style.display='none';t.disabled=true;}
-  const hd=document.querySelector('header');if(hd&&!document.getElementById('vro')){const s=document.createElement('span');s.id='vro';s.textContent='이민주 · 보기 전용';s.style.cssText='font-size:12px;padding:3px 8px;border-radius:6px;background:#fff7e0;color:#8a6d00;margin-left:6px';(hd.querySelector('h1')||hd).appendChild(s);}
+  const hd=document.querySelector('header');if(hd&&!document.getElementById('vro')){const s=document.createElement('span');s.id='vro';s.textContent='이민주님';s.style.cssText='font-size:12px;font-weight:500;color:var(--sub);margin-left:6px';(hd.querySelector('h1')||hd).appendChild(s);}
   // 기사 정보·차량은 수정 화면 대신 읽기 전용 정보만
   try{editForm=r=>{const i=r.info||{};const L=[['phone','휴대폰'],['bank','은행'],['acct','계좌번호'],['holder','예금주'],['kind','정산구분'],['br','지점'],['memo','메모']];
     $('det').innerHTML=`<h2>${esc(r.name)} <span class="mut" style="font-size:13px;font-weight:500">${esc(r.ids.join(', '))}</span></h2><div class="xs">${L.filter(([k])=>i[k]).map(([k,t])=>`<div style="display:flex;gap:10px;padding:5px 0;border-top:1px solid #eee"><span class="mut" style="width:80px">${t}</span><span>${esc(String(i[k]))}</span></div>`).join('')||'<span class="mut">등록된 정보 없음</span>'}</div>`;$('det').style.display='block';};}catch(e){}
