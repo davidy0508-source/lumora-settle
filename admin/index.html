@@ -47,7 +47,7 @@ button{cursor:pointer}
  input,select,textarea{font-size:16px!important}
  .lcard{padding:24px 18px}
 }
-</style><script>window.__bip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e;});</script></head><body><div id="instbox"></div>
+</style><script>window.__bip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e;});</script><script>window.NH=b=>/농협|농축협/.test(String(b||""))?"농협":b;</script></head><body><div id="instbox"></div>
 <style>
 #login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
 .lcard{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:30px 24px;text-align:center}
@@ -139,7 +139,7 @@ $('fm').addEventListener('submit',async e=>{
   try{await ready;if(!D)return;
     const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-    {const J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.i)},k,ub(D.c))));R=J.riders;BK=J.bikes||[];for(const k of ['pl','promo','carry','est','rate','lpay','lpaid','qt','wht','bmp','bms'])D[k]=J[k];}
+    {const J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.i)},k,ub(D.c))));R=J.riders;BK=J.bikes||[];for(const k of ['pl','promo','carry','est','rate','lpay','lpaid','qt','wht','bmp','bms','payacct'])D[k]=J[k];}
     PWD=pw;$('pw').value='';await loadEdits();try{await acctApply();}catch(e){}init();
   }catch(x){$('err').textContent='비밀번호가 맞지 않습니다.';}
   finally{$('go').disabled=false;$('go').textContent='로그인';}
@@ -372,7 +372,7 @@ async function xlInfo(){const X=await loadXL();const wb=X.utils.book_new();
 async function xlDaily(){const X=await loadXL();const d=DAYS[tab==='d'?di:0];if(!d)throw new Error('익일정산 데이터가 없습니다.');
   const L=R.flatMap(r=>r.daily.filter(x=>x.work===d).map(x=>({r,x}))).sort((a,b)=>a.x.holder.localeCompare(b.x.holder)||a.x.id.localeCompare(b.x.id));
   const wb=X.utils.book_new();
-  const G={};for(const {r,x} of L){const ov=r.acctOv,g=G[x.id]||(G[x.id]={'은행명':ov?ov.bank:x.bank,'계좌번호':ov?String(ov.acct).replace(/\D/g,''):(x.acctfull||x.acct),'금액':0,'예금주':ov?ov.holder:x.holder,'ID':x.id});g['금액']+=x.pay;}
+  const G={};for(const {r,x} of L){const ov=r.acctOv,g=G[x.id]||(G[x.id]={'은행명':window.NH(ov?ov.bank:x.bank),'계좌번호':ov?String(ov.acct).replace(/\D/g,''):(x.acctfull||x.acct),'금액':0,'예금주':ov?ov.holder:x.holder,'ID':x.id});g['금액']+=x.pay;}
   const pay=Object.values(G).filter(g=>g['금액']>0),neg=Object.values(G).filter(g=>g['금액']<=0);
   X.utils.book_append_sheet(wb,sheet(X,pay,[14,18,10,14,14]),'Sheet1');
   if(neg.length)X.utils.book_append_sheet(wb,sheet(X,neg.map(g=>({'ID':g.ID,'예금주':g['예금주'],'금액':g['금액'],'비고':'0원 이하 — 입금 제외, 다음 정산에서 차감'})),[14,14,10,36]),'입금제외');
@@ -744,13 +744,13 @@ async function acctApply(){if(!ADMH&&typeof PWD==='string'&&PWD){const h=await c
 async function acctLoad(force){if(ACCTS&&!force)return ACCTS;const A={};try{const j=await (await fetch(ACCT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'acctlist',adm:ADMH})})).json();if(j.ok){A._list=j.list;for(const x of j.list)A[x.name+'|'+x.birth]=x;}}catch(e){}ACCTS=A;return A;}
 async function xlHNB(items,fname,kind,fmt){const X=await loadXL();const AC=await acctLoad();
   const G={};for(const it of items){if(!(it.amt>0))continue;if(it.raw){G['raw:'+it.raw.acct]={id:'',name:it.raw.name,bank:it.raw.bank,acct:it.raw.acct,holder:it.raw.holder,amt:it.amt,memo:it.memo,top:1};continue;}const r=riderOfId(it.id),d=r&&r.daily.filter(x=>x.id===it.id&&x.acctfull).sort((p,q)=>String(q.work||'').localeCompare(String(p.work||'')))[0],inf=(r&&r.info)||{};
-    const ov=r&&AC[r.key];const g=G[it.id]=G[it.id]||(ov?{id:it.id,name:r.name,bank:ov.bank,acct:String(ov.acct).replace(/\D/g,''),holder:ov.holder,amt:0,memo:it.memo,chg:1}:{id:it.id,name:r?r.name:nameOf(it.id),bank:(d&&d.bank)||inf.bank||'',acct:String((d&&d.acctfull)||inf.acct||'').replace(/\D/g,''),holder:(d&&d.holder)||inf.holder||'',amt:0,memo:it.memo});g.amt+=it.amt;}
+    const pa=(D.payacct||{})[it.id],ov=(r&&AC[r.key])||(pa&&{bank:pa.bank,acct:pa.acct,holder:pa.holder});const g=G[it.id]=G[it.id]||(ov?{id:it.id,name:r.name,bank:ov.bank,acct:String(ov.acct).replace(/\D/g,''),holder:ov.holder,amt:0,memo:it.memo,chg:1}:{id:it.id,name:r?r.name:nameOf(it.id),bank:(d&&d.bank)||inf.bank||'',acct:String((d&&d.acctfull)||inf.acct||'').replace(/\D/g,''),holder:(d&&d.holder)||inf.holder||'',amt:0,memo:it.memo});g.amt+=it.amt;}
   const L=Object.values(G).sort((a,b)=>{if(a.top||b.top)return (b.top||0)-(a.top||0);const ea=/^[A-Za-z]/.test(a.holder||a.name),eb=/^[A-Za-z]/.test(b.holder||b.name);return ea-eb||(a.holder||a.name).localeCompare(b.holder||b.name,'ko');});
   const warn=[];const mm=new Date().toISOString().slice(0,7);
   const today=new Date().toISOString().slice(0,10);
   const rows=L.flatMap(g=>{const ljh=g.id==='이지현6224';
     if(!g.acct)warn.push(`${g.name} 계좌 없음`);
-    const wkx=fmt==='xlsx',typ=/프로모션/.test(g.memo||'')?'프로모션':'주정산';const row=(bank,acct,amt,holder,memo)=>({'입금은행':bank,'입금계좌번호':acct,'입금액':amt,'예상예금주':holder,'입금통장표시':ljh?'급여':g.top?'루모라':wkx?'쿠팡이츠플러스':'루모라','출금통장표시':wkx&&!g.top?`${g.name} ${typ}`:g.name,'메모':wkx?'':memo,'CMS코드':'','받는분 휴대폰번호':''});
+    const wkx=fmt==='xlsx',typ=/프로모션/.test(g.memo||'')?'프로모션':'주정산';const row=(bank,acct,amt,holder,memo)=>({'입금은행':window.NH(bank),'입금계좌번호':acct,'입금액':amt,'예상예금주':holder,'입금통장표시':ljh?'급여':g.top?'루모라':wkx?'쿠팡이츠플러스':'루모라','출금통장표시':wkx&&!g.top?`${g.name} ${typ}`:g.name,'메모':wkx?'':memo,'CMS코드':'','받는분 휴대폰번호':''});
     const memo=`${kind||''} ${g.memo||''}`.trim();
     if(!ljh)return [row(g.bank,g.acct,g.amt,g.holder,memo)];
     const prev=Math.min(monthPaid(g.id,mm,today),2500000),room=2500000-prev,a1=Math.min(g.amt,room),a2=g.amt-a1;
