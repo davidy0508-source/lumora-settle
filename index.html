@@ -270,9 +270,9 @@ const BANKS=['국민','신한','우리','하나','농협','지역농협(단위�
 async function acctCall(o){const r=await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({name:LK,birth:LB,tok:P.atok},o))});return r.json();}
 // 계좌 변경: 2026-12-11 전체 기사 공개
 function ovSet(c){if(!c){P.ov=null;return;}const kd=new Date(new Date(c.t).getTime()+9*3600e3).toISOString().slice(0,10);P.ov={bank:c.bank,acct:String(c.acct),holder:c.holder,t:c.t,kd};}
-async function acctFetch(){if(!P||!P.atok)return;const me=P;me.acctOk=false;try{const j=await Promise.race([acctCall({act:'acctget'}),new Promise((_,r)=>setTimeout(()=>r(0),4000))]);if(j&&j.ok&&P===me){me.acctOk=true;ovSet(j.cur);}}catch(x){}}
+async function acctFetch(){if(!P||!P.atok)return;const me=P;me.acctOk=false;try{const j=await Promise.race([acctCall({act:'acctget'}),new Promise((_,r)=>setTimeout(()=>r(0),12000))]);if(j&&j.ok&&P===me){me.acctOk=true;ovSet(j.cur);}}catch(x){}}
 async function acctBox(){const el=$('acctbox');if(!el)return;el.innerHTML='';if(!P||!P.atok)return;
- if(!P.acctOk)await acctFetch();if(!P||!P.acctOk)return;const cur=P.ov;
+ if(!P.acctOk&&!P._acctTry){P._acctTry=1;const me=P;acctFetch().then(()=>{if(P===me&&me.acctOk)acctBox();});}const cur=P.ov;
  const a=cur||acct(null)||{};const now=a.acct?`${esc(a.bank||'')} ${esc(a.acct)} (${esc(a.holder||'')})`:'등록된 계좌 없음';
  el.innerHTML=`<div class="pushbox"><span>💳 정산 받을 계좌<br><b class="num">${now}</b>${cur?`<br><small class="mute">${esc(cur.kd)} 직접 변경</small>`:''}</span><button type="button" id="acctOpen">계좌 변경</button></div><div id="acctForm"></div>`;
  $('acctOpen').onclick=()=>{const f=$('acctForm');if(f.innerHTML){f.innerHTML='';return;}
