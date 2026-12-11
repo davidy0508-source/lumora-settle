@@ -251,15 +251,15 @@ function liveHtml(){
     const PC=(P&&P.pc)||{},VD={};for(const d of (r.days||[]))VD[d.d]=d;
     const dl=[];for(let t=new Date(cw);t<=cwEnd&&ymd(t)<=TODAY;t.setDate(t.getDate()+1))dl.push(new Date(t));
     let sc=0,tmp=0;const rows=dl.map(t=>{const k=ymd(t),v=VD[`${t.getMonth()+1}/${t.getDate()}`],n=PC[k];
-      let c;if(n!=null){sc+=n;c=won(n)+'건';}else if(k===TODAY||k===LIVE.asof){const x=v?Math.round(v.done):0;tmp+=x;c='<span class="small">내일 반영</span>';}else c='0건';
+      let c;if(n!=null){sc+=n;c=won(n)+'건';}else if(k===TODAY||k===LIVE.asof){c='<span class="small">일정산서 올리면 반영</span>';}else c='0건';
       return `<tr><td>${md(k)} (${'일월화수목금토'[t.getDay()]})</td><td class="num">${c}</td><td class="num">${v?`${f1(v.done)} / ${f1(v.rej)} / ${f1(v.can)}`:'<span class="small">기록 없음</span>'}</td></tr>`;});
     const w=r.week||{done:0,rej:0,can:0},rt=w.done?(w.rej+w.can)/w.done*100:0,cls=rt<8?'ok':rt<10?'warn':'bad';
     h+=`<div class="lcard"><div class="lct"><b>이번 주 누적</b><span>${md(ymd(cw))}~${md(ymd(cwEnd))} (수~화)</span></div>
-<div class="lgrid" style="grid-template-columns:1fr 1fr"><div><b class="num">${won(sc+tmp)}건</b><span>누적 건수 (정산서${tmp?` ${won(sc)} + 오늘 ${won(tmp)}`:''})</span></div><div><b class="num">${rt.toFixed(1)}%</b><span>주간 거절률 (벤더)</span></div></div>
+<div class="lgrid" style="grid-template-columns:1fr 1fr"><div><b class="num">${won(sc+tmp)}건</b><span>누적 건수 (일정산서 기준)</span></div><div><b class="num">${rt.toFixed(1)}%</b><span>주간 거절률 (벤더)</span></div></div>
 <div class="lrate ${cls}">거절률 <b class="num">${rt.toFixed(1)}%</b> <span>(거절+취소 ${f1(w.rej+w.can)} ÷ 완료 ${f1(w.done)} · 벤더 기준)</span></div></div>`;
     h+='<h2>날짜별</h2><table><tr class="small"><td>날짜</td><td class="num">정산서 건수</td><td class="num">벤더 완료 / 거절 / 취소</td></tr>'+rows.join('')+'</table>';
   }
-  return h+'<p class="small">누적 건수 = 정산서 건수 (정산서가 아직 없는 오늘만 실시간 완료로 임시 계산, 다음 날 정산서로 바뀜). 거절률 = 벤더 (거절 + 취소) ÷ 벤더 완료, 이번 주 누적이 10% 미만이어야 자체 프로모션 대상입니다.</p>';
+  return h+'<p class="small">누적 건수 = 일정산서 건수 (일정산서가 올라온 날까지만 합산). 거절률 = 벤더 (거절 + 취소) ÷ 벤더 완료, 이번 주 누적이 10% 미만이어야 자체 프로모션 대상입니다.</p>';
 }
 const PUSHX='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
 async function pushHashes(){const out=[];for(const i of (P.ids||[])){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lumora|push|'+i));out.push([...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16));}return out;}
