@@ -171,7 +171,7 @@ function init(){
 function delta(a,b){if(b==null||!b)return '';const p=Math.round((a-b)/Math.abs(b)*100);if(!p)return '';return `<span class="d ${p>0?'blue':'red'}">${p>0?'▲':'▼'}${Math.abs(p)}%</span>`;}
 function card(k,v,s,cls){return `<div class="c"><div class="k">${k}</div><div class="v num ${cls||''}">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;}
 function weekRows(wk){return R.map(r=>{const o=agg(r,wk);return o?Object.assign(o,{r,name:r.name,id:o.ids.join(', ')||r.ids.join(', '),br:o.brs.join(', ').replace(/\(Z\)/g,'')||'-'}):null;}).filter(Boolean);}
-const COLW=[['name','이름'],['id','아이디'],['br','지점'],['kind','구분'],['holder','예금주'],['acct','계좌'],['n','건수'],['pre','세전 정산'],['ins','보험'],['exp','정산예정'],['add','프로모션·기타'],['wtax','원천세'],['rent','렌탈료'],['adv','선정산'],['oth','기타공제'],['fin','최종 지급']];
+const COLW=[['name','이름'],['id','아이디'],['br','지점'],['kind','구분'],['n','건수'],['pre','세전 정산'],['ins','보험'],['exp','정산예정'],['add','프로모션·기타'],['wtax','원천세'],['rent','렌탈료'],['adv','선정산'],['oth','기타공제'],['fin','최종 지급']];
 const COLD=[['name','이름'],['id','아이디'],['br','지점'],['n','건수'],['pre','세전 정산'],['ins','보험'],['tax','원천세'],['rent','렌탈료'],['fee','수수료'],['pay','입금액']];
 function render(){
   $('t-w').setAttribute('aria-selected',tab==='w');$('t-d').setAttribute('aria-selected',tab==='d');$('t-i').setAttribute('aria-selected',tab==='i');$('t-r').setAttribute('aria-selected',tab==='r');
@@ -213,7 +213,7 @@ function render(){
   const neg=new Set(['ins','wtax','tax','rent','adv','oth','fee']);
   $('tb').innerHTML=rows.map((x,j)=>`<tr data-j="${j}">`+cols.map(([k])=>{const v=x[k];if(k==='name')return `<td><b>${esc(v)}</b>${x.r.has_login?'':'<span class="tag">조회불가</span>'}${tab==='w'&&!x.s?'<span class="tag w">예상</span>':''}</td>`;if(typeof v==='string'||k==='id'||k==='br')return `<td class="l">${esc(v)}</td>`;if(k==='n')return `<td class="num">${won(v)}</td>`;return `<td class="num ${k==='fin'||k==='pay'?(v<0?'red':'blue'):neg.has(k)&&v?'red':''}">${neg.has(k)&&v?'−':''}${k==='fin'||k==='pay'||k==='add'?sw(v):won(v)}</td>`;}).join('')+'</tr>').join('')||`<tr><td colspan="${cols.length}" class="mut">해당 기사가 없습니다.</td></tr>`;
   const S=k=>rows.reduce((t,x)=>t+(x[k]||0),0);
-  $('tf').innerHTML='<tr>'+cols.map(([k],j)=>j===0?`<td>합계 ${rows.length}명</td>`:j<3?'<td></td>':`<td class="num">${k==='n'?won(S(k)):(neg.has(k)&&S(k)?'−':'')+sw(S(k))}</td>`).join('')+'</tr>';
+  $('tf').innerHTML='<tr>'+cols.map(([k],j)=>j===0?`<td>합계 ${rows.length}명</td>`:(j<3||['kind','holder','acct'].includes(k))?'<td></td>':`<td class="num">${k==='n'?won(S(k)):(neg.has(k)&&S(k)?'−':'')+sw(S(k))}</td>`).join('')+'</tr>';
 }
 const COLI=[['name','이름'],['ids','쿠팡 아이디'],['rrn','주민번호'],['phone','휴대폰'],['bank','은행'],['acct','계좌번호'],['holder','예금주'],['kind','정산구분'],['br','지점'],['rent','렌탈'],['login','조회'],['memo','메모'],['edited','수정일']];
 async function loadEdits(){
