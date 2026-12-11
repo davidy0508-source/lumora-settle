@@ -807,7 +807,8 @@ window.saveViaProxy=async body=>{if(!ADMH)throw new Error('관리자 로그인 �
   const p=window.__bip;
   if(p){p.prompt();const r=await p.userChoice;window.__bip=null;if(r.outcome==='accepted')el.innerHTML='';return;}
   let ins=false;try{ins=navigator.getInstalledRelatedApps&&(await navigator.getInstalledRelatedApps()).length>0}catch(e){}
-  guide([ins?'홈 화면(앱 목록)의 <b>루모라 관리자</b> 아이콘을 눌러 열어 주세요':'잠시 후 <b>앱 설치</b> 버튼을 다시 눌러 주세요'],ins?'이미 설치돼 있어요':'설치 준비 중이에요');};
+  if(ins)return guide(['홈 화면(앱 목록)의 <b>루모라 관리자</b> 아이콘을 눌러 열어 주세요'],'이미 설치돼 있어요');
+  guide(['예전에 설치한 <b>루모라 정산</b>(기사용) 앱이 있으면 길게 눌러 <b>제거</b>해 주세요 (관리자 주소까지 잡고 있어 설치가 막혀요)','이 화면을 닫았다 다시 열고 <b>앱 설치</b>를 누르세요','그래도 안 되면 오른쪽 위 <b>⋮</b> → <b>앱 설치</b>(또는 홈 화면에 추가 → 설치)'],'폰이 설치를 막고 있어요');};
  el.innerHTML=`<div class="instbar"><span>📲 정산 관리자를 앱으로 설치하세요</span><span style="display:flex;gap:4px;align-items:center"><button type="button" class="ib" id="instBtn">앱 설치</button><button type="button" class="x" id="instX" aria-label="닫기">✕</button></span></div>`;
  document.getElementById('instBtn').onclick=install;document.getElementById('instX').onclick=close;
  window.addEventListener('appinstalled',()=>{el.innerHTML='';});
