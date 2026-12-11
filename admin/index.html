@@ -644,7 +644,7 @@ function renderPL(wk){
   const bmBox=x.bm?xbox('배민플러스',ln('협력사 정산예정금액',won(+x.bm.rec||0))+ln('라이더 지급액','−'+won(+x.bm.pay||0),'neg')+ln('차액',sw((+x.bm.rec||0)-(+x.bm.pay||0)))+ln('자체 프로모션','−'+won(+x.bm.promo||0),'neg')+ln('배민 소계',sw(x.bms),'t')):'';
   ex.innerHTML=`<div class="xg">${bmBox}${xbox('쿠팡이츠플러스',
     ln('협력사 수령액',won(p.rec),'',p.br.map(b=>`${b.br.replace('(Z)','')}: 공급가 ${won(b.sup)} + 부가세 ${won(b.vat)} ${b.ins<0?'− 보험 '+won(-b.ins):''} (관리비 ${won(b.mgmt)})`).join('<br>'))+
-    ln('라이더 지급액 (정산서 실지급액)','−'+won(p.pay),'neg',p.rep?`대표자 반환(보험 소급) ${won(p.rep)} 포함`:'')+ln('차액',sw(p.rec-p.pay))+(p.qfee?ln('콰트로 익일정산 수수료 (참고)',won(p.qfee),'',`${won(p.qn||0)}건 × 77원 · 콰트로가 가져가는 돈이라 5:5 계산에는 안 들어감`):'')+
+    ln('라이더 지급액 (정산서 실지급액)','−'+won(p.pay),'neg',p.rep?`대표자 반환(보험 소급) ${won(p.rep)} 포함`:'')+ln('차액',sw(p.rec-p.pay))+
     ln('외국인 10% 공제','+'+won(x.ten),'pos',x.E.ten!=null?'확정값':'정산플러스 기준')+tenL+
     ln(`자체 프로모션 (${x.promoN}명)`,'−'+won(x.promo),'neg',x.E.promo!=null?'확정값':(x.paid?'정산플러스 지급 기준':'프로모션 탭 계산 기준'))+
     x.adj.map(a=>ln(a.t,sw(+a.a||0))).join('')+ln('쿠팡 소계',sw(x.cp),'t'))}
