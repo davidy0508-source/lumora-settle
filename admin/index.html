@@ -218,11 +218,11 @@ async function loadEdits(){
 }
 async function saveEdits(){
   const tok=(()=>{try{return localStorage.getItem('lm_gh')}catch(e){return null}})();
-  if(!tok)throw new Error('GitHub 저장 토큰을 먼저 입력해 주세요.');
   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;
   const k=await dkey(PWD,salt,iter);
   const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(EDITS)));
   const body=JSON.stringify({iter,s:b64(salt),i:b64(iv),c:b64(c)});
+  if(!tok||window.__proxyFirst!==false){try{await window.saveViaProxy(body);return;}catch(x){if(!tok)throw x;}}
   const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
   const url=`https://api.github.com/repos/${REPO}/contents/${EPATH}`;
   let sha;const g=await fetch(url,{headers:H,cache:'no-store'});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('GitHub 확인 실패 ('+g.status+'). 토큰 권한을 확인해 주세요.');
@@ -787,8 +787,8 @@ window._xlHNB=(...a)=>xlHNB(...a);
   for(const el of [wx,$('xwq'),$('xd'),$('xh'),$('xi'),$('xac'),$('xb')])if(el)tt.appendChild(el);
   $('xd').textContent='익일정산 입금 엑셀';$('xi').textContent='기사 정보 엑셀';$('xb').textContent='리스 관리대장 엑셀';})();
 function toolsFor(t){const show={w:['xwx','xwq'],d:['xd','xh'],i:['xi','xac'],r:['xb']}[t]||[];for(const el of $('tt').children)el.style.display=show.includes(el.id)?'':'none';$('q').style.display=(t==='p'||t==='l'||t==='x')?'none':'';}
-/*EXT-END*/
-}
+window.saveViaProxy=async body=>{if(!ADMH)throw new Error('관리자 로그인 정보를 확인하지 못했습니다. 다시 로그인해 주세요.');const j=await (await fetch(ACCT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'adminsave',adm:ADMH,content:body})})).json();if(!j.ok)throw new Error('저장 실패: '+(j.err||'')+(j.err==='알 수 없는 요청'?' (저장창구 업데이트 필요)':''));};
+/*EXT-END*/}
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'}).catch(()=>{});</script><script>
 (()=>{const el=document.getElementById('instbox');if(!el)return;
  const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(sa)return;
