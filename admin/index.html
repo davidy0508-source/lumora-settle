@@ -910,7 +910,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
 // 대표 폰 알림 (관리자 앱): 윤창식 로그인 시 알림 등록·자동 재등록
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';let H=['3b4873ef7ef7e6bd'];
  const post=o=>fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
- async function reg(){return navigator.serviceWorker.getRegistration('/admin/')||navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'});}
+ async function reg(){return (await navigator.serviceWorker.getRegistration('/admin/'))||navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'});}
  async function subscribe(ask){const r=await reg();if(!r)return false;await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
   if(!s){if(!ask)return false;const k=(await post({act:'vapid'})).key;const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});}
   await post({act:'sub',sub:s.toJSON(),hs:H,grp:'admin'});try{const c=await caches.open('lumora-me');await c.put('/__me_admin',new Response(JSON.stringify({hs:H})));}catch(e){}return true;}
@@ -919,7 +919,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
   b.onclick=async()=>{b.disabled=true;b.textContent='설정 중…';try{if(await Notification.requestPermission()!=='granted'){b.textContent='알림이 꺼져 있어요';b.disabled=false;return;}await subscribe(true);b.textContent='🔔 알림 켜짐';setTimeout(()=>b.remove(),2000);}catch(e){b.textContent='다시 시도';b.disabled=false;}};}
  const iv=setInterval(async()=>{if(!window.ROLE)return;clearInterval(iv);if(window.ROLE==='view')H=['8da989927dd19732'];
   if(!('serviceWorker' in navigator)||!('PushManager' in window))return;
-  try{if(Notification.permission==='granted'&&await subscribe(false))return;}catch(e){}btn();},700);
+  if(Notification.permission==='granted'){try{await subscribe(true);}catch(e){}return;}btn();},700);
 })();
 </script><script>
 // 관리자 로그인 유지: 체크하면 이 기기에 저장, 새로고침·앱 다시 열 때 자동 로그인. 로그아웃하면 지움

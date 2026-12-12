@@ -301,12 +301,15 @@ async function acctBox(){const el=$('acctbox');if(!el)return;el.innerHTML='';if(
 }
 function pushBox(){const el=$('pushbox');if(!el)return;const ios=/iphone|ipad/i.test(navigator.userAgent),sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  if(!('serviceWorker' in navigator)||!('PushManager' in window)){el.innerHTML=ios&&!sa?'<div class="pushbox"><span class="mute">🔔 아이폰은 사파리 공유(□↑) → "홈 화면에 추가"로 설치한 앱에서 알림을 받을 수 있습니다.</span></div>':'';return;}
- let done='';try{done=localStorage.getItem('lm_push')||''}catch(e){}
- if(Notification.permission==='granted'&&done===(P.ids||[]).join(',')){el.innerHTML='';const me=P;
-  (async()=>{try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
-    if(!sub){try{localStorage.removeItem('lm_push')}catch(e){}if(P===me)pushBox();return;}
-    const hs=await pushHashes(),grp=pushGrp();await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'sub',sub:sub.toJSON(),hs,grp})});}catch(e){}})();
+ // 한 번 허용했으면 버튼 없이 자동으로 구독·등록 (구독이 지워졌어도 다시 만듦)
+ if(Notification.permission==='granted'){el.innerHTML='';const me=P;
+  (async()=>{try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(!sub){const k=(await (await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'vapid'})})).json()).key;
+     const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});}
+    const hs=await pushHashes(),grp=pushGrp();await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'sub',sub:sub.toJSON(),hs,grp})});
+    try{const c=await caches.open('lumora-me');await c.put('/__me',new Response(JSON.stringify({hs,grp})));localStorage.setItem('lm_push',(me.ids||[]).join(','))}catch(e){}}catch(e){}})();
   return;}
+ if(Notification.permission==='denied'){el.innerHTML='<div class="pushbox"><span class="mute">🔕 알림이 차단돼 있어요. 폰 설정 → 앱(크롬/루모라 정산) → 알림에서 허용해 주세요.</span></div>';return;}
  el.innerHTML='<div class="pushbox"><span>🔔 오배달·공지 알림을 이 폰으로 받기</span><button type="button" id="pushOn">알림 받기</button></div>';
  $('pushOn').onclick=async()=>{const b=$('pushOn');b.disabled=true;b.textContent='설정 중…';try{
   if(await Notification.requestPermission()!=='granted'){b.textContent='알림이 꺼져 있어요';return;}
