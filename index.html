@@ -409,6 +409,7 @@ document.getElementById('notices').addEventListener('click',e=>{const b=e.target
   return null;}
  function route(id){const t=target(id);if(!t)return;let n=0;const iv=setInterval(()=>{if(++n>60){clearInterval(iv);return}if(ready()&&t.go())clearInterval(iv);},500);}
  async function open(id){let L=await inbox();let x=L.find(y=>y.id===id);if(!x&&id){const P=await pushList();const p=P.find(y=>y.id===id);if(p)x={id:p.id,title:p.title,body:p.body};}
+  if(x&&/^n:/.test(x.id)){try{const N=await (await fetch('/notice.json?t='+Date.now(),{cache:'no-store'})).json();const n=N.find(y=>'n:'+y.id===x.id);if(n)x=Object.assign({},x,{body:n.lines.map(l=>'· '+l).join('\n')});}catch(e){}}
   const recent=L.slice().reverse().slice(0,10);let m=document.getElementById('notibox');if(m)m.remove();
   m=document.createElement('div');m.id='notibox';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:60px 14px;overflow:auto';
   const t=x&&target(x.id);
