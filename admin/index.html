@@ -357,7 +357,7 @@ $('t-d').addEventListener('click',()=>{tab='d';sortK='pay';sortD=-1;$('det').sty
 $('sel').addEventListener('change',e=>{if(tab==='w')wi=+e.target.value;else di=+e.target.value;render();});
 $('prev').addEventListener('click',()=>{if(tab==='w')wi++;else di++;render();});
 $('next').addEventListener('click',()=>{if(tab==='w')wi--;else di--;render();});
-$('q').addEventListener('input',render);
+$('q').addEventListener('input',()=>render());
 $('cards').addEventListener('click',e=>{if(e.target.closest('#unaCard')){$('q').value=$('q').value==='미배정'?'':'미배정';render();}});
 $('th').addEventListener('click',e=>{const t=e.target.closest('th[data-k]');if(!t)return;const k=t.dataset.k;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=['name','id','br','kind','holder','acct'].includes(k)?1:-1;}render();});
 $('tb').addEventListener('click',e=>{const t=e.target.closest('tr[data-j]');if(!t)return;if(tab==='r')return bikeForm(ROWS[+t.dataset.j].b);const r=ROWS[+t.dataset.j].r;if(tab==='i')editForm(r);else detail(r);});
