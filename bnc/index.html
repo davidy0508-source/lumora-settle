@@ -568,7 +568,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(t.id==='setSave'){const nm=$('#meName').value.trim(),pn=$('#pinIn').value.trim(),tk=$('#tokIn').value.trim();ls.set('bnc_me',nm);if(tk)ls.set('lm_gh',tk);$('#tokIn').value='';
   if(pn){if(!PROXY){toast('저장 창구가 아직 준비되지 않았습니다');return}ls.set('bnc_pin',pn);$('#pinIn').value='';px({act:'login'}).then(r=>{if(r.ok){ls.set('bnc_price',r.price?'1':'');ls.set('bnc_admin',r.admin?'1':'')}if(!r.ok){ls.set('bnc_pin','');toast(r.err||'이름 또는 비밀번호가 맞지 않습니다')}else toast('확인되었습니다. 이제 입력할 수 있습니다');setInfo();render()}).catch(()=>toast('저장 창구에 연결하지 못했습니다'));return}
   setInfo();toast('설정을 저장했습니다');return render()}
- if(t.id==='logout'||t.id==='logout2'){['bnc_pw','bnc_pin','bnc_price','bnc_admin'].forEach(k=>ls.set(k,''));location.reload()}
+ if(t.id==='logout'||t.id==='logout2'){['bnc_pw','bnc_pin','bnc_price','bnc_admin','bnc_key'].forEach(k=>ls.set(k,''));location.reload()}
 });
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='vf')saveV(e.target);if(e.target.id==='jf')saveJ(e.target)});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
@@ -594,13 +594,20 @@ $('#lf').addEventListener('submit',async e=>{e.preventDefault();let pw=$('#lpw')
  const nm=$('#lnm').value.trim();
  if(nm){if(!PROXY){$('#lerr').textContent='개인 계정 로그인은 준비 중입니다';return}
   try{ls.set('bnc_me',nm);ls.set('bnc_pin',pw);const r=await px({act:'login'});if(!r.ok||!r.key){ls.set('bnc_pin','');$('#lerr').textContent=r.err||'이름 또는 비밀번호가 맞지 않습니다';return}
-   ls.set('bnc_price',r.price?'1':'');ls.set('bnc_admin',r.admin?'1':'');pw=r.key}catch(err){ls.set('bnc_pin','');$('#lerr').textContent='연결하지 못했습니다. 잠시 후 다시 시도해 주세요';return}}
+   ls.set('bnc_price',r.price?'1':'');ls.set('bnc_admin',r.admin?'1':'');ls.set('bnc_key',r.key);pw=r.key}catch(err){ls.set('bnc_pin','');$('#lerr').textContent='연결하지 못했습니다. 잠시 후 다시 시도해 주세요';return}}
  if(!(window.crypto&&crypto.subtle)){$('#lerr').textContent='이 브라우저에서는 열 수 없습니다. 크롬이나 사파리로 열어 주세요';return}
  try{await login(pw,nm?false:$('#lrem').checked);$('#lpw').value=''}catch(err){$('#lerr').textContent=err&&err.name==='OperationError'?'비밀번호가 맞지 않습니다':'불러오지 못했습니다. 잠시 후 다시 시도해 주세요'}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PWD&&!busy)reload()});
-{const saved=ls.get('bnc_pw');
- if(PROXY&&ME()&&PIN())px({act:'login'}).then(r=>{if(!r.ok||!r.key){['bnc_pin','bnc_price'].forEach(k=>ls.set(k,''));$('#login').hidden=false;return}ls.set('bnc_price',r.price?'1':'');ls.set('bnc_admin',r.admin?'1':'');return login(r.key,false)}).catch(()=>{$('#login').hidden=false});
- else if(saved)login(saved,false).catch(()=>{ls.set('bnc_pw','');$('#login').hidden=false})}
+{const saved=ls.get('bnc_pw'),key=ls.get('bnc_key');
+ const showLogin=()=>{$('#login').hidden=false;$('#lerr').textContent=''};
+ if(PROXY&&ME()&&PIN()){
+  // 새로고침해도 바로 들어가도록: 지난번 받은 키로 먼저 열고, 서버 확인은 뒤에서
+  if(key){$('#login').hidden=true;login(key,false).catch(()=>{ls.set('bnc_key','');showLogin()})}
+  else $('#login').hidden=true;
+  px({act:'login'}).then(r=>{if(!r.ok||!r.key){if(r.err||r.ok===false){['bnc_pin','bnc_price','bnc_key'].forEach(k=>ls.set(k,''));showLogin()}return}
+   ls.set('bnc_price',r.price?'1':'');ls.set('bnc_admin',r.admin?'1':'');const changed=r.key!==key;ls.set('bnc_key',r.key);if(changed||!PWD)return login(r.key,false);setInfo()}).catch(()=>{if(!PWD)showLogin()});}
+ else if(saved){$('#login').hidden=true;login(saved,false).catch(()=>{ls.set('bnc_pw','');showLogin()})}
+}
 }
 </script>
 <script>document.getElementById('hq')&&document.getElementById('hq').addEventListener('input',()=>rHome());</script>
