@@ -301,6 +301,7 @@ async function acctBox(){const el=$('acctbox');if(!el)return;el.innerHTML='';if(
 }
 function pushBox(){const el=$('pushbox');if(!el)return;const ios=/iphone|ipad/i.test(navigator.userAgent),sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  if(!('serviceWorker' in navigator)||!('PushManager' in window)){el.innerHTML=ios&&!sa?'<div class="pushbox"><span class="mute">🔔 아이폰은 사파리 공유(□↑) → "홈 화면에 추가"로 설치한 앱에서 알림을 받을 수 있습니다.</span></div>':'';return;}
+ if(!sa){el.innerHTML='<div class="pushbox"><span class="mute">🔔 오배달·공지 알림은 <b>앱 설치</b> 후 앱에서 받을 수 있어요.</span></div>';return;}  // 알림은 설치한 앱에서만 등록 (크롬 창에서는 등록 안 함)
  // 한 번 허용했으면 버튼 없이 자동으로 구독·등록 (구독이 지워졌어도 다시 만듦)
  if(Notification.permission==='granted'){el.innerHTML='';const me=P;
   (async()=>{try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
