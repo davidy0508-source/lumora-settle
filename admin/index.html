@@ -329,14 +329,14 @@ async function xlBikes(){const X=await loadXL();const wb=X.utils.book_new();
   const d=today().replace(/-/g,'');X.writeFile(wb,`오토바이_리스_관리대장_${d}.xlsx`);}
 function renderInfo(){
   const q=$('q').value.trim().toLowerCase();
-  let rows=R.map(r=>Object.assign({},r.info,{r,edited:r.edited||'',name:r.name,ids:r.ids.join(', '),rent:r.rent?`${r.rent.model} ${r.rent.plate} 일${won(r.rent.daily)}`:'',login:r.has_login?'가능':'불가'}));
+  let rows=R.map(r=>Object.assign({},r.info,{r,edited:r.edited||'',name:r.name,ids:r.ids.join(', '),rent:r.rent?`${r.rent.model} ${r.rent.plate} 일${won(r.rent.daily)}`:'',login:r.has_login?'가능':'불가',st:(r.info||{}).left?'탈퇴':''}));
   if(q)rows=rows.filter(x=>Object.values(x).some(v=>typeof v==='string'&&v.toLowerCase().includes(q)));
   rows.sort((a,b)=>String(a[sortK]??'').localeCompare(String(b[sortK]??''))*sortD);
   ROWS=rows;
   const miss=k=>R.filter(r=>!(r.info||{})[k]).length;
-  $('cards').innerHTML=card('전체 기사',R.length+'명','10월~현재 정산 기록 기준')+card('주민번호 없음',miss('rrn')+'명','')+card('휴대폰 없음',miss('phone')+'명','')+card('계좌 없음',miss('acct')+'명','');
+  $('cards').innerHTML=card('전체 기사',R.length+'명','10월~현재 정산 기록 기준')+card('주민번호 없음',miss('rrn')+'명','')+card('휴대폰 없음',miss('phone')+'명','')+card('계좌 없음',miss('acct')+'명','')+card('탈퇴',R.filter(r=>(r.info||{}).left).length+'명','검색창에 "탈퇴"');
   $('th').innerHTML='<tr>'+COLI.map(([k,l])=>`<th data-k="${k}" style="text-align:left">${l}${sortK===k?(sortD>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
-  $('tb').innerHTML=rows.map((x,j)=>`<tr data-j="${j}">`+COLI.map(([k])=>`<td class="l ${k==='rrn'||k==='acct'||k==='phone'?'num':''}">${k==='name'?'<b>'+esc(x[k])+'</b>':esc(x[k]||'')}</td>`).join('')+'</tr>').join('');
+  $('tb').innerHTML=rows.map((x,j)=>`<tr data-j="${j}">`+COLI.map(([k])=>`<td class="l ${k==='rrn'||k==='acct'||k==='phone'?'num':''}">${k==='name'?'<b>'+esc(x[k])+'</b>'+(x.left?` <span class="pill no">탈퇴 ${md(x.left)}</span>`:''):esc(x[k]||'')}</td>`).join('')+'</tr>').join('');
   $('tf').innerHTML='';
   $('hint').textContent='개인정보가 들어 있습니다. CSV 파일 보관에 주의하세요. 행을 누르면 정보를 수정할 수 있습니다.';
 }
@@ -837,7 +837,7 @@ window._xlHNB=(...a)=>xlHNB(...a);
 function toolsFor(t){const show={w:['xwx','xwq'],d:['xd','xh'],i:['xi','xac'],r:['xb']}[t]||[];for(const el of $('tt').children)el.style.display=show.includes(el.id)?'':'none';$('q').style.display=(t==='l'||t==='x')?'none':'';}
 window.saveViaProxy=async body=>{if(!ADMH)throw new Error('관리자 로그인 정보를 확인하지 못했습니다. 다시 로그인해 주세요.');const j=await (await fetch(ACCT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'adminsave',adm:ADMH,content:body})})).json();if(!j.ok)throw new Error('저장 실패: '+(j.err||'')+(j.err==='알 수 없는 요청'?' (저장창구 업데이트 필요)':''));};
 /*EXT-END*/}
-</script><script>window.APPV='12/12 19:04';window.__swErr='';if('serviceWorker' in navigator)navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'}).then(r=>{window.__swOk=1}).catch(e=>{window.__swErr=(e&&e.message)||String(e)});else window.__swErr='이 브라우저는 앱 기능을 지원하지 않아요 (크롬으로 열어 주세요)';</script><script>
+</script><script>window.APPV='12/12 19:08';window.__swErr='';if('serviceWorker' in navigator)navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'}).then(r=>{window.__swOk=1}).catch(e=>{window.__swErr=(e&&e.message)||String(e)});else window.__swErr='이 브라우저는 앱 기능을 지원하지 않아요 (크롬으로 열어 주세요)';</script><script>
 (()=>{const el=document.getElementById('instbox');if(!el)return;
  const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(sa)return;
  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua),sam=/SamsungBrowser/i.test(ua);
