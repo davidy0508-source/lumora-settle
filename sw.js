@@ -1,5 +1,5 @@
 // 기사 정산조회 설치용 서비스워커: 네트워크 우선, 데이터(json)는 캐시하지 않음
-const C='lumora-v5';
+const C='lumora-v6';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['/','/index.html','/icon-192.png'])).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('.json'))return;
@@ -11,6 +11,7 @@ self.addEventListener('push',e=>e.waitUntil((async()=>{
  const c=await caches.open('lumora-me');let me={hs:[],grp:''},seen=[];
  try{me=await (await c.match('/__me')).json()}catch(x){} try{seen=await (await c.match('/__seen')).json()}catch(x){}
  let L=[];try{L=await (await fetch('https://api.github.com/repos/davidy0508-source/lumora-settle/contents/push.json?ref=main&t='+Date.now(),{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}})).json()}catch(x){try{L=await (await fetch('/push.json?t='+Date.now(),{cache:'no-store'})).json()}catch(y){}}
+ L=L.filter(x=>!/^(a:|q:n)/.test(x.id));  // 관리자 전용 알림은 기사앱에서 안 보임
  const mine=L.filter(x=>!seen.includes(x.id)&&(x.to==='all'||(x.grp&&x.grp===me.grp)||(Array.isArray(x.to)&&x.to.some(h=>me.hs.includes(h)))));
  const save=async xs=>{let ib=[];try{ib=await (await c.match('/__inbox')).json()}catch(x){}const now=new Date().toISOString();for(const x of xs)if(!ib.some(y=>y.id===x.id))ib.push({id:x.id,title:x.title,body:x.body,at:now});await c.put('/__inbox',new Response(JSON.stringify(ib.slice(-40))));};
  const show=x=>self.registration.showNotification(x.title,{body:x.body,icon:'/icon-192.png',badge:'/icon-192.png',tag:''+x.id,data:'/index.html#noti='+encodeURIComponent(x.id)});
