@@ -961,4 +961,43 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  if(h){history.replaceState(null,'',location.pathname+location.search);open(h);}
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)open(e.data.noti);});
 })();</script>
+<script>
+// ---------- 브라더커피 기사 커피 (lumora.ai.kr/coffee → 저장창구 '커피' 탭) ----------
+(()=>{const URL_='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
+ let CA=null,CERR='',sel='';const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const md=d=>{const p=d.split('-');return (+p[1])+'/'+(+p[2]);};const ad=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10);};
+ const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';const hm=t=>t?new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'';
+ document.head.insertAdjacentHTML('beforeend','<style>body.cmode #hint,body.cmode #app>.bar,body.cmode #cards,body.cmode #ext,body.cmode section.tw,body.cmode #det,body.cmode #qsec{display:none!important}#csec{display:none}body.cmode #csec{display:block}#csec table{width:100%;border-collapse:collapse;font-size:14px}#csec td,#csec th{padding:7px 6px;border-top:1px solid var(--line);text-align:left}#csec .r{text-align:right;font-variant-numeric:tabular-nums}#csec tr.on{background:var(--soft)}#csec tr[data-w]{cursor:pointer}.cbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}</style>');
+ const call=o=>fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({adm:window.QADM||''},o))}).then(r=>r.json());
+ function mount(){const tb=document.querySelector('.tabs');if(!tb||!document.getElementById('t-q')||document.getElementById('t-c'))return false;
+  tb.insertAdjacentHTML('beforeend','<button type="button" role="tab" id="t-c" aria-selected="false" style="flex:0 0 auto">커피</button>');
+  (document.getElementById('qsec')||tb).insertAdjacentHTML('afterend','<section id="csec"></section>');
+  for(const b of tb.querySelectorAll('[role=tab]'))if(b.id!=='t-c')b.addEventListener('click',()=>{document.body.classList.remove('cmode');document.getElementById('t-c').setAttribute('aria-selected','false');});
+  document.getElementById('t-c').addEventListener('click',()=>{document.body.classList.remove('qmode');document.body.classList.add('cmode');for(const b of tb.querySelectorAll('[role=tab]'))b.setAttribute('aria-selected',b.id==='t-c');draw();load();});
+  return true;}
+ async function load(){try{const j=await call({act:'cflist'});if(j&&j.ok){CA=j;CERR='';}else CERR=(j&&j.err)||'불러오지 못했습니다';}catch(e){CERR='불러오지 못했습니다';}draw();}
+ function draw(){const el=document.getElementById('csec');if(!el||!document.body.classList.contains('cmode'))return;
+  if(!CA){el.innerHTML=CERR?`<p style="color:var(--red)">${E(CERR)}${CERR==='알 수 없는 요청'?' (저장창구 업데이트 필요)':''}</p>`:'<p class="mut">불러오는 중…</p>';return;}
+  const L=CA.list.filter(x=>x.st!=='취소'),cx=CA.list.length-L.length;
+  const W={};for(const x of L){(W[x.wk]=W[x.wk]||[]).push(x);}
+  const wks=[...new Set([CA.week].concat(Object.keys(W)))].sort().reverse();if(!sel)sel=CA.week;
+  const td=L.filter(x=>x.day===CA.today).length;
+  const S=W[sel]||[];const per={};for(const x of S){const k=x.name+' '+x.id.slice(-4);per[k]=(per[k]||0)+1;}
+  const byDay={};for(const x of S)byDay[x.day]=(byDay[x.day]||0)+1;
+  el.innerHTML=`<div class="cbox"><b>브라더커피 기사 커피</b> <span class="mut" style="font-size:12px">정가 2,500원 → 기사 1,000원 · 루모라 잔당 500원 · 주 정산(수~화)</span><div style="margin-top:6px">오늘 ${td}잔 · 이번 주 ${(W[CA.week]||[]).length}잔 (${won((W[CA.week]||[]).length*500)})${cx?` · <span class="mut">취소 ${cx}건 제외</span>`:''}</div></div>`+
+   `<div class="cbox"><table><tr><th>주차 (수~화)</th><th class="r">잔</th><th class="r">브라더커피 지급액</th></tr>${wks.map(w=>`<tr data-w="${w}" class="${w===sel?'on':''}"><td>${md(w)}~${md(ad(w,6))}${w===CA.week?' <span class="mut">(진행 중)</span>':''}</td><td class="r">${(W[w]||[]).length}</td><td class="r"><b>${won((W[w]||[]).length*500)}</b></td></tr>`).join('')}</table></div>`+
+   `<div class="cbox"><b>${md(sel)}~${md(ad(sel,6))} 상세</b> ${window.ROLE!=='view'?'<button type="button" class="btn" id="cxl" style="margin-left:8px">엑셀</button>':''}
+   <div class="mut" style="font-size:12px;margin:6px 0">날짜별: ${Object.keys(byDay).sort().map(d=>md(d)+' '+byDay[d]+'잔').join(' · ')||'없음'}</div>
+   <table><tr><th>기사</th><th class="r">잔</th><th class="r">루모라 부담</th></tr>${Object.entries(per).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([k,n])=>`<tr><td>${E(k)}</td><td class="r">${n}</td><td class="r">${won(n*500)}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">기록 없음</td></tr>'}</table>
+   <details style="margin-top:8px"><summary class="mut">전체 기록 (${CA.list.filter(x=>x.wk===sel).length}건, 취소 포함)</summary><table>${CA.list.filter(x=>x.wk===sel).map(x=>`<tr style="${x.st==='취소'?'text-decoration:line-through;color:var(--sub)':''}"><td>${hm(x.t)}</td><td>${E(x.name)} ${E(x.id.slice(-4))}</td><td class="r">${x.st==='취소'?'취소':'1잔'}</td></tr>`).join('')}</table></details></div>`;
+  el.querySelectorAll('[data-w]').forEach(r=>r.onclick=()=>{sel=r.dataset.w;draw();});
+  const xb=document.getElementById('cxl');if(xb)xb.onclick=async()=>{try{const X=await loadXL();const wb=X.utils.book_new();
+   const a=[['주차 (수~화)','잔','브라더커피 지급액']].concat(wks.map(w=>[w+' ~ '+ad(w,6),(W[w]||[]).length,(W[w]||[]).length*500]));X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(a),'주별 합계');
+   const b=[['기사','아이디','잔','루모라 부담']].concat(Object.entries(per).map(([k,n])=>{const x=S.find(y=>y.name+' '+y.id.slice(-4)===k);return [x.name,x.id,n,n*500];}));X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(b),'기사별');
+   const c=[['시각','날짜','기사','아이디','잔','루모라 부담','상태']].concat(CA.list.filter(x=>x.wk===sel).reverse().map(x=>[hm(x.t),x.day,x.name,x.id,x.st==='취소'?0:1,x.st==='취소'?0:500,x.st]));X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(c),'전체 기록');
+   X.writeFile(wb,`브라더커피_${sel}_${ad(sel,6)}.xlsx`);}catch(e){alert(e.message);}};}
+ const iv=setInterval(()=>{if(window.ROLE&&window.QADM){if(mount()){clearInterval(iv);load();}}},600);
+ setInterval(()=>{if(document.body.classList.contains('cmode'))load();},120000);
+})();
+</script>
 </body></html>
