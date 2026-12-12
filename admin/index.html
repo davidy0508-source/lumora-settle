@@ -895,4 +895,19 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const iv=setInterval(()=>{if(window.ROLE||document.getElementById('app')&&document.getElementById('app').style.display!=='none'){if(mount()){clearInterval(iv);setTimeout(load,1500);}}},500);
  setInterval(()=>{if(document.getElementById('t-q'))load();},120000);
 })();
+</script><script>
+// 대표 폰 알림 (관리자 앱): 윤창식 로그인 시 알림 등록·자동 재등록
+(()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec',H=['3b4873ef7ef7e6bd'];
+ const post=o=>fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
+ async function reg(){return navigator.serviceWorker.getRegistration('/admin/')||navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'});}
+ async function subscribe(ask){const r=await reg();if(!r)return false;await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
+  if(!s){if(!ask)return false;const k=(await post({act:'vapid'})).key;const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});}
+  await post({act:'sub',sub:s.toJSON(),hs:H,grp:'admin'});return true;}
+ function btn(){const hd=document.querySelector('header.top>div:last-child');if(!hd||document.getElementById('anoti'))return;
+  const b=document.createElement('button');b.className='btn';b.id='anoti';b.type='button';b.textContent='🔔 알림 받기';hd.insertBefore(b,hd.firstChild);
+  b.onclick=async()=>{b.disabled=true;b.textContent='설정 중…';try{if(await Notification.requestPermission()!=='granted'){b.textContent='알림이 꺼져 있어요';b.disabled=false;return;}await subscribe(true);b.textContent='🔔 알림 켜짐';setTimeout(()=>b.remove(),2000);}catch(e){b.textContent='다시 시도';b.disabled=false;}};}
+ const iv=setInterval(async()=>{if(!window.ROLE)return;clearInterval(iv);if(window.ROLE!=='admin'&&window.ROLE!=='owner'&&window.ROLE==='view')return;
+  if(!('serviceWorker' in navigator)||!('PushManager' in window))return;
+  try{if(Notification.permission==='granted'&&await subscribe(false))return;}catch(e){}btn();},700);
+})();
 </script></body></html>
