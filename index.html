@@ -22,6 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"A
 .pushbox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px}.abtn{width:100%;border:0;border-radius:10px;background:var(--ac);color:#fff;font-weight:700;padding:13px;font-size:16px;cursor:pointer}
 .pushbox button{border:0;border-radius:9px;background:var(--ac);color:#fff;font-weight:600;padding:9px 14px;font-size:14px;cursor:pointer}.pushbox .mute{color:var(--sub);font-size:13px}
 .qcats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.qcats button{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:inherit}.qcats button[aria-pressed=true]{background:var(--ink,#111);color:var(--paper,#fff);border-color:transparent}.qbtn{font:inherit;width:100%;padding:11px;border-radius:10px;border:0;background:var(--ink,#111);color:var(--paper,#fff);margin-bottom:8px}.qitem{border-top:1px solid var(--line);padding:10px 0}.qst{float:right;font-size:12px;padding:1px 8px;border-radius:6px;background:#fff4e0;color:#8a5a00}.qst.ok{background:#e6f4ea;color:#1e6b34}.qans{background:var(--bg2,#f4f4f2);border-radius:8px;padding:8px 10px;margin-top:6px}
+.rbox{border-radius:10px;padding:10px 12px;text-align:center;display:flex;flex-direction:column;gap:2px}.rbox b{font-size:22px;color:inherit}.rbox.bad{background:#fdecea;color:#b42318}.rbox.warn{background:#fff4e0;color:#8a5a00}.rbox.ok{background:#e6f4ea;color:#1e6b34}.rl{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0;font-size:13px;color:var(--ink)}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#141826"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="루모라 정산">
 <script>window.__bip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e;});</script></head><body><main class="wrap"><div id="instbox"></div>
 <style>
@@ -323,7 +324,14 @@ function odbHtml(){const L=(P.odb||[]);if(!L.length)return '';return L.map(x=>`<
 function show(){
   const L=tab==='w'?P.W:tab==='l'?[]:P.daily;
   $('odb').innerHTML=odbHtml();pushBox();acctBox();
-  const r=P.rent;$('rent').style.display=r?'block':'none';if(r)$('rent').innerHTML=`렌탈 정보 · <b>${esc(r.model)} ${esc(r.plate)}</b><br>일 <b>${won(r.daily)}원</b>${r.start?' · '+esc(r.start.replace(/-/g,'.'))+' 사용 시작':''} · ${esc(r.pay)}`;
+  const r=P.rent;$('rent').style.display=r?'block':'none';if(r){const fd=d=>d?String(d).slice(5).replace('-','/'):'';const yd=fd(r.thru);
+   const st=r.bal==null?'':r.kind==='입금'?(r.bal<0?`<div class="rbox bad"><small>미납 렌탈료 (${yd}까지)</small><b class="num">${won(-r.bal)}원</b><small>${Math.round(-r.bal/(r.daily||1))}일분</small></div>`:`<div class="rbox ok"><small>${yd}까지 납부 완료</small><b class="num">${r.bal>0?'선납 '+won(r.bal)+'원':'미납 없음'}</b></div>`)
+     :(r.bal<0?`<div class="rbox warn"><small>정산에서 차감 예정 (${yd}까지 사용분)</small><b class="num">${won(-r.bal)}원</b><small>근무하신 날 수행분에서 차감됩니다</small></div>`:`<div class="rbox ok"><small>${yd}까지 차감 완료</small><b class="num">차감 예정 없음</b></div>`);
+   $('rent').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b>🏍 내 렌탈</b><span class="small">${r.kind==='입금'?'직접 입금':'정산에서 차감'}</span></div>
+<div class="small" style="margin:2px 0 8px">${esc(r.model)} ${esc(r.plate)} · 일 ${won(r.daily)}원${r.start?' · '+esc(r.start.replace(/-/g,'.'))+'부터':''}</div>${st}
+${r.kind==='입금'?'<div class="small" style="margin-top:8px">입금 계좌: <b>하나은행 411-910369-85307</b> (예금주 이민희)</div>':''}
+${(r.pays||[]).length?`<div class="small" style="margin-top:8px">최근 ${r.kind==='입금'?'납부':'차감'}</div>`+r.pays.slice(0,4).map(q=>`<div class="rl"><span>${fd(q.d)} ${esc(/입금/.test(q.src)?'입금':'차감')}</span><span class="num">${won(q.amt)}원${q.fr&&q.to&&q.fr!==q.to?` · ${fd(q.fr)}~${fd(q.to)}`:''}</span></div>`).join(''):''}
+<div class="small" style="margin-top:6px">오늘 사용분은 내일 반영됩니다.</div>`;}
   $('t-w').setAttribute('aria-selected',tab==='w');$('t-d').setAttribute('aria-selected',tab==='d');
   $('t-l').setAttribute('aria-selected',tab==='l');$('t-q').setAttribute('aria-selected',tab==='q');$('t-w').disabled=!P.W.length;$('t-d').disabled=!P.daily.length;
   $('pick').style.display=tab==='l'||tab==='q'?'none':'';$('pick').innerHTML=tab==='l'||tab==='q'?'':L.map((o,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===cur}">${tab==='w'?`${esc(md(o.start))}~${esc(md(o.end))}`:esc(mdw(o.work))}</button>`).join('');
