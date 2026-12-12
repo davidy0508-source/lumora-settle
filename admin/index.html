@@ -218,7 +218,7 @@ function render(){
 const COLI=[['name','이름'],['ids','쿠팡 아이디'],['rrn','주민번호'],['phone','휴대폰'],['bank','은행'],['acct','계좌번호'],['holder','예금주'],['kind','정산구분'],['br','지점'],['rent','렌탈'],['login','조회'],['memo','메모'],['edited','수정일']];
 async function loadEdits(){
   try{const r=await fetch('edits.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
-    const jj=window.ROLE==='view'?j.v:j;if(!jj)return;const k=await dkey(PWD,ub(jj.s),j.iter);let E=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(jj.i)},k,ub(jj.c))));if(!E.r)E={r:E,b:{},log:[]};E.b=E.b||{};E.log=E.log||[];E.lp=E.lp||[];EDITS=E;
+    const jj=window.ROLE==='view'?j.v:j;if(!jj)return;const k=await dkey(PWD,ub(jj.s),j.iter);let E=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(jj.i)},k,ub(jj.c))));if(!E.r)E={r:E,b:{},log:[]};E.b=E.b||{};E.log=E.log||[];E.lp=E.lp||[];EDITS=E;window.__E0=JSON.stringify(E);
     for(const b of BK){const e=EDITS.b[b.plate];if(e){Object.assign(b,e.fields);b.edited=e.at;}}
     for(const x of R){const e=EDITS.r[rkey(x)];if(e){x.info=Object.assign({},x.info,e.fields);x.edited=e.at;}}
   }catch(e){console.log('edits load',e);}
@@ -228,6 +228,14 @@ async function saveEdits(){
   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;
   const k=await dkey(PWD,salt,iter);
   if(window.ROLE!=='admin')throw new Error('보기 전용 계정은 수정할 수 없습니다.');
+  // 저장 직전 최신 edits와 3-way 병합 (다른 기기·Claude가 그사이 바꾼 내용을 덮어쓰지 않게)
+  try{const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+EPATH+'?ref=main&t='+Date.now(),{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}});
+    if(r.ok&&window.__E0){const j=await r.json();const kk=await dkey(PWD,ub(j.s),j.iter);const RM=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},kk,ub(j.c))));const B=JSON.parse(window.__E0),S=x=>JSON.stringify(x);
+      for(const key of Object.keys(RM)){const rv=RM[key],bv=B[key],lv=EDITS[key];
+        if(Array.isArray(rv)){const bs=new Set((bv||[]).map(S)),ls=new Set((lv||[]).map(S));EDITS[key]=(lv||[]).concat(rv.filter(x=>!bs.has(S(x))&&!ls.has(S(x))));}
+        else if(rv&&typeof rv==='object'){EDITS[key]=EDITS[key]||{};for(const sk of Object.keys(rv)){const rb=bv&&bv[sk],ll=lv&&lv[sk];if(S(rv[sk])!==S(rb)&&S(ll)===S(rb))EDITS[key][sk]=rv[sk];}}
+        else if(lv===undefined)EDITS[key]=rv;}}}catch(e){console.log('merge',e);}
+  window.__E0=JSON.stringify(EDITS);
   const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(EDITS)));
   let v;if(D.vpw){const vs=crypto.getRandomValues(new Uint8Array(16)),vi=crypto.getRandomValues(new Uint8Array(12));const vk=await dkey(D.vpw,vs,iter);v={s:b64(vs),i:b64(vi),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv:vi},vk,new TextEncoder().encode(JSON.stringify(EDITS))))};}
   const body=JSON.stringify({iter,s:b64(salt),i:b64(iv),c:b64(c),v});
