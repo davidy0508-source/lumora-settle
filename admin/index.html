@@ -888,7 +888,7 @@ body.viewer .vro-note{display:block}
   el.innerHTML=`<div class="qf" style="margin:10px 0"><button type="button" class="btn${qf==='new'?' dark':''}" data-f="new">답변 대기</button><button type="button" class="btn${qf==='all'?' dark':''}" data-f="all">전체</button><span class="mut" style="font-size:12px">접수 09:00~20:00 · 그 밖의 문의는 다음 날 09:00 접수·알림</span></div>`+
    (QA===null&&!QERR?'<p class="mut">불러오는 중…</p>':QERR?`<p style="color:var(--red)">${E(QERR)}</p>`:!L.length?'<p class="mut">문의가 없습니다.</p>':L.map(x=>`<div class="qi"><div class="mut" style="font-size:12px">#${x.no} · ${E(x.name)} ${E(x.ids)} · 접수 ${E(fq(x.rc||x.t))}${x.rc&&x.rc!==x.t?` (보낸 시각 ${E(fq(x.t))})`:''} · ${E(x.cat)}<span class="qtag ${x.ans?'d':'n'}">${x.ans?'답변 완료':'답변 대기'}</span></div>
 <div class="m">${E(x.msg)}</div>${info(x)?`<div class="mut" style="font-size:12px">${E(info(x))}</div>`:''}
-${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;margin-top:6px"><span class="mut" style="font-size:12px">답변 · ${E(fq(x.at))}</span><div class="m" style="margin:2px 0 0">${E(x.ans)}</div></div>`:view?'':`<textarea rows="2" maxlength="1000" data-no="${x.no}" placeholder="답변 입력"></textarea><div style="margin-top:6px"><button type="button" class="btn dark" data-a="${x.no}">답변 보내기</button> <span class="mut" data-e="${x.no}" style="font-size:12px"></span></div>`}</div>`).join(''));
+${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;margin-top:6px"><span class="mut" style="font-size:12px">답변 · ${E(fq(x.at))}</span><div class="m" style="margin:2px 0 0">${E(x.ans)}</div></div>`:`<textarea rows="2" maxlength="1000" data-no="${x.no}" placeholder="답변 입력"></textarea><div style="margin-top:6px"><button type="button" class="btn dark" data-a="${x.no}">답변 보내기</button> <span class="mut" data-e="${x.no}" style="font-size:12px"></span></div>`}</div>`).join(''));
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{qf=b.dataset.f;draw();});
   el.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const no=b.dataset.a,t=el.querySelector(`textarea[data-no="${no}"]`),e=el.querySelector(`[data-e="${no}"]`);const v=t.value.trim();if(!v){e.textContent='답변을 입력해 주세요';return;}
     b.disabled=true;b.textContent='보내는 중…';try{const j=await call({act:'qans',no:+no,ans:v});if(!j||!j.ok){e.textContent=(j&&j.err)||'실패';b.disabled=false;b.textContent='답변 보내기';return;}await load();}catch(x){e.textContent='실패';b.disabled=false;b.textContent='답변 보내기';}});}
@@ -898,16 +898,16 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
 })();
 </script><script>
 // 대표 폰 알림 (관리자 앱): 윤창식 로그인 시 알림 등록·자동 재등록
-(()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec',H=['3b4873ef7ef7e6bd'];
+(()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';let H=['3b4873ef7ef7e6bd'];
  const post=o=>fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
  async function reg(){return navigator.serviceWorker.getRegistration('/admin/')||navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'});}
  async function subscribe(ask){const r=await reg();if(!r)return false;await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
   if(!s){if(!ask)return false;const k=(await post({act:'vapid'})).key;const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});}
-  await post({act:'sub',sub:s.toJSON(),hs:H,grp:'admin'});return true;}
+  await post({act:'sub',sub:s.toJSON(),hs:H,grp:'admin'});try{const c=await caches.open('lumora-me');await c.put('/__me_admin',new Response(JSON.stringify({hs:H})));}catch(e){}return true;}
  function btn(){const hd=document.querySelector('header.top>div:last-child');if(!hd||document.getElementById('anoti'))return;
   const b=document.createElement('button');b.className='btn';b.id='anoti';b.type='button';b.textContent='🔔 알림 받기';hd.insertBefore(b,hd.firstChild);
   b.onclick=async()=>{b.disabled=true;b.textContent='설정 중…';try{if(await Notification.requestPermission()!=='granted'){b.textContent='알림이 꺼져 있어요';b.disabled=false;return;}await subscribe(true);b.textContent='🔔 알림 켜짐';setTimeout(()=>b.remove(),2000);}catch(e){b.textContent='다시 시도';b.disabled=false;}};}
- const iv=setInterval(async()=>{if(!window.ROLE)return;clearInterval(iv);if(window.ROLE!=='admin'&&window.ROLE!=='owner'&&window.ROLE==='view')return;
+ const iv=setInterval(async()=>{if(!window.ROLE)return;clearInterval(iv);if(window.ROLE==='view')H=['8da989927dd19732'];
   if(!('serviceWorker' in navigator)||!('PushManager' in window))return;
   try{if(Notification.permission==='granted'&&await subscribe(false))return;}catch(e){}btn();},700);
 })();
