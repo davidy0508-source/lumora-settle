@@ -599,8 +599,9 @@ function plCalc(wk,carryIn){
   if(E.raw){total=+E.total||0;share=E.share!=null?+E.share:Math.floor(total/2);}  // 당시 방식으로 확정해 보낸 주: 원문 금액 그대로
   const cin=E.carry!=null?+E.carry:(carryIn||0);
   const dsum=cin+ded.reduce((t,x)=>t+(+x.a||0),0);
+  const absorb=!E.raw&&E.share==null&&total<0&&wkStart(wk)>='2026-10-28';if(absorb)share=0;  // 손실 주: 회사 부담, 이민주 몫 0
   const fin=share-dsum;
-  return {p,E,ten,promo,promoN,paid,autoPromo,adj,ded,bm,cp,bms,total,share,cin,dsum,fin,pay:Math.max(0,fin),next:Math.max(0,-fin)};
+  return {p,E,ten,promo,promoN,paid,autoPromo,adj,ded,bm,cp,bms,total,share,absorb,cin,dsum,fin,pay:Math.max(0,fin),next:Math.max(0,-fin)};
 }
 function plChain(wk){const L=Object.keys(D.pl||{}).sort((a,b)=>wkStart(a).localeCompare(wkStart(b)));let c=0,res=null;for(const w of L){res=plCalc(w,c);c=res.next;if(w===wk)return res;}return plCalc(wk,c);}
 function kakao(wk,x){const p=x.p,f=n=>won(n).padStart(12),sg=n=>(n<0?'-':'')+won(Math.abs(n));
@@ -609,7 +610,7 @@ function kakao(wk,x){const p=x.p,f=n=>won(n).padStart(12),sg=n=>(n<0?'-':'')+won
   s+=`\n[쿠팡이츠플러스]\n협력사 수령액        ${f(p.rec)}\n라이더 지급액        ${f(-p.pay)}\n차액                 ${f(p.rec-p.pay)}\n`;
   if(x.ten){s+=`\n외국인 10% 공제      ${f(x.ten)}\n`;const t=(p.ten||[]);if(x.E.ten==null&&t.length)s+=' '+t.map(y=>`${y.name} ${won(y.amt)}`).join(' / ')+'\n';}
   s+=`자체 프로모션(${x.promoN}명) ${f(-x.promo)}\n`;for(const a of x.adj)s+=`${a.t}  ${f(+a.a||0)}\n`;
-  s+=`쿠팡 소계            ${f(x.cp)}\n\n[정산]\n${x.bm?`배민 소계            ${f(x.bms)}\n쿠팡 소계            ${f(x.cp)}\n`:''}정산 대상 총액       ${f(x.total)}\n1인당 기본 몫(÷2)    ${f(x.share)}\n`;
+  s+=`쿠팡 소계            ${f(x.cp)}\n\n[정산]\n${x.bm?`배민 소계            ${f(x.bms)}\n쿠팡 소계            ${f(x.cp)}\n`:''}정산 대상 총액       ${f(x.total)}\n1인당 기본 몫(÷2)    ${f(x.share)}\n${x.absorb?'※ 손실은 회사 부담 (이민주 몫 0)\n':''}`;
   if(x.cin||x.ded.length){s+=`\n[차감]\n`;if(x.cin)s+=`지난주 부족분 이월   ${f(-x.cin)}\n`;for(const d of x.ded)s+=`${d.t}  ${f(-(+d.a||0))}\n`;}
   s+=`\n이민주 최종 입금액    ${f(x.pay)}\n`;if(x.next)s+=`다음주 이월          ${f(x.next)}\n(${sg(x.share)} - ${won(x.dsum)} = ${sg(x.fin)})\n`;return s;}
 function plImage(wk,x){
@@ -684,7 +685,7 @@ function renderPL0(wk){
     ln('외국인 10% 공제','+'+won(x.ten),'pos',x.E.ten!=null?'확정값':'정산플러스 기준')+tenL+
     ln(`자체 프로모션 (${x.promoN}명)`,'−'+won(x.promo),'neg',x.E.promo!=null?'확정값':(x.paid?'정산플러스 지급 기준':'프로모션 탭 계산 기준'))+
     x.adj.map(a=>ln(a.t,sw(+a.a||0))).join('')+ln('쿠팡 소계',sw(x.cp),'t'))}
-  ${xbox('5:5 분배',(x.bm?ln('배민 소계',sw(x.bms))+ln('쿠팡 소계',sw(x.cp)):'')+ln('정산 대상 총액',sw(x.total),'t')+ln('1인당 기본 몫 (÷2)',sw(x.share))+(x.cin?ln('지난주 부족분 이월','−'+won(x.cin),'neg',x.E.carry!=null?'확정값':'자동 연결'):'')+x.ded.map(d=>ln(d.t,'−'+won(+d.a||0),'neg')).join('')+ln('이민주 최종 입금액',won(x.pay),'t pos')+(x.next?ln('다음주 이월',won(x.next),'neg'):''))}</div>
+  ${xbox('5:5 분배',(x.bm?ln('배민 소계',sw(x.bms))+ln('쿠팡 소계',sw(x.cp)):'')+ln('정산 대상 총액',sw(x.total),'t')+ln('1인당 기본 몫 (÷2)',sw(x.share),'',x.absorb?'손실 회사 부담 (5:5면 '+sw(Math.ceil(x.total/2))+')':'')+(x.cin?ln('지난주 부족분 이월','−'+won(x.cin),'neg',x.E.carry!=null?'확정값':'자동 연결'):'')+x.ded.map(d=>ln(d.t,'−'+won(+d.a||0),'neg')).join('')+ln('이민주 최종 입금액',won(x.pay),'t pos')+(x.next?ln('다음주 이월',won(x.next),'neg'):''))}</div>
   ${xbox(`카톡 전송용 텍스트 <button class="btn" id="ltcopy" type="button">텍스트 복사</button>`,`<textarea id="ktxt" readonly style="width:100%;max-width:540px;height:420px;font:13px/1.45 monospace;border:1px solid #ddd;border-radius:8px;padding:8px">${esc(kakao(wk,x))}</textarea>`)}
   ${xbox(`카톡 전송용 이미지 <button class="btn" id="lcopy" type="button">이미지 복사</button> <button class="btn" id="lsave" type="button">이미지 저장</button>`,`<img id="kimg" style="width:100%;max-width:540px;border:1px solid #ddd;border-radius:8px">`)}`;
   $('ltcopy').onclick=()=>{const t=$('ktxt');t.select();try{navigator.clipboard.writeText(t.value).then(()=>{$('hint').textContent='정산내역 텍스트를 복사했습니다.';},()=>document.execCommand('copy'));}catch(e){document.execCommand('copy');}};
@@ -831,7 +832,7 @@ window._xlHNB=(...a)=>xlHNB(...a);
 function toolsFor(t){const show={w:['xwx','xwq'],d:['xd','xh'],i:['xi','xac'],r:['xb']}[t]||[];for(const el of $('tt').children)el.style.display=show.includes(el.id)?'':'none';$('q').style.display=(t==='l'||t==='x')?'none':'';}
 window.saveViaProxy=async body=>{if(!ADMH)throw new Error('관리자 로그인 정보를 확인하지 못했습니다. 다시 로그인해 주세요.');const j=await (await fetch(ACCT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'adminsave',adm:ADMH,content:body})})).json();if(!j.ok)throw new Error('저장 실패: '+(j.err||'')+(j.err==='알 수 없는 요청'?' (저장창구 업데이트 필요)':''));};
 /*EXT-END*/}
-</script><script>window.APPV='12/12 17:28';window.__swErr='';if('serviceWorker' in navigator)navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'}).then(r=>{window.__swOk=1}).catch(e=>{window.__swErr=(e&&e.message)||String(e)});else window.__swErr='이 브라우저는 앱 기능을 지원하지 않아요 (크롬으로 열어 주세요)';</script><script>
+</script><script>window.APPV='12/12 18:52';window.__swErr='';if('serviceWorker' in navigator)navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'}).then(r=>{window.__swOk=1}).catch(e=>{window.__swErr=(e&&e.message)||String(e)});else window.__swErr='이 브라우저는 앱 기능을 지원하지 않아요 (크롬으로 열어 주세요)';</script><script>
 (()=>{const el=document.getElementById('instbox');if(!el)return;
  const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(sa)return;
  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua),sam=/SamsungBrowser/i.test(ua);
