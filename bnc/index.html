@@ -456,8 +456,23 @@ function prep(){const W=camImg.naturalWidth,H=camImg.naturalHeight;const sx=crop
  let tot=p.length/4,sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sb=0,wb=0,mx=0,th=128;for(let i=0;i<256;i++){wb+=hist[i];if(!wb)continue;const wf=tot-wb;if(!wf)break;sb+=i*hist[i];const mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)**2;if(v>mx){mx=v;th=i}}
  let dark=0;for(let i=0;i<p.length;i+=4){const v=p[i]>th?255:0;if(!v)dark++;p[i]=p[i+1]=p[i+2]=v}
  if(dark>tot/2)for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=255-p[i];x.putImageData(d,0,0);return c}
+let OW=null;
+function grayCv(){const W=camImg.naturalWidth,H=camImg.naturalHeight;const sx=cropR.x*W,sy=cropR.y*H,sw=cropR.w*W,sh=cropR.h*H;const sc=Math.min(4,1000/sw);
+ const c=document.createElement('canvas');c.width=Math.round(sw*sc);c.height=Math.round(sh*sc);const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.6)';x.drawImage(camImg,sx,sy,sw,sh,0,0,c.width,c.height);return c}
+async function ocrWorkers(T){if(OW)return OW;OW=(async()=>{const k=await T.createWorker('kor');await k.setParameters({tessedit_pageseg_mode:'6'});
+ const d=await T.createWorker('eng');await d.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'6'});return {k,d}})().catch(e=>{OW=null;throw e});return OW}
+function digitRuns(t){const out=[];for(const ln of String(t||'').split(/\n/)){const s=ln.replace(/\D/g,'');for(let i=0;i+4<=s.length;i++)out.push(s.slice(i,i+4))}return out}
 async function runOcr(){const out=$('#ocrOut');out.innerHTML='<p class="mute">인식 프로그램 준비 중… 처음 한 번은 1~2분 걸릴 수 있습니다</p>';
- try{const T=await loadTess();out.innerHTML='<p class="mute">글자 읽는 중…</p>';const r=await T.recognize(prep(),'kor');const raw=(r.data.text||'').trim();showOcr(parsePlate(raw),raw)}
+ try{const T=await loadTess();const W=await ocrWorkers(T);out.innerHTML='<p class="mute">글자 읽는 중…</p>';
+  const bw=prep(),gr=grayCv();
+  const [a,b,c]=await Promise.all([W.k.recognize(bw),W.d.recognize(bw),W.d.recognize(gr)]);
+  const raw=(a.data.text||'').trim();let p=parsePlate(raw);
+  const runs=[...digitRuns(b.data.text),...digitRuns(c.data.text),...digitRuns(raw)];
+  // 등록 차량 번호 뒤 4자리와 맞는 숫자를 우선 사용
+  let best='',hit=null;for(const r of runs){const C=candidates(r);if(C.length){best=r;hit=C;break}}
+  if(!best)best=runs.find(r=>!/^(\d)\1{3}$/.test(r))||'';
+  if(!(p&&candidates(p).length)){if(hit&&hit.length===1)p=hit[0].plate;else if(best)p=best;}
+  showOcr(p,raw+(best?` / 숫자: ${best}`:''))}
  catch(e){showOcr('','');out.insertAdjacentHTML('afterbegin',`<p class="bad">${esc(e.message||'읽지 못했습니다')}. 번호판을 직접 입력해 주세요</p>`)}}
 function showOcr(p,raw){const out=$('#ocrOut');if(!out)return;
  out.innerHTML=`<label class="f">읽은 번호판 (틀리면 고쳐 주세요)<input id="ocrPlate" value="${esc(p)}" placeholder="경기 수원 가 2345"></label>${raw?`<p class="mute" style="font-size:13px;margin:4px 0">인식한 글자: ${esc(raw.replace(/\s+/g,' '))}</p>`:''}<div id="ocrCand"></div>`;drawCand()}
