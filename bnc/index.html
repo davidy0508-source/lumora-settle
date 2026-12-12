@@ -210,6 +210,10 @@ const GH=()=>({Authorization:'Bearer '+TOK(),Accept:'application/vnd.github+json
 async function fetchFile(){if(VIA()){const g=await px({act:'get'});if(!g.ok)throw new Error(g.err||'저장 창구에 연결하지 못했습니다');return {j:JSON.parse(new TextDecoder().decode(ub(g.content.replace(/\s/g,'')))),sha:g.sha}}
  if(TOK()){try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${FPATH}?t=${Date.now()}`,{headers:GH(),cache:'no-store'});if(r.ok){const g=await r.json();return {j:JSON.parse(atob(g.content.replace(/\s/g,''))),sha:g.sha}}}catch(e){}}
  const r=await fetch('data.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('데이터 파일을 불러오지 못했습니다');return {j:await r.json(),sha:null}}
+let SYNC=null,SYNCED=false;fetch('sync.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{SYNC=j;if(S.ready)render()}).catch(()=>{});
+// 정산 관리자에서 바꾼 보험 만기를 반영 (더 늦은 날짜만)
+function applySync(){if(!SYNC||!SYNC.v)return [];const ch=[];for(const v of S.v){if(isC(v))continue;const k=v.key||keyOf(v.plate);const x=SYNC.v.find(y=>y.key===k);if(x&&x.insEnd&&x.insEnd>(v.insEnd||'')){ch.push([v.id,x.insEnd,v.plate]);v.insEnd=x.insEnd}}
+ if(ch.length&&!SYNCED&&(ls.get('bnc_admin')==='1'||TOK())&&!busy){SYNCED=true;setTimeout(()=>mutate(st=>{for(const [id,d] of ch)if(st.v[id]&&d>(st.v[id].insEnd||''))st.v[id].insEnd=d},'보험 만기 자동 반영 '+ch.map(c=>c[2]).join(', ')).catch(()=>{SYNCED=false}),500)}return ch}
 function setState(st){const L=o=>Object.entries(o||{}).map(([id,x])=>({id,...x}));S.v=L(st.v);S.j=L(st.j);S.a=L(st.a);S.prices=st.prices||null;S.sync=st.sync||null;S.ready=true;S.err='';render()}
 async function mutate(fn,label){if(!CAN()){toast('저장하려면 단가 탭의 이 기기 설정에서 이름과 비밀번호를 넣어 주세요');throw 0}
  if(busy){toast('저장 중입니다. 잠시 후 다시 눌러 주세요');throw 0}busy=true;
@@ -242,7 +246,7 @@ function view(){const v=(location.hash||'#home').slice(1);const ok=['home','bike
  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+ok);
  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));return ok}
 
-function render(){const v=view();
+function render(){applySync();const v=view();
  $('#syncInfo').textContent=S.err||((S.sync?`${S.sync.source||''} · ${md(S.sync.at)} 반영`:'')+(S.ready&&!CAN()?' · 보기 전용':''));
  if(v==='home')rHome();if(v==='bikes')rBikes();if(v==='jobs')rJobs();if(v==='prices')rPrices()}
 
