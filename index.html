@@ -46,7 +46,7 @@ button{font:inherit;cursor:pointer}
 <form id="fm" novalidate>
 <div class="f"><label for="uid">이름</label><input id="uid" autocomplete="name" placeholder="홍길동" autocapitalize="off" spellcheck="false"><p class="hint">쿠팡 계정에 등록된 이름입니다.</p></div>
 <div class="f"><label for="birth">생년월일 6자리</label><input id="birth" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="900101" type="password"><p class="hint">쿠팡 계정 명의자의 생년월일입니다.</p></div>
-<button class="go" id="go" type="submit">정산서 보기</button>
+<label class="keep" style="display:flex;align-items:center;gap:8px;margin:4px 0 12px;font-size:14px"><input type="checkbox" id="keep" checked style="width:18px;height:18px"> 이 폰에서 로그인 유지</label><button class="go" id="go" type="submit">정산서 보기</button>
 <p class="err" id="err" role="alert"></p>
 </form>
 </section>
@@ -100,7 +100,7 @@ tr.sum td{font-weight:700;border-bottom:0}
 <div class="tabs" role="tablist"><button type="button" role="tab" id="t-w" aria-selected="true">주간 정산</button><button type="button" role="tab" id="t-d" aria-selected="false">익일정산</button><button type="button" role="tab" id="t-l" aria-selected="false">내 현황</button><button type="button" role="tab" id="t-q" aria-selected="false">문의</button></div>
 <div class="pick" id="pick" aria-label="기간 선택"></div>
 <article class="card" id="stmt"></article>
-<button class="out" id="out" type="button">다른 이름으로 조회</button>
+<button class="out" id="out" type="button">로그아웃 · 다른 이름으로 조회</button>
 </section>
 </main>
 <script>
@@ -124,6 +124,7 @@ async function dec(rec,key){
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(rec.i)},k,ub(rec.c))));
 }
 const idx=async k=>hex(await crypto.subtle.digest('SHA-256',te.encode('lumora|'+k))).slice(0,24);
+(async()=>{try{const s=JSON.parse(localStorage.getItem('lm_keep')||'null');if(!s||!s.u||!/^\d{6}$/.test(s.b))return;await ready;if(!D)return;$('uid').value=s.u;$('birth').value=s.b;$('fm').requestSubmit?$('fm').requestSubmit():$('fm').dispatchEvent(new Event('submit',{cancelable:true}));}catch(e){}})();
 $('birth').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);$('err').textContent='';});
 $('uid').addEventListener('input',()=>{$('err').textContent='';});
 $('fm').addEventListener('submit',async e=>{
@@ -140,6 +141,7 @@ $('fm').addEventListener('submit',async e=>{
     for(const r of (D.p[await idx(k)]||[])){try{P=await dec(r,k+'|'+b);break;}catch(x){}}
     if(!P){$('err').textContent='이름이나 생년월일이 맞지 않습니다. 다시 확인해 주세요.';return;}
     try{localStorage.setItem('lm_uid',$('uid').value.trim());}catch(x){}
+    try{if($('keep').checked)localStorage.setItem('lm_keep',JSON.stringify({u:$('uid').value.trim(),b}));else localStorage.removeItem('lm_keep');}catch(x){}
     P.W=weeks(P);QL=null;tab=P.W.length?'w':'d';cur=0;LK=k;LB=b;LM='today';await Promise.all([liveLoad(),acctFetch()]);show();
   }catch(x){$('err').textContent='조회 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.';}
   finally{$('go').disabled=false;$('go').textContent='정산서 보기';$('birth').value='';}
@@ -353,7 +355,7 @@ $('t-l').addEventListener('click',()=>{tab='l';show();liveLoad().then(()=>{if(ta
 $('stmt').addEventListener('click',e=>{const t=e.target.closest('button[data-lm]');if(!t)return;LM=t.dataset.lm;show();});
 setInterval(()=>{if(P&&tab==='l')liveLoad().then(()=>{if(P&&tab==='l')show();});},60000);
 $('pick').addEventListener('click',e=>{const t=e.target.closest('button[data-i]');if(!t)return;cur=+t.dataset.i;show();});
-$('out').addEventListener('click',()=>{P=null;LIVE=null;$('stmt').innerHTML='';$('view').style.display='none';$('login').style.display='block';$('note').style.display='block';$('birth').focus();});
+$('out').addEventListener('click',()=>{try{localStorage.removeItem('lm_keep')}catch(x){}P=null;LIVE=null;$('stmt').innerHTML='';$('view').style.display='none';$('login').style.display='block';$('note').style.display='block';$('birth').focus();});
 }
 </script><script>
 (()=>{const el=document.getElementById('instbox');if(!el)return;
