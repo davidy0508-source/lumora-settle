@@ -1,5 +1,5 @@
 // 정산 관리자 앱 설치용 서비스워커: 화면만 네트워크 우선 캐시(오프라인 시 마지막 화면), 데이터(json)는 캐시하지 않음
-const C='lumora-admin-v2';
+const C='lumora-admin-v3';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['/admin/','/admin/icon-192.png'])).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('.json'))return;
@@ -10,7 +10,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.me
 const OWNER=['3b4873ef7ef7e6bd'];
 self.addEventListener('push',e=>e.waitUntil((async()=>{
  const c=await caches.open('lumora-me');let seen=[];try{seen=await (await c.match('/__seen_admin')).json()}catch(x){}
- let L=[];try{L=await (await fetch('/push.json?t='+Date.now(),{cache:'no-store'})).json()}catch(x){}
+ let L=[];try{L=await (await fetch('https://api.github.com/repos/davidy0508-source/lumora-settle/contents/push.json?ref=main&t='+Date.now(),{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}})).json()}catch(x){try{L=await (await fetch('/push.json?t='+Date.now(),{cache:'no-store'})).json()}catch(y){}}
  const mine=L.filter(x=>!seen.includes(x.id)&&Array.isArray(x.to)&&x.to.some(h=>OWNER.includes(h)));
  if(!mine.length)return self.registration.showNotification('루모라 관리자',{body:'새 알림이 있습니다.',icon:'/admin/icon-192.png',data:'/admin/'});
  for(const x of mine.slice(-3))await self.registration.showNotification(x.title,{body:x.body,icon:'/admin/icon-192.png',tag:'adm-'+x.id,data:'/admin/'});
