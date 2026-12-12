@@ -54,7 +54,7 @@ button{font:inherit;cursor:pointer}
 <p class="note" id="note">정산서는 본인 이름과 생년월일로만 열립니다. 금액 문의는 관리자에게 연락해 주세요.<br><span id="upd"></span></p>
 <style>
 #view{display:none}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
 .tabs button{height:42px;border:0;border-radius:9px;background:transparent;color:var(--sub);font-size:15px;font-weight:600}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
 .tabs button:disabled{opacity:.4;cursor:default}
@@ -94,11 +94,11 @@ tr.sum td{font-weight:700;border-bottom:0}
 .lpk{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:8px}.lpk>div:first-child{display:flex;justify-content:space-between;font-size:14px}.lpk small{font-size:12px;color:var(--sub)}.lbar{height:6px;background:var(--bg);border-radius:3px;margin:6px 0;overflow:hidden}.lbar i{display:block;height:100%;background:var(--ac)}
 </style>
 <section id="view">
+<div class="tabs" style="position:sticky;top:0;z-index:5;margin-bottom:12px" role="tablist"><button type="button" role="tab" id="t-w" aria-selected="true">주간 정산</button><button type="button" role="tab" id="t-d" aria-selected="false">익일정산</button><button type="button" role="tab" id="t-l" aria-selected="false">내 현황</button><button type="button" role="tab" id="t-q" aria-selected="false">문의</button></div>
 <div id="pushbox"></div>
 <div id="acctbox"></div>
 <div id="odb"></div>
 <div class="rent" id="rent"></div>
-<div class="tabs" role="tablist"><button type="button" role="tab" id="t-w" aria-selected="true">주간 정산</button><button type="button" role="tab" id="t-d" aria-selected="false">익일정산</button><button type="button" role="tab" id="t-l" aria-selected="false">내 현황</button><button type="button" role="tab" id="t-q" aria-selected="false">문의</button></div>
 <div class="pick" id="pick" aria-label="기간 선택"></div>
 <article class="card" id="stmt"></article>
 <button class="out" id="out" type="button">로그아웃 · 다른 이름으로 조회</button>
