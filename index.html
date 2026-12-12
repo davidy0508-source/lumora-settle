@@ -21,6 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"A
 .instbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1565c0;color:#fff;border-radius:0 0 12px 12px;padding:11px 14px;margin:0 0 12px;font-size:14px;line-height:1.45;box-shadow:0 2px 8px rgba(0,0,0,.15)}.instbar b{color:#fff}.instbar button{flex:none;background:#fff;color:#1565c0;border:0;border-radius:8px;padding:8px 14px;font-weight:800;font-size:14px}.instbar .x{background:transparent;color:#fff;padding:4px 6px;font-weight:400}
 .pushbox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px}.abtn{width:100%;border:0;border-radius:10px;background:var(--ac);color:#fff;font-weight:700;padding:13px;font-size:16px;cursor:pointer}
 .pushbox button{border:0;border-radius:9px;background:var(--ac);color:#fff;font-weight:600;padding:9px 14px;font-size:14px;cursor:pointer}.pushbox .mute{color:var(--sub);font-size:13px}
+.qcats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.qcats button{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:inherit}.qcats button[aria-pressed=true]{background:var(--ink,#111);color:var(--paper,#fff);border-color:transparent}.qbtn{font:inherit;width:100%;padding:11px;border-radius:10px;border:0;background:var(--ink,#111);color:var(--paper,#fff);margin-bottom:8px}.qitem{border-top:1px solid var(--line);padding:10px 0}.qst{float:right;font-size:12px;padding:1px 8px;border-radius:6px;background:#fff4e0;color:#8a5a00}.qst.ok{background:#e6f4ea;color:#1e6b34}.qans{background:var(--bg2,#f4f4f2);border-radius:8px;padding:8px 10px;margin-top:6px}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#141826"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="루모라 정산">
 <script>window.__bip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e;});</script></head><body><main class="wrap"><div id="instbox"></div>
 <style>
@@ -96,7 +97,7 @@ tr.sum td{font-weight:700;border-bottom:0}
 <div id="acctbox"></div>
 <div id="odb"></div>
 <div class="rent" id="rent"></div>
-<div class="tabs" role="tablist"><button type="button" role="tab" id="t-w" aria-selected="true">주간 정산</button><button type="button" role="tab" id="t-d" aria-selected="false">익일정산</button><button type="button" role="tab" id="t-l" aria-selected="false">내 현황</button></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" id="t-w" aria-selected="true">주간 정산</button><button type="button" role="tab" id="t-d" aria-selected="false">익일정산</button><button type="button" role="tab" id="t-l" aria-selected="false">내 현황</button><button type="button" role="tab" id="t-q" aria-selected="false">문의</button></div>
 <div class="pick" id="pick" aria-label="기간 선택"></div>
 <article class="card" id="stmt"></article>
 <button class="out" id="out" type="button">다른 이름으로 조회</button>
@@ -139,7 +140,7 @@ $('fm').addEventListener('submit',async e=>{
     for(const r of (D.p[await idx(k)]||[])){try{P=await dec(r,k+'|'+b);break;}catch(x){}}
     if(!P){$('err').textContent='이름이나 생년월일이 맞지 않습니다. 다시 확인해 주세요.';return;}
     try{localStorage.setItem('lm_uid',$('uid').value.trim());}catch(x){}
-    P.W=weeks(P);tab=P.W.length?'w':'d';cur=0;LK=k;LB=b;LM='today';await Promise.all([liveLoad(),acctFetch()]);show();
+    P.W=weeks(P);QL=null;tab=P.W.length?'w':'d';cur=0;LK=k;LB=b;LM='today';await Promise.all([liveLoad(),acctFetch()]);show();
   }catch(x){$('err').textContent='조회 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.';}
   finally{$('go').disabled=false;$('go').textContent='정산서 보기';$('birth').value='';}
 });
@@ -322,13 +323,32 @@ function show(){
   $('odb').innerHTML=odbHtml();pushBox();acctBox();
   const r=P.rent;$('rent').style.display=r?'block':'none';if(r)$('rent').innerHTML=`렌탈 정보 · <b>${esc(r.model)} ${esc(r.plate)}</b><br>일 <b>${won(r.daily)}원</b>${r.start?' · '+esc(r.start.replace(/-/g,'.'))+' 사용 시작':''} · ${esc(r.pay)}`;
   $('t-w').setAttribute('aria-selected',tab==='w');$('t-d').setAttribute('aria-selected',tab==='d');
-  $('t-l').setAttribute('aria-selected',tab==='l');$('t-w').disabled=!P.W.length;$('t-d').disabled=!P.daily.length;
-  $('pick').style.display=tab==='l'?'none':'';$('pick').innerHTML=tab==='l'?'':L.map((o,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===cur}">${tab==='w'?`${esc(md(o.start))}~${esc(md(o.end))}`:esc(mdw(o.work))}</button>`).join('');
-  $('stmt').innerHTML=tab==='l'?liveHtml():L.length?(tab==='w'?weekly(L[cur]):daily(L[cur])):'<p class="empty">아직 이 정산 내역이 없습니다.</p>';
+  $('t-l').setAttribute('aria-selected',tab==='l');$('t-q').setAttribute('aria-selected',tab==='q');$('t-w').disabled=!P.W.length;$('t-d').disabled=!P.daily.length;
+  $('pick').style.display=tab==='l'||tab==='q'?'none':'';$('pick').innerHTML=tab==='l'||tab==='q'?'':L.map((o,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===cur}">${tab==='w'?`${esc(md(o.start))}~${esc(md(o.end))}`:esc(mdw(o.work))}</button>`).join('');
+  if(tab==='q'){qShow();return;}$('stmt').innerHTML=tab==='l'?liveHtml():L.length?(tab==='w'?weekly(L[cur]):daily(L[cur])):'<p class="empty">아직 이 정산 내역이 없습니다.</p>';
   $('login').style.display='none';$('note').style.display='none';$('view').style.display='block';
 }
 $('t-w').addEventListener('click',()=>{tab='w';cur=0;show();});
 $('t-d').addEventListener('click',()=>{tab='d';cur=0;show();});
+$('t-q').addEventListener('click',()=>{tab='q';show();});
+// 문의하기: 구글 시트 '문의' 탭에 저장, 대표가 관리자 페이지에서 답변
+const QCAT=['정산 금액','렌탈료','프로모션','계좌','기타'];let QL=null,QC='정산 금액';
+async function qLoad(){if(!P||!P.atok)return;try{const j=await acctCall({act:'qmine'});if(j&&j.ok)QL=j.list;}catch(e){}}
+function qShow(){const el=$('stmt');if(!P.atok){el.innerHTML='<p class="empty">문의하기를 쓸 수 없는 계정입니다.</p>';return;}
+  const fq=x=>new Date(x).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  el.innerHTML=`<h2>문의하기</h2><div class="qcats">${QCAT.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===QC}">${esc(c)}</button>`).join('')}</div>
+<textarea id="qmsg" rows="4" maxlength="1000" placeholder="문의 내용을 적어 주세요" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px"></textarea>
+<p class="small" style="margin:6px 0">문의 접수 시간은 <b>09:00~20:00</b>입니다. 이 시간 밖에 보내신 문의는 다음 날 09:00에 접수됩니다. 보내신 문의는 루모라 관리자만 보고, 답변이 오면 알림으로 알려 드립니다. 오배달 소명은 안내 문자의 소명 링크로 기사님이 직접 접수해 주세요.</p>
+<p id="qerr" class="small" style="color:var(--neg)"></p><button type="button" id="qsend" class="qbtn">보내기</button>
+<h2>내 문의</h2><div id="qlist">${QL===null?'<p class="small">불러오는 중…</p>':QL.length?QL.map(x=>`<div class="qitem"><div class="small">${esc(fq(x.t))}${x.rc&&x.rc!==x.t?` (접수 ${esc(fq(x.rc))})`:''} · ${esc(x.cat)} <span class="qst ${x.ans?'ok':''}">${x.ans?'답변 완료':'확인 중'}</span></div><div style="white-space:pre-wrap;margin:4px 0">${esc(x.msg)}</div>${x.ans?`<div class="qans"><span class="small">루모라 답변 · ${esc(fq(x.at))}</span><div style="white-space:pre-wrap">${esc(x.ans)}</div></div>`:''}</div>`).join(''):'<p class="small">아직 문의 내역이 없습니다.</p>'}</div>`;
+  el.querySelectorAll('.qcats button').forEach(b=>b.onclick=()=>{QC=b.dataset.c;el.querySelectorAll('.qcats button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+  $('qmsg').oninput=()=>{$('qerr').textContent='';};
+  $('qsend').onclick=async()=>{const m=$('qmsg').value.trim();if(m.length<2){$('qerr').textContent='문의 내용을 입력해 주세요.';return;}
+    const b=$('qsend');b.disabled=true;b.textContent='보내는 중…';
+    try{const j=await acctCall({act:'qask',cat:QC,msg:m,ids:(P.ids||[]).join(','),hs:await pushHashes()});
+      if(!j||!j.ok){$('qerr').textContent=(j&&j.err)||'보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.';b.disabled=false;b.textContent='보내기';return;}
+      $('qmsg').value='';await qLoad();if(tab==='q')qShow();}catch(e){$('qerr').textContent='보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.';b.disabled=false;b.textContent='보내기';}};
+  if(QL===null){const me=P;qLoad().then(()=>{if(P===me&&tab==='q')qShow();});}}
 $('t-l').addEventListener('click',()=>{tab='l';show();liveLoad().then(()=>{if(tab==='l')show();});});
 $('stmt').addEventListener('click',e=>{const t=e.target.closest('button[data-lm]');if(!t)return;LM=t.dataset.lm;show();});
 setInterval(()=>{if(P&&tab==='l')liveLoad().then(()=>{if(P&&tab==='l')show();});},60000);
