@@ -475,6 +475,23 @@ function plateSeg(g,W,H){
  const box=g=>({x0:Math.min(...g.map(d=>d.x)),x1:Math.max(...g.map(d=>d.x+d.w)),y0:Math.min(...g.map(d=>d.y)),y1:Math.max(...g.map(d=>d.y+d.h))});
  return {b,lab,ids:new Set(best.map(d=>d.id)),row:box(best),n:best.length};
 }
+const PL_L='가나다라마거너더러머버서어저고노도로모보소오조구누두루무부수우주하허호바사아자배';
+const PL_REGC='서울부산대구인천광주대전울산세종경기강원충북충남전북전남경북경남제주';
+function cutGray(G,x0,y0,x1,y1,H0){x0=Math.max(0,Math.round(x0));y0=Math.max(0,Math.round(y0));x1=Math.min(G.W,Math.round(x1));y1=Math.min(G.H,Math.round(y1));const w=x1-x0,h=y1-y0;if(w<8||h<8)return null;
+ const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d'),im=tx.createImageData(w,h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=G.g[(y0+y)*G.W+x0+x],k=(y*w+x)*4;im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255}tx.putImageData(im,0,0);
+ const sc=(H0||150)/(h+40),o=document.createElement('canvas');o.width=Math.round((w+40)*sc);o.height=H0||150;const ox=o.getContext('2d');ox.drawImage(t,0,0,w,h,0,0,o.width,o.height);ox.drawImage(t,20*sc,20*sc,w*sc,h*sc);return o}
+async function korRead(T,W,cv,psm,wl){const k=await korWorker(T,W);await k.setParameters({tessedit_pageseg_mode:String(psm),tessedit_char_whitelist:wl||''});return ((await k.recognize(cv)).data.text||'').replace(/\s/g,'')}
+// 숫자 줄 위·왼쪽의 한글 읽기: 구형(서울 강북 하 6482) / 신형(1고3 5675)
+async function readHangul(T,W,G,r,digits){const {x0,x1,y0}=r.row,rh=r.row.y1-y0,rw=x1-x0;
+ const left=cutGray(G,x0-rh*.85,y0+rh*.15,x0-rh*.03,r.row.y1-rh*.05);let L='';
+ if(left){const t=await korRead(T,W,left,10,PL_L);if(t.length===1)L=t}
+ const top=cutGray(G,x0-rh*.9,y0-rh*1.0,x1,y0-rh*.05);let reg='';
+ if(top){const t=await korRead(T,W,top,7,PL_REGC+PL_L+'0123456789강북남서동중수원성고양용인화시군구산천안포평택오시흥명광하남의왕군김파주');
+  const m=t.match(new RegExp('('+REG+')([가-힣]{1,3})'));if(m&&L)return `${m[1]} ${m[2]} ${L} ${digits}`;if(m)reg=m[1]+' '+m[2]}
+ const nt=cutGray(G,x0+rw*.12,y0-rh*.85,x1-rw*.12,y0-rh*.08);
+ if(nt){const t=await korRead(T,W,nt,7,'0123456789'+PL_L);const m=t.match(new RegExp('^(\\d{1,3})(['+PL_L+'])(\\d?)$'));if(m)return `${m[1]}${m[2]}${m[3]} ${digits}`}
+ if(reg)return `${reg} ${L||'?'} ${digits}`;if(L)return `${L} ${digits}`;return ''}
 let OW=null;
 async function ocrWorkers(T){if(OW)return OW;OW=(async()=>{const d=await T.createWorker('eng');await d.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'7'});return {d,k:null}})().catch(e=>{OW=null;throw e});return OW}
 async function korWorker(T,W){if(!W.k){W.k=await T.createWorker('kor');await W.k.setParameters({tessedit_pageseg_mode:'6'})}return W.k}
@@ -490,16 +507,17 @@ function rowCanvas(G,r,bin){const {x0,x1,y0,y1}=r.row,m=Math.round((y1-y0)*.15),
 function digitRuns(t){const out=[];for(const ln of String(t||'').split(/\n/)){const s=ln.replace(/\D/g,'');for(let i=0;i+4<=s.length;i++)out.push(s.slice(i,i+4))}return out}
 async function runOcr(){const out=$('#ocrOut');out.innerHTML='<p class="mute">인식 프로그램 준비 중… 처음 한 번은 1분쯤 걸릴 수 있습니다</p>';
  try{const T=await loadTess();const W=await ocrWorkers(T);out.innerHTML='<p class="mute">번호판 숫자 찾는 중…</p>';
-  const runs=[];let found=false;
-  for(const area of [cropR,{x:0,y:0,w:1,h:1}]){const G=grayOf(area),r=plateSeg(G.g,G.W,G.H);if(!r)continue;found=true;
+  const runs=[];let found=false,SG=null;
+  for(const area of [cropR,{x:0,y:0,w:1,h:1}]){const G=grayOf(area),r=plateSeg(G.g,G.W,G.H);if(!r)continue;found=true;SG=SG||{G,r};
    for(const bin of [false,true]){const t=(await W.d.recognize(rowCanvas(G,r,bin))).data.text;runs.push(...digitRuns(t))}
    if(runs.some(x=>candidates(x).length))break}
   let raw='';
-  if(!runs.length){out.innerHTML='<p class="mute">숫자를 못 찾아 글자 전체를 읽는 중…</p>';const k=await korWorker(T,W);raw=((await k.recognize(prep())).data.text||'').trim();runs.push(...digitRuns(raw))}
+  if(!runs.length){out.innerHTML='<p class="mute">숫자를 못 찾아 글자 전체를 읽는 중…</p>';const k=await korWorker(T,W);await k.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:''});raw=((await k.recognize(prep())).data.text||'').trim();runs.push(...digitRuns(raw))}
   let best='',hit=null;for(const x of runs){const C=candidates(x);if(C.length){best=x;hit=C;break}}
   if(!best){const cnt={};for(const x of runs)cnt[x]=(cnt[x]||0)+1;best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||''}
-  let p=raw?parsePlate(raw):'';if(!(p&&candidates(p).length)){if(hit&&hit.length===1)p=hit[0].plate;else if(best)p=best}
-  showOcr(p,(best?`숫자 ${best}`+(hit?` → 등록 차량 ${hit.length}대`:' (등록 차량 없음)'):found?'숫자를 읽지 못했습니다':'번호판을 찾지 못했습니다. 네모를 번호판에 맞춰 주세요')+(raw?` / ${raw}`:''))}
+  let p=raw?parsePlate(raw):'',hg='';if(!(p&&candidates(p).length)){if(hit&&hit.length===1)p=hit[0].plate;else if(best)p=best}
+  if(!hit&&best&&SG){out.innerHTML='<p class="mute">한글 읽는 중…</p>';try{hg=await readHangul(T,W,SG.G,SG.r,best)}catch(e){}if(hg&&!/\?/.test(hg))p=hg}
+  showOcr(p,(hg?`한글 추정: ${hg} (확인해 주세요) / `:'')+(best?`숫자 ${best}`+(hit?` → 등록 차량 ${hit.length}대`:' (등록 차량 없음)'):found?'숫자를 읽지 못했습니다':'번호판을 찾지 못했습니다. 네모를 번호판에 맞춰 주세요')+(raw?` / ${raw}`:''))}
  catch(e){showOcr('','');out.insertAdjacentHTML('afterbegin',`<p class="bad">${esc(e.message||'읽지 못했습니다')}. 번호판을 직접 입력해 주세요</p>`)}}
 function showOcr(p,raw){const out=$('#ocrOut');if(!out)return;
  out.innerHTML=`<label class="f">읽은 번호판 (틀리면 고쳐 주세요)<input id="ocrPlate" value="${esc(p)}" placeholder="경기 수원 가 2345"></label>${raw?`<p class="mute" style="font-size:13px;margin:4px 0">인식 결과: ${esc(raw.replace(/\s+/g,' '))}</p>`:''}<div id="ocrCand"></div>`;drawCand()}
