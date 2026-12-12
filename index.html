@@ -285,7 +285,7 @@ async function acctBox(){const el=$('acctbox');if(!el)return;el.innerHTML='';if(
 <div class="f"><label>계좌번호</label><input id="aNo" inputmode="numeric" placeholder="숫자만 입력" autocomplete="off"></div>
 <div class="f"><label>예금주</label><input id="aHolder" placeholder="통장 이름 그대로" autocomplete="off"></div>
 <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:8px 0"><input type="checkbox" id="aAgree" style="margin-top:3px"><span>입력한 계좌가 정확하며, 잘못 입력하거나 타인 계좌를 입력해 생기는 문제는 본인 책임임을 확인합니다.</span></label>
-<p class="small">변경하면 <b>익일정산·주정산·프로모션 등 모든 정산금</b>이 이 계좌로 입금됩니다. 저장하는 즉시 루모라에 반영됩니다.</p>
+<p class="small">변경하면 <b>프로모션·기타 정산금</b>(루모라 지급분)이 이 계좌로 입금됩니다. 저장하는 즉시 루모라에 반영됩니다.</p><p class="small" style="color:#b42318"><b>콰트로 익일정산은 여기서 바뀌지 않습니다.</b> 콰트로에 직접 계좌변경을 신청해 주세요.</p>
 <p class="err" id="aErr"></p><button type="button" id="aSave" class="abtn">이 계좌로 변경</button></div>`;
   $('aNo').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,20);};
   $('aSave').onclick=async()=>{const bank=$('aBank').value,no=$('aNo').value,h=$('aHolder').value.trim(),err=$('aErr');err.textContent='';
