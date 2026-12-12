@@ -31,6 +31,25 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .hl{display:flex;gap:8px;margin-top:4px}.hl a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:16px;border-radius:16px;font-weight:700;text-decoration:none;font-size:16px}
 .hl a.c{background:var(--es);color:#fff}.hl a.m{background:var(--caraL);color:#8a5a2b}
 .helpbox{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:14px 16px;margin-top:12px;font-size:14px;color:var(--sub)}.helpbox span{flex:1}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;padding:4px 2px 10px;margin-bottom:8px}
+.bub{max-width:82%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.bub.me{align-self:flex-end;background:var(--es);color:#fff;border-bottom-right-radius:6px}
+.bub.ad{align-self:flex-start;background:var(--caraL);color:var(--ink);border-bottom-left-radius:6px}
+.bub small{display:block;font-size:11px;opacity:.65;margin-top:4px}
+.bub .rf{display:block;font-size:12px;opacity:.8;margin-bottom:4px}
+.who2{font-size:11px;color:var(--sub);align-self:flex-start;margin:4px 4px -4px}
+.wait{align-self:flex-end;font-size:11px;color:var(--faint);margin:-4px 4px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin:0 -2px}
+.chip{flex:none;font-size:13px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--sub);background:var(--card)}
+.chip.on{border-color:var(--es);color:var(--es);background:var(--caraL)}
+.send{display:flex;gap:8px;align-items:flex-end}
+.send textarea{flex:1;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;resize:none;min-height:50px;max-height:120px;outline:none;background:var(--card);color:var(--ink)}
+.send textarea:focus{border-color:var(--es)}
+.send button{background:var(--es);color:#fff;border-radius:14px;padding:14px 16px;font-weight:700;flex:none}
+.send button:disabled{opacity:.4}
+.mini{display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:13px}
+.mini a,.mini button{color:var(--sub);text-decoration:underline;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bad);display:inline-block;margin-left:2px}
 .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--sub)}
 .ico:active{background:var(--line)}
 .login{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 4px 60px}
@@ -212,7 +231,7 @@ h2{font-size:20px;font-weight:800;margin:6px 0 14px;letter-spacing:-.02em}
     <h2>오늘 제공 내역 <span id="t-cnt" style="color:var(--cara)"></span></h2>
     <div class="list" id="today"><div class="empty">불러오는 중…</div></div>
     <p class="note">잘못 등록한 건은 오늘 안에만 취소할 수 있어요.<br>취소하면 받은 1,000원은 기사님께 돌려주세요.</p>
-    <div class="helpbox"><span>지난 날짜를 잘못 찍었거나 기사를 잘못 골랐다면 관리자에게 수정을 요청하세요.</span><button class="ask2" type="button" data-help>문의</button></div>
+    <div class="helpbox"><span>지난 날짜를 잘못 찍었거나 기사를 잘못 골랐다면 관리자 문의로 수정을 요청하세요.</span><button class="ask2" type="button" data-help>문의</button></div>
   </section>
 
   <section class="pane" id="p-week" hidden>
@@ -270,7 +289,7 @@ async function login(pw,keep){
   try{R=await decRoster(pw);}catch(e){$('lmsg').textContent='비밀번호가 맞지 않아요';$('lbtn').disabled=false;$('lbtn').textContent='시작하기';try{localStorage.removeItem(KEEP)}catch(x){}return;}
   SH=await sha(pw);
   try{if(keep)localStorage.setItem(KEEP,pw);else localStorage.removeItem(KEEP);}catch(e){}
-  $('login').hidden=true;$('tabs').hidden=false;$('out').hidden=false;$('help').hidden=false;show('give');load();instShow();
+  $('login').hidden=true;$('tabs').hidden=false;$('out').hidden=false;$('help').hidden=false;show('give');load();instShow();chatLoad();try{if(Notification.permission==='granted')pushSub().catch(()=>{});}catch(e){}if(location.hash==='#chat')setTimeout(helpOpen,600);
 }
 $('lf').onsubmit=e=>{e.preventDefault();const v=$('pw').value.trim();if(v)login(v,$('keep').checked);};
 $('out').onclick=()=>{try{localStorage.removeItem(KEEP)}catch(e){}location.reload();};
@@ -316,15 +335,46 @@ function sheet(html,yes){return new Promise(res=>{$('sbody').innerHTML=html;$('s
 function done(t,s){$('dtit').textContent=t;$('dsub').textContent=s;$('done').classList.add('show');vib([20,40,20]);
   setTimeout(()=>$('done').classList.remove('show'),1500);}
 
-/* 관리자 문의: 잘못 찍은 건 수정 요청 */
-const ADMIN_TEL='01080755811',ADMIN_SHOW='010-8075-5811';
+/* 관리자 문의: 채팅으로 대표에게 바로 전달 (답변은 여기와 알림으로) */
+const ADMIN_TEL='01080755811',ADMIN_SHOW='010-8075-5811',SHOP_PUSH='c0ffee5b0c0ffee1',SEEN='lm_coffee_seen';
+let CQ=[],REF='',chatOpen=false;
+async function chatLoad(){try{const j=await call({act:'cfqlist'});if(j.ok){CQ=j.list;helpDot();if(chatOpen)chatDraw();}}catch(e){}}
+function lastAns(){return CQ.filter(x=>x.ans).map(x=>x.at).sort().pop()||'';}
+function helpDot(){let seen='';try{seen=localStorage.getItem(SEEN)||''}catch(e){}const n=lastAns()>seen;
+  document.querySelectorAll('#help,[data-help]').forEach(b=>{const d=b.querySelector('.dot');if(n&&!d)b.insertAdjacentHTML('beforeend','<i class="dot"></i>');if(!n&&d)d.remove();});}
+function chatDraw(){const el=$('chatbox');if(!el)return;
+  const L=[...CQ].reverse();
+  el.innerHTML=L.length?L.map(x=>`<div class="bub me">${x.ref?`<span class="rf">📌 ${E(x.ref)}</span>`:''}${E(x.msg)}<small>${hmd(x.t)}</small></div>${x.ans?`<div class="who2">루모라 관리자</div><div class="bub ad">${E(x.ans)}<small>${hmd(x.at)}</small></div>`:'<div class="wait">답변 기다리는 중</div>'}`).join(''):'<div class="empty" style="padding:20px 0">잘못 찍은 건이나 궁금한 점을 보내 주세요.<br>루모라 관리자에게 바로 알림이 가요.</div>';
+  el.scrollTop=el.scrollHeight;
+  try{localStorage.setItem(SEEN,lastAns())}catch(e){}helpDot();}
+const hmd=t=>t?new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'';
 function helpOpen(){
-  const body='[브라더커피 기사 커피] 수정 요청\n날짜·시간: \n기사 이름(뒷자리): \n내용: ';
-  $('sbody').innerHTML=`<h3>관리자 문의</h3><p class="desc">잘못 찍었거나 다른 기사로 잘못 등록한 건, 정산 금액 수정이 필요하면 관리자에게 알려 주세요.<br><b style="color:var(--ink);font-size:18px">${ADMIN_SHOW}</b></p><div class="hl"><a class="c" href="tel:${ADMIN_TEL}">📞 전화하기</a><a class="m" href="sms:${ADMIN_TEL}?body=${encodeURIComponent(body)}">💬 문자 보내기</a></div><div style="height:10px"></div>`;
-  $('syes').parentElement.hidden=false;$('syes').hidden=true;$('sno').textContent='닫기';
+  chatOpen=true;REF='';
+  const recent=L.filter(x=>x.st!=='취소').slice(0,8);
+  $('sbody').innerHTML=`<h3 style="margin-bottom:2px">관리자 문의</h3><p class="desc" style="margin-bottom:10px">잘못 찍은 건, 다른 기사로 등록한 건, 정산 금액 수정을 요청하세요.</p>
+   <div class="chat" id="chatbox"></div>
+   ${recent.length?`<div class="chips" id="chips"><span class="chip on" data-r="">관련 기록 없음</span>${recent.map(x=>`<span class="chip" data-r="${E(md(x.day)+' '+hm(x.t)+' '+x.name+'('+x.id.slice(-4)+')')}">${md(x.day)} ${hm(x.t)} ${E(x.name)}</span>`).join('')}</div>`:''}
+   <div class="send"><textarea id="cmsg" rows="1" maxlength="1000" placeholder="수정할 내용을 적어 주세요"></textarea><button type="button" id="csend">보내기</button></div>
+   <div class="mini"><a href="tel:${ADMIN_TEL}">📞 급하면 전화 ${ADMIN_SHOW}</a><button type="button" id="cnoti" hidden>🔔 답변 알림 받기</button></div>`;
+  $('syes').hidden=true;$('sno').textContent='닫기';
   $('dim').classList.add('show');$('sheet').classList.add('show');
-  const close=()=>{$('dim').classList.remove('show');$('sheet').classList.remove('show');$('syes').hidden=false;$('sno').textContent='취소';};
-  $('sno').onclick=close;$('dim').onclick=close;}
+  const close=()=>{chatOpen=false;$('dim').classList.remove('show');$('sheet').classList.remove('show');$('syes').hidden=false;$('sno').textContent='취소';};
+  $('sno').onclick=close;$('dim').onclick=close;
+  $('sbody').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{REF=c.dataset.r;$('sbody').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));});
+  const ta=$('cmsg');ta.oninput=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,120)+'px';};
+  $('csend').onclick=async()=>{const v=ta.value.trim();if(v.length<2){toast('내용을 입력해 주세요');return;}
+    $('csend').disabled=true;try{const j=await call({act:'cfqask',msg:v,ref:REF});if(j.ok){ta.value='';ta.style.height='';toast('보냈어요. 답변이 오면 여기에 보여요');await chatLoad();}else toast(j.err||'보내지 못했어요');}catch(e){toast('인터넷 연결을 확인해 주세요');}
+    $('csend').disabled=false;};
+  notiBtn();chatDraw();chatLoad();}
+async function notiBtn(){const b=$('cnoti');if(!b||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
+  if(Notification.permission==='granted'){try{await pushSub();}catch(e){}return;}
+  if(Notification.permission==='denied')return;
+  b.hidden=false;b.onclick=async()=>{try{if(await Notification.requestPermission()!=='granted'){toast('알림이 꺼져 있어요');return;}await pushSub();b.hidden=true;toast('답변 알림을 켰어요');}catch(e){toast('알림을 켜지 못했어요')}};}
+async function pushSub(){const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
+  if(!s){const k=(await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'vapid'})})).json()).key;
+    const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));
+    s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});}
+  await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'sub',sub:s.toJSON(),hs:[SHOP_PUSH],grp:'coffee'})});}
 $('help').onclick=helpOpen;document.querySelectorAll('[data-help]').forEach(b=>b.onclick=helpOpen);
 
 async function give(r){
@@ -362,13 +412,14 @@ async function load(){
   $('weeks').innerHTML=weeks.length?weeks.map(w=>`<div class="wk"><div><b>${md(w)} ~ ${md(addDay(w,6))}</b><br><span>${md(addDay(w,7))}(금) 정산 · ${wk(w)}잔</span></div><b>${won(wk(w)*500)}원</b></div>`).join(''):'<div class="empty">지난 정산이 없어요</div>';
   search();
 }
-setInterval(()=>{if(SH&&!document.hidden)load();},60000);
+setInterval(()=>{if(SH&&!document.hidden){load();chatLoad();}},60000);
 document.addEventListener('visibilitychange',()=>{if(SH&&!document.hidden)load();});
 document.addEventListener('keydown',e=>{if(!SH||mode!=='num'||$('sheet').classList.contains('show')||!$('p-give').offsetParent)return;
   if(/^\d$/.test(e.key)&&digits.length<4){digits+=e.key;drawPins();search();}else if(e.key==='Backspace'){digits=digits.slice(0,-1);drawPins();search();}});
 try{const s=localStorage.getItem(KEEP);if(s)login(s,true);}catch(e){}
 /* 앱 설치 */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/coffee/sw.js',{scope:'/coffee/'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.chat&&SH)helpOpen();});
 let DEFER=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function instShow(){try{if(standalone||localStorage.getItem('lm_coffee_inst_x'))return;}catch(e){}
