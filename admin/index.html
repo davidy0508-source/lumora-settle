@@ -599,7 +599,7 @@ function plCalc(wk,carryIn){
   if(E.raw){total=+E.total||0;share=E.share!=null?+E.share:Math.floor(total/2);}  // 당시 방식으로 확정해 보낸 주: 원문 금액 그대로
   const cin=E.carry!=null?+E.carry:(carryIn||0);
   const dsum=cin+ded.reduce((t,x)=>t+(+x.a||0),0);
-  const absorb=!E.raw&&E.share==null&&total<0&&wkStart(wk)>='2026-10-28';if(absorb)share=0;  // 손실 주: 회사 부담, 이민주 몫 0
+  const absorb=!E.raw&&total<0&&wkStart(wk)>='2026-10-28';if(absorb)share=0;  // 손실 주: 회사 부담, 이민주 몫 0
   const fin=share-dsum;
   return {p,E,ten,promo,promoN,paid,autoPromo,adj,ded,bm,cp,bms,total,share,absorb,cin,dsum,fin,pay:Math.max(0,fin),next:Math.max(0,-fin)};
 }
@@ -832,7 +832,7 @@ window._xlHNB=(...a)=>xlHNB(...a);
 function toolsFor(t){const show={w:['xwx','xwq'],d:['xd','xh'],i:['xi','xac'],r:['xb']}[t]||[];for(const el of $('tt').children)el.style.display=show.includes(el.id)?'':'none';$('q').style.display=(t==='l'||t==='x')?'none':'';}
 window.saveViaProxy=async body=>{if(!ADMH)throw new Error('관리자 로그인 정보를 확인하지 못했습니다. 다시 로그인해 주세요.');const j=await (await fetch(ACCT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'adminsave',adm:ADMH,content:body})})).json();if(!j.ok)throw new Error('저장 실패: '+(j.err||'')+(j.err==='알 수 없는 요청'?' (저장창구 업데이트 필요)':''));};
 /*EXT-END*/}
-</script><script>window.APPV='12/12 18:52';window.__swErr='';if('serviceWorker' in navigator)navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'}).then(r=>{window.__swOk=1}).catch(e=>{window.__swErr=(e&&e.message)||String(e)});else window.__swErr='이 브라우저는 앱 기능을 지원하지 않아요 (크롬으로 열어 주세요)';</script><script>
+</script><script>window.APPV='12/12 18:56';window.__swErr='';if('serviceWorker' in navigator)navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'}).then(r=>{window.__swOk=1}).catch(e=>{window.__swErr=(e&&e.message)||String(e)});else window.__swErr='이 브라우저는 앱 기능을 지원하지 않아요 (크롬으로 열어 주세요)';</script><script>
 (()=>{const el=document.getElementById('instbox');if(!el)return;
  const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(sa)return;
  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua),sam=/SamsungBrowser/i.test(ua);
