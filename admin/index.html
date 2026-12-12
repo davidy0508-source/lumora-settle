@@ -62,7 +62,7 @@ button{cursor:pointer}
 <h1>루모라 정산 관리자</h1><p>아이디와 비밀번호를 입력하세요.</p>
 <input id="uid" type="text" autocomplete="username" placeholder="아이디 (윤창식 / 이민주)" aria-label="아이디" style="margin-bottom:8px">
 <input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="관리자 비밀번호">
-<button class="go" id="go" type="submit">로그인</button>
+<label style="display:flex;align-items:center;gap:8px;margin:8px 0 4px;font-size:14px;color:var(--sub)"><input type="checkbox" id="keep" checked style="width:18px;height:18px;margin:0"> 이 기기에서 로그인 유지 (내 폰만)</label><button class="go" id="go" type="submit">로그인</button>
 <p class="err" id="err" role="alert"></p>
 </form></section>
 <script>try{const u=localStorage.getItem('lm_admin_uid');if(u)document.getElementById('uid').value=u;}catch(e){}</script>
@@ -394,7 +394,7 @@ async function xlDaily(){const X=await loadXL();const d=DAYS[tab==='d'?di:0];if(
   X.writeFile(wb,`익일정산_권선중앙2_${f(pd)}정산_${f(d)}수행.xlsx`);}
 for(const [id,fn] of [['xw',xlWeekly],['xm',xlMonthly],['xi',xlInfo],['xd',xlDaily],['xb',xlBikes]])$(id).addEventListener('click',async e=>{const b=e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='만드는 중…';try{await fn();}catch(x){alertBox(x.message);}finally{b.disabled=false;b.textContent=t;}});
 function alertBox(m){$('hint').textContent=m;$('hint').style.color='var(--red)';}
-$('out').addEventListener('click',()=>{R=null;try{$('tb').innerHTML='';$('det').innerHTML='';}catch(e){}location.reload();});
+$('out').addEventListener('click',()=>{try{localStorage.removeItem('lm_admin_keep')}catch(e){}R=null;try{$('tb').innerHTML='';$('det').innerHTML='';}catch(e){}location.reload();});
 /*EXT-START*/
 // ===== 추가 기능: 프로모션 · 손익·수익분배 · 미회수·이월 · 이번 주 예상 · HNB 이체 =====
 let xi=0;
@@ -910,5 +910,14 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const iv=setInterval(async()=>{if(!window.ROLE)return;clearInterval(iv);if(window.ROLE==='view')H=['8da989927dd19732'];
   if(!('serviceWorker' in navigator)||!('PushManager' in window))return;
   try{if(Notification.permission==='granted'&&await subscribe(false))return;}catch(e){}btn();},700);
+})();
+</script><script>
+// 관리자 로그인 유지: 체크하면 이 기기에 저장, 새로고침·앱 다시 열 때 자동 로그인. 로그아웃하면 지움
+(()=>{const f=document.getElementById('fm');let pend=null;
+ f.addEventListener('submit',()=>{const k=document.getElementById('keep');pend=k&&k.checked?{u:(document.getElementById('uid').value||'').trim(),p:document.getElementById('pw').value}:null;if(!pend)try{localStorage.removeItem('lm_admin_keep')}catch(e){}},true);
+ const iv=setInterval(()=>{if(window.ROLE){clearInterval(iv);if(pend&&pend.p)try{localStorage.setItem('lm_admin_keep',btoa(unescape(encodeURIComponent(JSON.stringify(pend)))))}catch(e){}pend=null;}},400);
+ try{const s=localStorage.getItem('lm_admin_keep');if(s){const o=JSON.parse(decodeURIComponent(escape(atob(s))));if(o&&o.p){document.getElementById('uid').value=o.u||'';document.getElementById('pw').value=o.p;
+   const go=()=>{f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true}));};setTimeout(go,50);
+   const chk=setInterval(()=>{const e=document.getElementById('err');if(e&&e.textContent&&!window.ROLE){clearInterval(chk);try{localStorage.removeItem('lm_admin_keep')}catch(x){}document.getElementById('pw').value='';}if(window.ROLE)clearInterval(chk);},500);}}}catch(e){}
 })();
 </script></body></html>
