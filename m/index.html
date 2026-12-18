@@ -121,13 +121,13 @@ async function fcmReg(){try{const t=ls.get('fcm');if(!t||!ME||!ME.hs||!ME.tok)re
  const r=await fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'sub',sub:{endpoint:'fcm:'+t},hs:[ME.hs],grp:'cust'})});const j=await r.json();if(j&&j.ok)ls.set('fcmreg',key);}catch(e){}}
 const won=n=>Number(n||0).toLocaleString('ko-KR');
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2600)}
-async function api(o){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
- try{const r=await fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,phone:ME.phone,cname:ME.name,tok:ME.tok}),signal:ac.signal});const j=await r.json();
+async function api(o,keep){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
+ try{const r=await fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,phone:ME.phone,cname:ME.name,tok:ME.tok}),signal:ac.signal,keepalive:!!keep});const j=await r.json();
   if(j&&j.relogin){logout();throw new Error('다시 로그인해 주세요')}return j}finally{clearTimeout(tm)}}
 let ME={name:ls.get('name'),phone:ls.get('phone'),tok:ls.get('tok'),hs:ls.get('hs')};
 let BIKE={};try{BIKE=JSON.parse(ls.get('bike')||'{}')}catch(e){}
 /* 기사 앱 정비 탭과 같은 기록: 열 때 서버가 더 최신이면 받아 옴 (12/18) */
-async function bikeSync(){if(!ME.tok||!ME.phone)return;try{const r=await api({act:'cu_login'});if(r&&r.ok&&r.bike){let s={};try{s=JSON.parse(r.bike)||{}}catch(e){return}if((+s.upd||0)>(+BIKE.upd||0)){BIKE=s;ls.set('bike',r.bike);if(typeof render==='function')render();}}}catch(e){}}
+async function bikeSync(){if(!ME.tok||!ME.phone)return;if(ls.get('pend')==='1'){bnPush();return;}try{const r=await api({act:'cu_login'});if(r&&r.ok&&r.bike){let s={};try{s=JSON.parse(r.bike)||{}}catch(e){return}if(ls.get('pend')!=='1'&&(+s.upd||0)>(+BIKE.upd||0)){BIKE=s;ls.set('bike',r.bike);if(typeof render==='function')render();}}}catch(e){}}
 // 쿠팡 기사 주행거리 자동 추정: 마지막으로 입력한 km + 그 다음 날부터 배달 건수 × 2.54km (kmd.json, 이름+전화로만 열림)
 let KMD=null;try{KMD=JSON.parse(ls.get('kmd')||'null')}catch(e){}
 const kday=t=>new Date(new Date(t).getTime()+9*3600e3).toISOString().slice(0,10);
@@ -187,7 +187,17 @@ function plan(){const m=BIKE.model||'PCX125',use=BIKE.use||'d';
 function status(){const km=kmNow(),last=BIKE.last||{};const P=plan();
  return P.rows.filter(r=>r[2]>0).map(([k,n,iv,hint])=>{const known=last[k]!=null&&last[k]!=='';const from=Number(last[k]||0);const left=from+iv-km;const pct=known?Math.max(0,Math.min(100,(km-from)/iv*100)):0;
   return {k,n,iv,hint,left,pct,from,known,hot:known&&left<=Math.max(300,iv*.1)}}).sort((a,b)=>(b.known-a.known)||(a.left-b.left));}
-function saveBike(){BIKE.upd=Date.now();ls.set('bike',JSON.stringify(BIKE));clearTimeout(saveBike._t);saveBike._t=setTimeout(()=>api({act:'cu_bike',bike:BIKE}).catch(()=>{}),800)}
+function saveBike(){BIKE.upd=Date.now();ls.set('bike',JSON.stringify(BIKE));ls.set('pend','1');bnPush();}
+// 바로 보냄(기다리지 않음) · 보내는 중에 또 저장하면 끝나고 한 번 더 · 실패하면 다시 (12/18)
+const BNQ={busy:false,again:false};
+function bkMerge(L,S){L=L||{};S=S||{};const del=[...new Set([...(L.del||[]),...(S.del||[])])].slice(-300),dz=new Set(del),M=new Map();   // 두 앱이 따로 고쳐도 기록이 사라지지 않게 합치기 (12/18)
+  [...(S.hist||[]),...(L.hist||[])].forEach(h=>{if(!h||!h.id)return;const o=M.get(h.id);if(!o||(+h.u||0)>=(+o.u||0))M.set(h.id,h);});
+  const base=(+L.upd||0)>=(+S.upd||0)?Object.assign({},S,L):Object.assign({},L,S);const last=Object.assign({},S.last||{});Object.entries(L.last||{}).forEach(([k,v])=>{if(!(+last[k]>=+v))last[k]=v;});
+  const km=Math.max(+L.km||0,+S.km||0);return Object.assign(base,{hist:[...M.values()].filter(h=>!dz.has(h.id)),del,last,km,kmAt:(+L.km||0)>=(+S.km||0)?L.kmAt:S.kmAt,upd:Math.max(+L.upd||0,+S.upd||0)});}
+
+async function bnPush(keep){if(!ME.tok||ls.get('pend')!=='1')return;if(BNQ.busy){BNQ.again=true;return;}BNQ.busy=true;
+ for(let i=0;i<3;i++){let b;try{b=JSON.parse(ls.get('bike')||'null')}catch(e){b=null}if(!b)break;try{if(!keep){const g=await api({act:'cu_login'});if(g&&g.ok){let sv={};try{sv=JSON.parse(g.bike||'{}')||{}}catch(e){}let cur=b;try{cur=JSON.parse(ls.get('bike')||'null')||b}catch(e){}b=bkMerge(cur,sv);ls.set('bike',JSON.stringify(b));BIKE=b;}}const r=await api({act:'cu_bike',bike:b},keep);if(r&&r.ok){let c={};try{c=JSON.parse(ls.get('bike')||'{}')}catch(e){}if((+c.upd||0)===(+b.upd||0))ls.set('pend','');break;}}catch(e){if(String(e.message).includes('로그인'))break;}if(keep)break;await new Promise(r=>setTimeout(r,1500*(i+1)));}
+ BNQ.busy=false;if(BNQ.again&&ls.get('pend')==='1'){BNQ.again=false;return bnPush();}BNQ.again=false;}
 
 
 // 정비소 목록·초성 검색 (12/18, 기사앱 정비 탭과 같은 목록)
@@ -256,7 +266,7 @@ function rMnt(){const H=(BIKE.hist||[]).slice().sort((a,b)=>(b.d||'').localeComp
    <div class="its">${(h.items||[]).map(i=>`<span>${hl(i,q)}</span>`).join('')}</div>
    ${h.memo?`<div class="mute" style="font-size:12.5px;margin-top:6px">${hl(h.memo,q)}</div>`:''}
    <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px"><a class="btn line" href="#madd/${esc(h.id)}" style="height:32px;font-size:12px;padding:0 12px;display:inline-flex;align-items:center">수정</a><button class="btn line" data-mdel="${esc(h.id)}" style="height:32px;font-size:12px;padding:0 10px">삭제</button></div></div>`).join('');
-  document.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(!confirm('이 정비 이력을 지울까요?'))return;BIKE.hist=(BIKE.hist||[]).filter(h=>h.id!==b.dataset.mdel);saveBike();rMnt()})};
+  document.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(!confirm('이 정비 이력을 지울까요?'))return;BIKE.hist=(BIKE.hist||[]).filter(h=>h.id!==b.dataset.mdel);BIKE.del=[...(BIKE.del||[]),b.dataset.mdel];saveBike();rMnt()})};
  $('#mq').oninput=draw;draw()}
 function rMadd(){const sel=new Set(),today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
  /* 수정 (12/18): #madd/<id> 로 열면 그 이력을 불러와 고침 */const eid=decodeURIComponent((location.hash.split('/')[1]||'')),E=eid?(BIKE.hist||[]).find(h=>h.id===eid):null;if(E)(E.items||[]).forEach(x=>sel.add(x));
@@ -278,7 +288,7 @@ function rMadd(){const sel=new Set(),today=new Date(Date.now()+9*36e5).toISOStri
  $('#mi').oninput=drawC;drawC();drawSel();
  $('#msv').onclick=()=>{const d=$('#md').value,km=Number($('#mk').value.replace(/\D/g,''))||0,cost=Number($('#mc').value.replace(/\D/g,''))||0;
   if(!d){toast('정비한 날을 골라 주세요');return}if(!sel.size){toast('정비 항목을 하나 이상 골라 주세요');return}
-  const h={id:E?E.id:Date.now().toString(36),d,km,shop:String(shop||'').trim().slice(0,40),items:[...sel],cost,memo:$('#mm').value.trim().slice(0,200)};
+  const h={id:E?E.id:Date.now().toString(36),d,km,shop:String(shop||'').trim().slice(0,40),items:[...sel],cost,memo:$('#mm').value.trim().slice(0,200),u:Date.now()};
   BIKE.hist=E?(BIKE.hist||[]).map(x=>x.id===E.id?Object.assign({},x,h):x):[...(BIKE.hist||[]),h];
   if(km){BIKE.last=BIKE.last||{};[...sel].forEach(x=>{const k=MAP[x];if(k&&!(Number(BIKE.last[k])>km))BIKE.last[k]=km});if(km>Number(BIKE.km||0)){BIKE.km=km;BIKE.kmAt=new Date().toISOString()}}
   saveBike();toast(E?'정비 이력을 고쳤어요':'정비 이력을 등록했어요');rMnt.q='';location.hash='#mnt'}}
@@ -447,6 +457,8 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
 render();if(ME.tok){loadReq();loadKmd();bikeSync()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ME.tok)bnPush(true);});
+setInterval(()=>{if(document.visibilityState==='visible'&&ME.tok&&!BNQ.busy&&!location.hash.startsWith('#madd'))bikeSync();},15000);   // 열어 둔 동안 15초마다 기사앱 기록 확인
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME.tok)bikeSync()});
 </script>
 </body>

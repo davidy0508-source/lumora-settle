@@ -981,19 +981,33 @@ function mtLS(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===nu
 function mtMe(){let m=null;try{m=JSON.parse(mtLS('lm_bn')||'null')}catch(e){}
   if(!m&&mtLS('bm_tok')&&mtLS('bm_phone'))m={name:mtLS('bm_name')||P.name,phone:mtLS('bm_phone'),tok:mtLS('bm_tok')};   // 같은 브라우저의 바이크노트 로그인 그대로 사용
   return m&&m.phone&&m.tok?m:null;}
-async function mtApi(o,me){me=me||MTV.me;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
-  try{const r=await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,phone:me.phone,cname:me.name,tok:me.tok||''}),signal:ac.signal});const j=await r.json();
+async function mtApi(o,me,keep){me=me||MTV.me;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
+  try{const r=await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,phone:me.phone,cname:me.name,tok:me.tok||''}),signal:ac.signal,keepalive:!!keep});const j=await r.json();
     if(j&&j.relogin){mtLS('lm_bn',null);MTV.me=null;}return j;}finally{clearTimeout(tm)}}
 function mtBkLocal(){try{return JSON.parse(mtLS('lm_bnbike')||'null')}catch(e){return null}}
 async function mtLoad(force){const me=MTV.me;if(!me)return;
-  const loc=mtBkLocal();if(loc&&!MTV.bk)MTV.bk=loc;
+  const loc=mtBkLocal();if(loc&&!MTV.bk)MTV.bk=loc;if(mtLS('lm_bnpend')==='1')mtPush();
+  const before=JSON.stringify(MTV.bk||null),e0=MTV.err;
   try{const r=await mtApi({act:'cu_login'});if(r&&r.ok){MTV.me.tok=r.tok;mtLS('lm_bn',JSON.stringify(MTV.me));let s={};try{s=JSON.parse(r.bike||'{}')||{}}catch(e){}
-    const cur=MTV.bk||{};if(force||!MTV.bk||(+s.upd||0)>=(+cur.upd||0))MTV.bk=s;mtLS('lm_bnbike',JSON.stringify(MTV.bk));MTV.err='';}else MTV.err=(r&&r.err)||'연결하지 못했어요';}
+    const cur=MTV.bk||{};if(mtLS('lm_bnpend')!=='1'&&(force||!MTV.bk||(+s.upd||0)>=(+cur.upd||0)))MTV.bk=s;mtLS('lm_bnbike',JSON.stringify(MTV.bk));MTV.err='';}else MTV.err=(r&&r.err)||'연결하지 못했어요';}
   catch(e){MTV.err='인터넷 연결을 확인해 주세요';}
-  if(MTV.on)mtDraw();}
+  if(MTV.on&&(force||JSON.stringify(MTV.bk||null)!==before||MTV.err!==e0||MTV.v!=='main'))mtDraw();}
+// 저장은 폰에 먼저 → 바로 화면 넘김, 서버(바이크노트)로는 뒤에서 보냄·실패하면 다시 (12/18 대표: 저장 중이 너무 오래 걸림)
+const MTQ={busy:false,again:false};
+function bkMerge(L,S){L=L||{};S=S||{};const del=[...new Set([...(L.del||[]),...(S.del||[])])].slice(-300),dz=new Set(del),M=new Map();   // 두 앱이 따로 고쳐도 기록이 사라지지 않게 합치기 (12/18)
+  [...(S.hist||[]),...(L.hist||[])].forEach(h=>{if(!h||!h.id)return;const o=M.get(h.id);if(!o||(+h.u||0)>=(+o.u||0))M.set(h.id,h);});
+  const base=(+L.upd||0)>=(+S.upd||0)?Object.assign({},S,L):Object.assign({},L,S);const last=Object.assign({},S.last||{});Object.entries(L.last||{}).forEach(([k,v])=>{if(!(+last[k]>=+v))last[k]=v;});
+  const km=Math.max(+L.km||0,+S.km||0);return Object.assign(base,{hist:[...M.values()].filter(h=>!dz.has(h.id)),del,last,km,kmAt:(+L.km||0)>=(+S.km||0)?L.kmAt:S.kmAt,upd:Math.max(+L.upd||0,+S.upd||0)});}
+
+async function mtPush(keep){if(!MTV.me||mtLS('lm_bnpend')!=='1')return;if(MTQ.busy){MTQ.again=true;return;}MTQ.busy=true;
+  for(let i=0;i<3;i++){let b=mtBkLocal();if(!b)break;try{if(!keep){const g=await mtApi({act:'cu_login'});if(g&&g.ok){if(g.tok)MTV.me.tok=g.tok;let sv={};try{sv=JSON.parse(g.bike||'{}')||{}}catch(e){}const cur=mtBkLocal()||b;b=bkMerge(cur,sv);mtLS('lm_bnbike',JSON.stringify(b));MTV.bk=b;}}const r=await mtApi({act:'cu_bike',bike:b},null,keep);
+      if(r&&r.ok){if((+(mtBkLocal()||{}).upd||0)===(+b.upd||0))mtLS('lm_bnpend',null);MTV.err='';break;}MTV.err=(r&&r.err)||'바이크노트로 보내지 못했어요';if(r&&r.relogin)break;}
+    catch(e){MTV.err='인터넷이 느려서 아직 못 보냈어요 · 다시 보낼게요';}if(keep)break;await new Promise(r=>setTimeout(r,1500*(i+1)));}
+  MTQ.busy=false;if(MTQ.again&&mtLS('lm_bnpend')==='1'){MTQ.again=false;return mtPush();}MTQ.again=false;if(MTV.on&&MTV.v==='main')mtDraw();}
+document.addEventListener('visibilitychange',()=>{if(!P||!MT_TEST.includes(P.name))return;if(document.visibilityState==='hidden')mtPush(true);else{mtPush();if(MTV.on&&MTV.v==='main')mtLoad();}});
+setInterval(()=>{if(MTV.on&&MTV.v==='main'&&document.visibilityState==='visible'&&!MTQ.busy)mtLoad();},15000);   // 정비 탭 보고 있을 때 15초마다 바이크노트 기록 확인
 let mtSaveT=null;
-function mtSave(){const b=MTV.bk;b.upd=Date.now();mtLS('lm_bnbike',JSON.stringify(b));clearTimeout(mtSaveT);
-  return new Promise(res=>{mtSaveT=setTimeout(async()=>{try{const r=await mtApi({act:'cu_bike',bike:b});MTV.err=r&&r.ok?'':((r&&r.err)||'저장하지 못했어요');}catch(e){MTV.err='저장하지 못했어요 · 인터넷 확인';}res(!MTV.err);if(MTV.on&&MTV.v==='main')mtDraw();},300)});}
+function mtSave(){const b=MTV.bk;b.upd=Date.now();mtLS('lm_bnbike',JSON.stringify(b));mtLS('lm_bnpend','1');mtPush();return Promise.resolve(true);}
 function mtPlan(m){m=m||'PCX125';const x=MTM.find(a=>a[0]===m);const c=x?x[1]:(()=>{const n=Math.max(0,...(String(m).match(/\d{3,4}/g)||[]).map(Number));return n>=600?'750':n>=250?'350':'125'})();return c==='750'?MT750:c==='350'?MT350:MT125;}
 function mtKm(){const b=MTV.bk||{};const base=+b.km||0;if(!base||!b.kmAt)return {km:base,est:0};
   const d0=String(b.kmAt).slice(0,10);let n=0;for(const x of (P.daily||[]))if(String(x.work||'')>d0)n+=(+x.n||0);return {km:Math.round(base+n*MT_KM),est:Math.round(n*MT_KM)};}
@@ -1090,10 +1104,10 @@ ${E?'<button type="button" class="mtdel" id="mfdel">이 기록 지우기</button
   $('mfac').onclick=e=>{const x=e.target.closest('[data-ai]');if(!x)return;const v=x.dataset.ai;mtFormRead();if(!MTV.sel.has(v))MTV.sel.add(v);f.q='';mtFormPaint();const n=$('mfq');if(n)n.focus();};
   pg.querySelectorAll('.mfacts [data-map]').forEach(x=>x.onclick=()=>{mtFormRead();mtMap(x.dataset.map)});
   $('mfsp').onclick=()=>{mtFormRead();MTV.pick='shop';MTV.sq='';mtFormPaint();};
-  if($('mfdel'))$('mfdel').onclick=async()=>{if(!confirm('이 정비 기록을 지울까요?'))return;const b=MTV.bk;b.hist=(b.hist||[]).filter(h=>h.id!==E.id);MTV.v='main';MTV.f=null;mtDraw();await mtSave();};
+  if($('mfdel'))$('mfdel').onclick=async()=>{if(!confirm('이 정비 기록을 지울까요?'))return;const b=MTV.bk;b.hist=(b.hist||[]).filter(h=>h.id!==E.id);b.del=[...(b.del||[]),E.id];MTV.v='main';MTV.f=null;mtDraw();await mtSave();};
   $('mtf').onsubmit=async e=>{e.preventDefault();mtFormRead();const b=MTV.bk||{},d=f.d,km=+String(f.km).replace(/\D/g,'')||0,items=[...MTV.sel];
     if(!d||d>today){$('mfe').textContent='날짜를 확인해 주세요';return}if(!items.length){$('mfe').textContent='정비 항목을 하나 이상 골라 주세요';$('mfq').focus();return}
-    const h={id:E?E.id:Date.now().toString(36),d,km,shop:String(f.shop||'').trim().slice(0,40),items,cost:+String(f.cost).replace(/\D/g,'')||0,memo:String(f.memo).trim().slice(0,200)};if(!E)h.src='rider';else if(E.src)h.src=E.src;
+    const h={id:E?E.id:Date.now().toString(36),d,km,shop:String(f.shop||'').trim().slice(0,40),items,cost:+String(f.cost).replace(/\D/g,'')||0,memo:String(f.memo).trim().slice(0,200),u:Date.now()};if(!E)h.src='rider';else if(E.src)h.src=E.src;
     b.hist=E?(b.hist||[]).map(x=>x.id===E.id?Object.assign({},x,h):x):[...(b.hist||[]),h];
     if(km){b.last=b.last||{};items.forEach(x=>{const kk=MTMAP[x];if(kk&&!(+b.last[kk]>km))b.last[kk]=km});if(km>(+b.km||0)){b.km=km;b.kmAt=new Date().toISOString()}}
     MTV.bk=b;$('mfsv').disabled=true;$('mfsv').textContent='저장 중…';const ok=await mtSave();MTV.v='main';MTV.f=null;mtDraw();window.scrollTo(0,0);mtToast(ok?(E?'정비 기록을 고쳤어요':'정비 기록을 저장했어요'):'저장하지 못했어요. 다시 시도해 주세요');};}
@@ -1545,7 +1559,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612182135';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612182204';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
