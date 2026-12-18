@@ -787,7 +787,7 @@ function hubTidy(){const on=!!(P&&HUB_TEST.includes(P.name));document.body.class
  mb.innerHTML=HUBOPEN?'<span>접기</span><span>⌃</span>':`<span>${rest.map(e=>HUB_NM[e.id]).join(' · ')}</span><span>${rest.length} ⌄</span>`;
  mb.onclick=()=>{HUBOPEN=!HUBOPEN;hubTidy();};}/* 브라더커피: 확정 전까지 윤창식만 (2026-12-17) */
 // 정비 앱 안내 (2026-12-17 시험: 윤창식만). km = 정비 앱 기록(같은 기기) 우선, 없으면 배달 건수 × 2.54km(권선중앙2 정산서 직선거리 × 우회 1.4 + 빈 차 이동, 12/17 산출)
-const MT_TEST=['윤창식'],MT_KM=2.54,MT_OIL=1000;
+const MT_TEST=['윤창식'],MT_OPEN=true,mtOk=p=>!!p&&(MT_OPEN||MT_TEST.includes(p.name)),MT_KM=2.54,MT_OIL=1000;
 function mtData(){let bk=null;try{bk=JSON.parse(localStorage.getItem('bm_bike')||'null')}catch(e){}
  const app=!!(localStorage.getItem('bm_name')||'');
  if(bk&&bk.km&&bk.last&&bk.last.oil!=null&&+bk.km>=+bk.last.oil)return {app,real:true,used:Math.round(bk.km-bk.last.oil),model:bk.model||''};
@@ -796,7 +796,7 @@ function mtData(){let bk=null;try{bk=JSON.parse(localStorage.getItem('bm_bike')|
  if(!n&&P.weekly&&P.weekly.length){const w=[...P.weekly].sort((a,b)=>String(b.start).localeCompare(String(a.start)))[0].start;n=P.weekly.filter(x=>x.start===w).reduce((a,x)=>a+(+x.n||0),0);}
  return {app,real:false,used:Math.round(n*MT_KM),n,model:bk&&bk.model||''};}
 function mtRing(sz,p,big,small){const r=sz*.42,c=2*Math.PI*r,w=sz*.09;return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true" style="flex:none"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/>${p>0.005?'':'<!--'}<circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--ac)" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c*Math.min(1,p)).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/>${p>0.005?'':'-->'}${big?`<text x="50%" y="47%" text-anchor="middle" font-size="${sz*.2}" font-weight="700" fill="var(--ink)">${big}</text><text x="50%" y="64%" text-anchor="middle" font-size="${sz*.11}" fill="var(--sub)">${small}</text>`:''}</svg>`;}
-function mtBox(){const el=$('mtbox');if(!el)return;if(P&&TL_TEST.includes(P.name)){el.innerHTML='';tlStart();return;}   // 운행 기록은 홈 첫 화면 한 줄(tlStrip)로 옮김 (12/18)if(!P||!MT_TEST.includes(P.name)){el.innerHTML='';return;}
+function mtBox(){const el=$('mtbox');if(!el)return;if(P&&(TL_OPEN||TL_TEST.includes(P.name))){el.innerHTML='';tlStart();return;}   // 운행 기록은 홈 첫 화면 한 줄(tlStrip)로 옮김 (12/18)if(!P||!mtOk(P)){el.innerHTML='';return;}
  let hide=0;try{hide=+localStorage.getItem('lm_mt_hide')||0}catch(e){}if(hide>Date.now()){el.innerHTML='';return;}
  const d=mtData();if(!d.real&&!d.used){el.innerHTML='';return;}
  const due=d.real&&d.used>=MT_OIL;
@@ -1020,7 +1020,7 @@ const MTX=['엔진오일','오일필터','에어필터','미션오일','기어�
 const MTMAP={'엔진오일':'oil','오일필터':'of','에어필터':'air','미션오일':'mis','기어오일':'mis','DCT 오일':'dct','앞 타이어':'tf','뒤 타이어':'tr','앞 브레이크 패드':'pf','뒤 브레이크 패드':'pr','브레이크액':'bf','구동계 세트 (벨트 포함)':'drv','구동벨트':'drv','냉각수':'cool','점화플러그':'plug','체인 윤활·장력 점검':'chain','사이드 스탠드':'ss'};
 const MTURL={grp:'https://groups.google.com/g/lumora-bnc-app/about?hl=ko',test:'https://play.google.com/apps/testing/kr.ai.lumora.bncm?hl=ko',
   inst:/android/i.test(navigator.userAgent)?'intent://lumora.ai.kr/m/#Intent;scheme=https;package=kr.ai.lumora.bncm;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=kr.ai.lumora.bncm')+';end':'https://lumora.ai.kr/m/'};
-const mtOn=()=>!!P&&MT_TEST.includes(P.name);
+const mtOn=()=>!!P&&mtOk(P);
 function mtLS(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null}}
 function mtMe(){let m=null;try{m=JSON.parse(mtLS('lm_bn')||'null')}catch(e){}
   if(!m&&mtLS('bm_tok')&&mtLS('bm_phone'))m={name:mtLS('bm_name')||P.name,phone:mtLS('bm_phone'),tok:mtLS('bm_tok')};   // 같은 브라우저의 바이크노트 로그인 그대로 사용
@@ -1055,9 +1055,9 @@ const mtDig=x=>String(x||'').replace(/\D/g,'');
 function mtPeek(){try{if(!MTV.me)return false;if(mtDig(mtLS('bm_phone'))!==mtDig(MTV.me.phone))return false;const o=JSON.parse(mtLS('bm_bike')||'null');if(!o)return false;
   const cur=MTV.bk||{};if((+o.upd||0)<=(+cur.upd||0))return false;let seen=[];try{seen=JSON.parse(mtLS('lm_bnseen')||'[]')}catch(e){}
   const nb=mtLS('lm_bnpend')==='1'?bkMerge(cur,o,seen):o;MTV.bk=nb;mtLS('lm_bnbike',JSON.stringify(nb));if(MTV.on&&MTV.v==='main')mtDraw();return true;}catch(e){return false}}
-addEventListener('storage',e=>{if(e.key==='bm_bike'&&P&&MT_TEST.includes(P.name))mtPeek();});
+addEventListener('storage',e=>{if(e.key==='bm_bike'&&P&&mtOk(P))mtPeek();});
 function mtBurst(){clearTimeout(mtBurst._t);let n=0;const go=()=>{if(!MTV.on||document.visibilityState!=='visible')return;mtPeek();if(MTV.v==='main'&&!MTV.loading)mtLoad();if(++n<5)mtBurst._t=setTimeout(go,3000);};go();}   // 앱으로 돌아오면 바로 + 3초마다 4번 더 확인 (12/18 대표: 바이크노트에서 지운 게 늦게 없어짐)
-document.addEventListener('visibilitychange',()=>{if(!P||!MT_TEST.includes(P.name))return;if(document.visibilityState==='hidden')mtPush(true);else{mtPush();mtBurst();}});
+document.addEventListener('visibilitychange',()=>{if(!P||!mtOk(P))return;if(document.visibilityState==='hidden')mtPush(true);else{mtPush();mtBurst();}});
 setInterval(()=>{if(MTV.on&&MTV.v==='main'&&document.visibilityState==='visible'&&!MTQ.busy&&!MTV.loading)mtLoad();},15000);   // 정비 탭 보고 있을 때 15초마다 바이크노트 기록 확인
 let mtSaveT=null;
 function mtSave(){const b=MTV.bk;b.upd=Date.now();mtLS('lm_bnbike',JSON.stringify(b));mtLS('lm_bnpend','1');mtPush();return Promise.resolve(true);}
@@ -1191,11 +1191,11 @@ function mtShow(on){MTV.on=on;if(!on){MTV.f=null;MTV.pick=0;document.body.classL
   const nb=$('bnav');if(nb)for(const b of nb.children)b.setAttribute('aria-current',on?(b.dataset.k==='mt'?'page':'false'):b.getAttribute('aria-current'));}
 
 // 운행 기록(타임라인) 12/18 — 윤창식만 시험. 위치는 이 폰(localStorage)에만 저장, 서버로 보내지 않음(위치정보법 검토 12/18)
-const TL_TEST=['윤창식'],TL_KEY='08098e65eadafb4ec6507cf1bb5f0385',TL_DAYS=7;
+const TL_TEST=['윤창식'],TL_OPEN=true,TL_KEY='08098e65eadafb4ec6507cf1bb5f0385',TL_DAYS=7;
 const TLV={on:false,d:null,watch:null,last:null,map:null};
 const tlLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null}};
 const tlYmd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-function tlOn(){return !!(P&&TL_TEST.includes(P.name));}
+function tlOn(){return !!(P&&(TL_OPEN||TL_TEST.includes(P.name)));}
 function tlEnabled(){return tlLS('lm_tl_on')==='1';}
 // 하루 기록: "초|위도|경도|정확도" 줄 (초 = 그날 0시부터)
 function tlGet(day){const s=tlLS('lm_tl_'+day);if(!s)return [];const base=new Date(day+'T00:00:00').getTime();
@@ -1612,7 +1612,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612190248';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612190300';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
