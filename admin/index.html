@@ -157,20 +157,24 @@ let D=null,PWD='',EDITS={r:{},b:{},log:[]},BK=[];
 const REPO='davidy0508-source/lumora-settle',EPATH='admin/edits.json';
 const rkey=r=>r.name+'|'+r.ids.join(',');
 async function dkey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+/* 12/18 속도: 관리자 데이터는 압축 후 암호화(D.z=1) — 받는 양 약 1/6 */
+async function decJ(k,iv,c){const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(iv)},k,ub(c));if(!D||!D.z)return JSON.parse(new TextDecoder().decode(p));return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text());}
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
 const ready=fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>D=j).catch(()=>{$('err').textContent='자료를 불러오지 못했습니다.';});
 $('fm').addEventListener('submit',async e=>{
   e.preventDefault();const pw=$('pw').value;if(!pw){$('err').textContent='비밀번호를 입력하세요.';return;}
   if(!(window.crypto&&crypto.subtle)){$('err').textContent='https 주소로 접속해 주세요.';return;}
   $('go').disabled=true;$('go').textContent='확인 중…';
+  const uid0=($('uid').value||'').trim();window.__EP=null;
   try{await ready;if(!D)return;
     const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
-    const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-    const uid=($('uid').value||'').trim();try{localStorage.setItem('lm_admin_uid',uid)}catch(e){}
-    let J;if(D.st&&D.st[uid]){const S=D.st[uid];const ks=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(S.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(S.i)},ks,ub(S.c))));window.ROLE='view';window.STAFF=uid;window.STABS=J.tabs||[];}   // 직원 계정 (김대영·김재민, 12/18)
-    else if(uid==='검토'&&D.dm){const kd=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.dm.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.dm.i)},kd,ub(D.dm.c))));window.ROLE='view';window.DEMO=1;}else try{if(uid==='이민주')throw 0;J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.i)},k,ub(D.c))));window.ROLE='admin';}
+    if(!(D.st&&D.st[uid0])&&uid0!=='검토'){const ew=uid0==='이민주'?'v':'a';window.__EP=fetch('edits.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(async j=>{if(!j)return null;const jj=ew==='v'?j.v:j;if(!jj)return null;return {ew,j,k:await dkey(pw,ub(jj.s),j.iter)};}).catch(()=>null);}
+    const K=()=>crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const uid=uid0;try{localStorage.setItem('lm_admin_uid',uid)}catch(e){}
+    let J;if(D.st&&D.st[uid]){const S=D.st[uid];const ks=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(S.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);J=await decJ(ks,S.i,S.c);window.ROLE='view';window.STAFF=uid;window.STABS=J.tabs||[];}   // 직원 계정 (김대영·김재민, 12/18)
+    else if(uid==='검토'&&D.dm){const kd=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.dm.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);J=await decJ(kd,D.dm.i,D.dm.c);window.ROLE='view';window.DEMO=1;}else try{if(uid==='이민주')throw 0;J=await decJ(await K(),D.i,D.c);window.ROLE='admin';}
     catch(x){if(!D.v||(uid&&uid!=='이민주'))throw x;const kv=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.v.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-      J=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(D.v.i)},kv,ub(D.v.c))));window.ROLE='view';}
+      J=await decJ(kv,D.v.i,D.v.c);window.ROLE='view';}
     {R=J.riders;window.__RR=R;BK=J.bikes||[];for(const k of ['pl','promo','carry','est','rate','lpay','lpaid','qt','wht','bmp','bms','payacct','vpw','rentod','odbx'])D[k]=J[k];window.HK=J.hk||'';window.DSN=J.dsn||{};window.VBR=J.vbr||{};}
     if(window.ROLE==='view')document.body.classList.add('viewer');
     if(window.STAFF){document.body.classList.add('staff');if(!(window.STABS||[]).includes('r'))document.body.classList.add('norent');}
@@ -253,8 +257,9 @@ function render(){
 }
 const COLI=[['name','이름'],['ids','쿠팡 아이디'],['rrn','주민번호'],['phone','휴대폰'],['bank','은행'],['acct','계좌번호'],['holder','예금주'],['kind','정산구분'],['br','지점'],['rent','렌탈'],['login','조회'],['memo','메모'],['edited','수정일']];
 async function loadEdits(){if(window.STAFF)return;   // 직원 계정은 관리자 수정 내역(개인정보 포함)을 받지 않음
-  try{const r=await fetch('edits.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
-    const jj=window.ROLE==='view'?j.v:j;if(!jj)return;const k=await dkey(PWD,ub(jj.s),j.iter);let E=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(jj.i)},k,ub(jj.c))));if(!E.r)E={r:E,b:{},log:[]};E.b=E.b||{};E.log=E.log||[];E.lp=E.lp||[];EDITS=E;window.__E0=JSON.stringify(E);
+  const pre=window.__EP?await window.__EP:null;window.__EP=null;
+  try{let j;if(pre)j=pre.j;else{const r=await fetch('edits.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;j=await r.json();}
+    const jj=window.ROLE==='view'?j.v:j;if(!jj)return;const k=(pre&&pre.ew===(window.ROLE==='view'?'v':'a')&&pre.j.iter===j.iter&&(pre.ew==='v'?pre.j.v:pre.j).s===jj.s)?pre.k:await dkey(PWD,ub(jj.s),j.iter);let E=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(jj.i)},k,ub(jj.c))));if(!E.r)E={r:E,b:{},log:[]};E.b=E.b||{};E.log=E.log||[];E.lp=E.lp||[];EDITS=E;window.__E0=JSON.stringify(E);
     for(const b of BK){const e=EDITS.b[b.plate];if(e){Object.assign(b,e.fields);b.edited=e.at;}}
     window.BKH=BK.filter(b=>b.hide);BK=BK.filter(b=>!b.hide);  // 수리예정 등 관리 제외 차량
     for(const x of R){const e=EDITS.r[rkey(x)];if(e){x.info=Object.assign({},x.info,e.fields);x.edited=e.at;}}
@@ -1470,7 +1475,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  setInterval(()=>{if(document.body.classList.contains('vmode'))load();},60*1000);  // 실적 탭 보고 있을 때 1분마다 새로
 })();
 </script>
-<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612182040';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612182123';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* 기사 앱 비밀번호 초기화 (2026-12-15) */
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
  const load=()=>fetch('../rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{window.RPW=j||{};}).catch(()=>{window.RPW={};});load();
