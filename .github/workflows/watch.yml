@@ -3,8 +3,7 @@ on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
-permissions:
-  contents: read
+permissions: {}
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -22,8 +21,9 @@ jobs:
           ok "https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec" "구글 창구(문의·물량)" || f=1
           H=$(TZ=Asia/Seoul date +%H)
           if [ "$H" -ge 10 ]; then
-            last=$(curl -s -H "Authorization: Bearer ${{ github.token }}" "https://api.github.com/repos/${{ github.repository }}/commits?path=coupang&per_page=1" | grep -m1 '"date"' | sed -E 's/.*"([0-9T:-]+Z)".*/\1/')
-            age=$(( ( $(date +%s) - $(date -d "$last" +%s) ) / 60 ))
-            if [ "$age" -gt 30 ]; then echo "::error::쿠팡 현황 수집 ${age}분째 멈춤"; f=1; else echo "정상  쿠팡 현황 (${age}분 전 갱신)"; fi
+            U="https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec"
+            up=$(curl -sL --max-time 30 -X POST -H 'Content-Type: text/plain;charset=utf-8' -d '{"act":"live"}' "$U" | python3 -c "import sys,json;print(json.load(sys.stdin).get('updated',''))" 2>/dev/null)
+            age=$(( ( $(date +%s) - $(TZ=Asia/Seoul date -d "$up" +%s 2>/dev/null || echo 0) ) / 60 ))
+            if [ -z "$up" ] || [ "$age" -gt 10 ]; then echo "::error::쿠팡 실시간 현황 ${age}분째 멈춤 (마지막 $up)"; f=1; else echo "정상  쿠팡 실시간 현황 (${age}분 전, $up)"; fi
           fi
           exit $f
