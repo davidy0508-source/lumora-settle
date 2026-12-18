@@ -725,6 +725,50 @@ function pushGrp(){const t=new Date(Date.now()-14*864e5).toISOString().slice(0,1
 const BANKS=['국민','신한','우리','하나','농협','지역농협(단위농축협)','기업','카카오뱅크','토스뱅크','케이뱅크','새마을금고','신협','우체국','수협','SC제일','부산','대구','경남','광주','전북','제주','저축은행','씨티','산림조합','카카오페이증권'];
 function seenPing(){try{if(!P||!P.atok)return;let a=false;try{a=!!(localStorage.getItem('lm_app')||localStorage.getItem('lm_fcm'));}catch(e){}const ua=navigator.userAgent,dev=/iPhone|iPad/i.test(ua)?'아이폰':/Android/i.test(ua)?'안드로이드':'PC';acctCall({act:'seen',mode:a?'app':'web',dev}).catch(()=>{});}catch(e){}}
 async function acctCall(o){const r=await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({name:LK,birth:LB,tok:P.atok},o))});return r.json();}
+/* 정산용 개인정보 동의 (대표 12/18 승인: 닫기 없음, 12/19 08:00부터). 서버 cnget/cnset → 시트 '동의' 탭 */
+const CN_ON=Date.parse('2026-12-19T08:00:00+09:00');let CNW=null,CNB=0,CNF=0;
+const CNCSS=`#cns{position:fixed;inset:0;z-index:200;background:#0f121880;display:flex;align-items:flex-end;justify-content:center}
+#cns .pn{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));font-size:14px;color:#111827}
+@media(min-width:700px){#cns{align-items:center}#cns .pn{border-radius:20px}}
+#cns h3{margin:0 0 4px;font-size:19px}#cns .sb{color:#6b7280;font-size:13px;margin:0 0 14px;line-height:1.5}
+#cns table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px}#cns th{text-align:left!important;width:54px;white-space:nowrap;color:#6b7280;font-weight:500;vertical-align:top;padding:9px 6px 9px 0;border-top:1px solid #eef0f3}
+#cns td{text-align:left!important;padding:9px 0;border-top:1px solid #eef0f3;line-height:1.5}
+#cns .rr{background:#f3f6fb;border-radius:12px;padding:12px 13px;font-size:12.5px;line-height:1.55;color:#374151;margin-bottom:12px}#cns .rr b{color:#111827}
+#cns .no{font-size:12.5px;color:#6b7280;line-height:1.5;margin-bottom:14px}
+#cns label{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;padding:13px 14px;border:1.5px solid #d1d5db;border-radius:12px;margin-bottom:12px;cursor:pointer}
+#cns label input{width:20px;height:20px;accent-color:#2563eb}
+#cns .go{width:100%;border:0;border-radius:12px;padding:15px;font:inherit;font-size:16px;font-weight:700;background:#2563eb;color:#fff}#cns .go:disabled{background:#c7d2fe}
+#cns a{color:#2563eb;font-size:13px;display:block;text-align:center;margin-top:12px;text-decoration:none}`;
+function cnKey(){return LK+'|'+LB;}
+function cnTick(){try{
+  if(!P||!P.atok){const d=document.getElementById('cns');if(d)d.remove();return;}
+  if(Date.now()<CN_ON||CNW===P||CNB||Date.now()-CNF<60000)return;
+  const me=P;let c=null;try{c=JSON.parse(localStorage.getItem('lm_cn')||'null')}catch(e){}
+  if(c&&c.k===cnKey()){CNW=me;return;}
+  CNB=1;acctCall({act:'cnget'}).then(j=>{CNB=0;if(P!==me)return;if(!j||!j.ok){CNF=Date.now();return;}CNW=me;
+    if(j.at){try{localStorage.setItem('lm_cn',JSON.stringify({k:cnKey(),at:j.at}))}catch(e){}}else cnShow(me);}).catch(()=>{CNB=0;CNF=Date.now();});
+}catch(e){CNB=0;}}
+function cnShow(me){
+  if(document.getElementById('cns'))return;if(!document.getElementById('cnsst')){const st=document.createElement('style');st.id='cnsst';st.textContent=CNCSS;document.head.appendChild(st);}
+  const d=document.createElement('div');d.id='cns';d.innerHTML=`<div class="pn" role="dialog" aria-modal="true" aria-label="정산용 개인정보 동의">
+<h3>정산용 개인정보 동의</h3><p class="sb">${esc(me.name||'')}님, 정산금을 정확하게 계산하고 보내 드리려고 아래 정보를 써요. 한 번만 확인해 주세요.</p>
+<table><tr><th>항목</th><td>생년월일, 쿠팡 아이디, 배달 실적·정산 금액, 입금 계좌(은행·계좌번호·예금주)</td></tr>
+<tr><th>목적</th><td>정산금 계산·지급, 기사 앱 정산 조회</td></tr>
+<tr><th>보관</th><td>거래가 끝난 뒤 5년(세법) 보관 후 삭제</td></tr></table>
+<div class="rr"><b>주민등록번호는 동의 대상이 아니에요.</b> 소득세 원천징수(3.3%) 신고에 법으로 필요해서 받는 정보예요(개인정보 보호법 제24조의2, 소득세법). 암호화해서 보관하고, 신고 외에는 쓰지 않아요.</div>
+<p class="no">동의하지 않을 수 있어요. 다만 동의하지 않으면 정산금 계산·지급과 앱 정산 조회를 할 수 없어요.</p>
+<label><input type="checkbox" id="cnsck"> 위 내용을 확인했고 동의합니다 (필수)</label>
+<button type="button" class="go" id="cnsgo" disabled>동의하고 계속</button><p id="cnser" style="color:#b91c1c;font-size:13px;margin:8px 0 0;text-align:center"></p>
+<a href="/privacy/" target="_blank" rel="noopener">개인정보처리방침 전체 보기 ›</a></div>`;
+  document.body.appendChild(d);const ck=document.getElementById('cnsck'),go=document.getElementById('cnsgo'),er=document.getElementById('cnser');
+  ck.onchange=()=>{go.disabled=!ck.checked;};
+  go.onclick=async()=>{go.disabled=true;go.textContent='저장 중…';er.textContent='';
+    try{const j=await acctCall({act:'cnset',ids:(me.ids||[]).join(',')});
+      if(j&&j.ok){try{localStorage.setItem('lm_cn',JSON.stringify({k:cnKey(),at:j.at||new Date().toISOString()}))}catch(e){}d.remove();return;}
+      er.textContent=(j&&j.err)||'저장하지 못했어요. 잠시 후 다시 눌러 주세요.';}catch(e){er.textContent='인터넷 연결을 확인하고 다시 눌러 주세요.';}
+    go.disabled=!ck.checked;go.textContent='동의하고 계속';};}
+setInterval(cnTick,2000);
+
 // 계좌 변경: 2026-12-11 전체 기사 공개
 function ovSet(c){if(!c){P.ov=null;return;}const kd=new Date(new Date(c.t).getTime()+9*3600e3).toISOString().slice(0,10);P.ov={bank:c.bank,acct:String(c.acct),holder:c.holder,t:c.t,kd};}
 /* 브라더커피 커피 쿠폰: 서버(cfkey)가 대상 기사에게만 열어 줌. 번호 = HMAC(k, 분) 4자리, 1분마다 바뀜 */
@@ -1562,7 +1606,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612182243';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612182320';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
