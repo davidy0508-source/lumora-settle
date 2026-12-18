@@ -389,8 +389,8 @@ function renderInfo(){
   rows.sort((a,b)=>String(a[sortK]??'').localeCompare(String(b[sortK]??''))*sortD);
   ROWS=rows;
   const miss=k=>R.filter(r=>!(r.info||{})[k]).length;
-  $('cards').innerHTML=card('전체 기사',R.length+'명','10월~현재 정산 기록 기준')+(window.ROLE==='view'?'':card('주민번호 없음',miss('rrn')+'명',''))+card('휴대폰 없음',miss('phone')+'명','')+(window.STAFF?'':card('계좌 없음',miss('acct')+'명',''))+card('탈퇴',R.filter(r=>(r.info||{}).left).length+'명','검색창에 "탈퇴"');
-  const CI=window.STAFF?COLI.filter(c=>!['rrn','bank','acct','holder','memo'].includes(c[0])):window.ROLE==='view'?COLI.filter(c=>c[0]!=='rrn'):COLI;   // 주민번호는 윤창식만 (12/17)
+  $('cards').innerHTML=card('전체 기사',R.length+'명','10월~현재 정산 기록 기준')+(window.ROLE==='view'?'':card('주민번호 없음',miss('rrn')+'명',''))+card('휴대폰 없음',miss('phone')+'명','')+(window.STAFF||window.ROLE==='view'?'':card('계좌 없음',miss('acct')+'명',''))+card('탈퇴',R.filter(r=>(r.info||{}).left).length+'명','검색창에 "탈퇴"');
+  const CI=window.STAFF?COLI.filter(c=>!['rrn','bank','acct','holder','memo'].includes(c[0])):window.ROLE==='view'?COLI.filter(c=>!['rrn','bank','acct','holder','memo'].includes(c[0])):COLI;   // 이민주: 주민번호·계좌·메모(계좌 메모 있음) 안 보임 (12/19)   // 주민번호는 윤창식만 (12/17)
   $('th').innerHTML='<tr>'+CI.map(([k,l])=>`<th data-k="${k}" style="text-align:left">${l}${sortK===k?(sortD>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
   $('tb').innerHTML=rows.map((x,j)=>`<tr data-j="${j}">`+CI.map(([k])=>`<td class="l ${k==='rrn'||k==='acct'||k==='phone'?'num':''}">${k==='name'?'<b>'+esc(x[k])+'</b>'+(x.left?` <span class="pill no">탈퇴 ${md(x.left)}</span>`:''):k==='phone'?phoneCell(x):esc(x[k]||'')}</td>`).join('')+'</tr>').join('');
   $('tf').innerHTML='';
@@ -1143,7 +1143,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ct]'
  window.addEventListener('appinstalled',()=>{el.innerHTML='';});
 })();
 </script><style>
-body.viewer #t-x,body.viewer #tt>*:not(#xac),body.viewer #lpf,body.viewer .lpin,body.viewer #bf,body.viewer #ef{display:none!important}
+body.viewer #t-x,body.viewer #tt>*,body.viewer #lpf,body.viewer .lpin,body.viewer #bf,body.viewer #ef{display:none!important}
 body.viewer .vro-note{display:block}
 .vro-note{display:none;margin:6px 0;padding:6px 10px;border-radius:8px;background:#fff7e0;color:#8a6d00;font-size:12px}
 </style>
@@ -1160,7 +1160,7 @@ body.viewer .vro-note{display:block}
   const t=document.getElementById('t-x');if(t){t.style.display='none';t.disabled=true;}
   const hd=document.querySelector('header');if(hd&&!document.getElementById('vro')){const s=document.createElement('span');s.id='vro';s.textContent=window.DEMO?'검토용 데모 (가짜 데이터)':window.STAFF?(window.STAFF+'님'):'이민주님';s.style.cssText='font-size:12px;font-weight:500;color:var(--sub);margin-left:6px';(hd.querySelector('h1')||hd).appendChild(s);}
   // 기사 정보·차량은 수정 화면 대신 읽기 전용 정보만
-  try{editForm=r=>{const i=r.info||{};const L=[['phone','휴대폰'],['bank','은행'],['acct','계좌번호'],['holder','예금주'],['kind','정산구분'],['br','지점'],['memo','메모']];
+  try{editForm=r=>{const i=r.info||{};const L=[['phone','휴대폰'],['kind','정산구분'],['br','지점']];   // 계좌는 대표만 (12/19)
     $('det').innerHTML=`<h2>${esc(r.name)} <span class="mut" style="font-size:13px;font-weight:500">${esc(r.ids.join(', '))}</span></h2><div class="xs">${L.filter(([k])=>i[k]).map(([k,t])=>`<div style="display:flex;gap:10px;padding:5px 0;border-top:1px solid #eee"><span class="mut" style="width:80px">${t}</span><span>${esc(String(i[k]))}</span></div>`).join('')||'<span class="mut">등록된 정보 없음</span>'}</div>`;$('det').style.display='block';};}catch(e){}
   try{bikeForm=()=>{};}catch(e){}
   lock(document.body);mo.observe(document.body,{childList:true,subtree:true});};
@@ -1303,7 +1303,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
   if(/^q:/.test(id))return {label:ADM?'문의 탭 열기':'문의 답변 보기',go:()=>{const b=document.getElementById('t-q');if(b){b.click();return true}return false}};
   if(!ADM&&/^or?:/.test(id))return {label:'오배달 안내 보기',go:()=>{const o=document.getElementById('odb');if(o&&o.innerHTML.trim()){o.scrollIntoView({behavior:'smooth',block:'start'});return true}return false}};
   if(ADM&&/^a:/.test(id)){const tt=String((x&&x.title)||'');const tab=t=>{const b=document.getElementById(t);if(!b)return false;b.click();window.scrollTo({top:0,behavior:'smooth'});return true;};
-   if(/계좌/.test(tt))return {label:'계좌 변경 내역 보기',go:()=>{const b=document.getElementById('xac'),w=document.getElementById('t-w');if(!b||!w)return false;w.click();setTimeout(()=>{b.click();const iv=setInterval(()=>{const e=document.getElementById('ext');if(e&&e.textContent.includes('계좌 변경')){clearInterval(iv);e.scrollIntoView({behavior:'smooth',block:'start'});}},300);setTimeout(()=>clearInterval(iv),8000);},300);return true}};  // 정산 탭으로 바꾼 뒤 변경 내역을 열고 그 위치로 스크롤
+   if(/계좌/.test(tt)&&window.ROLE!=='view')return {label:'계좌 변경 내역 보기',go:()=>{const b=document.getElementById('xac'),w=document.getElementById('t-w');if(!b||!w)return false;w.click();setTimeout(()=>{b.click();const iv=setInterval(()=>{const e=document.getElementById('ext');if(e&&e.textContent.includes('계좌 변경')){clearInterval(iv);e.scrollIntoView({behavior:'smooth',block:'start'});}},300);setTimeout(()=>clearInterval(iv),8000);},300);return true}};  // 정산 탭으로 바꾼 뒤 변경 내역을 열고 그 위치로 스크롤
    if(/쿠팡 현황|로그인|멈춤|업데이트/.test(tt))return {label:'실적 화면 보기',go:()=>{if(!tab('t-v'))return false;const d=document.querySelector('#vsec [data-v=d]');if(d)d.click();return true}};
    if(/문의/.test(tt))return {label:'문의 탭 열기',go:()=>tab('t-q')};
    if(/렌탈|계약서|보험|검사/.test(tt))return {label:'렌탈 탭 열기',go:()=>tab('t-r')};
@@ -1475,7 +1475,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  setInterval(()=>{if(document.body.classList.contains('vmode'))load();},60*1000);  // 실적 탭 보고 있을 때 1분마다 새로
 })();
 </script>
-<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612182330';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612190248';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* 기사 앱 비밀번호 초기화 (2026-12-15) */
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
  const load=()=>fetch('../rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{window.RPW=j||{};}).catch(()=>{window.RPW={};});load();
