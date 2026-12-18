@@ -1,0 +1,21 @@
+name: 사이트 감시
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 사이트·창구 확인 (3번까지 다시 시도)
+        run: |
+          ok() { for i in 1 2 3; do c=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 20 "$1"); [ "$c" = "200" ] && { echo "정상 $c  $2"; return 0; }; sleep 20; done; echo "::error::$2 응답 없음 ($c)"; return 1; }
+          f=0
+          ok "https://lumora.ai.kr/version.json?t=$(date +%s)" "기사 앱 버전 파일" || f=1
+          ok "https://lumora.ai.kr/" "기사 앱 첫 화면" || f=1
+          ok "https://lumora.ai.kr/admin/" "관리자" || f=1
+          ok "https://lumora.ai.kr/data.json?t=$(date +%s)" "기사 정산 데이터" || f=1
+          ok "https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec" "구글 창구(문의·물량)" || f=1
+          exit $f
