@@ -1050,7 +1050,13 @@ async function mtPush(keep){if(!MTV.me||mtLS('lm_bnpend')!=='1')return;if(MTQ.bu
       if(r&&r.ok){mtLS('lm_bnseen',JSON.stringify((b.hist||[]).map(h=>h.id)));if((+(mtBkLocal()||{}).upd||0)===(+b.upd||0))mtLS('lm_bnpend',null);MTV.err='';break;}MTV.err=(r&&r.err)||'바이크노트로 보내지 못했어요';if(r&&r.relogin)break;}
     catch(e){MTV.err='인터넷이 느려서 아직 못 보냈어요 · 다시 보낼게요';}if(keep)break;await new Promise(r=>setTimeout(r,1500*(i+1)));}
   MTQ.busy=false;if(MTQ.again&&mtLS('lm_bnpend')==='1'){MTQ.again=false;return mtPush();}MTQ.again=false;if(MTV.on&&MTV.v==='main')mtDraw();}
-function mtBurst(){clearTimeout(mtBurst._t);let n=0;const go=()=>{if(!MTV.on||document.visibilityState!=='visible')return;if(MTV.v==='main'&&!MTV.loading)mtLoad();if(++n<5)mtBurst._t=setTimeout(go,3000);};go();}   // 앱으로 돌아오면 바로 + 3초마다 4번 더 확인 (12/18 대표: 바이크노트에서 지운 게 늦게 없어짐)
+// 같은 폰·같은 브라우저면 바이크노트가 폰에 저장한 기록을 서버 거치지 않고 바로 가져옴 (12/18 대표: 더 빠르게)
+const mtDig=x=>String(x||'').replace(/\D/g,'');
+function mtPeek(){try{if(!MTV.me)return false;if(mtDig(mtLS('bm_phone'))!==mtDig(MTV.me.phone))return false;const o=JSON.parse(mtLS('bm_bike')||'null');if(!o)return false;
+  const cur=MTV.bk||{};if((+o.upd||0)<=(+cur.upd||0))return false;let seen=[];try{seen=JSON.parse(mtLS('lm_bnseen')||'[]')}catch(e){}
+  const nb=mtLS('lm_bnpend')==='1'?bkMerge(cur,o,seen):o;MTV.bk=nb;mtLS('lm_bnbike',JSON.stringify(nb));if(MTV.on&&MTV.v==='main')mtDraw();return true;}catch(e){return false}}
+addEventListener('storage',e=>{if(e.key==='bm_bike'&&P&&MT_TEST.includes(P.name))mtPeek();});
+function mtBurst(){clearTimeout(mtBurst._t);let n=0;const go=()=>{if(!MTV.on||document.visibilityState!=='visible')return;mtPeek();if(MTV.v==='main'&&!MTV.loading)mtLoad();if(++n<5)mtBurst._t=setTimeout(go,3000);};go();}   // 앱으로 돌아오면 바로 + 3초마다 4번 더 확인 (12/18 대표: 바이크노트에서 지운 게 늦게 없어짐)
 document.addEventListener('visibilitychange',()=>{if(!P||!MT_TEST.includes(P.name))return;if(document.visibilityState==='hidden')mtPush(true);else{mtPush();mtBurst();}});
 setInterval(()=>{if(MTV.on&&MTV.v==='main'&&document.visibilityState==='visible'&&!MTQ.busy&&!MTV.loading)mtLoad();},15000);   // 정비 탭 보고 있을 때 15초마다 바이크노트 기록 확인
 let mtSaveT=null;
@@ -1606,7 +1612,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612182320';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612182300';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;

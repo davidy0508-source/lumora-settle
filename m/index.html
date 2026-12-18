@@ -459,13 +459,18 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
 render();if(ME.tok){loadReq();loadKmd();bikeSync()}
-const BNV='bnc-m-v20';   // sw.js 캐시 이름과 같게 유지
+const BNV='bnc-m-v21';   // sw.js 캐시 이름과 같게 유지
 async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
   if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
     try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
 bnVer();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')bnVer();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ME.tok)bnPush(true);else if(ME.tok)bnBurst();});
-function bnBurst(){clearTimeout(bnBurst._t);let n=0;const go=()=>{if(document.visibilityState!=='visible'||!ME.tok)return;if(!BNQ.busy&&!bikeSync.on&&!location.hash.startsWith('#madd'))bikeSync();if(++n<5)bnBurst._t=setTimeout(go,3000);};go();}   // 돌아오면 바로 + 3초마다 4번 더
+// 같은 폰·같은 브라우저면 기사앱이 폰에 저장한 정비 기록을 서버 거치지 않고 바로 가져옴 (12/18)
+function bnPeek(){try{if(!ME.tok)return false;let me=null;try{me=JSON.parse(localStorage.getItem('lm_bn')||'null')}catch(e){}
+  if(!me||String(me.phone||'').replace(/\D/g,'')!==String(ME.phone||'').replace(/\D/g,''))return false;const o=JSON.parse(localStorage.getItem('lm_bnbike')||'null');if(!o||(+o.upd||0)<=(+BIKE.upd||0))return false;
+  let seen=[];try{seen=JSON.parse(ls.get('seen')||'[]')}catch(e){}const nb=ls.get('pend')==='1'?bkMerge(BIKE,o,seen):o;BIKE=nb;ls.set('bike',JSON.stringify(nb));if(!location.hash.startsWith('#madd')&&typeof render==='function')render();return true;}catch(e){return false}}
+addEventListener('storage',e=>{if(e.key==='lm_bnbike')bnPeek();});
+function bnBurst(){clearTimeout(bnBurst._t);let n=0;const go=()=>{if(document.visibilityState!=='visible'||!ME.tok)return;bnPeek();if(!BNQ.busy&&!bikeSync.on&&!location.hash.startsWith('#madd'))bikeSync();if(++n<5)bnBurst._t=setTimeout(go,3000);};go();}   // 돌아오면 바로 + 3초마다 4번 더
 setInterval(()=>{if(document.visibilityState==='visible'&&ME.tok&&!BNQ.busy&&!bikeSync.on&&!location.hash.startsWith('#madd'))bikeSync();},15000);   // 열어 둔 동안 15초마다 기사앱 기록 확인
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME.tok)bikeSync()});
 </script>
