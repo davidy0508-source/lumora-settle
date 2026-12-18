@@ -144,6 +144,9 @@ body.v2mt.mfon #bnav{display:none!important}
 .mtmap .nv .ic{background:#03C75A;color:#fff}.mtmap .kk .ic{background:#FEE500;color:#191919}.mtmap .tl .ic{background:light-dark(#e9f6f0,#16301f);color:light-dark(#127F57,#74d3a6)}
 .mtmap .cl{width:100%;height:46px;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;margin:0}
 /* 운행 기록 (12/18) */
+.tlbar{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 12px;padding:11px 14px;border:1px solid var(--line);border-radius:16px;background:var(--paper);font:inherit;color:var(--ink);text-align:left;height:auto;box-sizing:border-box}
+.tlbar .i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:light-dark(#eaf6ef,#16301f);color:light-dark(#127F57,#74d3a6);flex:none}.tlbar b{font-size:14px;white-space:nowrap}
+.tlbar .v{flex:1;min-width:0;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlbar em{font-style:normal;font-size:11px;font-weight:700;color:light-dark(#1f6f43,#8fd3a9);white-space:nowrap}.tlbar .ar{color:var(--sub);font-size:18px;flex:none}
 #tlpg{display:none}body.v2tl #tlpg{display:block}body.v2tl #view>*:not(#tlpg){display:none!important}body.v2tl.v2mt #mtpg{display:none!important}
 .tlri{background:light-dark(#eaf6ef,#16301f)!important;color:light-dark(#127F57,#74d3a6);display:grid!important;place-items:center}
 .tlh{display:flex;align-items:center;gap:6px;padding:2px 2px 12px}.tlh b{flex:1;font-size:21px;letter-spacing:-.4px}
@@ -749,7 +752,7 @@ function mtData(){let bk=null;try{bk=JSON.parse(localStorage.getItem('bm_bike')|
  if(!n&&P.weekly&&P.weekly.length){const w=[...P.weekly].sort((a,b)=>String(b.start).localeCompare(String(a.start)))[0].start;n=P.weekly.filter(x=>x.start===w).reduce((a,x)=>a+(+x.n||0),0);}
  return {app,real:false,used:Math.round(n*MT_KM),n,model:bk&&bk.model||''};}
 function mtRing(sz,p,big,small){const r=sz*.42,c=2*Math.PI*r,w=sz*.09;return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true" style="flex:none"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/>${p>0.005?'':'<!--'}<circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--ac)" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c*Math.min(1,p)).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/>${p>0.005?'':'-->'}${big?`<text x="50%" y="47%" text-anchor="middle" font-size="${sz*.2}" font-weight="700" fill="var(--ink)">${big}</text><text x="50%" y="64%" text-anchor="middle" font-size="${sz*.11}" fill="var(--sub)">${small}</text>`:''}</svg>`;}
-function mtBox(){const el=$('mtbox');if(!el)return;if(P&&TL_TEST.includes(P.name)){HUB_NM.mtbox='운행 기록';el.innerHTML=tlRow();$('tlopen').onclick=()=>tlShow(true);tlStart();return;}if(!P||!MT_TEST.includes(P.name)){el.innerHTML='';return;}
+function mtBox(){const el=$('mtbox');if(!el)return;if(P&&TL_TEST.includes(P.name)){el.innerHTML='';tlStart();return;}   // 운행 기록은 홈 첫 화면 한 줄(tlStrip)로 옮김 (12/18)if(!P||!MT_TEST.includes(P.name)){el.innerHTML='';return;}
  let hide=0;try{hide=+localStorage.getItem('lm_mt_hide')||0}catch(e){}if(hide>Date.now()){el.innerHTML='';return;}
  const d=mtData();if(!d.real&&!d.used){el.innerHTML='';return;}
  const due=d.real&&d.used>=MT_OIL;
@@ -1138,7 +1141,7 @@ function tlAdd(pos){const c=pos.coords,t=pos.timestamp||Date.now();if(!c||c.accu
   if(L&&tlYmd(L.t)===tlYmd(t)){const d=tlDist(L,p),dt=(t-L.t)/1000;if(d<20&&dt<120)return;if(dt>0&&d/dt>45)return;}   // 20m·2분 안 움직이면 건너뜀, 시속 160km 넘는 튐 버림
   const day=tlYmd(t),sec=Math.round((t-new Date(day+'T00:00:00').getTime())/1000);
   try{localStorage.setItem('lm_tl_'+day,(tlLS('lm_tl_'+day)||'')+sec+'|'+p.la+'|'+p.lo+'|'+p.ac+';');}catch(e){tlPrune();}
-  TLV.last=p;if(TLV.on&&TLV.d===day){if(Date.now()-(TLV.ld||0)>60000)tlDraw(true);}else if(!TLV.on)mtBox();}
+  TLV.last=p;if(TLV.on&&TLV.d===day){if(Date.now()-(TLV.ld||0)>60000)tlDraw(true);}else if(!TLV.on){const b=$('tlbar');if(b)b.outerHTML=tlStrip();}}
 function tlStart(){if(!tlOn()||!tlEnabled()||TLV.watch!=null||!('geolocation' in navigator))return;tlPrune();
   const pts=tlGet(tlYmd(Date.now()));TLV.last=pts[pts.length-1]||null;
   try{TLV.watch=navigator.geolocation.watchPosition(tlAdd,e=>{if(e&&e.code===1){TLV.err='위치 권한이 꺼져 있어요. 휴대폰 설정에서 루모라 라이더의 위치 권한을 켜 주세요.';tlStop();if(TLV.on)tlDraw();mtBox();}},{enableHighAccuracy:true,maximumAge:15000,timeout:60000});}catch(e){}}
@@ -1157,6 +1160,12 @@ const tlHM=s=>{s=Math.round(s/60);return Math.floor(s/60)+':'+String(s%60).padSt
 const tlHMk=s=>{s=Math.round(s/60);const h=Math.floor(s/60),m=s%60;return (h?h+'시간 ':'')+m+'분';};
 const tlClock=t=>{const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');};
 const tlKm=m=>(m/1000).toFixed(1);
+// 홈 첫 화면 한 줄 (수익 카드 밑, 12/18 A안)
+function tlStrip(){const on=tlEnabled(),C=on?tlCalc(tlGet(tlYmd(Date.now()))):null;
+  const v=!on?'켜면 오늘 다닌 길이 이 폰에만 남아요':TLV.err?'위치 권한을 확인해 주세요':C.pts.length<2?'움직이면 거리가 쌓여요':`${tlKm(C.dist)}km · ${tlHMk(C.move)}`;
+  const tag=on&&!TLV.err?(TLV.watch!=null||tlEnabled()?'<em>● 기록 중</em>':''):'';
+  return `<button type="button" class="tlbar" id="tlbar"><span class="i"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg></span><b>${on?'오늘 운행':'운행 기록 켜기'}</b><span class="v">${v}</span>${tag}<span class="ar">›</span></button>`;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tlbar');if(b){e.preventDefault();tlShow(true);}});
 // 홈 줄
 function tlRow(){const on=tlEnabled(),C=on?tlCalc(tlGet(tlYmd(Date.now()))):null;
   const sub=!on?'켜면 오늘 다닌 길과 거리가 이 폰에만 남아요':TLV.err?'위치 권한을 확인해 주세요':C.pts.length<2?'기록 중 · 움직이면 거리가 쌓여요':`${tlKm(C.dist)}km · ${tlHMk(C.move)} · 기록 중`;
@@ -1164,7 +1173,7 @@ function tlRow(){const on=tlEnabled(),C=on?tlCalc(tlGet(tlYmd(Date.now()))):null
 // 상세 화면
 function tlShow(on){TLV.on=on;document.body.classList.toggle('v2tl',on);let pg=$('tlpg');
   if(on){if(!pg){pg=document.createElement('div');pg.id='tlpg';$('view').appendChild(pg);}TLV.d=TLV.d||tlYmd(Date.now());tlDraw();window.scrollTo(0,0);}
-  else{TLV.map=null;if(pg)pg.innerHTML='';mtBox();}}
+  else{TLV.map=null;if(pg)pg.innerHTML='';const b=$('tlbar');if(b)b.outerHTML=tlStrip();}}
 function tlBack(){if(!TLV.on)return false;tlShow(false);return true;}
 function tlDraw(soft){const pg=$('tlpg');if(!pg||!TLV.on)return;TLV.ld=Date.now();const on=tlEnabled(),day=TLV.d,today=tlYmd(Date.now());
   const head=`<div class="tlh"><button type="button" class="mtbk" id="tlback" aria-label="뒤로">‹</button><b>내 운행 기록</b>${on?`<span class="tltag${TLV.watch!=null?'':' off'}">● ${TLV.watch!=null?'기록 중':'멈춤'}</span>`:''}</div>`;
@@ -1260,6 +1269,7 @@ function v2Home(){
 <div class="s">${net!=null?`세금·보험 빼면 약 ${won(net)}원 · 추정`:'건당 평균을 낼 정산 기록이 아직 적어요'}</div>
 <div class="g"><div><b class="num">${v2f1(t.done)}</b><span>완료</span></div><div><b class="num">${v2f1(t.rej+t.can)}</b><span>거절·취소</span></div><div><b class="num">${rt.toFixed(1)}%</b><span>거절률</span></div></div></button>`;}
   else h+=`<button type="button" class="v2hero" data-go="l"><div class="l"><span>오늘</span><span>${ag}</span></div><div class="big" style="font-size:24px;margin-top:10px">아직 배달 기록이 없어요</div><div class="s">배달을 시작하면 1~2분 안에 오늘 예상 수익이 나와요</div></button>`;
+  if(typeof tlOn==='function'&&tlOn())h+=tlStrip();   // 운행 기록 한 줄 (대표 12/18 A안: 수익 카드 바로 밑)
   // 지금 구간 물량 (지점 목표) — 작은 줄 (대표 12/18)
   {const _br=(LIVE&&LIVE.rec&&LIVE.rec.store)||(P&&P.br)||'',_V=myVol(),V=_V&&VOL&&VOL.stores&&Object.keys(VOL.stores).some(x=>String(_br).includes(x))?_V:null,PKS=['아침','점심','점심논피크','저녁','저녁논피크'],SN={'아침':'아침','점심':'점심','점심논피크':'점심 논피크','저녁':'저녁','저녁논피크':'저녁 논피크'};
    const ps=V&&V.peaks?PKS.filter(k=>V.peaks[k]).map(k=>{const x=V.peaks[k],pc=parseFloat(x.pct)||0;return {k,pc,done:x.done,goal:x.goal,ok:pc>=100,on:parseFloat(x.done)>0};}):[];
@@ -1535,7 +1545,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612182030';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612182040';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
