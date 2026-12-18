@@ -1156,16 +1156,16 @@ function v2Home(){
   if(Object.keys(P.pst||{}).length){const now=new Date(),cw=new Date(now.getFullYear(),now.getMonth(),now.getDate());cw.setDate(cw.getDate()-((cw.getDay()+4)%7));
     const PC=P.pc||{};let sum=0,d30=0,cells='';
     for(let i=0;i<7;i++){const d=new Date(cw);d.setDate(cw.getDate()+i);const k=v2ymd(d);let n=PC[k],est=false;
-      if(n==null&&t&&k===(LIVE.asof||TODAY)&&t.done>0){n=Math.round(t.done*EARN_K);est=true;}
+      if(n==null&&t&&k===(LIVE.asof||TODAY)&&t.done>0){n=+t.done||0;est=true;}   // 오늘 칸 = 벤더 건수 그대로, 정산서 나오면 실제 건수로 (대표 12/18)
       if(n==null&&k<TODAY)n=0;if(n!=null){sum+=n;if(n>=30)d30++;}
-      cells+=`<div><i class="${n==null?'':n>=30?'ok':n>0?'lo':''}${k===TODAY?' now':''}${est?' est':''}">${n==null?'·':n}</i>${'일월화수목금토'[d.getDay()]}</div>`;}
+      cells+=`<div><i class="${n==null?'':n>=30?'ok':n>0?'lo':''}${k===TODAY?' now':''}${est?' est':''}">${n==null?'·':v2f1(n)}</i>${'일월화수목금토'[d.getDay()]}</div>`;}
     const w=r&&r.week,rt=w&&w.done?(w.rej+w.can)/w.done*100:null;
     h+=`<div class="v2card"><div class="v2h">이번 주 자체 프로모션<span>${md(v2ymd(cw))}~${md(v2ymd(new Date(cw.getFullYear(),cw.getMonth(),cw.getDate()+6)))}</span></div>
 <div class="v2days">${cells}</div>
 <div class="v2pr"><span>30건 이상 근무일</span><b>${d30} / 5일</b></div><div class="v2bar"><i style="width:${Math.min(100,d30/5*100)}%"></i></div>
 <div class="v2pr"><span>거절률 (10% 미만)</span><b class="${rt==null?'':rt<10?'pos':'neg'}">${rt==null?'-':rt.toFixed(1)+'% '+(rt<10?'✓':'✗')}</b></div>
-<div class="v2pr"><span>이번 주 건수</span><b>${won(sum)}건${sum>50?` · 조건 채우면 약 ${won((sum-50)*1500)}원`:''}</b></div>
-<p class="v2nt">하루 30건 이상 주 5일 · 거절률 10% 미만 · (주간 건수 − 50) × 1,500원. 오늘 칸은 벤더 기준 예상 건수예요.</p></div>`;}
+<div class="v2pr"><span>이번 주 건수</span><b>${v2f1(sum)}건${sum>50?` · 조건 채우면 약 ${won((sum-50)*1500)}원`:''}</b></div>
+<p class="v2nt">하루 30건 이상 주 5일 · 거절률 10% 미만 · (주간 건수 − 50) × 1,500원. 오늘 칸은 벤더 건수예요. 정산서가 나오면 실제 건수로 바뀌어요.</p></div>`;}
   return h;
 }
 
@@ -1410,7 +1410,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612181921';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612181941';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
