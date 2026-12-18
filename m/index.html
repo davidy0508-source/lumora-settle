@@ -127,7 +127,7 @@ async function api(o,keep){const ac=new AbortController(),tm=setTimeout(()=>ac.a
 let ME={name:ls.get('name'),phone:ls.get('phone'),tok:ls.get('tok'),hs:ls.get('hs')};
 let BIKE={};try{BIKE=JSON.parse(ls.get('bike')||'{}')}catch(e){}
 /* 기사 앱 정비 탭과 같은 기록: 열 때 서버가 더 최신이면 받아 옴 (12/18) */
-async function bikeSync(){if(!ME.tok||!ME.phone)return;if(ls.get('pend')==='1'){bnPush();return;}try{const r=await api({act:'cu_login'});if(r&&r.ok&&r.bike){let s={};try{s=JSON.parse(r.bike)||{}}catch(e){return}if(ls.get('pend')!=='1'&&(+s.upd||0)>(+BIKE.upd||0)){BIKE=s;ls.set('bike',r.bike);if(typeof render==='function')render();}}}catch(e){}}
+async function bikeSync(){if(!ME.tok||!ME.phone)return;if(ls.get('pend')==='1'){bnPush();return;}try{const r=await api({act:'cu_login'});if(r&&r.ok&&r.bike){let s={};try{s=JSON.parse(r.bike)||{}}catch(e){return}if(ls.get('pend')!=='1')ls.set('seen',JSON.stringify((s.hist||[]).map(h=>h.id)));if(ls.get('pend')!=='1'&&(+s.upd||0)>(+BIKE.upd||0)){BIKE=s;ls.set('bike',r.bike);if(typeof render==='function')render();}}}catch(e){}}
 // 쿠팡 기사 주행거리 자동 추정: 마지막으로 입력한 km + 그 다음 날부터 배달 건수 × 2.54km (kmd.json, 이름+전화로만 열림)
 let KMD=null;try{KMD=JSON.parse(ls.get('kmd')||'null')}catch(e){}
 const kday=t=>new Date(new Date(t).getTime()+9*3600e3).toISOString().slice(0,10);
@@ -190,13 +190,14 @@ function status(){const km=kmNow(),last=BIKE.last||{};const P=plan();
 function saveBike(){BIKE.upd=Date.now();ls.set('bike',JSON.stringify(BIKE));ls.set('pend','1');bnPush();}
 // 바로 보냄(기다리지 않음) · 보내는 중에 또 저장하면 끝나고 한 번 더 · 실패하면 다시 (12/18)
 const BNQ={busy:false,again:false};
-function bkMerge(L,S){L=L||{};S=S||{};const del=[...new Set([...(L.del||[]),...(S.del||[])])].slice(-300),dz=new Set(del),M=new Map();   // 두 앱이 따로 고쳐도 기록이 사라지지 않게 합치기 (12/18)
-  [...(S.hist||[]),...(L.hist||[])].forEach(h=>{if(!h||!h.id)return;const o=M.get(h.id);if(!o||(+h.u||0)>=(+o.u||0))M.set(h.id,h);});
+function bkMerge(L,S,seen){L=L||{};S=S||{};const del=[...new Set([...(L.del||[]),...(S.del||[])])].slice(-300),dz=new Set(del),M=new Map(),sv=new Set((S.hist||[]).map(h=>h&&h.id)),sn=new Set(seen||[]);   // 두 앱이 따로 고쳐도 기록이 사라지지 않게 합치기 (12/18)
+  (L.hist||[]).forEach(h=>{if(!h||!h.id)return;if(!sv.has(h.id)&&sn.has(h.id))return;M.set(h.id,h);});   // 서버에 있던 기록이 서버에서 없어졌으면 = 다른 앱(예전 버전 포함)에서 지운 것
+  (S.hist||[]).forEach(h=>{if(!h||!h.id)return;const o=M.get(h.id);if(!o||(+h.u||0)>=(+o.u||0))M.set(h.id,h);});   // 같으면 서버 쪽(다른 앱에서 고친 것) 우선, 이 폰에서 고친 건 u(고친 시각)가 더 커서 이김
   const base=(+L.upd||0)>=(+S.upd||0)?Object.assign({},S,L):Object.assign({},L,S);const last=Object.assign({},S.last||{});Object.entries(L.last||{}).forEach(([k,v])=>{if(!(+last[k]>=+v))last[k]=v;});
   const km=Math.max(+L.km||0,+S.km||0);return Object.assign(base,{hist:[...M.values()].filter(h=>!dz.has(h.id)),del,last,km,kmAt:(+L.km||0)>=(+S.km||0)?L.kmAt:S.kmAt,upd:Math.max(+L.upd||0,+S.upd||0)});}
 
 async function bnPush(keep){if(!ME.tok||ls.get('pend')!=='1')return;if(BNQ.busy){BNQ.again=true;return;}BNQ.busy=true;
- for(let i=0;i<3;i++){let b;try{b=JSON.parse(ls.get('bike')||'null')}catch(e){b=null}if(!b)break;try{if(!keep){const g=await api({act:'cu_login'});if(g&&g.ok){let sv={};try{sv=JSON.parse(g.bike||'{}')||{}}catch(e){}let cur=b;try{cur=JSON.parse(ls.get('bike')||'null')||b}catch(e){}b=bkMerge(cur,sv);ls.set('bike',JSON.stringify(b));BIKE=b;}}const r=await api({act:'cu_bike',bike:b},keep);if(r&&r.ok){let c={};try{c=JSON.parse(ls.get('bike')||'{}')}catch(e){}if((+c.upd||0)===(+b.upd||0))ls.set('pend','');break;}}catch(e){if(String(e.message).includes('로그인'))break;}if(keep)break;await new Promise(r=>setTimeout(r,1500*(i+1)));}
+ for(let i=0;i<3;i++){let b;try{b=JSON.parse(ls.get('bike')||'null')}catch(e){b=null}if(!b)break;try{if(!keep){const g=await api({act:'cu_login'});if(g&&g.ok){let sv={};try{sv=JSON.parse(g.bike||'{}')||{}}catch(e){}let cur=b;try{cur=JSON.parse(ls.get('bike')||'null')||b}catch(e){}let seen=[];try{seen=JSON.parse(ls.get('seen')||'[]')}catch(e){}b=bkMerge(cur,sv,seen);ls.set('bike',JSON.stringify(b));BIKE=b;}}const r=await api({act:'cu_bike',bike:b},keep);if(r&&r.ok){ls.set('seen',JSON.stringify((b.hist||[]).map(h=>h.id)));let c={};try{c=JSON.parse(ls.get('bike')||'{}')}catch(e){}if((+c.upd||0)===(+b.upd||0))ls.set('pend','');break;}}catch(e){if(String(e.message).includes('로그인'))break;}if(keep)break;await new Promise(r=>setTimeout(r,1500*(i+1)));}
  BNQ.busy=false;if(BNQ.again&&ls.get('pend')==='1'){BNQ.again=false;return bnPush();}BNQ.again=false;}
 
 
@@ -457,6 +458,11 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
 render();if(ME.tok){loadReq();loadKmd();bikeSync()}
+const BNV='bnc-m-v19';   // sw.js 캐시 이름과 같게 유지
+async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
+  if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
+    try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
+bnVer();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')bnVer();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ME.tok)bnPush(true);});
 setInterval(()=>{if(document.visibilityState==='visible'&&ME.tok&&!BNQ.busy&&!location.hash.startsWith('#madd'))bikeSync();},15000);   // 열어 둔 동안 15초마다 기사앱 기록 확인
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME.tok)bikeSync()});
