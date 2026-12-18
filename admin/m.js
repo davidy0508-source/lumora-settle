@@ -16,6 +16,7 @@ body.mob header.top p{font-size:11px!important;max-height:2.6em;overflow:hidden}
 body.mob header.top>*:not(:first-child){display:none!important}
 body.mob .tabs{display:none!important}
 body.mob #mnav{display:grid}
+#mlo{display:none}body.mob.mnomore #mlo{display:block;margin:18px auto 8px;border:1px solid #e5e7eb;background:#fff;border-radius:10px;padding:9px 18px;font:inherit;font-size:13px;color:#6b7280}
 #mnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:90;background:#fff;border-top:1px solid #e5e7eb;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(10px + env(safe-area-inset-bottom))}
 #mnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:#6b7280;position:relative;padding:4px 0;font-family:inherit}
 #mnav button em{font-style:normal;font-size:21px;line-height:1}
@@ -199,13 +200,18 @@ function close(){if(sheet)sheet.classList.remove('on');}
 function build(){
   if(!nav){nav=document.createElement('nav');nav.id='mnav';nav.setAttribute('aria-label','아래 메뉴');document.body.appendChild(nav);
     sheet=document.createElement('div');sheet.id='msheet';sheet.onclick=e=>{if(e.target===sheet)close();};document.body.appendChild(sheet);}
+  const all=[...document.querySelectorAll('.tabs [role=tab]')].filter(b=>vis(b)).map(b=>b.id);
   const main=MAIN.map(id=>$(id)&&vis($(id))?id:null).filter(Boolean);
   if(!main.includes('t-s')&&$('t-p')&&vis($('t-p')))main.push('t-p');  // 지원 탭이 생기기 전엔 프로모션
-  const c=cur(),more=[...document.querySelectorAll('.tabs [role=tab]')].filter(b=>vis(b)&&!main.includes(b.id));
+  // 탭이 5개 이하면 더보기 없이 아래에 전부, 많으면 4칸 채우고 나머지는 더보기 (대표 12/18 22:17)
+  const fit=all.length<=5;for(const id of all){if(main.length>=(fit?5:4))break;if(!main.includes(id))main.push(id);}
+  const c=cur(),more=fit?[]:[...document.querySelectorAll('.tabs [role=tab]')].filter(b=>vis(b)&&!main.includes(b.id));
+  document.body.classList.toggle('mnomore',fit);nav.style.gridTemplateColumns=`repeat(${main.length+(fit?0:1)},1fr)`;
   const badge=id=>{let n=(window.__mbadge||{})[id];if(n==null){const m=($(id).textContent.match(/(\d+)\s*$/)||[])[1];n=m?+m:0;}return n?`<u>${n}</u>`:'';};
-  nav.innerHTML=main.map(id=>`<button type="button" data-go="${id}" aria-current="${c===id}"><em>${ICON[id]||'•'}</em>${$(id).textContent.replace('·수익분배','').replace(/\s*\d+$/,'')}${badge(id)}</button>`).join('')+`<button type="button" data-more aria-current="${more.some(b=>b.id===c)}"><em>☰</em>더보기</button>`;
+  nav.innerHTML=main.map(id=>`<button type="button" data-go="${id}" aria-current="${c===id}"><em>${ICON[id]||'•'}</em>${$(id).textContent.replace('·수익분배','').replace(/\s*\d+$/,'')}${badge(id)}</button>`).join('')+(fit?'':`<button type="button" data-more aria-current="${more.some(b=>b.id===c)}"><em>☰</em>더보기</button>`);
   nav.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  nav.querySelector('[data-more]').onclick=()=>{
+  if(fit){let lo=$('mlo');if(!lo){lo=document.createElement('button');lo.type='button';lo.id='mlo';lo.textContent='로그아웃';lo.onclick=()=>{document.body.classList.remove('mnomore');const o=$('out');if(o)o.click();};const ap=$('app');(ap||document.body).appendChild(lo);}}
+  if(!fit)nav.querySelector('[data-more]').onclick=()=>{
     const out=$('out'),view=document.body.classList.contains('viewer');
     sheet.innerHTML=`<div role="dialog" aria-label="더보기"><h3>더보기</h3><div class="g">${more.map(b=>`<button type="button" data-go="${b.id}" aria-current="${c===b.id}"><em>${ICON[b.id]||'•'}</em>${b.textContent.replace(/\s*\d+$/,'')}</button>`).join('')}</div>
     <div class="r">${out?'<button type="button" data-out>로그아웃</button>':''}<button type="button" data-x>닫기</button></div>${document.body.classList.contains('staff')?'<p class="note">직원 계정이에요. 정산 금액·손익·원천세와 기사 주민번호·계좌는 보이지 않아요.</p>':view?'<p class="note">보기 전용 계정이에요. 원천세·엑셀 다운로드·수정·입금 등록은 보이지 않아요.</p>':''}</div>`;
