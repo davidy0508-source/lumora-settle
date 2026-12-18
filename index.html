@@ -143,6 +143,30 @@ body.v2mt.mfon #bnav{display:none!important}
 .mtmap .ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex:none;background:var(--bg);color:var(--ink)}
 .mtmap .nv .ic{background:#03C75A;color:#fff}.mtmap .kk .ic{background:#FEE500;color:#191919}.mtmap .tl .ic{background:light-dark(#e9f6f0,#16301f);color:light-dark(#127F57,#74d3a6)}
 .mtmap .cl{width:100%;height:46px;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;margin:0}
+/* 운행 기록 (12/18) */
+#tlpg{display:none}body.v2tl #tlpg{display:block}body.v2tl #view>*:not(#tlpg){display:none!important}body.v2tl.v2mt #mtpg{display:none!important}
+.tlri{background:light-dark(#eaf6ef,#16301f)!important;color:light-dark(#127F57,#74d3a6);display:grid!important;place-items:center}
+.tlh{display:flex;align-items:center;gap:6px;padding:2px 2px 12px}.tlh b{flex:1;font-size:21px;letter-spacing:-.4px}
+.tlh .mtbk{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;padding:0;font-size:30px;margin:0 -4px 0 -8px}
+.tltag{font-size:12px;font-weight:700;color:light-dark(#1f6f43,#8fd3a9);background:light-dark(#eaf6ef,#16301f);border-radius:999px;padding:5px 10px;white-space:nowrap}.tltag.off{color:var(--sub);background:var(--bg);border:1px solid var(--line)}
+.tlintro{text-align:center;padding:22px 18px}.tlintro .tlic{width:60px;height:60px;border-radius:18px;margin:0 auto 12px;display:grid;place-items:center;background:light-dark(#eaf6ef,#16301f);color:light-dark(#127F57,#74d3a6)}
+.tlintro h3{margin:0 0 10px;font-size:19px;letter-spacing:-.4px}.tlintro ul{list-style:none;padding:0;margin:0 0 14px;font-size:14px;color:var(--sub);line-height:1.9}
+.tlsafe{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--sub);line-height:1.55;text-align:left;margin:0 0 10px}.tlsafe b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.tlnote{font-size:12px;color:var(--sub);text-align:center;margin:6px 0 12px}
+.tldays{display:flex;padding:10px 6px}.tldays button{flex:1;border:0;background:none;font:inherit;color:var(--ink);padding:0;margin:0;width:auto;height:auto;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tldays small{font-size:11.5px;color:var(--sub)}.tldays b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px}.tldays .on b{background:var(--ink);color:var(--bg)}
+.tldays i{width:4px;height:4px;border-radius:50%;background:transparent}.tldays i.y{background:#169C6B}
+.tlmapc{padding:8px}#tlmap{width:100%;height:250px;border-radius:14px;overflow:hidden;background:var(--bg)}.tlmerr{height:100%;display:grid;place-items:center;font-size:13px;color:var(--sub);text-align:center;padding:0 20px}
+.tllg{display:flex;gap:14px;font-size:12px;color:var(--sub);padding:8px 4px 2px}.tllg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.tllg .st,.tlfi i.st{background:light-dark(#111,#e9ecf1)}.tllg .sp,.tlfi i.sp{background:#2563eb}.tllg .nw,.tlfi i.now{background:#169C6B}.tlfi i.mv{background:light-dark(#cfeede,#2a5a45)}
+.tldot{border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px #0006}.tldot.st{width:16px;height:16px;background:#111}.tldot.sp{width:12px;height:12px;background:#2563eb}.tldot.nw{width:18px;height:18px;background:#169C6B}
+.tlst{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 12px}.tlst .v2card{margin:0;padding:12px}.tlst span{display:block;font-size:12px;color:var(--sub)}.tlst b{font-size:20px;letter-spacing:-.4px}.tlst small{font-size:12px}
+.tlbars{display:flex;gap:5px;align-items:flex-end;height:90px;margin-top:12px}.tlb{flex:1;display:flex;align-items:flex-end;height:100%}.tlb i{display:block;width:100%;border-radius:5px;background:light-dark(#d7efe4,#1d3a2c)}.tlb i.now{background:#169C6B}
+.tlbt{display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);margin-top:6px}
+.tlfl{margin-top:6px}.tlfi{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.tlfi:first-child{border-top:0}.tlfi .tm{width:92px;flex:none;font-size:12.5px;color:var(--sub);padding-top:1px}
+.tlfi i{width:10px;height:10px;border-radius:50%;flex:none;margin-top:6px}.tlfi .tx{flex:1;min-width:0}.tlfi b{font-size:14.5px}.tlfi .tx span{display:block;font-size:12.5px;color:var(--sub)}
+.tlempty{text-align:center;padding:30px 16px;color:var(--sub);font-size:14px;line-height:1.6}
+.tlctl{display:flex;gap:8px;margin:0 0 4px}.tlctl button{flex:1;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px;font-weight:600;width:auto;margin:0;padding:0}.tlctl #tldel{color:var(--neg)}
 /* ===== v2 새 디자인 (윤창식 먼저, 12/18) ===== */
 body.v2 header.top,body.v2 #view>.tabs,body.v2 #pwchg,body.v2 #out{display:none!important}
 body.v2 .instbar{box-sizing:border-box;width:100%;max-width:100%;border-radius:14px;margin:0 0 12px}body.v2 .instbar>span:first-child{min-width:0;flex:1}body.v2 .instbar>span:last-child{flex:none;margin-right:-4px}body.v2 .instbar button:last-child{width:28px;padding:0;flex:none}
@@ -725,7 +749,7 @@ function mtData(){let bk=null;try{bk=JSON.parse(localStorage.getItem('bm_bike')|
  if(!n&&P.weekly&&P.weekly.length){const w=[...P.weekly].sort((a,b)=>String(b.start).localeCompare(String(a.start)))[0].start;n=P.weekly.filter(x=>x.start===w).reduce((a,x)=>a+(+x.n||0),0);}
  return {app,real:false,used:Math.round(n*MT_KM),n,model:bk&&bk.model||''};}
 function mtRing(sz,p,big,small){const r=sz*.42,c=2*Math.PI*r,w=sz*.09;return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true" style="flex:none"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/>${p>0.005?'':'<!--'}<circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--ac)" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c*Math.min(1,p)).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/>${p>0.005?'':'-->'}${big?`<text x="50%" y="47%" text-anchor="middle" font-size="${sz*.2}" font-weight="700" fill="var(--ink)">${big}</text><text x="50%" y="64%" text-anchor="middle" font-size="${sz*.11}" fill="var(--sub)">${small}</text>`:''}</svg>`;}
-function mtBox(){const el=$('mtbox');if(!el)return;if(!P||!MT_TEST.includes(P.name)){el.innerHTML='';return;}
+function mtBox(){const el=$('mtbox');if(!el)return;if(P&&TL_TEST.includes(P.name)){HUB_NM.mtbox='운행 기록';el.innerHTML=tlRow();$('tlopen').onclick=()=>tlShow(true);tlStart();return;}if(!P||!MT_TEST.includes(P.name)){el.innerHTML='';return;}
  let hide=0;try{hide=+localStorage.getItem('lm_mt_hide')||0}catch(e){}if(hide>Date.now()){el.innerHTML='';return;}
  const d=mtData();if(!d.real&&!d.used){el.innerHTML='';return;}
  const due=d.real&&d.used>=MT_OIL;
@@ -1096,7 +1120,108 @@ function mtShow(on){MTV.on=on;if(!on){MTV.f=null;MTV.pick=0;document.body.classL
   if(on){if(!pg){pg=document.createElement('div');pg.id='mtpg';$('view').appendChild(pg);}MTV.me=mtMe();if(!MTV.bk)MTV.bk=mtBkLocal();MTV.v='main';mtDraw();if(MTV.me)mtLoad();}
   const nb=$('bnav');if(nb)for(const b of nb.children)b.setAttribute('aria-current',on?(b.dataset.k==='mt'?'page':'false'):b.getAttribute('aria-current'));}
 
-function v2Go(k,dir){$('nhmenu').hidden=true;
+// 운행 기록(타임라인) 12/18 — 윤창식만 시험. 위치는 이 폰(localStorage)에만 저장, 서버로 보내지 않음(위치정보법 검토 12/18)
+const TL_TEST=['윤창식'],TL_KEY='08098e65eadafb4ec6507cf1bb5f0385',TL_DAYS=7;
+const TLV={on:false,d:null,watch:null,last:null,map:null};
+const tlLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null}};
+const tlYmd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function tlOn(){return !!(P&&TL_TEST.includes(P.name));}
+function tlEnabled(){return tlLS('lm_tl_on')==='1';}
+// 하루 기록: "초|위도|경도|정확도" 줄 (초 = 그날 0시부터)
+function tlGet(day){const s=tlLS('lm_tl_'+day);if(!s)return [];const base=new Date(day+'T00:00:00').getTime();
+  return s.split(';').filter(Boolean).map(x=>{const a=x.split('|');return {t:base+(+a[0])*1000,la:+a[1],lo:+a[2],ac:+a[3]||0};}).filter(p=>isFinite(p.la)&&isFinite(p.lo));}
+function tlDist(a,b){const R=6371000,r=Math.PI/180,dl=(b.la-a.la)*r,dn=(b.lo-a.lo)*r,x=Math.sin(dl/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(x)));}
+function tlPrune(){try{const keep=new Set();for(let i=0;i<TL_DAYS;i++)keep.add(tlYmd(Date.now()-i*864e5));
+  Object.keys(localStorage).filter(k=>/^lm_tl_\d{4}-\d{2}-\d{2}$/.test(k)&&!keep.has(k.slice(6))).forEach(k=>localStorage.removeItem(k));}catch(e){}}
+function tlAdd(pos){const c=pos.coords,t=pos.timestamp||Date.now();if(!c||c.accuracy>80)return;
+  const p={t,la:+c.latitude.toFixed(5),lo:+c.longitude.toFixed(5),ac:Math.round(c.accuracy)};const L=TLV.last;
+  if(L&&tlYmd(L.t)===tlYmd(t)){const d=tlDist(L,p),dt=(t-L.t)/1000;if(d<20&&dt<120)return;if(dt>0&&d/dt>45)return;}   // 20m·2분 안 움직이면 건너뜀, 시속 160km 넘는 튐 버림
+  const day=tlYmd(t),sec=Math.round((t-new Date(day+'T00:00:00').getTime())/1000);
+  try{localStorage.setItem('lm_tl_'+day,(tlLS('lm_tl_'+day)||'')+sec+'|'+p.la+'|'+p.lo+'|'+p.ac+';');}catch(e){tlPrune();}
+  TLV.last=p;if(TLV.on&&TLV.d===day){if(Date.now()-(TLV.ld||0)>60000)tlDraw(true);}else if(!TLV.on)mtBox();}
+function tlStart(){if(!tlOn()||!tlEnabled()||TLV.watch!=null||!('geolocation' in navigator))return;tlPrune();
+  const pts=tlGet(tlYmd(Date.now()));TLV.last=pts[pts.length-1]||null;
+  try{TLV.watch=navigator.geolocation.watchPosition(tlAdd,e=>{if(e&&e.code===1){TLV.err='위치 권한이 꺼져 있어요. 휴대폰 설정에서 루모라 라이더의 위치 권한을 켜 주세요.';tlStop();if(TLV.on)tlDraw();mtBox();}},{enableHighAccuracy:true,maximumAge:15000,timeout:60000});}catch(e){}}
+function tlStop(){if(TLV.watch!=null){try{navigator.geolocation.clearWatch(TLV.watch)}catch(e){}TLV.watch=null;}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tlStart();});
+// 계산: 이동 거리, 운행 시간(움직인 구간), 멈춘 곳(100m 안 5분 이상), 시간대별 거리
+function tlCalc(P0){const pts=P0.slice().sort((a,b)=>a.t-b.t);let dist=0,move=0;const hr={},seg=[];
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=tlDist(a,b),dt=(b.t-a.t)/1000;if(dt<=0)continue;
+    if(dt<=600&&d/dt<45&&d>=20){dist+=d;move+=dt;const h=new Date(b.t).getHours();hr[h]=(hr[h]||0)+d;}}
+  const stays=[];let i=0;while(i<pts.length){let j=i;while(j+1<pts.length&&tlDist(pts[i],pts[j+1])<=100)j++;const dur=(pts[j].t-pts[i].t)/1000;
+    const gap=j+1<pts.length?(pts[j+1].t-pts[j].t)/1000:0;const st=dur+(gap>600?0:0);if(st>=300){stays.push({a:pts[i].t,b:pts[j].t,la:pts[i].la,lo:pts[i].lo});i=j+1;}else i++;}
+  let on=0;for(let k=1;k<pts.length;k++){const dt=(pts[k].t-pts[k-1].t)/1000;if(dt>0&&dt<=600)on+=dt;}   // 10분 넘게 끊긴 구간(앱 꺼짐)은 빼고
+  const stop=stays.reduce((s,x)=>s+(x.b-x.a)/1000,0);
+  return {pts,dist,move:Math.max(0,on-stop),stop,hr,stays,first:pts[0],lastp:pts[pts.length-1]};}
+const tlHM=s=>{s=Math.round(s/60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const tlHMk=s=>{s=Math.round(s/60);const h=Math.floor(s/60),m=s%60;return (h?h+'시간 ':'')+m+'분';};
+const tlClock=t=>{const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');};
+const tlKm=m=>(m/1000).toFixed(1);
+// 홈 줄
+function tlRow(){const on=tlEnabled(),C=on?tlCalc(tlGet(tlYmd(Date.now()))):null;
+  const sub=!on?'켜면 오늘 다닌 길과 거리가 이 폰에만 남아요':TLV.err?'위치 권한을 확인해 주세요':C.pts.length<2?'기록 중 · 움직이면 거리가 쌓여요':`${tlKm(C.dist)}km · ${tlHMk(C.move)} · 기록 중`;
+  return `<button type="button" class="hrow" id="tlopen"><span class="hri tlri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg></span><span class="hrt"><b>${on?'오늘 운행 기록':'운행 기록 켜기'}</b><span>${sub}</span></span><span style="color:var(--sub);font-size:20px;flex:none">›</span></button>`;}
+// 상세 화면
+function tlShow(on){TLV.on=on;document.body.classList.toggle('v2tl',on);let pg=$('tlpg');
+  if(on){if(!pg){pg=document.createElement('div');pg.id='tlpg';$('view').appendChild(pg);}TLV.d=TLV.d||tlYmd(Date.now());tlDraw();window.scrollTo(0,0);}
+  else{TLV.map=null;if(pg)pg.innerHTML='';mtBox();}}
+function tlBack(){if(!TLV.on)return false;tlShow(false);return true;}
+function tlDraw(soft){const pg=$('tlpg');if(!pg||!TLV.on)return;TLV.ld=Date.now();const on=tlEnabled(),day=TLV.d,today=tlYmd(Date.now());
+  const head=`<div class="tlh"><button type="button" class="mtbk" id="tlback" aria-label="뒤로">‹</button><b>내 운행 기록</b>${on?`<span class="tltag${TLV.watch!=null?'':' off'}">● ${TLV.watch!=null?'기록 중':'멈춤'}</span>`:''}</div>`;
+  if(!on){pg.innerHTML=head+`<div class="v2card tlintro"><div class="tlic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg></div>
+<h3>오늘 다닌 길을 지도로 봐요</h3><ul><li>이동 거리 · 운행 시간 · 멈춘 시간</li><li>시간대별 거리와 하루 흐름</li><li>최근 7일까지 다시 볼 수 있어요</li></ul>
+<div class="tlsafe"><b>위치는 이 폰에만 저장돼요</b>회사(루모라)로 보내지 않고, 7일이 지나면 자동으로 지워져요. 지도를 그릴 때만 카카오맵을 써요.</div>
+<p class="tlnote">지금은 앱을 켜 둔 동안만 기록돼요. 언제든 끌 수 있어요.</p><div class="mterr" id="tlerr">${esc(TLV.err||'')}</div>
+<button type="button" class="mtadd" id="tlgo">위치 기록 켜기</button></div>`;
+    $('tlback').onclick=()=>tlBack();$('tlgo').onclick=()=>{if(!('geolocation' in navigator)){$('tlerr').textContent='이 폰에서는 위치를 쓸 수 없어요';return;}
+      $('tlgo').disabled=true;$('tlgo').textContent='위치 권한 확인 중…';
+      navigator.geolocation.getCurrentPosition(p=>{tlLS('lm_tl_on','1');TLV.err='';tlAdd(p);tlStart();tlDraw();},e=>{TLV.err=e&&e.code===1?'위치 권한을 허용해야 기록할 수 있어요. 휴대폰 설정에서 위치 권한을 켜 주세요.':'위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.';tlDraw();},{enableHighAccuracy:true,timeout:20000,maximumAge:0});};
+    return;}
+  const C=tlCalc(tlGet(day));
+  const days=[...Array(7)].map((_,i)=>tlYmd(Date.now()-(6-i)*864e5));
+  const strip=`<div class="v2card tldays">${days.map(d=>{const t=new Date(d+'T00:00:00'),has=!!tlLS('lm_tl_'+d);return `<button type="button" data-d="${d}" class="${d===day?'on':''}"><small>${'일월화수목금토'[t.getDay()]}</small><b>${t.getDate()}</b><i class="${has?'y':''}"></i></button>`}).join('')}</div>`;
+  const hs=Object.keys(C.hr).map(Number);let h0=hs.length?Math.min(...hs):9,h1=hs.length?Math.max(...hs):18;if(h1-h0<5){h1=Math.min(23,h0+5);h0=Math.max(0,h1-5);}const mx=Math.max(1,...Object.values(C.hr));
+  const H=[];for(let h=h0;h<=h1;h++)H.push(h);const curH=new Date().getHours();
+  const bars=H.map(h=>`<div class="tlb"><i style="height:${Math.max(3,Math.round((C.hr[h]||0)/mx*86))}px" class="${day===today&&h===curH?'now':''}"></i></div>`).join('');
+  const tick=H.length>1?[H[0],H[Math.round((H.length-1)/3)],H[Math.round((H.length-1)*2/3)],H[H.length-1]]:[H[0]];
+  const flow=[];if(C.first){flow.push({t:tlClock(C.first.t),a:'출발',p:C.first,c:'st'});let prev=C.first.t;
+    C.stays.forEach(s=>{if(s.a-prev>=60e3)flow.push({t:tlClock(prev)+' – '+tlClock(s.a),a:'이동',km:null,c:'mv',f:prev,to:s.a});flow.push({t:tlClock(s.a)+' – '+tlClock(s.b),a:'멈춤 '+tlHMk((s.b-s.a)/1000),p:s,c:'sp'});prev=s.b;});
+    if(C.lastp&&C.lastp.t-prev>=60e3)flow.push({t:tlClock(prev)+' – '+tlClock(C.lastp.t),a:'이동',c:'mv',f:prev,to:C.lastp.t});
+    if(C.lastp)flow.push({t:tlClock(C.lastp.t),a:day===today?'마지막 위치':'끝',p:C.lastp,c:'now'});}
+  flow.forEach(x=>{if(x.c==='mv'){let d=0;for(let i=1;i<C.pts.length;i++){const a=C.pts[i-1],b=C.pts[i];if(b.t>x.f&&b.t<=x.to){const dd=tlDist(a,b),dt=(b.t-a.t)/1000;if(dt>0&&dt<=600&&dd/dt<45&&dd>=20)d+=dd;}}x.km=d;}});
+  const sc=soft&&window.scrollY;
+  pg.innerHTML=head+strip+(C.pts.length<2?`<div class="v2card tlempty">${day===today?'아직 기록이 적어요.<br>움직이면 지도에 길이 그려져요.':'이날은 기록이 없어요.'}</div>`:
+`<div class="v2card tlmapc"><div id="tlmap"></div><div class="tllg"><span><i class="st"></i>출발</span><span><i class="sp"></i>멈춘 곳</span><span><i class="nw"></i>${day===today?'마지막 위치':'끝'}</span></div></div>
+<div class="tlst"><div class="v2card"><span>이동 거리</span><b>${tlKm(C.dist)}<small> km</small></b></div><div class="v2card"><span>운행 시간</span><b>${tlHM(C.move)}</b></div><div class="v2card"><span>멈춘 시간</span><b>${tlHM(C.stop)}</b></div></div>
+<div class="v2card"><div class="v2h">시간대별 거리<span>${H[0]}시 ~ ${H[H.length-1]}시</span></div><div class="tlbars">${bars}</div><div class="tlbt">${tick.map(h=>`<span>${h}시</span>`).join('')}</div></div>
+<div class="v2card"><div class="v2h">하루 흐름<span>${tlClock(C.first.t)} ~ ${tlClock(C.lastp.t)}</span></div><div class="tlfl">${flow.map(x=>`<div class="tlfi"><div class="tm">${x.t}</div><i class="${x.c}"></i><div class="tx"><b>${esc(x.a)}</b><span ${x.p?`data-rg="${x.p.la},${x.p.lo}"`:''}>${x.c==='mv'?tlKm(x.km||0)+'km':''}</span></div></div>`).join('')}</div></div>`)+
+`<div class="tlctl"><button type="button" id="tloff">${TLV.watch!=null?'기록 멈추기':'기록 다시 켜기'}</button><button type="button" id="tldel">이날 기록 지우기</button></div>
+<p class="tlnote">위치는 이 폰에만 저장돼요 · 회사로 보내지 않아요 · 7일 지나면 자동 삭제</p>`;
+  if(soft&&sc)window.scrollTo(0,sc);
+  $('tlback').onclick=()=>tlBack();
+  pg.querySelectorAll('.tldays [data-d]').forEach(b=>b.onclick=()=>{TLV.d=b.dataset.d;TLV.map=null;tlDraw();});
+  $('tloff').onclick=()=>{if(TLV.watch!=null){tlStop();tlLS('lm_tl_on','0');}else{tlLS('lm_tl_on','1');tlStart();}tlDraw();if(!tlEnabled())tlDraw();};
+  $('tldel').onclick=()=>{if(!confirm('이날 운행 기록을 지울까요? 되돌릴 수 없어요.'))return;tlLS('lm_tl_'+day,null);if(day===today)TLV.last=null;tlDraw();};
+  if(C.pts.length>=2)tlMap(C,day===today);}
+// 카카오맵
+let tlSdk=null;
+function tlKakao(){if(window.kakao&&kakao.maps&&kakao.maps.LatLng)return Promise.resolve();if(tlSdk)return tlSdk;
+  tlSdk=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+TL_KEY+'&autoload=false&libraries=services';s.onload=()=>{try{kakao.maps.load(ok)}catch(e){no(e)}};s.onerror=()=>{tlSdk=null;no(new Error('sdk'))};document.head.appendChild(s);});return tlSdk;}
+async function tlMap(C,isToday){const el=$('tlmap');if(!el)return;
+  try{await tlKakao();}catch(e){el.innerHTML='<div class="tlmerr">지도를 불러오지 못했어요 · 인터넷을 확인해 주세요</div>';return;}
+  if(!$('tlmap'))return;const L=(p)=>new kakao.maps.LatLng(p.la,p.lo);
+  const m=new kakao.maps.Map(el,{center:L(C.lastp),level:6});TLV.map=m;
+  const path=[];let prev=null;C.pts.forEach(p=>{if(prev&&((p.t-prev.t)>600e3)){if(path.length>1)new kakao.maps.Polyline({map:m,path:path.splice(0),strokeWeight:5,strokeColor:'#169C6B',strokeOpacity:.95});else path.length=0;}path.push(L(p));prev=p;});
+  if(path.length>1)new kakao.maps.Polyline({map:m,path,strokeWeight:5,strokeColor:'#169C6B',strokeOpacity:.95});
+  const dot=(p,cl)=>{const d=document.createElement('div');d.className='tldot '+cl;new kakao.maps.CustomOverlay({map:m,position:L(p),content:d,xAnchor:.5,yAnchor:.5});};
+  dot(C.first,'st');C.stays.forEach(s=>dot(s,'sp'));dot(C.lastp,'nw');
+  const b=new kakao.maps.LatLngBounds();C.pts.forEach(p=>b.extend(L(p)));setTimeout(()=>{try{m.relayout();m.setBounds(b,28,28,28,28);}catch(e){}},60);
+  // 멈춘 곳 이름(동 단위) — 카카오 좌표→행정구역 (한 날 최대 12곳, 이 폰에 저장)
+  try{const g=new kakao.maps.services.Geocoder();let n=0;for(const sp of $('tlpg').querySelectorAll('[data-rg]')){if(n++>=12)break;const [la,lo]=sp.dataset.rg.split(',').map(Number),ck='lm_tlrg_'+la.toFixed(3)+','+lo.toFixed(3);let nm=tlLS(ck);
+    if(!nm)nm=await new Promise(r=>g.coord2RegionCode(lo,la,(res,st)=>{const x=st===kakao.maps.services.Status.OK&&(res.find(v=>v.region_type==='H')||res[0]);r(x?((x.region_2depth_name||'').replace('수원시 ','')+' '+(x.region_3depth_name||'')).trim():'')}));
+    if(nm){tlLS(ck,nm);if(sp.isConnected)sp.textContent=nm+(sp.textContent?' · '+sp.textContent:'');}}}catch(e){}}
+
+function v2Go(k,dir){if(TLV.on)tlShow(false);$('nhmenu').hidden=true;
   if(k==='mt'){mtShow(true);window.scrollTo(0,0);return;}if(MTV.on)mtShow(false);
   if(k==='home'){V2HOME=true;v2Paint();}
   else{V2HOME=false;if(k==='settle'){let t=V2LAST;if($('t-'+t).disabled)t=t==='w'?'d':'w';$('t-'+t).click();}else $('t-'+k).click();v2Paint();}
@@ -1410,7 +1535,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612181955';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612182030';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
@@ -1428,6 +1553,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!TABS.includes(b.id))return;const c=cur();if(c&&c!==b.id){stack.push(c);if(stack.length>20)stack.shift();}setTimeout(arm,0);},true);
  setInterval(()=>{if(inView())arm();},1000);
  const closeTop=()=>{
+  try{if(typeof tlBack==='function'&&tlBack())return true;}catch(e){}
   try{if(typeof mtBack==='function'&&mtBack())return true;}catch(e){}
   for(const id of ['pwm','notibox']){const m=document.getElementById(id);if(m){m.remove();return true;}}
   const im=document.querySelector('.imod');if(im){im.remove();return true;}
