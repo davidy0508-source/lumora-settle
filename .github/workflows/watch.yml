@@ -22,8 +22,8 @@ jobs:
           H=$(TZ=Asia/Seoul date +%H)
           if [ "$H" -ge 10 ]; then
             U="https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec"
-            up=$(curl -sL --max-time 30 -X POST -H 'Content-Type: text/plain;charset=utf-8' -d '{"act":"live"}' "$U" | python3 -c "import sys,json;print(json.load(sys.stdin).get('updated',''))" 2>/dev/null)
-            age=$(( ( $(date +%s) - $(TZ=Asia/Seoul date -d "$up" +%s 2>/dev/null || echo 0) ) / 60 ))
+            up=$(curl -sL --max-time 30 -H 'Content-Type: text/plain;charset=utf-8' -d '{"act":"live"}' "$U" | python3 -c "import sys,json;print(json.load(sys.stdin).get('updated',''))" 2>/dev/null)
+            ts=$(TZ=Asia/Seoul date -d "$up" +%s 2>/dev/null || echo 0); age=$(( ( $(date +%s) - ts ) / 60 ))
             if [ -z "$up" ] || [ "$age" -gt 10 ]; then echo "::error::쿠팡 실시간 현황 ${age}분째 멈춤 (마지막 $up)"; f=1; else echo "정상  쿠팡 실시간 현황 (${age}분 전, $up)"; fi
           fi
           exit $f
