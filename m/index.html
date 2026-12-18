@@ -127,7 +127,8 @@ async function api(o,keep){const ac=new AbortController(),tm=setTimeout(()=>ac.a
 let ME={name:ls.get('name'),phone:ls.get('phone'),tok:ls.get('tok'),hs:ls.get('hs')};
 let BIKE={};try{BIKE=JSON.parse(ls.get('bike')||'{}')}catch(e){}
 /* 기사 앱 정비 탭과 같은 기록: 열 때 서버가 더 최신이면 받아 옴 (12/18) */
-async function bikeSync(){if(!ME.tok||!ME.phone)return;if(ls.get('pend')==='1'){bnPush();return;}try{const r=await api({act:'cu_login'});if(r&&r.ok&&r.bike){let s={};try{s=JSON.parse(r.bike)||{}}catch(e){return}if(ls.get('pend')!=='1')ls.set('seen',JSON.stringify((s.hist||[]).map(h=>h.id)));if(ls.get('pend')!=='1'&&(+s.upd||0)>(+BIKE.upd||0)){BIKE=s;ls.set('bike',r.bike);if(typeof render==='function')render();}}}catch(e){}}
+async function bikeSync(){if(!ME.tok||!ME.phone||bikeSync.on)return;bikeSync.on=true;try{await bikeSync0()}finally{bikeSync.on=false}}
+async function bikeSync0(){if(!ME.tok||!ME.phone)return;if(ls.get('pend')==='1'){bnPush();return;}try{const r=await api({act:'cu_login'});if(r&&r.ok&&r.bike){let s={};try{s=JSON.parse(r.bike)||{}}catch(e){return}if(ls.get('pend')!=='1')ls.set('seen',JSON.stringify((s.hist||[]).map(h=>h.id)));if(ls.get('pend')!=='1'&&(+s.upd||0)>(+BIKE.upd||0)){BIKE=s;ls.set('bike',r.bike);if(typeof render==='function')render();}}}catch(e){}}
 // 쿠팡 기사 주행거리 자동 추정: 마지막으로 입력한 km + 그 다음 날부터 배달 건수 × 2.54km (kmd.json, 이름+전화로만 열림)
 let KMD=null;try{KMD=JSON.parse(ls.get('kmd')||'null')}catch(e){}
 const kday=t=>new Date(new Date(t).getTime()+9*3600e3).toISOString().slice(0,10);
@@ -458,13 +459,14 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
 render();if(ME.tok){loadReq();loadKmd();bikeSync()}
-const BNV='bnc-m-v19';   // sw.js 캐시 이름과 같게 유지
+const BNV='bnc-m-v20';   // sw.js 캐시 이름과 같게 유지
 async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
   if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
     try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
 bnVer();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')bnVer();});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ME.tok)bnPush(true);});
-setInterval(()=>{if(document.visibilityState==='visible'&&ME.tok&&!BNQ.busy&&!location.hash.startsWith('#madd'))bikeSync();},15000);   // 열어 둔 동안 15초마다 기사앱 기록 확인
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ME.tok)bnPush(true);else if(ME.tok)bnBurst();});
+function bnBurst(){clearTimeout(bnBurst._t);let n=0;const go=()=>{if(document.visibilityState!=='visible'||!ME.tok)return;if(!BNQ.busy&&!bikeSync.on&&!location.hash.startsWith('#madd'))bikeSync();if(++n<5)bnBurst._t=setTimeout(go,3000);};go();}   // 돌아오면 바로 + 3초마다 4번 더
+setInterval(()=>{if(document.visibilityState==='visible'&&ME.tok&&!BNQ.busy&&!bikeSync.on&&!location.hash.startsWith('#madd'))bikeSync();},15000);   // 열어 둔 동안 15초마다 기사앱 기록 확인
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME.tok)bikeSync()});
 </script>
 </body>
