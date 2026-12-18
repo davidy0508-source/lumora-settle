@@ -52,6 +52,22 @@ nav.bot a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:
 .login{min-height:100vh;display:flex;flex-direction:column}.login .hd{padding:40px 24px 36px}
 .note{font-size:12.5px;color:var(--mute);background:var(--soft);border-radius:10px;padding:10px 12px;line-height:1.55}
 .err{color:#B42318;font-size:14px;min-height:20px}
+
+/* 정비소 고르기 (12/18) */
+.shopb{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:11px 12px;font:inherit;color:var(--ink);text-align:left;margin-top:6px;cursor:pointer}
+.shopb.bnc{border-color:var(--acc2);background:var(--accbg)}.shopb .lg{width:40px;height:40px;border-radius:11px;background:#111;color:#fff;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}.shopb .lg.o{background:var(--soft);font-size:18px}
+.shopb .c{flex:1;min-width:0}.shopb .c b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shopb .c small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.shopb em,.spit em{font-style:normal;font-size:11px;font-weight:800;color:var(--acc2);background:#dff3ea;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+.shopb .ch{flex:none;font-size:12.5px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:#fff}
+.spk{position:fixed;inset:0;z-index:300;background:var(--bg);overflow-y:auto;padding:0 16px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.sphd{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 0 8px;background:var(--bg)}.sphd b{font-size:19px}
+.spx{width:40px;height:40px;border:0;background:none;font-size:30px;line-height:1;border-radius:12px;color:var(--ink);cursor:pointer}
+.spsr{position:sticky;top:58px;z-index:3;background:var(--bg);padding:0 0 6px}.spsr .in{margin:0}
+.spidx{display:flex;flex-wrap:wrap;gap:5px;padding:8px 0}.spidx button{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.spgh{font-size:12px;font-weight:800;color:var(--mute);margin:14px 4px 6px}
+.spit{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:15px;color:var(--ink);padding:0 6px;text-align:left;cursor:pointer}
+.spit i{font-style:normal;font-size:12.5px;color:var(--mute);flex:none;margin-left:8px}.spit.on{background:var(--accbg);border-radius:12px}.spit.on span{font-weight:700;color:var(--acc2)}.spit mark{background:none;color:var(--acc2);font-weight:800}
+.spit.bnc{border:1px solid #cfeede;border-radius:14px;background:var(--accbg);padding:0 12px}.spit.add span{color:var(--acc2);font-weight:700}.spnote{font-size:12px;color:var(--mute);text-align:center;margin:16px 0 0}
 </style>
 </head>
 <body>
@@ -155,6 +171,35 @@ function status(){const km=kmNow(),last=BIKE.last||{};const P=plan();
   return {k,n,iv,hint,left,pct,from,known,hot:known&&left<=Math.max(300,iv*.1)}}).sort((a,b)=>(b.known-a.known)||(a.left-b.left));}
 function saveBike(){BIKE.upd=Date.now();ls.set('bike',JSON.stringify(BIKE));clearTimeout(saveBike._t);saveBike._t=setTimeout(()=>api({act:'cu_bike',bike:BIKE}).catch(()=>{}),800)}
 
+
+// 정비소 목록·초성 검색 (12/18, 기사앱 정비 탭과 같은 목록)
+const SHOP_BNC='비앤씨모터스';
+const SHOPS='권선구|날개바이크,권선구|엔바이크,권선구|아이올 바이크,권선구|아띠모 수원,권선구|오토바이가게,권선구|광운오토바이,권선구|에이치엠모터스,권선구|티티바이크,권선구|와이에스팩토리,권선구|와리가리바이크,권선구|경기모터스,권선구|리바이크,권선구|바이크루,권선구|바이크놀자&차놀자 호매실점,권선구|탑동오토바이샵,권선구|퓨전바이크,권선구|시우,권선구|바이크뱅크 수원점,권선구|올드바이크,권선구|EZN바이크 수원점,권선구|영동오토바이,권선구|SYM 수원점 에스모터스,권선구|광명모터샵,권선구|미래모터스,권선구|권선바이크,권선구|진흥모터샵,권선구|중앙모터샵,권선구|진바이크 곡반정동점,권선구|바이크파크,권선구|한강바이크모터스,권선구|BZIT,권선구|투스타일,권선구|세류모터스,권선구|히어로모터바이크,권선구|퓨전라이더,권선구|바이탈모토,권선구|미케닉,권선구|오바이크,권선구|바이크박스,권선구|한국중고이륜차수리조합,권선구|혼다모터사이클 권선점,권선구|프리라이더 수원점,영통구|용쓰모터게러지,영통구|바이크놀자&차놀자,영통구|제이제이모터스,영통구|동수원모터스,영통구|라이더피크,영통구|진바이크 원천점,영통구|수원 오토샵 매탄점,영통구|미래바이크,영통구|디엔에이모터스 백산대리점,영통구|디앤티이바이크,영통구|OK오토바이상사,영통구|리바이크 매탄점,영통구|동수원 오토바이,영통구|한성오토바이,영통구|곽오토바이,영통구|삼성바이크샵,영통구|OK오토바이총판,영통구|KR모터스 수원대리점,영통구|레어어스,영통구|녹스아머,영통구|에이치에스코리아,영통구|오토샵진바이크 수원매탄점,장안구|금탑오토바이,장안구|바이크픽스,장안구|스타모터스,장안구|북문오토바이,장안구|프로바이크,장안구|동문모토월드,장안구|어반게러지,장안구|아사모터스,장안구|행운오토바이,장안구|에이스오토바이 (진바이크),장안구|이알(ER)모터스,장안구|중앙모터스,장안구|오더바이크,장안구|스즈키 수원전문점,장안구|강화오토바이,장안구|지에스케이,장안구|가족오토바이,장안구|SF게러지,장안구|DS모터스,팔달구|바이크마켓,팔달구|서울오토바이총판,팔달구|제이크루,팔달구|에이치투모토,팔달구|동문모터스,팔달구|디앤에이모터스,팔달구|어반모터스,팔달구|유오토바이,팔달구|디앤에이모터스 수원대리점,팔달구|월드바이크 우만점,팔달구|오거리오토바이,팔달구|역전오토바이상사,팔달구|제이투피테크,팔달구|대림판매서비스 리더점,팔달구|수원종합오토바이,팔달구|이지바이크,팔달구|디엔에이모터스 수원직영점,팔달구|에이렌탈앤서비스 수원직영점,팔달구|RPM모터스,팔달구|홍진오토바이 부속상사,팔달구|DNA모터스 수원대림대리점,팔달구|에스케이와이,팔달구|대림,팔달구|창조오토바이,팔달구|라웰바이크,팔달구|올드바이크,팔달구|MMX 수원점,팔달구|명작오토바이,팔달구|대림오토바이센터'.split(',').map(x=>x.split('|')).sort((a,b)=>a[1].localeCompare(b[1],'ko'));
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const choOf=s=>[...s].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c.toLowerCase()}).join('');
+function sHit(n,q){q=(q||'').replace(/\s/g,'');if(!q)return null;const isC=[...q].every(c=>CHO.includes(c));const src=isC?choOf(n):n.toLowerCase();const qq=isC?q:q.toLowerCase();
+ const ix=[];let t='';[...src].forEach((c,i)=>{if(c!==' '){ix.push(i);t+=c}});const i=t.indexOf(qq);return i<0?null:[ix[i],ix[i+qq.length-1]-ix[i]+1];}
+function sMark(n,h){return h?esc(n.slice(0,h[0]))+'<mark>'+esc(n.slice(h[0],h[0]+h[1]))+'</mark>'+esc(n.slice(h[0]+h[1])):esc(n)}
+const sIni=n=>{const c=choOf(n[0]);const d='ㄲㄸㅃㅆㅉ'.indexOf(c);return d>=0?'ㄱㄷㅂㅅㅈ'[d]:(CHO.includes(c)?c:'A')};
+// 정비소 고르기 창 — 휴대폰 뒤로가기로 닫힘
+function shopPick(cur,done){let q='';const o=document.createElement('div');o.id='spk';o.className='spk';document.body.appendChild(o);document.body.style.overflow='hidden';
+ const close=v=>{if(!o.isConnected)return;o.remove();document.body.style.overflow='';removeEventListener('popstate',pop);if(v!=null)done(v);};
+ const pop=()=>close(null);try{history.pushState({spk:1},'')}catch(e){}addEventListener('popstate',pop);
+ const pick=v=>{close(v);try{history.back()}catch(e){}};
+ const draw=()=>{const Q=q.trim();let b='';const bh=Q?sHit(SHOP_BNC,Q):1;
+  if(bh)b+=`<div class="spgh">제휴</div><button type="button" class="spit bnc${cur===SHOP_BNC?' on':''}" data-s="${SHOP_BNC}"><span>${Q?sMark(SHOP_BNC,bh):SHOP_BNC}<em>제휴</em></span><i>권선구</i></button>`;
+  if(Q){const H=SHOPS.map(s=>[s,sHit(s[1],Q)]).filter(x=>x[1]);if(H.length)b+=`<div class="spgh">검색 결과 ${H.length}곳</div>`+H.map(([s,h])=>`<button type="button" class="spit${cur===s[1]?' on':''}" data-s="${esc(s[1])}"><span>${sMark(s[1],h)}</span><i>${s[0]}</i></button>`).join('');
+   else if(!bh)b+=`<p class="spnote">'${esc(Q)}' 검색 결과가 없어요</p>`;
+   if(!/^[ㄱ-ㅎ]+$/.test(Q))b+=`<button type="button" class="spit add" data-s="${esc(Q.slice(0,40))}"><span>'${esc(Q.slice(0,40))}' 직접 입력</span><i>＋</i></button>`;}
+  else{const ks=[...new Set(SHOPS.map(s=>sIni(s[1])))];b+=`<div class="spidx">${ks.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`;let last='';
+   SHOPS.forEach(s=>{const k=sIni(s[1]);if(k!==last){b+=`<div class="spgh" id="spk_${k}">${k}</div>`;last=k}b+=`<button type="button" class="spit${cur===s[1]?' on':''}" data-s="${esc(s[1])}"><span>${esc(s[1])}</span><i>${s[0]}</i></button>`;});
+   b+=`<p class="spnote">수원 정비소 ${SHOPS.length}곳 · 목록에 없으면 위에 이름을 쳐서 직접 입력하세요</p>`;}
+  o.querySelector('#spl').innerHTML=b;};
+ o.innerHTML=`<div class="sphd"><button type="button" class="spx" aria-label="뒤로">‹</button><b>정비소 고르기</b></div><div class="spsr"><input id="spq" class="in" type="search" placeholder="정비소 이름 · 초성 (예: ㄴㄱ)" autocomplete="off" enterkeyhint="search"></div><div class="spl" id="spl"></div>`;
+ o.querySelector('.spx').onclick=()=>history.back();
+ o.querySelector('#spq').oninput=e=>{q=e.target.value;draw();};
+ o.querySelector('#spl').onclick=e=>{const k=e.target.closest('[data-k]');if(k){const t=document.getElementById('spk_'+k.dataset.k);if(t)t.scrollIntoView({block:'start',behavior:'smooth'});return;}const s=e.target.closest('[data-s]');if(s)pick(s.dataset.s);};
+ draw();}
 // ── 정비 이력
 const MX=['엔진오일','오일필터','에어필터','미션오일','기어오일','DCT 오일','앞 타이어','뒤 타이어','펑크 수리','앞 브레이크 패드','뒤 브레이크 패드','브레이크액','구동계 세트 (벨트 포함)','구동벨트','웨이트 롤러','클러치','냉각수','점화플러그','배터리','체인 윤활·장력 점검','체인·스프라켓','사이드 스탠드','앞 쇼바','전구·램프','미러','종합 점검'];
 const MAP={'엔진오일':'oil','오일필터':'of','에어필터':'air','미션오일':'mis','기어오일':'mis','DCT 오일':'dct','앞 타이어':'tf','뒤 타이어':'tr','앞 브레이크 패드':'pf','뒤 브레이크 패드':'pr','브레이크액':'bf','구동계 세트 (벨트 포함)':'drv','구동벨트':'drv','냉각수':'cool','점화플러그':'plug','체인 윤활·장력 점검':'chain','사이드 스탠드':'ss'};
@@ -182,20 +227,22 @@ function rMadd(){const sel=new Set(),today=new Date(Date.now()+9*36e5).toISOStri
  $('#app').innerHTML=`${sub(E?'정비 이력 수정':'정비 이력 등록','#mnt')}<main><section class="card" style="display:flex;flex-direction:column;gap:14px">
  <div><label class="mute" for="md">정비한 날</label><input class="in" id="md" type="date" value="${E?esc(E.d||''):today}" max="${today}"></div>
  <div><label class="mute" for="mk">그때 주행거리 (km)</label><input class="in" id="mk" inputmode="numeric" placeholder="예) 12400" value="${E?(E.km||''):(BIKE.km||'')}"></div>
- <div><label class="mute" for="ms">정비소</label><input class="in" id="ms" list="msl" placeholder="정비소 이름" autocomplete="off" value="${E?esc(E.shop||''):''}"><datalist id="msl">${[...new Set([...(BIKE.hist||[]).map(h=>h.shop).filter(Boolean)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+ <div><label class="mute">정비소</label><button type="button" class="shopb" id="ms"></button></div>
  <div><label class="mute" for="mi">정비 항목 <span style="font-weight:400">(여러 개 고를 수 있어요)</span></label><input class="in" id="mi" type="search" placeholder="항목 검색 (예: 오일)" autocomplete="off"><div id="msel" class="its" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div><div class="chips" id="mic" style="margin-top:10px"></div></div>
  <div><label class="mute" for="mc">비용 (원, 선택)</label><input class="in" id="mc" inputmode="numeric" placeholder="예) 35000" value="${E&&E.cost?E.cost:''}"></div>
  <div><label class="mute" for="mm">메모 (선택)</label><textarea class="in" id="mm" placeholder="예) 합성유로 교체">${E?esc(E.memo||''):''}</textarea></div>
  <button class="btn acc full" id="msv" style="height:52px">${E?'수정하기':'등록하기'}</button></section></main>`;
  const drawSel=()=>{$('#msel').innerHTML=[...sel].map(x=>`<button type="button" class="chip" aria-pressed="true" data-x="${esc(x)}" style="height:34px">${esc(x)} ✕</button>`).join('');document.querySelectorAll('#msel [data-x]').forEach(b=>b.onclick=()=>{sel.delete(b.dataset.x);drawSel();drawC()})};
- const drawC=()=>{const q=$('#mi').value.trim(),Q=nq(q);let L=MX.filter(x=>!Q||nq(x).includes(Q));
-  $('#mic').innerHTML=L.map(x=>`<button type="button" class="chip" aria-pressed="${sel.has(x)}" data-c="${esc(x)}">${hl(x,q)}</button>`).join('')+(q&&!MX.some(x=>nq(x)===Q)?`<button type="button" class="chip" data-add="1">+ '${esc(q)}' 직접 추가</button>`:'');
+ const drawC=()=>{const q=$('#mi').value.trim(),Q=nq(q);let L=MX.filter(x=>!Q||nq(x).includes(Q)||sHit(x,q));
+  $('#mic').innerHTML=L.map(x=>`<button type="button" class="chip" aria-pressed="${sel.has(x)}" data-c="${esc(x)}">${nq(x).includes(Q)?hl(x,q):sMark(x,sHit(x,q))}</button>`).join('')+(q&&!/^[ㄱ-ㅎ\s]+$/.test(q)&&!MX.some(x=>nq(x)===Q)?`<button type="button" class="chip" data-add="1">+ '${esc(q)}' 직접 추가</button>`:'');
   document.querySelectorAll('#mic [data-c]').forEach(b=>b.onclick=()=>{const x=b.dataset.c;sel.has(x)?sel.delete(x):sel.add(x);drawSel();drawC()});
   const a=$('#mic [data-add]');if(a)a.onclick=()=>{sel.add(q.slice(0,30));$('#mi').value='';drawSel();drawC()}};
+ let shop=E?(E.shop||''):SHOP_BNC;const drawShop=()=>{const b=shop===SHOP_BNC,sh=SHOPS.find(x=>x[1]===shop);$('#ms').className='shopb'+(b?' bnc':'');$('#ms').innerHTML=`${b?'<span class="lg">B&amp;C</span>':'<span class="lg o">🔧</span>'}<span class="c"><b>${esc(shop||'정비소 고르기')}${b?'<em>제휴</em>':''}</b><small>${b?'세류동 · 바이크노트 제휴 정비소':sh?esc(sh[0]):shop?'직접 입력한 정비소':'목록에서 찾거나 직접 입력'}</small></span><span class="ch">${shop?'바꾸기':'고르기'}</span>`;};
+ $('#ms').onclick=()=>shopPick(shop,v=>{shop=v;drawShop();});drawShop();
  $('#mi').oninput=drawC;drawC();drawSel();
  $('#msv').onclick=()=>{const d=$('#md').value,km=Number($('#mk').value.replace(/\D/g,''))||0,cost=Number($('#mc').value.replace(/\D/g,''))||0;
   if(!d){toast('정비한 날을 골라 주세요');return}if(!sel.size){toast('정비 항목을 하나 이상 골라 주세요');return}
-  const h={id:E?E.id:Date.now().toString(36),d,km,shop:$('#ms').value.trim().slice(0,40),items:[...sel],cost,memo:$('#mm').value.trim().slice(0,200)};
+  const h={id:E?E.id:Date.now().toString(36),d,km,shop:String(shop||'').trim().slice(0,40),items:[...sel],cost,memo:$('#mm').value.trim().slice(0,200)};
   BIKE.hist=E?(BIKE.hist||[]).map(x=>x.id===E.id?Object.assign({},x,h):x):[...(BIKE.hist||[]),h];
   if(km){BIKE.last=BIKE.last||{};[...sel].forEach(x=>{const k=MAP[x];if(k&&!(Number(BIKE.last[k])>km))BIKE.last[k]=km});if(km>Number(BIKE.km||0)){BIKE.km=km;BIKE.kmAt=new Date().toISOString()}}
   saveBike();toast(E?'정비 이력을 고쳤어요':'정비 이력을 등록했어요');rMnt.q='';location.hash='#mnt'}}

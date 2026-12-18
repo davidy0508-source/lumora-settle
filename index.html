@@ -90,6 +90,40 @@ body.v2 #bnav.n6{grid-template-columns:repeat(6,1fr)}#bnav.n6 button span{font-s
 .mtchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mtchips button{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;background:var(--paper);color:var(--ink)}.mtchips button.on{background:#14171d;color:#fff;border-color:#14171d;font-weight:700}
 .mtdel{display:block;width:100%;height:44px;margin-top:8px;border:0;background:none;color:var(--neg);font:inherit;font-size:14px;font-weight:600}
 #mttoast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:#14171d;color:#fff;font-size:14px;padding:10px 16px;border-radius:12px;opacity:0;transition:.2s;z-index:60;pointer-events:none;white-space:nowrap}#mttoast.on{opacity:1;transform:translateX(-50%)}
+
+/* 정비 기록 추가 화면 (12/18 개편) */
+.mfhd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;margin:-4px -2px 10px;padding:8px 2px;background:var(--bg)}.mfhd b{flex:1;font-size:20px;letter-spacing:-.4px}
+.mfhd .mtbk{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;padding:0;font-size:30px}.mfhd .mtbk:active{background:var(--line)}
+.mfok{border:0;border-radius:12px;background:#169C6B;color:#fff;font:inherit;font-size:14px;font-weight:700;padding:9px 16px;width:auto;height:auto;margin:0}
+.mfw{padding-bottom:96px}.mfs{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:14px;margin:0 0 10px}
+.mft{font-size:15px;font-weight:800;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}.mft small{font-size:12px;font-weight:500;color:var(--sub)}
+.mftok{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.mftok button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#169C6B;color:#fff;font:inherit;font-size:13.5px;font-weight:700;padding:7px 10px 7px 13px;width:auto;height:auto;margin:0}.mftok i{font-style:normal;font-size:11px;opacity:.8}
+.mfsr{display:flex;align-items:center;gap:8px;height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;background:var(--bg);color:var(--sub)}.mfsr:focus-within{border-color:#169C6B;box-shadow:0 0 0 3px #169c6b1f;background:var(--paper)}
+.mfsr input{flex:1;min-width:0;width:auto!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;background:none!important;font:inherit;font-size:15px;color:var(--ink);height:100%;padding:0;margin:0}
+.mfsr.big{margin:0 0 10px;height:50px}
+.mfdd{border:1px solid var(--line);border-radius:14px;margin:6px 0 0;overflow:hidden;background:var(--paper);box-shadow:0 8px 20px #0000000f}
+.mfdd button{display:flex;justify-content:space-between;align-items:center;width:100%;height:46px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:14.5px;color:var(--ink);padding:0 14px;margin:0;text-align:left}.mfdd button:first-child{border-top:0}
+.mfdd b,.mfit b{color:#169C6B}.mfdd i{font-style:normal;font-size:12.5px;color:#127F57;font-weight:700}.mfdd button.on{background:#f1faf6}.mfdd .add span{color:#127F57;font-weight:700}.mfdd .none{padding:12px 14px;font-size:13px;color:var(--sub)}
+.mfsub{font-size:12px;font-weight:700;color:var(--sub);margin:14px 0 8px}
+.mfs .mtchips{display:flex;flex-wrap:wrap;gap:6px}.mfs .mtchips button{border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-size:13.5px;padding:8px 12px;width:auto;height:auto;margin:0}
+.mfs .mtchips button.on{background:#e9f6f0;border-color:#169C6B;color:#127F57;font-weight:700}.mfs .mtchips .more{border-style:dashed;color:var(--sub)}
+.mfshop{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--line);border-radius:16px;background:var(--paper);padding:11px 12px;font:inherit;color:var(--ink);text-align:left;margin:0;height:auto}
+.mfshop.bnc{border-color:#169C6B;background:#f1faf6}.mfshop .lg{width:40px;height:40px;border-radius:11px;background:#111;color:#fff;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}.mfshop .lg.o{background:var(--bg);font-size:18px}
+.mfshop .c{flex:1;min-width:0}.mfshop .c b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mfshop .c small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.mfshop em,.mfit em{font-style:normal;font-size:11px;font-weight:800;color:#127F57;background:#dff3ea;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+.mfshop .ch{flex:none;font-size:12.5px;font-weight:700;color:var(--sub);border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:var(--paper)}
+.mfr2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mfr2+.mfr2{margin-top:10px}.mfr2 label{display:block;font-size:12.5px;font-weight:700;color:var(--sub);min-width:0}
+.mfr2 .in{display:block;width:100%;box-sizing:border-box;height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);margin:6px 0 0;min-width:0}.mfr2 .in:focus{outline:0;border-color:#169C6B;background:var(--paper)}
+.mfu{position:relative;display:block}.mfu .in{padding-right:34px}.mfu i{position:absolute;right:12px;top:50%;transform:translateY(-25%);font-style:normal;font-size:13px;color:var(--sub)}
+.mfbar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}.mfbar .mtadd{max-width:520px;margin:0 auto}.mfbar p{text-align:center;font-size:11.5px;color:var(--sub);margin:6px 0 0}
+body.v2mt.mfon #bnav{display:none!important}
+.mfpl{padding-bottom:30px}.mfgh{font-size:12px;font-weight:800;color:var(--sub);margin:14px 4px 6px}
+.mfit{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:15px;color:var(--ink);padding:0 6px;margin:0;text-align:left}
+.mfit i{font-style:normal;font-size:12.5px;color:var(--sub);flex:none;margin-left:8px}.mfit.on{background:#f1faf6;border-radius:12px;border-bottom-color:transparent}.mfit.on span{font-weight:700;color:#127F57}
+.mfit.bnc{border:1px solid #cfeede;border-radius:14px;background:#f1faf6;padding:0 12px}.mfit.add span{color:#127F57;font-weight:700}.mfit .ck{color:#169C6B;font-size:16px;font-weight:800}
+.mfidx{position:sticky;top:58px;z-index:4;display:flex;flex-wrap:wrap;gap:5px;padding:8px 0;background:var(--bg)}.mfidx button{width:34px;height:34px;border:0;border-radius:10px;background:var(--paper);border:1px solid var(--line);font:inherit;font-size:14px;color:var(--ink);padding:0;margin:0}.mfidx button:active{background:#111;color:#fff}
+.mfnote{font-size:12px;color:var(--sub);text-align:center;margin:16px 0 0}
+.mtdel{display:block;width:100%;border:0;background:none;color:var(--neg);font:inherit;font-size:14px;padding:12px;margin:0}
 /* ===== v2 새 디자인 (윤창식 먼저, 12/18) ===== */
 body.v2 header.top,body.v2 #view>.tabs,body.v2 #pwchg,body.v2 #out{display:none!important}
 body.v2 .instbar{box-sizing:border-box;width:100%;max-width:100%;border-radius:14px;margin:0 0 12px}body.v2 .instbar>span:first-child{min-width:0;flex:1}body.v2 .instbar>span:last-child{flex:none;margin-right:-4px}body.v2 .instbar button:last-child{width:28px;padding:0;flex:none}
@@ -922,7 +956,7 @@ function mtStat(){const b=MTV.bk||{},km=mtKm().km,last=b.last||{};
     return {k,n,iv,left,pct,known,st:!known?'na':left<=0?'dn':left<=Math.max(300,iv*.15)?'wa':'ok'}}).sort((a,c)=>(c.known-a.known)||(a.left-c.left));}
 const mtWon=n=>Number(n||0).toLocaleString('ko-KR');
 const mtIco='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#14171d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M8.5 16.5h5l3-6h-4l-2-3H8"/><path d="M14.5 7.5h3l1 3"/></svg>';
-function mtDraw(){const pg=$('mtpg');if(!pg)return;const me=MTV.me,b=MTV.bk;
+function mtDraw(){const pg=$('mtpg');if(!pg)return;if(MTV.v!=='add')document.body.classList.remove('mfon');const me=MTV.me,b=MTV.bk;
   const tag=me?'<span class="mtlk on">● 바이크노트 연결됨</span>':'<span class="mtlk off">● 연결 전</span>';
   if(!me){const steps=[['테스터 그룹 가입','구글 그룹 \'루모라 바이크노트\' · 1번만',`<a class="mtgo" href="${MTURL.grp}" target="_blank" rel="noopener">가입</a>`],['테스터 참여 누르기','구글 플레이에서 \'테스터 되기\'',`<a class="mtgo" href="${MTURL.test}" target="_blank" rel="noopener">참여하기</a>`],['바이크노트 설치','플레이스토어에서 설치',`<a class="mtgo l" href="${MTURL.inst}">설치</a>`]];
     pg.innerHTML=`<div class="mth"><b>정비</b>${tag}</div>
@@ -936,7 +970,7 @@ function mtDraw(){const pg=$('mtpg');if(!pg)return;const me=MTV.me,b=MTV.bk;
       try{const r=await mtApi({act:'cu_login'},m);if(!r||!r.ok)throw new Error((r&&r.err)||'연결하지 못했어요');m.tok=r.tok;MTV.me=m;mtLS('lm_bn',JSON.stringify(m));let s={};try{s=JSON.parse(r.bike||'{}')||{}}catch(x){}MTV.bk=s;mtLS('lm_bnbike',JSON.stringify(s));MTV.err='';}
       catch(x){MTV.err=x.message||'연결하지 못했어요';}MTV.busy=false;mtDraw();};
     return;}
-  if(MTV.v==='add'){mtForm();return;}
+  if(MTV.v==='add'){if(MTV.f&&MTV.f.eid===(MTV.eid||'')){if(!MTV.pick)mtFormRead();mtFormPaint();}else mtForm();return;}
   const r=P.rent||{},k=mtKm(),bk=b||{},S=mtStat(),H=(bk.hist||[]).slice().sort((a,c)=>String(c.d).localeCompare(String(a.d)));
   const lab={dn:'교체 필요',wa:'곧 교체',ok:'여유',na:'기록 없음'};
   const cards=S.slice(0,6).map(s=>`<div class="mtcn2 ${s.st}"><div class="h">${esc(s.n)}<em>${lab[s.st]}</em></div><div class="v">${s.known?(s.left<=0?`<b>+${mtWon(-s.left)}km</b> 지남`:`<b>${mtWon(s.left)}km</b> 남음`):'교체 기록을 넣어 주세요'}</div><div class="bar"><i style="width:${s.known?Math.max(4,s.pct):0}%"></i></div></div>`).join('');
@@ -950,25 +984,78 @@ ${MTV.err?`<div class="mterr2">${esc(MTV.err)}</div>`:''}
 <div class="mtsyn"><span>바이크노트 앱과 기록이 함께 저장돼요</span><a href="${MTURL.inst}">바이크노트 열기 ›</a></div>`;
   $('mtadd').onclick=()=>{MTV.v='add';MTV.eid='';MTV.sel=new Set();mtDraw();window.scrollTo(0,0);};
   pg.querySelectorAll('[data-mte]').forEach(x=>x.onclick=()=>{const h=(MTV.bk.hist||[]).find(y=>y.id===x.dataset.mte);if(!h)return;MTV.v='add';MTV.eid=h.id;MTV.sel=new Set(h.items||[]);mtDraw();window.scrollTo(0,0);});}
-function mtForm(){const pg=$('mtpg'),b=MTV.bk||{},E=MTV.eid?(b.hist||[]).find(h=>h.id===MTV.eid):null,today=v2ymd(new Date()),k=mtKm();
-  pg.innerHTML=`<div class="mth"><button type="button" class="mtbk" id="mtback" aria-label="뒤로">‹</button><b style="flex:1">${E?'정비 기록 고치기':'정비 기록 추가'}</b><span class="mtlk on">● 연결됨</span></div>
-<form class="mtfm" id="mtf"><div class="r2"><label>정비한 날<input class="in" id="mfd" type="date" max="${today}" value="${E?esc(E.d||''):today}"></label><label>그때 주행거리 (km)<input class="in" id="mfk" inputmode="numeric" placeholder="예) 15400" value="${E?(E.km||''):(k.km||'')}"></label></div>
-<label>정비소<input class="in" id="mfs" placeholder="정비소 이름" value="${E?esc(E.shop||''):''}"></label>
-<label>정비 항목 <small>(여러 개)</small></label><div class="mtchips" id="mfi">${MTX.map(x=>`<button type="button" data-i="${esc(x)}" class="${MTV.sel.has(x)?'on':''}">${esc(x)}${MTV.sel.has(x)?' ✓':''}</button>`).join('')}</div>
-<div class="r2"><label>비용 (원)<input class="in" id="mfc" inputmode="numeric" placeholder="예) 35000" value="${E&&E.cost?E.cost:''}"></label><label>메모<input class="in" id="mfm" placeholder="예) 합성유" value="${E?esc(E.memo||''):''}"></label></div>
-<div class="mterr" id="mfe"></div><button class="mtadd" id="mfsv" style="margin:12px 0 0">${E?'고치기':'저장하기'}</button>${E?'<button type="button" class="mtdel" id="mfdel">이 기록 지우기</button>':''}</form>
-<p class="mtwhy" style="text-align:center">저장하면 바이크노트에도 바로 똑같이 보여요.</p>`;
-  $('mtback').onclick=()=>{MTV.v='main';mtDraw();};
-  $('mfi').onclick=e=>{const x=e.target.closest('[data-i]');if(!x)return;const v=x.dataset.i;MTV.sel.has(v)?MTV.sel.delete(v):MTV.sel.add(v);x.classList.toggle('on');x.textContent=v+(MTV.sel.has(v)?' ✓':'');};
-  if($('mfdel'))$('mfdel').onclick=async()=>{if(!confirm('이 정비 기록을 지울까요?'))return;b.hist=(b.hist||[]).filter(h=>h.id!==E.id);MTV.v='main';mtDraw();await mtSave();};
-  $('mtf').onsubmit=async e=>{e.preventDefault();const d=$('mfd').value,km=+$('mfk').value.replace(/\D/g,'')||0,items=[...MTV.sel];
-    if(!d||d>today){$('mfe').textContent='날짜를 확인해 주세요';return}if(!items.length){$('mfe').textContent='정비 항목을 하나 이상 골라 주세요';return}
-    const h={id:E?E.id:Date.now().toString(36),d,km,shop:$('mfs').value.trim().slice(0,40),items,cost:+$('mfc').value.replace(/\D/g,'')||0,memo:$('mfm').value.trim().slice(0,200)};if(!E)h.src='rider';else if(E.src)h.src=E.src;
+const MTSHOP_BNC='비앤씨모터스';
+const MTSHOPS='권선구|날개바이크,권선구|엔바이크,권선구|아이올 바이크,권선구|아띠모 수원,권선구|오토바이가게,권선구|광운오토바이,권선구|에이치엠모터스,권선구|티티바이크,권선구|와이에스팩토리,권선구|와리가리바이크,권선구|경기모터스,권선구|리바이크,권선구|바이크루,권선구|바이크놀자&차놀자 호매실점,권선구|탑동오토바이샵,권선구|퓨전바이크,권선구|시우,권선구|바이크뱅크 수원점,권선구|올드바이크,권선구|EZN바이크 수원점,권선구|영동오토바이,권선구|SYM 수원점 에스모터스,권선구|광명모터샵,권선구|미래모터스,권선구|권선바이크,권선구|진흥모터샵,권선구|중앙모터샵,권선구|진바이크 곡반정동점,권선구|바이크파크,권선구|한강바이크모터스,권선구|BZIT,권선구|투스타일,권선구|세류모터스,권선구|히어로모터바이크,권선구|퓨전라이더,권선구|바이탈모토,권선구|미케닉,권선구|오바이크,권선구|바이크박스,권선구|한국중고이륜차수리조합,권선구|혼다모터사이클 권선점,권선구|프리라이더 수원점,영통구|용쓰모터게러지,영통구|바이크놀자&차놀자,영통구|제이제이모터스,영통구|동수원모터스,영통구|라이더피크,영통구|진바이크 원천점,영통구|수원 오토샵 매탄점,영통구|미래바이크,영통구|디엔에이모터스 백산대리점,영통구|디앤티이바이크,영통구|OK오토바이상사,영통구|리바이크 매탄점,영통구|동수원 오토바이,영통구|한성오토바이,영통구|곽오토바이,영통구|삼성바이크샵,영통구|OK오토바이총판,영통구|KR모터스 수원대리점,영통구|레어어스,영통구|녹스아머,영통구|에이치에스코리아,영통구|오토샵진바이크 수원매탄점,장안구|금탑오토바이,장안구|바이크픽스,장안구|스타모터스,장안구|북문오토바이,장안구|프로바이크,장안구|동문모토월드,장안구|어반게러지,장안구|아사모터스,장안구|행운오토바이,장안구|에이스오토바이 (진바이크),장안구|이알(ER)모터스,장안구|중앙모터스,장안구|오더바이크,장안구|스즈키 수원전문점,장안구|강화오토바이,장안구|지에스케이,장안구|가족오토바이,장안구|SF게러지,장안구|DS모터스,팔달구|바이크마켓,팔달구|서울오토바이총판,팔달구|제이크루,팔달구|에이치투모토,팔달구|동문모터스,팔달구|디앤에이모터스,팔달구|어반모터스,팔달구|유오토바이,팔달구|디앤에이모터스 수원대리점,팔달구|월드바이크 우만점,팔달구|오거리오토바이,팔달구|역전오토바이상사,팔달구|제이투피테크,팔달구|대림판매서비스 리더점,팔달구|수원종합오토바이,팔달구|이지바이크,팔달구|디엔에이모터스 수원직영점,팔달구|에이렌탈앤서비스 수원직영점,팔달구|RPM모터스,팔달구|홍진오토바이 부속상사,팔달구|DNA모터스 수원대림대리점,팔달구|에스케이와이,팔달구|대림,팔달구|창조오토바이,팔달구|라웰바이크,팔달구|올드바이크,팔달구|MMX 수원점,팔달구|명작오토바이,팔달구|대림오토바이센터'.split(',').map(x=>x.split('|')).sort((a,b)=>a[1].localeCompare(b[1],'ko'));
+const MTCH='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const mtCho=s=>[...s].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?MTCH[Math.floor(k/588)]:c.toLowerCase()}).join('');
+// 이름 n에서 q 찾기 → [시작, 길이] 또는 null. 초성만 친 경우 초성끼리, 아니면 글자로 (띄어쓰기 무시)
+function mtHit(n,q){q=(q||'').replace(/\s/g,'');if(!q)return null;const isC=[...q].every(c=>MTCH.includes(c));const src=isC?mtCho(n):n.toLowerCase();const qq=isC?q:q.toLowerCase();
+  const ix=[];let t='';[...src].forEach((c,i)=>{if(c!==' '){ix.push(i);t+=c}});const i=t.indexOf(qq);return i<0?null:[ix[i],ix[i+qq.length-1]-ix[i]+1];}
+function mtMark(n,h){return h?esc(n.slice(0,h[0]))+'<b>'+esc(n.slice(h[0],h[0]+h[1]))+'</b>'+esc(n.slice(h[0]+h[1])):esc(n)}
+const mtIni=n=>{const c=mtCho(n[0]);const d='ㄲㄸㅃㅆㅉ'.indexOf(c);return d>=0?'ㄱㄷㅂㅅㅈ'[d]:(MTCH.includes(c)?c:'A')};
+const MTFAV=['엔진오일','오일필터','에어필터','앞 타이어','뒤 타이어','앞 브레이크 패드','뒤 브레이크 패드','구동벨트','종합 점검'];
+function mtBack(){if(!MTV.on)return false;if(MTV.pick){MTV.pick=0;MTV.sq='';mtFormPaint();return true;}if(MTV.v==='add'){MTV.v='main';MTV.f=null;mtDraw();window.scrollTo(0,0);return true;}if(typeof v2Go==='function'){v2Go('home');return true;}return false;}
+function mtForm(){const b=MTV.bk||{},E=MTV.eid?(b.hist||[]).find(h=>h.id===MTV.eid):null,k=mtKm();
+  MTV.f={E,d:E?(E.d||''):v2ymd(new Date()),km:E?(E.km||''):(k.km||''),shop:E?(E.shop||''):MTSHOP_BNC,cost:E&&E.cost?E.cost:'',memo:E?(E.memo||''):'',q:'',eid:MTV.eid||''};MTV.pick=0;
+  mtFormPaint();window.scrollTo(0,0);}
+function mtFormRead(){const f=MTV.f;if(!f||!$('mfd'))return;f.d=$('mfd').value;f.km=$('mfk').value;f.cost=$('mfc').value;f.memo=$('mfm').value;}
+function mtItemList(q){const sel=MTV.sel;if(!q)return '';const r=MTX.map(x=>[x,mtHit(x,q)]).filter(x=>x[1]).slice(0,6);
+  const exact=MTX.includes(q.trim());
+  return `<div class="mfdd">${r.map(([x,h])=>`<button type="button" data-ai="${esc(x)}" class="${sel.has(x)?'on':''}"><span>${mtMark(x,h)}</span><i>${sel.has(x)?'✓ 선택됨':'＋'}</i></button>`).join('')}${!exact&&!/^[ㄱ-ㅎ]+$/.test(q.trim())?`<button type="button" data-ai="${esc(q.trim().slice(0,20))}" class="add"><span>'${esc(q.trim().slice(0,20))}' 직접 추가</span><i>＋</i></button>`:''}${!r.length&&/^[ㄱ-ㅎ]+$/.test(q.trim())?'<div class="none">맞는 항목이 없어요</div>':''}</div>`;}
+function mtFormPaint(){document.body.classList.add('mfon');const pg=$('mtpg'),f=MTV.f,E=f.E,today=v2ymd(new Date());
+  if(MTV.pick)return mtPickPaint();
+  const sel=[...MTV.sel],bnc=f.shop===MTSHOP_BNC,sh=MTSHOPS.find(s=>s[1]===f.shop);
+  pg.innerHTML=`<div class="mfhd"><button type="button" class="mtbk" id="mtback" aria-label="뒤로">‹</button><b>${E?'정비 기록 고치기':'정비 기록 추가'}</b></div>
+<form id="mtf" class="mfw" autocomplete="off">
+<section class="mfs"><div class="mft">정비 항목 <small>${sel.length?sel.length+'개 선택':'여러 개 고를 수 있어요'}</small></div>
+${sel.length?`<div class="mftok">${sel.map(x=>`<button type="button" data-rm="${esc(x)}">${esc(x)}<i>✕</i></button>`).join('')}</div>`:''}
+<div class="mfsr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mfq" placeholder="항목 검색 · 초성도 돼요 (예: ㅇㅇ)" value="${esc(f.q)}" enterkeyhint="done"></div><div id="mfac">${mtItemList(f.q)}</div>
+<div class="mfsub">자주 하는 정비</div><div class="mtchips" id="mfi">${MTFAV.map(x=>`<button type="button" data-i="${esc(x)}" class="${MTV.sel.has(x)?'on':''}">${esc(x)}</button>`).join('')}<button type="button" class="more" id="mfall">전체 ${MTX.length}개 보기</button></div></section>
+<section class="mfs"><div class="mft">정비소</div>
+<button type="button" class="mfshop${bnc?' bnc':''}" id="mfsp">${bnc?'<span class="lg">B&amp;C</span>':'<span class="lg o">🔧</span>'}<span class="c"><b>${esc(f.shop||'정비소 고르기')}${bnc?'<em>제휴</em>':''}</b><small>${bnc?'세류동 · 루모라 제휴 정비소':sh?esc(sh[0]):f.shop?'직접 입력한 정비소':'목록에서 찾거나 직접 입력'}</small></span><span class="ch">바꾸기</span></button></section>
+<section class="mfs"><div class="mfr2"><label>정비한 날<input class="in" id="mfd" type="date" max="${today}" value="${esc(f.d)}"></label><label>그때 주행거리<span class="mfu"><input class="in" id="mfk" inputmode="numeric" placeholder="15400" value="${esc(String(f.km))}"><i>km</i></span></label></div>
+<div class="mfr2"><label>비용<span class="mfu"><input class="in" id="mfc" inputmode="numeric" placeholder="35000" value="${esc(String(f.cost))}"><i>원</i></span></label><label>메모<input class="in" id="mfm" placeholder="예) 합성유" value="${esc(f.memo)}"></label></div></section>
+<div class="mterr" id="mfe"></div>
+${E?'<button type="button" class="mtdel" id="mfdel">이 기록 지우기</button>':''}
+<div class="mfbar"><button class="mtadd" id="mfsv">${E?'고치기':'저장하기'}${sel.length?` · ${sel.length}개`:''}</button><p>저장하면 바이크노트에도 똑같이 보여요</p></div></form>`;
+  const tog=v=>{mtFormRead();MTV.sel.has(v)?MTV.sel.delete(v):MTV.sel.add(v);};
+  $('mtback').onclick=()=>mtBack();
+  $('mfi').onclick=e=>{if(e.target.id==='mfall'){mtFormRead();MTV.pick='item';mtFormPaint();return;}const x=e.target.closest('[data-i]');if(!x)return;tog(x.dataset.i);mtFormPaint();};
+  pg.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{tog(x.dataset.rm);mtFormPaint();});
+  const q=$('mfq');q.oninput=()=>{f.q=q.value;$('mfac').innerHTML=mtItemList(f.q);};
+  q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const fst=$('mfac').querySelector('[data-ai]');if(fst)fst.click();}};
+  $('mfac').onclick=e=>{const x=e.target.closest('[data-ai]');if(!x)return;const v=x.dataset.ai;mtFormRead();if(!MTV.sel.has(v))MTV.sel.add(v);f.q='';mtFormPaint();const n=$('mfq');if(n)n.focus();};
+  $('mfsp').onclick=()=>{mtFormRead();MTV.pick='shop';MTV.sq='';mtFormPaint();};
+  if($('mfdel'))$('mfdel').onclick=async()=>{if(!confirm('이 정비 기록을 지울까요?'))return;const b=MTV.bk;b.hist=(b.hist||[]).filter(h=>h.id!==E.id);MTV.v='main';MTV.f=null;mtDraw();await mtSave();};
+  $('mtf').onsubmit=async e=>{e.preventDefault();mtFormRead();const b=MTV.bk||{},d=f.d,km=+String(f.km).replace(/\D/g,'')||0,items=[...MTV.sel];
+    if(!d||d>today){$('mfe').textContent='날짜를 확인해 주세요';return}if(!items.length){$('mfe').textContent='정비 항목을 하나 이상 골라 주세요';$('mfq').focus();return}
+    const h={id:E?E.id:Date.now().toString(36),d,km,shop:String(f.shop||'').trim().slice(0,40),items,cost:+String(f.cost).replace(/\D/g,'')||0,memo:String(f.memo).trim().slice(0,200)};if(!E)h.src='rider';else if(E.src)h.src=E.src;
     b.hist=E?(b.hist||[]).map(x=>x.id===E.id?Object.assign({},x,h):x):[...(b.hist||[]),h];
     if(km){b.last=b.last||{};items.forEach(x=>{const kk=MTMAP[x];if(kk&&!(+b.last[kk]>km))b.last[kk]=km});if(km>(+b.km||0)){b.km=km;b.kmAt=new Date().toISOString()}}
-    MTV.bk=b;$('mfsv').disabled=true;$('mfsv').textContent='저장 중…';const ok=await mtSave();MTV.v='main';mtDraw();mtToast(ok?(E?'정비 기록을 고쳤어요':'정비 기록을 저장했어요'):'저장하지 못했어요. 다시 시도해 주세요');};}
+    MTV.bk=b;$('mfsv').disabled=true;$('mfsv').textContent='저장 중…';const ok=await mtSave();MTV.v='main';MTV.f=null;mtDraw();window.scrollTo(0,0);mtToast(ok?(E?'정비 기록을 고쳤어요':'정비 기록을 저장했어요'):'저장하지 못했어요. 다시 시도해 주세요');};}
+function mtPickPaint(){const pg=$('mtpg'),f=MTV.f,isS=MTV.pick==='shop',q=(MTV.sq||'').trim();
+  let body='';
+  if(isS){const hit=q?MTSHOPS.map(s=>[s,mtHit(s[1],q)]).filter(x=>x[1]):null;
+    const bh=q?mtHit(MTSHOP_BNC,q)||mtHit('비엔씨 B&C',q):1;
+    body=(bh?`<div class="mfgh">제휴</div><button type="button" class="mfit bnc${f.shop===MTSHOP_BNC?' on':''}" data-s="${MTSHOP_BNC}"><span>${q?mtMark(MTSHOP_BNC,mtHit(MTSHOP_BNC,q)):MTSHOP_BNC}<em>제휴</em></span><i>권선구</i></button>`:'');
+    if(hit){body+=hit.length?`<div class="mfgh">검색 결과 ${hit.length}곳</div>`+hit.map(([s,h])=>`<button type="button" class="mfit${f.shop===s[1]?' on':''}" data-s="${esc(s[1])}"><span>${mtMark(s[1],h)}</span><i>${s[0]}</i></button>`).join(''):'';
+      if(!/^[ㄱ-ㅎ]+$/.test(q))body+=`<button type="button" class="mfit add" data-s="${esc(q.slice(0,40))}"><span>'${esc(q.slice(0,40))}' 직접 입력</span><i>＋</i></button>`;}
+    else{const ks=[...new Set(MTSHOPS.map(s=>mtIni(s[1])))];body+=`<div class="mfidx">${ks.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`;let last='';
+      MTSHOPS.forEach(s=>{const k=mtIni(s[1]);if(k!==last){body+=`<div class="mfgh" id="mfk_${k}">${k}</div>`;last=k}body+=`<button type="button" class="mfit${f.shop===s[1]?' on':''}" data-s="${esc(s[1])}"><span>${esc(s[1])}</span><i>${s[0]}</i></button>`;});
+      body+=`<p class="mfnote">수원 정비소 ${MTSHOPS.length}곳 · 목록에 없으면 위에 이름을 쳐서 직접 입력하세요</p>`;}}
+  else{const L=q?MTX.map(x=>[x,mtHit(x,q)]).filter(x=>x[1]):MTX.map(x=>[x,null]);
+    body=L.map(([x,h])=>`<button type="button" class="mfit${MTV.sel.has(x)?' on':''}" data-x="${esc(x)}"><span>${mtMark(x,h)}</span><i class="ck">${MTV.sel.has(x)?'✓':''}</i></button>`).join('')+(q&&!MTX.includes(q)&&!/^[ㄱ-ㅎ]+$/.test(q)?`<button type="button" class="mfit add" data-x="${esc(q.slice(0,20))}"><span>'${esc(q.slice(0,20))}' 직접 추가</span><i>＋</i></button>`:'');}
+  pg.innerHTML=`<div class="mfhd"><button type="button" class="mtbk" id="mtback" aria-label="뒤로">‹</button><b>${isS?'정비소 고르기':'정비 항목 고르기'}</b>${isS?'':`<button type="button" class="mfok" id="mfok">완료${MTV.sel.size?' '+MTV.sel.size:''}</button>`}</div>
+<div class="mfsr big"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mfpq" placeholder="${isS?'정비소 이름 · 초성 (예: ㄴㄱ)':'항목 이름 · 초성'}" value="${esc(MTV.sq||'')}" enterkeyhint="search"></div><div class="mfpl" id="mfpl">${body}</div>`;
+  $('mtback').onclick=()=>mtBack();if($('mfok'))$('mfok').onclick=()=>mtBack();
+  const inp=$('mfpq');inp.oninput=()=>{MTV.sq=inp.value;const p=inp.selectionStart;mtPickPaint();const n=$('mfpq');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
+  $('mfpl').onclick=e=>{const k=e.target.closest('[data-k]');if(k){const t=$('mfk_'+k.dataset.k);if(t)t.scrollIntoView({block:'start',behavior:'smooth'});return;}
+    const s=e.target.closest('[data-s]');if(s){f.shop=s.dataset.s;MTV.sq='';mtBack();return;}
+    const x=e.target.closest('[data-x]');if(x){const v=x.dataset.x;MTV.sel.has(v)?MTV.sel.delete(v):MTV.sel.add(v);mtPickPaint();}};
+  window.scrollTo(0,0);}
+
 function mtToast(t){let x=$('mttoast');if(!x){x=document.createElement('div');x.id='mttoast';document.body.appendChild(x);}x.textContent=t;x.classList.add('on');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('on'),2400);}
-function mtShow(on){MTV.on=on;document.body.classList.toggle('v2mt',on);let pg=$('mtpg');
+function mtShow(on){MTV.on=on;if(!on){MTV.f=null;MTV.pick=0;document.body.classList.remove('mfon');}document.body.classList.toggle('v2mt',on);let pg=$('mtpg');
   if(on){if(!pg){pg=document.createElement('div');pg.id='mtpg';$('view').appendChild(pg);}MTV.me=mtMe();if(!MTV.bk)MTV.bk=mtBkLocal();MTV.v='main';mtDraw();if(MTV.me)mtLoad();}
   const nb=$('bnav');if(nb)for(const b of nb.children)b.setAttribute('aria-current',on?(b.dataset.k==='mt'?'page':'false'):b.getAttribute('aria-current'));}
 
@@ -1286,7 +1373,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612181842';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612181900';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
@@ -1304,6 +1391,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!TABS.includes(b.id))return;const c=cur();if(c&&c!==b.id){stack.push(c);if(stack.length>20)stack.shift();}setTimeout(arm,0);},true);
  setInterval(()=>{if(inView())arm();},1000);
  const closeTop=()=>{
+  try{if(typeof mtBack==='function'&&mtBack())return true;}catch(e){}
   for(const id of ['pwm','notibox']){const m=document.getElementById(id);if(m){m.remove();return true;}}
   const im=document.querySelector('.imod');if(im){im.remove();return true;}
   const tv=document.getElementById('taxv');if(tv&&getComputedStyle(tv).display!=='none'){const x=tv.querySelector('.txtb');if(x)x.click();else tv.style.display='none';return true;}
