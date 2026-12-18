@@ -68,6 +68,24 @@ nav.bot a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:
 .spit{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:15px;color:var(--ink);padding:0 6px;text-align:left;cursor:pointer}
 .spit i{font-style:normal;font-size:12.5px;color:var(--mute);flex:none;margin-left:8px}.spit.on{background:var(--accbg);border-radius:12px}.spit.on span{font-weight:700;color:var(--acc2)}.spit mark{background:none;color:var(--acc2);font-weight:800}
 .spit.bnc{border:1px solid #cfeede;border-radius:14px;background:var(--accbg);padding:0 12px}.spit.add span{color:var(--acc2);font-weight:700}.spnote{font-size:12px;color:var(--mute);text-align:center;margin:16px 0 0}
+
+/* 정비소 위치·전화 (12/18) */
+.bncc{border-radius:20px;background:linear-gradient(160deg,#0f5e45,#169C6B 75%);color:#fff;padding:16px;margin:0 0 12px}
+.bncc .tg{display:inline-block;font-size:11px;font-weight:800;background:#ffffff2e;border-radius:6px;padding:2px 7px;margin-bottom:8px}
+.bncc .tp{display:flex;gap:12px;align-items:center}.bncc .lg{width:40px;height:40px;border-radius:11px;background:#fff;color:#111;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.bncc b{font-size:16px}.bncc small{display:block;font-size:12.5px;opacity:.9;margin-top:2px}
+.bncc .ac{display:flex;gap:8px;margin-top:12px}.bncc .ac>*{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border:0;border-radius:12px;background:#fff;color:#0f5e45;font:inherit;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer}
+.sacts{display:flex;gap:6px;margin-top:8px}.sab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:42px;border-radius:12px;background:#fff;border:1px solid #cfeede;color:var(--acc2);font:inherit;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer}
+.sprw{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}.sprw .spit{flex:1;min-width:0;border-bottom:0}
+.sprw.bnc{border:1px solid #cfeede;border-radius:14px;background:var(--accbg);padding-right:6px}.sprw.bnc .spit{border:0;background:none}
+.sppn{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #cfeede;color:var(--acc2);padding:0;cursor:pointer}
+.msh{position:fixed;inset:0;z-index:400}.msh .bk{position:absolute;inset:0;background:#0007}
+.msh .sh{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
+.msh .gr{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}.msh b{font-size:18px}.msh p{margin:4px 0 12px;font-size:13px;color:var(--mute)}
+.msh .mo{display:flex;align-items:center;gap:12px;width:100%;height:52px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-decoration:none;padding:0 14px;margin:0 0 8px;cursor:pointer}
+.msh .ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex:none;background:var(--soft)}
+.msh .nv .ic{background:#03C75A;color:#fff}.msh .kk .ic{background:#FEE500;color:#191919}.msh .tl .ic{background:var(--accbg);color:var(--acc2)}
+.msh .cl{width:100%;height:46px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -174,7 +192,7 @@ function saveBike(){BIKE.upd=Date.now();ls.set('bike',JSON.stringify(BIKE));clea
 
 // 정비소 목록·초성 검색 (12/18, 기사앱 정비 탭과 같은 목록)
 const SHOP_BNC='비앤씨모터스';
-const SHOPS='권선구|날개바이크,권선구|엔바이크,권선구|아이올 바이크,권선구|아띠모 수원,권선구|오토바이가게,권선구|광운오토바이,권선구|에이치엠모터스,권선구|티티바이크,권선구|와이에스팩토리,권선구|와리가리바이크,권선구|경기모터스,권선구|리바이크,권선구|바이크루,권선구|바이크놀자&차놀자 호매실점,권선구|탑동오토바이샵,권선구|퓨전바이크,권선구|시우,권선구|바이크뱅크 수원점,권선구|올드바이크,권선구|EZN바이크 수원점,권선구|영동오토바이,권선구|SYM 수원점 에스모터스,권선구|광명모터샵,권선구|미래모터스,권선구|권선바이크,권선구|진흥모터샵,권선구|중앙모터샵,권선구|진바이크 곡반정동점,권선구|바이크파크,권선구|한강바이크모터스,권선구|BZIT,권선구|투스타일,권선구|세류모터스,권선구|히어로모터바이크,권선구|퓨전라이더,권선구|바이탈모토,권선구|미케닉,권선구|오바이크,권선구|바이크박스,권선구|한국중고이륜차수리조합,권선구|혼다모터사이클 권선점,권선구|프리라이더 수원점,영통구|용쓰모터게러지,영통구|바이크놀자&차놀자,영통구|제이제이모터스,영통구|동수원모터스,영통구|라이더피크,영통구|진바이크 원천점,영통구|수원 오토샵 매탄점,영통구|미래바이크,영통구|디엔에이모터스 백산대리점,영통구|디앤티이바이크,영통구|OK오토바이상사,영통구|리바이크 매탄점,영통구|동수원 오토바이,영통구|한성오토바이,영통구|곽오토바이,영통구|삼성바이크샵,영통구|OK오토바이총판,영통구|KR모터스 수원대리점,영통구|레어어스,영통구|녹스아머,영통구|에이치에스코리아,영통구|오토샵진바이크 수원매탄점,장안구|금탑오토바이,장안구|바이크픽스,장안구|스타모터스,장안구|북문오토바이,장안구|프로바이크,장안구|동문모토월드,장안구|어반게러지,장안구|아사모터스,장안구|행운오토바이,장안구|에이스오토바이 (진바이크),장안구|이알(ER)모터스,장안구|중앙모터스,장안구|오더바이크,장안구|스즈키 수원전문점,장안구|강화오토바이,장안구|지에스케이,장안구|가족오토바이,장안구|SF게러지,장안구|DS모터스,팔달구|바이크마켓,팔달구|서울오토바이총판,팔달구|제이크루,팔달구|에이치투모토,팔달구|동문모터스,팔달구|디앤에이모터스,팔달구|어반모터스,팔달구|유오토바이,팔달구|디앤에이모터스 수원대리점,팔달구|월드바이크 우만점,팔달구|오거리오토바이,팔달구|역전오토바이상사,팔달구|제이투피테크,팔달구|대림판매서비스 리더점,팔달구|수원종합오토바이,팔달구|이지바이크,팔달구|디엔에이모터스 수원직영점,팔달구|에이렌탈앤서비스 수원직영점,팔달구|RPM모터스,팔달구|홍진오토바이 부속상사,팔달구|DNA모터스 수원대림대리점,팔달구|에스케이와이,팔달구|대림,팔달구|창조오토바이,팔달구|라웰바이크,팔달구|올드바이크,팔달구|MMX 수원점,팔달구|명작오토바이,팔달구|대림오토바이센터'.split(',').map(x=>x.split('|')).sort((a,b)=>a[1].localeCompare(b[1],'ko'));
+const SHOPS='권선구|날개바이크|덕영대로 973,권선구|엔바이크|동수원로146번길 125,권선구|아이올 바이크|경수대로 349,권선구|아띠모 수원|매송고색로793번길 4,권선구|오토바이가게|상탑로 36,권선구|광운오토바이|정조로 356-1,권선구|에이치엠모터스|금호로 190-1,권선구|티티바이크|세권로 143,권선구|와이에스팩토리|세지로 110,권선구|와리가리바이크|매실로53번길 11,권선구|경기모터스|정조로 593,권선구|리바이크|권광로109번길 8,권선구|바이크루|곡반정로85번길 8,권선구|바이크놀자&차놀자 호매실점|매실로7번길 9,권선구|탑동오토바이샵|금호로 190-1,권선구|퓨전바이크|권광로109번길 46,권선구|시우|일월천로10번길 29,권선구|바이크뱅크 수원점|일월천로10번길 29,권선구|올드바이크|장다리로 98,권선구|EZN바이크 수원점|경수대로309번길 14-30,권선구|영동오토바이|서둔로 200,권선구|SYM 수원점 에스모터스|권선로 762-1,권선구|광명모터샵|곡반정로 109,권선구|미래모터스|권광로 81-1,권선구|권선바이크|경수대로 334,권선구|진흥모터샵|매송고색로 646,권선구|중앙모터샵|정조로 546,권선구|진바이크 곡반정동점|동수원로146번길 192-4,권선구|바이크파크|매송고색로 646,권선구|한강바이크모터스|일월천로10번길 33,권선구|BZIT|매송고색로 875,권선구|투스타일|호매실로90번길 24,권선구|세류모터스|세지로4번길 3,권선구|히어로모터바이크|구운로73번길 26-9,권선구|퓨전라이더|권광로109번길 46,권선구|바이탈모토|권선로 490,권선구|미케닉|세권로 218,권선구|오바이크|세권로 105,권선구|바이크박스|권광로 87,권선구|한국중고이륜차수리조합|고색동 533-7,권선구|혼다모터사이클 권선점|고색동,권선구|프리라이더 수원점|세류동,영통구|용쓰모터게러지|신원로283번길 36,영통구|바이크놀자&차놀자|동수원로 498,영통구|제이제이모터스|청명로 47-1,영통구|동수원모터스|인계로 287,영통구|라이더피크|대학로 6,영통구|진바이크 원천점|신원로 276,영통구|수원 오토샵 매탄점|매봉로35번길 38-22,영통구|미래바이크|매영로 219-27,영통구|디엔에이모터스 백산대리점|권선로 806,영통구|디앤티이바이크|매여울로57번길 37,영통구|OK오토바이상사|중부대로256번길 17,영통구|리바이크 매탄점|매여울로 31-1,영통구|동수원 오토바이|인계로 287,영통구|한성오토바이|산남로 101-1,영통구|곽오토바이|영일로 29,영통구|삼성바이크샵|권선로 800-1,영통구|OK오토바이총판|매여울로57번길 2,영통구|KR모터스 수원대리점|동수원로 510,영통구|레어어스|신원로250번길 53,영통구|녹스아머|신원로250번길 13,영통구|에이치에스코리아|신원로250번길 13,영통구|오토샵진바이크 수원매탄점|매봉로35번길 38-22,장안구|금탑오토바이|월드컵로 425-1,장안구|바이크픽스|정조로 988,장안구|스타모터스|장안로7번길 18,장안구|북문오토바이|수성로364번길 2,장안구|프로바이크|정자로 138,장안구|동문모토월드|경수대로 777,장안구|어반게러지|경수대로 820,장안구|아사모터스|장안로 88-1,장안구|행운오토바이|파장로 62,장안구|에이스오토바이 (진바이크)|송정로 30,장안구|이알(ER)모터스|대평로142번길 23-14,장안구|중앙모터스|광교산로 46,장안구|오더바이크|장안로30번길 5,장안구|스즈키 수원전문점|경수대로 854,장안구|강화오토바이|팔달로 289,장안구|지에스케이|정조로 918,장안구|가족오토바이|경수대로 843-1,장안구|SF게러지|조원로24번길 17,장안구|DS모터스|장안로 78,팔달구|바이크마켓|세지로 352,팔달구|서울오토바이총판|중부대로 53-1,팔달구|제이크루|장다리로 167,팔달구|에이치투모토|정조로709번길 69,팔달구|동문모터스|수원천로 303,팔달구|디앤에이모터스|효원로193번길 12,팔달구|어반모터스|팔달로 158,팔달구|유오토바이|팔달로 145,팔달구|디앤에이모터스 수원대리점|정조로 737,팔달구|월드바이크 우만점|세지로 440,팔달구|오거리오토바이|동말로37번길 2,팔달구|역전오토바이상사|매산로 64,팔달구|제이투피테크|월드컵로345번길 2,팔달구|대림판매서비스 리더점|팔달로 78,팔달구|수원종합오토바이|팔달로 78,팔달구|이지바이크|동말로 57,팔달구|디엔에이모터스 수원직영점|매산로 74,팔달구|에이렌탈앤서비스 수원직영점|매산로 74,팔달구|RPM모터스|화양로 62,팔달구|홍진오토바이 부속상사|매산로116번길 33,팔달구|DNA모터스 수원대림대리점|정조로 737,팔달구|에스케이와이|행궁로 53-4,팔달구|대림|효원로193번길 12,팔달구|창조오토바이|경수대로704번길 32-1,팔달구|라웰바이크|장다리로271번길 5,팔달구|올드바이크|세지로234번길 22,팔달구|MMX 수원점|창룡대로 26,팔달구|명작오토바이|권광로364번길 7-1,팔달구|대림오토바이센터|고등동 139-22'.split(',').map(x=>x.split('|')).sort((a,b)=>a[1].localeCompare(b[1],'ko'));
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const choOf=s=>[...s].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c.toLowerCase()}).join('');
 function sHit(n,q){q=(q||'').replace(/\s/g,'');if(!q)return null;const isC=[...q].every(c=>CHO.includes(c));const src=isC?choOf(n):n.toLowerCase();const qq=isC?q:q.toLowerCase();
@@ -184,22 +202,40 @@ const sIni=n=>{const c=choOf(n[0]);const d='ㄲㄸㅃㅆㅉ'.indexOf(c);return d
 // 정비소 고르기 창 — 휴대폰 뒤로가기로 닫힘
 function shopPick(cur,done){let q='';const o=document.createElement('div');o.id='spk';o.className='spk';document.body.appendChild(o);document.body.style.overflow='hidden';
  const close=v=>{if(!o.isConnected)return;o.remove();document.body.style.overflow='';removeEventListener('popstate',pop);if(v!=null)done(v);};
- const pop=()=>close(null);try{history.pushState({spk:1},'')}catch(e){}addEventListener('popstate',pop);
+ const pop=()=>{if(document.querySelector('.msh'))return;close(null)};try{history.pushState({spk:1},'')}catch(e){}addEventListener('popstate',pop);
  const pick=v=>{close(v);try{history.back()}catch(e){}};
  const draw=()=>{const Q=q.trim();let b='';const bh=Q?sHit(SHOP_BNC,Q):1;
-  if(bh)b+=`<div class="spgh">제휴</div><button type="button" class="spit bnc${cur===SHOP_BNC?' on':''}" data-s="${SHOP_BNC}"><span>${Q?sMark(SHOP_BNC,bh):SHOP_BNC}<em>제휴</em></span><i>권선구</i></button>`;
-  if(Q){const H=SHOPS.map(s=>[s,sHit(s[1],Q)]).filter(x=>x[1]);if(H.length)b+=`<div class="spgh">검색 결과 ${H.length}곳</div>`+H.map(([s,h])=>`<button type="button" class="spit${cur===s[1]?' on':''}" data-s="${esc(s[1])}"><span>${sMark(s[1],h)}</span><i>${s[0]}</i></button>`).join('');
+  if(bh)b+=`<div class="spgh">제휴</div><div class="sprw bnc"><button type="button" class="spit bnc${cur===SHOP_BNC?' on':''}" data-s="${SHOP_BNC}"><span>${Q?sMark(SHOP_BNC,bh):SHOP_BNC}<em>제휴</em></span><i>세류동</i></button><button type="button" class="sppn" data-pm="${SHOP_BNC}" aria-label="위치">${PINI}</button><a class="sppn" href="tel:${SHOP.tel}" aria-label="전화">${TELI}</a></div>`;
+  if(Q){const H=SHOPS.map(s=>[s,sHit(s[1],Q)]).filter(x=>x[1]);if(H.length)b+=`<div class="spgh">검색 결과 ${H.length}곳</div>`+H.map(([s,h])=>`<div class="sprw"><button type="button" class="spit${cur===s[1]?' on':''}" data-s="${esc(s[1])}"><span>${sMark(s[1],h)}</span><i>${s[0]}</i></button>${s[2]?`<button type="button" class="sppn" data-pm="${esc(s[1])}" aria-label="위치">${PINI}</button>`:''}</div>`).join('');
    else if(!bh)b+=`<p class="spnote">'${esc(Q)}' 검색 결과가 없어요</p>`;
    if(!/^[ㄱ-ㅎ]+$/.test(Q))b+=`<button type="button" class="spit add" data-s="${esc(Q.slice(0,40))}"><span>'${esc(Q.slice(0,40))}' 직접 입력</span><i>＋</i></button>`;}
   else{const ks=[...new Set(SHOPS.map(s=>sIni(s[1])))];b+=`<div class="spidx">${ks.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`;let last='';
-   SHOPS.forEach(s=>{const k=sIni(s[1]);if(k!==last){b+=`<div class="spgh" id="spk_${k}">${k}</div>`;last=k}b+=`<button type="button" class="spit${cur===s[1]?' on':''}" data-s="${esc(s[1])}"><span>${esc(s[1])}</span><i>${s[0]}</i></button>`;});
+   SHOPS.forEach(s=>{const k=sIni(s[1]);if(k!==last){b+=`<div class="spgh" id="spk_${k}">${k}</div>`;last=k}b+=`<div class="sprw"><button type="button" class="spit${cur===s[1]?' on':''}" data-s="${esc(s[1])}"><span>${esc(s[1])}</span><i>${s[0]}</i></button>${s[2]?`<button type="button" class="sppn" data-pm="${esc(s[1])}" aria-label="위치">${PINI}</button>`:''}</div>`;});
    b+=`<p class="spnote">수원 정비소 ${SHOPS.length}곳 · 목록에 없으면 위에 이름을 쳐서 직접 입력하세요</p>`;}
   o.querySelector('#spl').innerHTML=b;};
  o.innerHTML=`<div class="sphd"><button type="button" class="spx" aria-label="뒤로">‹</button><b>정비소 고르기</b></div><div class="spsr"><input id="spq" class="in" type="search" placeholder="정비소 이름 · 초성 (예: ㄴㄱ)" autocomplete="off" enterkeyhint="search"></div><div class="spl" id="spl"></div>`;
  o.querySelector('.spx').onclick=()=>history.back();
  o.querySelector('#spq').oninput=e=>{q=e.target.value;draw();};
- o.querySelector('#spl').onclick=e=>{const k=e.target.closest('[data-k]');if(k){const t=document.getElementById('spk_'+k.dataset.k);if(t)t.scrollIntoView({block:'start',behavior:'smooth'});return;}const s=e.target.closest('[data-s]');if(s)pick(s.dataset.s);};
+ o.querySelector('#spl').onclick=e=>{const pm=e.target.closest('[data-pm]');if(pm){mapSheet(pm.dataset.pm);return;}const k=e.target.closest('[data-k]');if(k){const t=document.getElementById('spk_'+k.dataset.k);if(t)t.scrollIntoView({block:'start',behavior:'smooth'});return;}const s=e.target.closest('[data-s]');if(s)pick(s.dataset.s);};
  draw();}
+
+// 정비소 위치·전화 (12/18) — 길찾기는 네이버/카카오 선택, 휴대폰 뒤로가기로 닫힘
+const BNC_LOC={gu:'권선구',addr:'세류동 1111-8'};
+const PINI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',TELI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+function shopInfo(n){if(n===SHOP_BNC)return {name:n,gu:BNC_LOC.gu,addr:BNC_LOC.addr,tel:SHOP.tel};const s=SHOPS.find(x=>x[1]===n);return s&&s[2]?{name:s[1],gu:s[0],addr:s[2],tel:s[3]||''}:null;}
+function mapSheet(n){const I=shopInfo(n);if(!I)return;const full='수원시 '+I.gu+' '+I.addr,q=encodeURIComponent(full);
+ const o=document.createElement('div');o.className='msh';o.innerHTML=`<div class="bk"></div><div class="sh"><div class="gr"></div><b>${esc(I.name)}</b><p>${esc(full)}</p>
+<a class="mo nv" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener"><span class="ic">N</span>네이버 지도로 보기</a>
+<a class="mo kk" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener"><span class="ic">K</span>카카오맵으로 보기</a>
+${I.tel?`<a class="mo tl" href="tel:${I.tel}"><span class="ic">${TELI}</span>전화 걸기</a>`:''}
+<button type="button" class="mo cp"><span class="ic">⧉</span>주소 복사</button><button type="button" class="cl">닫기</button></div>`;
+ document.body.appendChild(o);const close=()=>{if(!o.isConnected)return;o.remove();removeEventListener('popstate',pop);};const pop=()=>close();
+ try{history.pushState({msh:1},'')}catch(e){}addEventListener('popstate',pop);const back=()=>{if(o.isConnected){close();try{history.back()}catch(e){}}};
+ o.querySelector('.bk').onclick=back;o.querySelector('.cl').onclick=back;
+ o.querySelector('.cp').onclick=async()=>{try{await navigator.clipboard.writeText(full);toast('주소를 복사했어요')}catch(e){toast(full)}};}
+function shopActs(n){const I=shopInfo(n);if(!I)return '';return `<div class="sacts"><button type="button" class="sab" data-map="${esc(n)}">${PINI}위치 보기</button>${I.tel?`<a class="sab" href="tel:${I.tel}">${TELI}전화</a>`:''}</div>`;}
+function bncCard(){return `<section class="bncc"><span class="tg">제휴 정비소</span><div class="tp"><span class="lg">B&amp;C</span><div><b>${SHOP_BNC}</b><small>수원시 ${BNC_LOC.gu} ${BNC_LOC.addr}</small></div></div><div class="ac"><button type="button" data-map="${SHOP_BNC}">${PINI}길찾기</button><a href="tel:${SHOP.tel}">${TELI}전화하기</a></div></section>`;}
+document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#app [data-map]');if(m){e.preventDefault();mapSheet(m.dataset.map);}});
 // ── 정비 이력
 const MX=['엔진오일','오일필터','에어필터','미션오일','기어오일','DCT 오일','앞 타이어','뒤 타이어','펑크 수리','앞 브레이크 패드','뒤 브레이크 패드','브레이크액','구동계 세트 (벨트 포함)','구동벨트','웨이트 롤러','클러치','냉각수','점화플러그','배터리','체인 윤활·장력 점검','체인·스프라켓','사이드 스탠드','앞 쇼바','전구·램프','미러','종합 점검'];
 const MAP={'엔진오일':'oil','오일필터':'of','에어필터':'air','미션오일':'mis','기어오일':'mis','DCT 오일':'dct','앞 타이어':'tf','뒤 타이어':'tr','앞 브레이크 패드':'pf','뒤 브레이크 패드':'pr','브레이크액':'bf','구동계 세트 (벨트 포함)':'drv','구동벨트':'drv','냉각수':'cool','점화플러그':'plug','체인 윤활·장력 점검':'chain','사이드 스탠드':'ss'};
@@ -227,7 +263,7 @@ function rMadd(){const sel=new Set(),today=new Date(Date.now()+9*36e5).toISOStri
  $('#app').innerHTML=`${sub(E?'정비 이력 수정':'정비 이력 등록','#mnt')}<main><section class="card" style="display:flex;flex-direction:column;gap:14px">
  <div><label class="mute" for="md">정비한 날</label><input class="in" id="md" type="date" value="${E?esc(E.d||''):today}" max="${today}"></div>
  <div><label class="mute" for="mk">그때 주행거리 (km)</label><input class="in" id="mk" inputmode="numeric" placeholder="예) 12400" value="${E?(E.km||''):(BIKE.km||'')}"></div>
- <div><label class="mute">정비소</label><button type="button" class="shopb" id="ms"></button></div>
+ <div><label class="mute">정비소</label><button type="button" class="shopb" id="ms"></button><div id="msacts"></div></div>
  <div><label class="mute" for="mi">정비 항목 <span style="font-weight:400">(여러 개 고를 수 있어요)</span></label><input class="in" id="mi" type="search" placeholder="항목 검색 (예: 오일)" autocomplete="off"><div id="msel" class="its" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div><div class="chips" id="mic" style="margin-top:10px"></div></div>
  <div><label class="mute" for="mc">비용 (원, 선택)</label><input class="in" id="mc" inputmode="numeric" placeholder="예) 35000" value="${E&&E.cost?E.cost:''}"></div>
  <div><label class="mute" for="mm">메모 (선택)</label><textarea class="in" id="mm" placeholder="예) 합성유로 교체">${E?esc(E.memo||''):''}</textarea></div>
@@ -237,7 +273,7 @@ function rMadd(){const sel=new Set(),today=new Date(Date.now()+9*36e5).toISOStri
   $('#mic').innerHTML=L.map(x=>`<button type="button" class="chip" aria-pressed="${sel.has(x)}" data-c="${esc(x)}">${nq(x).includes(Q)?hl(x,q):sMark(x,sHit(x,q))}</button>`).join('')+(q&&!/^[ㄱ-ㅎ\s]+$/.test(q)&&!MX.some(x=>nq(x)===Q)?`<button type="button" class="chip" data-add="1">+ '${esc(q)}' 직접 추가</button>`:'');
   document.querySelectorAll('#mic [data-c]').forEach(b=>b.onclick=()=>{const x=b.dataset.c;sel.has(x)?sel.delete(x):sel.add(x);drawSel();drawC()});
   const a=$('#mic [data-add]');if(a)a.onclick=()=>{sel.add(q.slice(0,30));$('#mi').value='';drawSel();drawC()}};
- let shop=E?(E.shop||''):SHOP_BNC;const drawShop=()=>{const b=shop===SHOP_BNC,sh=SHOPS.find(x=>x[1]===shop);$('#ms').className='shopb'+(b?' bnc':'');$('#ms').innerHTML=`${b?'<span class="lg">B&amp;C</span>':'<span class="lg o">🔧</span>'}<span class="c"><b>${esc(shop||'정비소 고르기')}${b?'<em>제휴</em>':''}</b><small>${b?'세류동 · 바이크노트 제휴 정비소':sh?esc(sh[0]):shop?'직접 입력한 정비소':'목록에서 찾거나 직접 입력'}</small></span><span class="ch">${shop?'바꾸기':'고르기'}</span>`;};
+ let shop=E?(E.shop||''):SHOP_BNC;const drawShop=()=>{const b=shop===SHOP_BNC,sh=SHOPS.find(x=>x[1]===shop);$('#ms').className='shopb'+(b?' bnc':'');$('#ms').innerHTML=`${b?'<span class="lg">B&amp;C</span>':'<span class="lg o">🔧</span>'}<span class="c"><b>${esc(shop||'정비소 고르기')}${b?'<em>제휴</em>':''}</b><small>${b?'세류동 · 바이크노트 제휴 정비소':sh?esc(sh[0]):shop?'직접 입력한 정비소':'목록에서 찾거나 직접 입력'}</small></span><span class="ch">${shop?'바꾸기':'고르기'}</span>`;const ac=document.getElementById('msacts');if(ac)ac.innerHTML=shopActs(shop);};
  $('#ms').onclick=()=>shopPick(shop,v=>{shop=v;drawShop();});drawShop();
  $('#mi').oninput=drawC;drawC();drawSel();
  $('#msv').onclick=()=>{const d=$('#md').value,km=Number($('#mk').value.replace(/\D/g,''))||0,cost=Number($('#mc').value.replace(/\D/g,''))||0;
@@ -286,6 +322,7 @@ function rHome(){const S=status(),top=S.filter(x=>x.known).slice(0,2),km=kmNow()
  <main>
  ${done?`<a class="banner" href="#req"><span class="ck">${I.ok}</span><span style="flex:1"><b style="font-size:16px">정비가 끝났어요</b><br><span style="font-size:13px;opacity:.92">${esc(TN[done.type]||'')} · 지금 찾으러 오세요</span></span></a>`:''}
  ${BIG()}
+ ${bncCard()}
  <section class="card" style="display:flex;flex-direction:column;gap:12px">
   <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="h">내 오토바이</div><div class="mute">${esc(BIKE.model||'차종을 선택해 주세요')}${BIKE.plate?' · '+esc(BIKE.plate):''}</div></div><a href="#bike" class="mute" style="padding:10px 0 10px 10px">전체 보기</a></div>
   <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="mute">현재 주행거리${est?(dmode()==='k'?' (입력한 km 반영)':' (배달 건수로 계산)'):''}</div><div class="km">${km?(est?'약 ':'')+won(km):'—'}<small> km</small></div></div><a class="btn" href="#bike" style="display:flex;align-items:center">km 입력</a></div>${dlogBox('hdl')}
