@@ -149,7 +149,8 @@ const phase=(arr,d)=>(arr.find(p=>d<=p[0])||arr[arr.length-1])[1];
 /* ---------- 암호화 저장 (관리자 페이지와 같은 방식: PBKDF2 + AES-GCM, GitHub 저장소) ---------- */
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)};
-async function dkey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+const DK={};async function dkey(pw,salt,iter){const ck=pw+'|'+btoa(String.fromCharCode(...salt))+'|'+iter;if(DK[ck])return DK[ck];return DK[ck]=dkey0(pw,salt,iter)}
+async function dkey0(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function dec(j,pw){const k=await dkey(pw,ub(j.s),j.iter);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))))}
 async function enc(o,pw){const s=crypto.getRandomValues(new Uint8Array(16)),i=crypto.getRandomValues(new Uint8Array(12)),iter=200000;const k=await dkey(pw,s,iter);const c=await crypto.subtle.encrypt({name:'AES-GCM',iv:i},k,new TextEncoder().encode(JSON.stringify(o)));return {s:b64(s),i:b64(i),c:b64(c),iter}}
 async function fetchRemote(){
@@ -177,14 +178,14 @@ async function pushNow(){
   }catch(e){dirty=true;S.sync='저장 안 됨 · '+e.message;toast('저장 안 됨: '+e.message)}
   pushing=false;sync();render();if(dirty&&!/안 됨/.test(S.sync))setTimeout(pushNow,1500);
 }
-async function pull(){try{const {file}=await fetchRemote();const r=await dec(file,S.pw);S.D=merge(r,S.D||{});LS.set('lm_study_cache',JSON.stringify(S.D));render()}catch(e){}}
+async function pull(){try{const {file}=await fetchRemote();const r=await dec(file,S.pw);S.D=merge(r,S.D||{});delete S.D.lessons;LS.set('lm_study_cache',JSON.stringify(S.D));render()}catch(e){}}
 function sync(){const e=$('#sync');if(e)e.textContent=S.sync}
 async function login(pw,keep){
   S.err='';
   try{const {file}=await fetchRemote();const d=await dec(file,pw);S.pw=pw;
     let cache=null;try{cache=JSON.parse(LS.get('lm_study_cache')||'null')}catch(e){}
     S.D=cache?merge(d,cache):d;if(cache&&JSON.stringify(S.D)!==JSON.stringify(d)){dirty=true;setTimeout(pushNow,500)}
-    if(keep)LS.set('lm_study_pw',pw);render();
+    if(keep)LS.set('lm_study_pw',pw);delete S.D.lessons;loadPacks();render();
   }catch(e){S.err=e.name==='OperationError'?'비밀번호가 맞지 않아요':'불러오지 못했어요. 인터넷 연결을 확인해 주세요';LS.del('lm_study_pw');render()}
 }
 
@@ -207,16 +208,21 @@ const playBox=(k)=>`<div class="card" style="background:#191F28;color:#fff"><div
 const CIRC='①②③④⑤';
 const mcBox=(it,chosen,key)=>`<div class="card" style="gap:8px">${it.mc.map((o,i)=>{const ok=i===it.ans,pick=i===chosen,done=chosen!==undefined&&chosen!==null;const bg=done?(ok?'var(--blueS)':pick?'var(--redS)':'var(--soft)'):'var(--soft)',bd=done&&ok?'2px solid var(--blue)':done&&pick?'2px solid var(--red)':'2px solid transparent';
   return `<button data-mc="${key}:${i}" ${done?'disabled':''} style="text-align:start;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:${bg};border:${bd};min-height:48px;font-size:16px;width:100%;color:var(--ink)"><b style="flex:none">${it.mcl==='num'?CIRC[i]:'('+'ABCDE'[i]+')'}</b><span>${esc(o)}</span>${done&&ok?'<b style="margin-left:auto;color:var(--blueT)">정답</b>':done&&pick?'<b style="margin-left:auto;color:var(--red)">내 선택</b>':''}</button>`}).join('')}</div>`;
-const LS_=()=>S.D.lessons||(S.D.lessons={}),LP=()=>S.D.lprog||(S.D.lprog={});
+let PK={},PKL={},PKN=0,PKD=0;
+const LS_=()=>Object.assign({},PK,S.D.lessons||{}),LP=()=>S.D.lprog||(S.D.lprog={});
+function loadPacks(){if(!S.pw)return;fetch('les/index.json?t='+Math.floor(Date.now()/600000)).then(r=>r.json()).then(ix=>{const nm=addDays(today().slice(0,7)+'-01',40).slice(0,7),all=ix.files||[];const fs=all.filter(f=>!PKL[f.n]&&(f.m<=nm||!all.some(g=>g.ex===f.ex&&g.m<=nm)&&f.m===all.filter(g=>g.ex===f.ex).map(g=>g.m).sort()[0]));PKN+=fs.length;
+  // 지금 과목·이번 달 파일 먼저
+  const m=today().slice(0,7);fs.sort((a,b)=>((b.ex===S.exam)-(a.ex===S.exam))||((a.m<=m?0:1)-(b.m<=m?0:1))||a.m.localeCompare(b.m));
+  (async()=>{for(const f of fs){PKL[f.n]=1;try{const j=await (await fetch('les/'+f.n+'?v='+f.h)).json();Object.assign(PK,await dec(j,S.pw))}catch(e){}PKD++;if(f.ex===S.exam||PKD===PKN)render()}})()}).catch(()=>{})}
 function curLesson(ex){const L=Object.values(LS_()).filter(l=>l.exam===ex&&!(LP()[l.id]||{}).done).sort((a,b)=>a.date.localeCompare(b.date));return L[0]||null}
 const C=()=>S.D.cards,M=()=>S.D.memo,DY=()=>S.D.days,META=()=>S.D.meta||{};
 const dayDoc=d=>DY()[d]||{mins:{},done:[]};
 function saveDay(d,f){const x=JSON.parse(JSON.stringify(dayDoc(d)));x.mins=x.mins||{};x.done=x.done||[];f(x);put('days',d,x)}
 function todayTasks(ex){
   const d=today(),w=WEEK1[d],m=META();
-  if(ex==='son'){const cl=curLesson('son'),subj=cl?cl.subj:ROT[(m.rot||0)%ROT.length];return {head:subj+' 차례',items:[{k:'son-card',t:'오답 복습'},{k:'son-memo',t:'필수 암기 가리고 떠올리기'},{k:'son-new',t:'오늘 진도 끝내기: '+(w?w.son:subj+' · '+((m.next||{})[subj]||''))}]}}
-  if(ex==='toeic')return {head:'토익 · 700점',items:[{k:'toeic-new',t:'오늘 진도 끝내기'},{k:'toeic-1',t:w?w.toeic:phase(TPH,d)},{k:'toeic-w',t:'단어 30개'}]};
-  if(ex==='semusa')return {head:'세무사 1차 · 4/24',items:[{k:'semusa-new',t:'오늘 진도 끝내기: '+(w?w.semusa:phase(SPH,d))},{k:'semusa-card',t:'오답 복습'}]};
+  if(ex==='son'){const cl=curLesson('son'),subj=cl?cl.subj:ROT[(m.rot||0)%ROT.length];return {head:subj+' 차례',items:[{k:'son-card',t:'오답 복습'},{k:'son-memo',t:'필수 암기 가리고 떠올리기'},{k:'son-new',t:'오늘 진도 끝내기: '+(cl?cl.title:(w?w.son:subj+' · '+((m.next||{})[subj]||'')))}]}}
+  if(ex==='toeic')return {head:'토익 · 700점',items:[{k:'toeic-new',t:'오늘 진도 끝내기'+(curLesson('toeic')?': '+curLesson('toeic').title:'')},{k:'toeic-1',t:w?w.toeic:phase(TPH,d)},{k:'toeic-w',t:'단어 30개'}]};
+  if(ex==='semusa')return {head:'세무사 1차 · 4/24',items:[{k:'semusa-new',t:'오늘 진도 끝내기: '+(curLesson('semusa')?curLesson('semusa').title:(w?w.semusa:phase(SPH,d)))},{k:'semusa-card',t:'오답 복습'}]};
   return {head:'매경TEST · 10/23',items:d<'2027-08-01'?[{k:'mk-wait',t:'8월부터 테마 01 시작 · 지금은 쉬는 기간 (미리 해도 돼요)'}]:[{k:'mk-new',t:'오늘 진도 끝내기 (하루 5테마)'}]};
 }
 const due=ex=>Object.values(C()).filter(c=>c.exam===ex&&!c.done&&!c.pend&&c.next<=today()).sort((a,b)=>a.next.localeCompare(b.next)||(a.no||0)-(b.no||0));
@@ -229,18 +235,20 @@ function vLogin(){return `<div class="login"><h1>루모라 공부</h1><p class="
 function vHome(){
   const d=new Date(),tk=todayTasks(S.exam),day=dayDoc(today()),dn=due(S.exam).length,p=period(today()),pn=pend(S.exam).length;
   return `${installBox()}${exChips(EX)}
-  <div><p class="sub">${d.getMonth()+1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일 · ${esc(tk.head)}</p><h1>오늘 할 일</h1></div>
-  <div class="hgrid"><div style="display:flex;flex-direction:column;gap:14px">${lessonBox(S.exam)}${S.exam==='semusa'?`<button class="card" data-xopen="sem" style="text-align:start;width:100%;color:inherit"><div class="row"><span class="tag g">기출 문제</span><span class="small">2020~2026 · 1,120문제</span></div><p class="big">세무사 1차 기출 풀기</p><p class="sub">재정학 · 세법학개론 · 회계학개론 · 상법 · 누르면 바로 채점</p></button>`:''}
-  ${true?`<a class="card" href="#cards" style="text-decoration:none;color:inherit"><div class="row"><span class="tag b">오답 복습</span><span class="small">${pn?'채점 대기 '+pn+'장 · ':''}3번 맞히면 졸업</span></div><p class="big">오늘 다시 볼 카드 ${dn}장</p><span class="btn">${dn?'복습 시작하기':'오늘 복습 끝'}</span></a>`:''}
+  <div><p class="sub">${d.getMonth()+1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일 · ${esc(tk.head)}</p><h1 style="font-size:27px;line-height:1.3">${(()=>{const left=tk.items.filter(i=>!day.done.includes(i.k)).length;return left?`창식님, 오늘 할 일은<br>${left}가지예요`:'창식님, 오늘 할 일을<br>다 했어요'})()}</h1></div>
+  <div class="hgrid"><div style="display:flex;flex-direction:column;gap:14px">
+  <a class="card" href="#cards" style="text-decoration:none;color:inherit"><div class="row"><span class="tag b">1 · 오답 복습</span><span class="small">${pn?'채점 대기 '+pn+'장 · ':''}${dn?'약 '+Math.max(5,Math.round(dn*1.5))+'분':'3번 맞히면 졸업'}</span></div><p class="big">오늘 다시 볼 카드 ${dn}장</p><span class="btn">${dn?'복습 시작하기':'오늘 복습 끝'}</span></a>
+  ${lessonBox(S.exam)}${S.exam==='semusa'?`<button class="card" data-xopen="sem" style="text-align:start;width:100%;color:inherit"><div class="row"><span class="tag g">기출 문제</span><span class="small">2020~2026 · 1,120문제</span></div><p class="big">기출 모음 (연도별)</p><p class="sub">재정학 · 세법학개론 · 회계학개론 · 상법 · 누르면 바로 채점</p></button>`:''}
   </div><div style="display:flex;flex-direction:column;gap:14px"><div class="card"><h2>체크리스트</h2>${tk.items.map(i=>`<button class="check" data-done="${i.k}" aria-pressed="${day.done.includes(i.k)}"><span class="box"></span><span class="t">${esc(i.t)}${i.note?` <span class="small">· ${esc(i.note)}</span>`:''}</span></button>`).join('')}</div>
   ${S.exam==='son'?`<div class="card"><div class="row"><h2>진도 순환</h2><span class="small">빠진 날은 다음 순서로</span></div><p class="big">${esc((curLesson('son')||{}).subj||ROT[(META().rot||0)%ROT.length])}</p><p class="small">진도를 완료하면 자동으로 다음 순서로 넘어가요</p><a class="row" href="#exams" style="color:inherit;text-decoration:none;min-height:44px"><span>기출 모음 · 37~49회</span><span class="small">보기 ›</span></a></div>`:''}
   <a class="btn dark" href="#timer">${S.timer?'공부 시간 재는 중 · '+esc(EXN[S.timer.ex]):'공부 시간 재기 시작'}</a>
   <div class="card"><div class="row"><h2>지금 비중</h2><span class="small">${esc(p.l)}</span></div>${ratioBar(p.r)}</div>
   </div></div>`;
 }
-function lessonBox(ex){const l=curLesson(ex);if(!l)return true?`<div class="card"><div class="row"><span class="tag g">오늘 진도</span></div><p class="sub">오늘 진도 문제는 Claude가 준비해서 넣어요. 아직 없으면 대화로 진행해요.</p></div>`:'';
+function lessonBox(ex){const l=curLesson(ex);if(!l&&(!PKN||PKD<PKN))return `<div class="card"><span class="tag g">2 · 오늘 진도</span><p class="sub">진도 불러오는 중…</p></div>`;if(!l)return true?`<div class="card"><div class="row"><span class="tag g">오늘 진도</span></div><p class="sub">오늘 진도 문제는 Claude가 준비해서 넣어요. 아직 없으면 대화로 진행해요.</p></div>`:'';
   const lp=LP()[l.id]||{pos:0},n=l.items.length,qn=l.items.filter(i=>i.t==='q').length;
-  return `<a class="card" href="#lec" style="text-decoration:none;color:inherit"><div class="row"><span class="tag g">${l.date>today()?md(l.date)+' 진도 · 미리 하기':l.date<today()?'밀린 진도':'오늘 진도'}</span><span class="small">${esc(l.pages||'')}${QX(ex)?'':' · 문제 '+qn+'개'}</span></div><p class="big">${esc(l.title)}</p><div class="prog"><i style="width:${Math.min(lp.pos,n)/n*100}%"></i></div></a>${(l.lec&&Object.keys(lp.read||{}).length>=l.lec.length)||lp.pos>=n?`<button class="btn" id="lFinish" style="background:var(--grn)">진도 완료 → 다음 과목으로</button>`:''}<div class="grade" style="margin-top:-6px"><a class="btn dark" href="#lec">설명으로 공부${l.lec?' ('+Object.keys(lp.read||{}).length+'/'+l.lec.length+')':''}</a>${QX(ex)?`<button class="btn" data-xopen="${ex}">기출 풀기</button>`:`<a class="btn" href="#lesson">문제로 공부${lp.pos?' ('+Math.min(lp.pos,n)+'/'+n+')':''}</a>`}</div>`}
+  const hasQ=n>0,go=l.lec&&!hasQ?'#lec':'#lesson';
+  return `<a class="card" href="${go}" style="text-decoration:none;color:inherit"><div class="row"><span class="tag g">2 · ${l.date>today()?md(l.date)+' 진도 미리 하기':l.date<today()?'밀린 진도':'오늘 진도'}</span><span class="small">${esc(l.pages||'')}${qn?' · 문제 '+qn+'개':''}</span></div><p class="big">${esc(l.title)}</p><div class="prog"><i style="width:${Math.min(lp.pos,n)/n*100}%"></i></div>${hasQ&&!l.lec?`<span class="btn">${lp.pos?'이어서 하기 ('+Math.min(lp.pos,n)+'/'+n+')':'진도 시작하기'}</span>`:''}</a>${(l.lec&&Object.keys(lp.read||{}).length>=l.lec.length)||lp.pos>=n?`<button class="btn" id="lFinish" style="background:var(--grn)">진도 완료 → 다음으로</button>`:''}${l.lec?`<div class="grade" style="margin-top:-6px"><a class="btn dark" href="#lec">설명으로 공부 (${Object.keys(lp.read||{}).length}/${l.lec.length})</a>${hasQ?`<a class="btn" href="#lesson">문제로 공부${lp.pos?' ('+Math.min(lp.pos,n)+'/'+n+')':''}</a>`:QX(ex)?`<button class="btn" data-xopen="${ex}">기출 풀기</button>`:''}</div>`:''}`}
 let DIP=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;render()});
 function installBox(){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone||LS.get('lm_inst_hide'))return '';const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),sam=/SamsungBrowser/i.test(ua),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
   const how=DIP?'<button class="btn" id="inst" style="margin-top:6px">📲 앱 설치하기</button>'
@@ -314,7 +322,7 @@ function vLesson(){
     return head+`<h1>진도 끝!</h1><div class="card"><p class="big">${esc(l.title)}</p><div class="stat"><div><b>${qs.length}</b>문제</div><div><b style="color:var(--blueT)">${ok}</b>알았다</div><div><b style="color:var(--red)">${ng}</b>몰랐다</div><div><b>${ng}</b>오답 카드</div></div><p class="sub">몰랐던 문제는 오답 카드로 들어가서 내일부터 복습에 나와요.</p></div><button class="btn" id="lFinish">진도 완료 → 다음 순서로</button>`}
   const it=l.items[pos],shown=S.lshow||it.t==='c';
   const svg=it.svg?`<div class="lsvg">${it.svg}</div>`:'';
-  if(it.t==='c')return head+`<div class="card"><h2>${esc(it.title)}</h2><p class="ans">${esc(it.body)}</p></div>${svg}${it.gloss?`<div class="gl"><b class="small">글자 풀이</b>\n${esc(it.gloss)}</div>`:''}<button class="btn" id="lNext">다음</button>`;
+  if(it.t==='c')return head+`<div class="card"><h2>${esc(it.title)}</h2><p class="ans">${esc(it.body)}</p>${(it.go||[]).map(g=>`<button class="btn ghost" style="background:var(--soft)" data-xgo2="${esc(g.k+'|'+g.r+'|'+g.s+'|'+(g.i||0))}">${esc(g.label)} →</button>`).join('')}</div>${svg}${it.gloss?`<div class="gl"><b class="small">글자 풀이</b>\n${esc(it.gloss)}</div>`:''}<button class="btn" id="lNext">다음</button>`;
   const r=(lp.res||{})[pos];
   const tags=`<div class="chips"><span class="lv ${esc(it.lv)}">${it.lv==='필수'?'【필수】':'['+esc(it.lv)+']'}</span><span class="tag">${esc(it.kind)}</span>${it.src?`<span class="tag">교재 ${esc(it.src)}</span>`:''}${it.ref?`<span class="tag g">기출 ${esc(it.ref)}</span>`:''}</div>`;
   const pre=it.intro?`<div class="tip" style="background:var(--grnS)"><b style="color:var(--grn)">먼저 알고 가요</b>${esc(it.intro)}</div>`:'';
@@ -374,7 +382,7 @@ function vTimer(){
   <div class="card"><h2>과목 · 오늘</h2>${EX.map(e=>`<button class="subj" data-ts="${e.id}" aria-pressed="${(t?t.ex:(S.tsel||S.exam))===e.id}" ${t?'disabled':''}><span>${e.n}</span><span>${fmtMin((day.mins||{})[e.id]||0)}</span></button>`).join('')}</div>
   <div class="card"><div class="row"><h2>목표 비중</h2><span class="small">${esc(period(today()).l)}</span></div>${ratioBar(period(today()).r)}</div>`;
 }
-let EXD=null,EXL=false,SMD=null,SML=false,TOD=null,TOL=false;
+let SAD=null,SAL=false,EXD=null,EXL=false,SMD=null,SML=false,TOD=null,TOL=false;
 const XR=()=>S.D.xres||(S.D.xres={});
 
 const XO={toeic:{t:'토익 실제 기출',why:'토익 문제의 저작권은 ETS에 있어서 앱 안에 옮겨 담을 수 없어요. 대신 공식 공개본을 바로 열어요.',links:[['한국TOEIC위원회 실제 기출 (무료 · 로그인 없음 · 해설 영상)','https://www.toeic.co.kr'],['ETS 공식 샘플 시험 (PDF)','https://www.ets.org/content/ets-org/language-master/ko/home/toeic/test-takers/prepare.html']],note:'한국TOEIC위원회가 ETS와 협의해 정기시험 실제 문제를 해마다 공개해요. 홈페이지에서 "실제 기출" 메뉴를 찾으면 돼요.'},
@@ -390,6 +398,7 @@ function xOuter(k){const o=XO[k],lg=(XR()[k+'|log']||{}).l||[];
 function vExams(){
   const X=S.ex;X.k=X.k||'son';
   if(X.k==='son'&&!EXD&&!EXL){EXL=true;fetch('exams.json').then(r=>r.json()).then(j=>{EXD=j;render()}).catch(()=>{EXD={};render()})}
+  if(X.k==='son'&&!SAD&&!SAL&&S.pw){SAL=true;fetch('son_ans.enc.json').then(r=>r.json()).then(j=>dec(j,S.pw)).then(j=>{SAD=j;render()}).catch(()=>{SAD={};render()})}
   if(X.k==='toeic'&&!TOD&&!TOL){TOL=true;fetch('toeic.enc.json').then(r=>r.json()).then(j=>dec(j,S.pw)).then(j=>{TOD=j;render()}).catch(()=>{TOD={};render()})}
   if(X.k==='sem'&&!SMD&&!SML){SML=true;fetch('semusa1.json').then(r=>r.json()).then(j=>{SMD=j;render()}).catch(()=>{SMD={};render()})}
   const top=`<div class="row"><a href="#home" style="color:inherit;min-height:44px;display:flex;align-items:center">‹ 홈</a><span></span></div><h1>기출 모음</h1><div class="steps" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-xk="son" aria-pressed="${X.k==='son'}">손해사정사 2차</button><button data-xk="sem" aria-pressed="${X.k==='sem'}">세무사 1차</button><button data-xk="toeic" aria-pressed="${X.k==='toeic'}">토익</button><button data-xk="mk" aria-pressed="${X.k==='mk'}">매경TEST</button></div>`;
@@ -417,10 +426,11 @@ function vExams(){
     return top+head+(SET?p7Box(SET,q):'')+(q.lc?lcBox(q,done):'')+`<section class="card lecpage" style="min-height:0;${q.lc?'display:none':''}"><div class="chips"><span class="tag">${TK?'TEST '+X.r:X.r} ${esc(X.s)} ${q.n}번</span>${q.ko?'<span class="tag o">질문 원문 누락 · 책 번역</span>':''}${q.type?`<span class="tag g">${esc(q.type)}</span>`:''}${q.ch?'<span class="tag o">2027 기준 정답 변경</span>':''}</div><p class="qtext" style="font-size:19px;white-space:pre-line">${esc(q.q)}</p></section>
     ${q.a&&q.a.length?mcBox(Object.assign(it,{ans:done?(q.a.includes(ch)?ch:q.a[0]):undefined}),done?ch:undefined,'S'+q.n):'<div class="card">2027년 기준으로 맞는 선택지가 없는 문항이에요(법 개정). 건너뛰세요.</div>'}
     ${done?`<div class="card" style="border:2px solid ${ok?'var(--blue)':'var(--red)'}"><b style="font-size:19px;color:${ok?'var(--blueT)':'var(--red)'}">${ok?'정답이에요 ✓':'오답이에요 ✗ · 오답 카드에 넣었어요'}</b>${TK&&q.lc?`<p class="small">정답: (${'ABCD'[q.a[0]]}) ${esc(q.o[q.a[0]])}</p></div>${lcAfter(q)}`:TK&&SET?`<p class="small">정답: (${'ABCD'[q.a[0]]}) ${esc(q.o[q.a[0]])}</p></div>${p7After(SET,q)}`:TK&&q.jd?`<p class="small">정답: (${'ABCD'[q.a[0]]}) ${esc(q.o[q.a[0]])}</p></div>${jdBox(q)}`:TK?`<p class="small">정답: (${'ABCD'[q.a[0]]}) ${esc(q.o[q.a[0]])}</p></div>${q.tr?`<div class="card"><p class="sub">번역</p><p class="ans">${esc(q.tr)}</p></div>`:''}${q.exp?`<div class="card"><p class="sub">해설 (책)</p><p class="ans">${esc(q.exp)}</p>${q.voc?`<p class="small">어휘 · ${esc(q.voc)}</p>`:''}<p class="small">스캔본이라 해설 글자가 일부 깨질 수 있어요</p></div>`:''}`:`<p class="small">정답: ${q.a.map(x=>CIRC[x]).join('·')}${q.ch?' (2027년 시험 기준)':''} · 해설이 필요하면 Claude에게 "${X.r} ${X.s} ${q.n}번 설명"이라고 물어보세요</p></div>`}`:(TK?'<p class="sub" style="text-align:center">답을 누르면 바로 채점돼요</p>':'<p class="sub" style="text-align:center">답을 누르면 바로 채점돼요 · 표·그림 문제는 원본 PDF(드라이브 \'세무사 시험\' 폴더) 확인</p>')}`+foot}
-  const q=qs[i],n=i+1,w=(xr.w||{})[n],g=(xr.g||{})[n];
+  const q=qs[i],n=i+1,w=(xr.w||{})[n],g=(xr.g||{})[n],sv=(xr.v||{})[n],MA=(((SAD||{})[X.s]||{})[X.r]||{})[n];
+  const maBox=MA?`<details class="card" ${w||sv?'open':''}><summary style="font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center">모범답안 <span class="small" style="margin-left:6px">시대에듀 12개년 기출해설 ${MA.p?MA.p+'쪽':''}</span></summary><p class="ans" style="white-space:pre-line;margin-top:8px">${esc(MA.a)}</p><p class="small">스캔본을 글자로 바꾼 거라 숫자·글자가 깨진 곳은 책 ${MA.p?MA.p+'쪽':''}에서 확인하세요. 계산 결과는 법·약관 개정으로 달라졌을 수 있어요.</p></details>`:'';
   return top+head+`<section class="card lecpage" style="min-height:0"><div class="chips"><span class="tag">${X.r}회 ${esc(X.s)} ${n}번</span>${w?'<span class="tag o">답안 제출함</span>':''}</div><p class="ans lecb" style="white-space:pre-line">${esc(q)}</p></section>
   ${g?`<div class="card" style="border:2px solid ${g.ok?'var(--blue)':'var(--red)'}"><b style="font-size:19px;color:${g.ok?'var(--blueT)':'var(--red)'}">${g.ok?'Claude 채점: 통과 ✓':'Claude 채점: 보완 필요 ✗'}</b><p class="ans">${esc(g.c||'')}</p></div>`:''}
-  <div class="card"><label for="xa" class="sub">내 답안 (시험지에 쓰듯)</label><textarea id="xa" placeholder="1. ">${esc(S.xa!==undefined&&S.xaK===xk+n?S.xa:(w||''))}</textarea><div class="grade"><button class="no" style="background:var(--soft);color:var(--ink)" data-xcard="${n}"><b>오답 카드로 담기</b><span>복습에 넣기</span></button><button class="yes" data-xsub="${n}"><b>${w?'다시 제출':'제출 · 채점 받기'}</b><span>Claude가 채점</span></button></div><p class="small">서술형 기출은 모범답안이 없어서 Claude가 채점해요. 다음 공부 때 결과가 여기와 오답 카드에 표시돼요.</p></div>`+foot;
+  <div class="card"><label for="xa" class="sub">내 답안 (시험지에 쓰듯)</label><textarea id="xa" placeholder="1. ">${esc(S.xa!==undefined&&S.xaK===xk+n?S.xa:(w||''))}</textarea><div class="grade"><button class="no" style="background:var(--soft);color:var(--ink)" data-xcard="${n}"><b>오답 카드로 담기</b><span>복습에 넣기</span></button><button class="yes" data-xsub="${n}"><b>${w?'다시 제출':'제출 · 채점 받기'}</b><span>Claude가 채점</span></button></div>${!w&&!sv&&MA?`<button class="btn" style="background:var(--soft);color:var(--ink);margin-top:8px" data-xshow="${n}">모르겠어요 · 모범답안 보기 (오답 카드로)</button>`:''}<p class="small">${MA?'먼저 내 답안을 쓰고 제출하면 모범답안이 열려요. 채점은 Claude가 해요(모범답안을 보고 쓴 답은 정답으로 치지 않아요).':'이 문제는 모범답안이 아직 없어서 Claude가 채점해요.'}</p></div>${w||sv?maBox:''}`+foot;
 }
 
 function vPanel(){if(!S.vOpen)return '';const accs=Object.keys(ACC).filter(k=>VO.some(v=>v.lang.replace('_','-').toLowerCase()===ACC[k][0].toLowerCase()));
@@ -506,12 +516,14 @@ document.addEventListener('click',async e=>{
   if(d.lq!==undefined){const l=curLesson(S.exam);if(l){const lp=JSON.parse(JSON.stringify(LP()[l.id]||{pos:0,res:{}}));lp.pos=+d.lq;S.lshow=false;put('lprog',l.id,lp);location.hash='#lesson'}return}
   if(d.mf){S.mf=d.mf;render();return}
   if(d.m){S.open=S.open||{};S.open[d.m]=!S.open[d.m];render();return}
+  if(d.xgo2){const [k,r,sb,i]=d.xgo2.split('|');S.ex.k=k;S.ex.r=r;S.ex.s=sb;S.ex.i=+i||0;location.hash='#exams';return}
   if(d.xopen){S.ex.k=d.xopen;S.ex.r=null;S.ex.i=0;location.hash='#exams';return}
   if(d.xk){S.ex.k=d.xk;S.ex.r=null;S.ex.i=0;render();return}
   if(d.xi!==undefined){S.ex.i=+d.xi;S.xa=undefined;render();scrollTo(0,0);return}
   if(d.xgo!==undefined){S.ex.i=(S.ex.i||0)+(+d.xgo);S.xa=undefined;render();scrollTo(0,0);return}
   if(d.xsub!==undefined){const X=S.ex,xk=X.k+'|'+X.r+'|'+X.s,t=(($('#xa')||{}).value||'').trim();if(!t){toast('답안을 먼저 써 주세요');return}const v=JSON.parse(JSON.stringify(XR()[xk]||{}));v.w=v.w||{};v.w[d.xsub]=t;v.wd=v.wd||{};v.wd[d.xsub]=today();S.xa=undefined;put('xres',xk,v);toast('제출했어요. Claude가 다음 공부 때 채점해요');return}
-  if(d.xcard!==undefined){const X=S.ex,n=+d.xcard,id='q'+X.r+'-'+X.s+'-'+n;if(C()[id]){toast('이미 담겨 있어요');return}put('cards',id,{id,exam:'son',subj:X.s,sec:X.r+'회 '+n+'번',q:EXD[X.s][X.r].q[n-1],a:'모범답안은 Claude와 이 문제를 풀 때 채워 넣어요.',streak:0,next:addDays(today(),1),done:false,hist:[],no:Date.now()});toast('오답 카드에 담았어요');return}
+  if(d.xshow!==undefined){const X=S.ex,xk=X.k+'|'+X.r+'|'+X.s,n=+d.xshow;const v=JSON.parse(JSON.stringify(XR()[xk]||{}));v.v=v.v||{};v.v[n]=today();put('xres',xk,v);const id='q'+X.r+'-'+X.s+'-'+n,MA=(((SAD||{})[X.s]||{})[X.r]||{})[n];if(!C()[id])put('cards',id,{id,exam:'son',subj:X.s,sec:X.r+'회 '+n+'번',q:EXD[X.s][X.r].q[n-1],a:MA?MA.a:'모범답안은 Claude와 풀 때 채워요',src:MA&&MA.p?'12개년 기출해설 '+MA.p+'쪽':'',streak:0,next:addDays(today(),1),done:false,hist:[],no:Date.now()});toast('오답 카드에 넣었어요. 내일 다시 나와요');return}
+  if(d.xcard!==undefined){const X=S.ex,n=+d.xcard,id='q'+X.r+'-'+X.s+'-'+n;if(C()[id]){toast('이미 담겨 있어요');return}put('cards',id,{id,exam:'son',subj:X.s,sec:X.r+'회 '+n+'번',q:EXD[X.s][X.r].q[n-1],a:((((SAD||{})[X.s]||{})[X.r]||{})[n]||{}).a||'모범답안은 Claude와 이 문제를 풀 때 채워 넣어요.',streak:0,next:addDays(today(),1),done:false,hist:[],no:Date.now()});toast('오답 카드에 담았어요');return}
   if(d.es){S.ex.s=d.es;S.ex.r=null;S.ex.i=0;render();return}
   if(d.er){S.ex.r=S.ex.r===d.er?null:d.er;S.ex.i=0;render();return}
   if(d.ts){S.tsel=d.ts;render();return}
