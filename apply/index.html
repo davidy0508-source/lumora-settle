@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>루모라 기사 지원</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;background:#f3f5f9;color:#111}
+.w{max-width:960px;margin:0 auto;padding:28px 20px 40px;display:flex;flex-wrap:wrap;gap:20px}
+.side{flex:1 1 340px;min-width:0}.main{flex:999 1 420px;min-width:0}
+.hd{display:flex;gap:14px;align-items:center;margin-bottom:18px}.hd img{width:60px;height:60px;border-radius:16px;background:#fff}
+h1{font-size:24px;margin:0}.sub{color:#667;font-size:14px;margin-top:4px}
+.c{background:#fff;border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.hero{background:#1d4ed8;color:#fff}.hero .k{font-size:14px;opacity:.85}.hero .big{font-size:30px;font-weight:800;margin:6px 0 10px;line-height:1.25}
+.hero ul{margin:0;padding-left:18px;font-size:14px;line-height:1.7;opacity:.95}
+.n{font-weight:800;font-size:17px;margin-bottom:12px}
+label.t{display:block;font-weight:700;font-size:15px;margin:16px 0 8px}label.t:first-of-type{margin-top:0}.req{color:#1d4ed8}
+input[type=text],input[type=tel],textarea{width:100%;height:50px;border:1px solid #d6dae2;border-radius:12px;padding:0 14px;font-size:16px;background:#fff}
+textarea{height:90px;padding:12px 14px;resize:vertical;font-family:inherit}
+.ch{display:flex;flex-wrap:wrap;gap:8px}.ch label{flex:1 1 0;min-width:100px}
+.ch input{position:absolute;opacity:0}.ch span{display:flex;align-items:center;justify-content:center;height:48px;border:1px solid #d6dae2;border-radius:12px;font-size:15px;background:#fff;cursor:pointer;text-align:center;padding:0 8px}
+.ch input:checked+span{border-color:#1d4ed8;background:#eef3ff;color:#1d4ed8;font-weight:700}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.55;color:#333;margin-top:18px}.agree input{width:22px;height:22px;margin-top:1px;flex:none}
+.pv{font-size:13px;color:#667;line-height:1.6;background:#f6f7fa;border-radius:10px;padding:10px 12px;margin-top:8px}
+.pv a{color:#1d4ed8}
+button.b,a.b{display:block;width:100%;text-align:center;border:0;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:700;padding:16px;border-radius:12px;font-size:17px;margin-top:18px;cursor:pointer}
+a.b2{display:block;text-align:center;background:#fff;color:#1d4ed8;border:1px solid #1d4ed8;text-decoration:none;font-weight:700;padding:14px;border-radius:12px;font-size:16px}
+.ft{color:#667;font-size:13px;line-height:1.6}
+.seg{display:flex;background:#e4e8f0;border-radius:14px;padding:4px;margin-bottom:14px}.seg button{flex:1;height:46px;border:0;border-radius:11px;background:none;font:inherit;font-size:16px;font-weight:700;color:#556;cursor:pointer}.seg button[aria-selected=true]{background:#fff;color:#1d4ed8;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+</style></head>
+<body><div class="w">
+<div class="side">
+<div class="hd"><img src="/icon-192.png" alt=""><div><h1>루모라 기사 지원</h1><div class="sub">쿠팡이츠플러스 권선중앙2·영통동부 협력사</div></div></div>
+<div class="seg" role="tablist" aria-label="지원 지점"><button type="button" role="tab" data-b="gs" aria-selected="true">권선중앙2</button><button type="button" role="tab" data-b="yd" aria-selected="false">영통동부</button></div>
+<div class="c hero" data-p="gs"><div class="k">권선중앙2 자체 프로모션</div><div class="big">50건 넘으면<br>1건마다 +1,500원</div>
+<ul><li>하루 30건 이상 · 주 5일 이상</li><li>거절률 10% 미만</li><li>오전 8시 ~ 새벽 3시 수락분</li><li>주정산 · 익일정산 중 선택</li></ul></div>
+<div class="c hero" data-p="yd" hidden><div class="k">영통동부 자체 프로모션</div><div class="big">주 100건 넘으면<br>1건마다 +1,000원</div>
+<ul><li>건수 제한 없이 무제한 지급</li><li>주 300건 달성 시 +50,000원</li><li>기본 배달료와 별도 지급</li><li>익일정산 가능</li></ul></div>
+<div class="c"><div class="n">지원하면 이렇게 진행돼요</div><div class="ft">① 아래 양식 작성 (1분)<br>② 담당자가 확인 후 전화 드려요<br>③ 상담 후 쿠팡 등록 · 기사 앱 안내</div></div>
+<div class="c" data-p="gs"><a href="https://blog.naver.com/lumora_korea/224520059212" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:inherit"><div class="n">실제 정산 사례 보기 →</div><div class="ft">392건 탄 기사님의 12월 2주차 정산 내역 (블로그)</div></a></div>
+<a class="b2" id="tel" href="tel:01056214422">📞 전화로 바로 문의하기</a>
+</div>
+<div class="main"><form class="c" id="af" novalidate>
+<div class="n">지원서 <span id="bn" style="color:#1d4ed8">· 권선중앙2</span></div>
+<label class="t">이름 <span class="req">*</span></label><input type="text" name="name" placeholder="홍길동" required>
+<label class="t">연락처 <span class="req">*</span></label><input type="tel" name="phone" placeholder="010-0000-0000" required>
+<label class="t">배달 경험</label><div class="ch"><label><input type="radio" name="exp" value="처음"><span>처음이에요</span></label><label><input type="radio" name="exp" value="1년 미만"><span>1년 미만</span></label><label><input type="radio" name="exp" value="1년 이상"><span>1년 이상</span></label></div>
+<label class="t">오토바이</label><div class="ch"><label><input type="radio" name="bike" value="있어요"><span>있어요</span></label><label><input type="radio" name="bike" value="없어요"><span>없어요</span></label></div>
+<label class="t">원하는 정산 방식</label><div class="ch"><label><input type="radio" name="pay" value="주정산"><span>주정산</span></label><label><input type="radio" name="pay" value="익일정산"><span>익일정산</span></label><label><input type="radio" name="pay" value="상담 후 결정"><span>상담 후 결정</span></label></div>
+<label class="t">연락받기 편한 시간</label><div class="ch"><label><input type="radio" name="time" value="오전"><span>오전</span></label><label><input type="radio" name="time" value="오후"><span>오후</span></label><label><input type="radio" name="time" value="저녁"><span>저녁</span></label><label><input type="radio" name="time" value="아무 때나"><span>아무 때나</span></label></div>
+<label class="t">하고 싶은 말 (선택)</label><textarea name="memo" placeholder="궁금한 점을 적어 주세요"></textarea>
+<label class="agree"><input type="checkbox" name="agree" required><span>개인정보 수집·이용에 동의합니다 <span class="req">(필수)</span></span></label>
+<div class="pv">수집 항목: 이름, 연락처, 입력한 답변 · 목적: 기사 채용 상담 · 보관: 상담 종료 후 6개월 뒤 삭제 · 동의하지 않으면 지원할 수 없어요. <a href="/privacy/">개인정보처리방침</a></div>
+<input type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+<p id="er" role="alert" style="color:#dc2626;font-size:14px;min-height:1em;margin:10px 0 0"></p>
+<button class="b" type="submit" id="sb">지원하기</button>
+</form>
+<div class="ft">주식회사 루모라 · 쿠팡이츠플러스 권선중앙2·영통동부 협력사<br>문의 <span id="ftel">010-5621-4422</span></div>
+</div>
+</div>
+<div id="done" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;align-items:center;justify-content:center;padding:20px"><div style="background:#fff;border-radius:20px;max-width:380px;width:100%;padding:28px 22px;text-align:center"><div style="font-size:44px">✅</div><h2 style="margin:8px 0 6px;font-size:21px">지원 접수됐어요</h2><p style="margin:0 0 18px;color:#475569;font-size:15px;line-height:1.6">담당자가 확인하고 곧 전화드릴게요.<br>급하시면 바로 전화 주세요.</p><a class="b" href="tel:01056214422" style="display:flex;align-items:center;justify-content:center;text-decoration:none">📞 010-5621-4422 전화하기</a></div></div>
+<script>
+(()=>{const U='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
+const BN={gs:'권선중앙2',yd:'영통동부'},TEL={gs:'01056214422',yd:'01081617623'},TT={gs:'010-5621-4422',yd:'010-8161-7623'};let B='gs';
+const setB=b=>{B=b==='yd'?'yd':'gs';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-selected',x.dataset.b===B));document.querySelectorAll('[data-p]').forEach(x=>x.hidden=x.dataset.p!==B);document.getElementById('bn').textContent='· '+BN[B];document.getElementById('tel').href='tel:'+TEL[B];document.getElementById('ftel').textContent=TT[B];const d=document.querySelector('#done a.b');if(d){d.href='tel:'+TEL[B];d.textContent='📞 '+TT[B]+' 전화하기';}};
+document.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{setB(x.dataset.b);const u=new URL(location);u.searchParams.set('b',B);history.replaceState(null,'',u);});
+const f=document.getElementById('af'),er=document.getElementById('er'),sb=document.getElementById('sb'),Q=new URLSearchParams(location.search);
+const v=n=>{const e=f.elements[n];if(!e)return '';if(e.length&&e[0]&&e[0].type==='radio'){const c=[...e].find(x=>x.checked);return c?c.value:'';}return e.type==='checkbox'?e.checked:String(e.value||'').trim();};
+setB(Q.get('b'));
+f.elements.phone.addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4);});
+f.addEventListener('submit',async e=>{e.preventDefault();er.textContent='';
+  const name=v('name'),phone=String(v('phone')).replace(/\D/g,'');
+  if(name.length<2){er.textContent='이름을 입력해 주세요';f.elements.name.focus();return;}
+  if(!/^01\d{8,9}$/.test(phone)){er.textContent='연락처를 확인해 주세요 (예: 010-1234-5678)';f.elements.phone.focus();return;}
+  if(!v('agree')){er.textContent='개인정보 수집·이용에 동의해 주세요';return;}
+  sb.disabled=true;sb.textContent='보내는 중…';
+  try{const r=await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'apply',name,phone,exp:v('exp'),bike:v('bike'),pay:v('pay'),time:v('time'),memo:'지원 지점: '+BN[B]+(v('memo')?'\n'+v('memo'):''),agree:true,hp:v('hp'),src:(B==='yd'?'yd':'gs')+(Q.get('src')?'_'+Q.get('src'):''),test:Q.get('test')==='1'})});
+    const j=await r.json();if(!j.ok)throw new Error(j.err||'');
+    f.reset();document.getElementById('done').style.display='flex';
+  }catch(x){er.textContent=(x&&x.message)||'연결이 불안정해요. 잠시 후 다시 시도하거나 전화 주세요.';}
+  sb.disabled=false;sb.textContent='지원하기';});
+})();
+</script></body></html>

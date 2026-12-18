@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>루모라 공부</title>
+<link rel="manifest" href="/study/manifest.webmanifest">
+<meta name="theme-color" content="#F2F4F6">
+<link rel="apple-touch-icon" href="/study/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F2F4F6,#101215);--card:light-dark(#FFFFFF,#1C1F24);--ink:light-dark(#191F28,#ECEEF1);--sub:light-dark(#4E5968,#A9B1BC);--mute:light-dark(#6B7684,#8B95A1);--line:light-dark(#E5E8EB,#2C3138);--soft:light-dark(#F2F4F6,#262A30);--blue:#3182F6;--blueT:light-dark(#1B64DA,#6AA6FF);--blueS:light-dark(#E8F3FF,#16263D);--or:light-dark(#B54708,#FFB25B);--orS:light-dark(#FFF4E5,#33240F);--red:light-dark(#A13D0C,#FF9A6B);--redS:light-dark(#FFE8D9,#3A1F12);--grn:light-dark(#0B7A43,#5BD195);--grnS:light-dark(#E6F6EE,#11281C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+.fi{display:block;box-sizing:border-box;width:100%;font:inherit;font-size:17px;color:var(--ink);padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);min-height:48px}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:20px 18px 110px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:27px;font-weight:800;line-height:1.3}
+h2{margin:0;font-size:17px;font-weight:700}
+.card{background:var(--card);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.sub{color:var(--sub);font-size:14px;margin:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:15px;padding:8px 14px;border-radius:20px;background:var(--card);color:var(--sub);min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--soft);color:var(--sub)}
+.tag.b{background:var(--blueS);color:var(--blueT)}.tag.o{background:var(--orS);color:var(--or)}.tag.g{background:var(--grnS);color:var(--grn)}
+.btn{display:block;width:100%;text-align:center;background:var(--blue);color:#fff;font-size:17px;font-weight:700;padding:15px;border-radius:14px;min-height:50px}
+a{text-decoration:none}
+.rch{font-size:15px;padding:9px 0;border-radius:10px;background:var(--soft);color:var(--sub);white-space:nowrap;min-height:40px}.rch[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn.ghost{background:var(--soft);color:var(--ink)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.big{font-size:21px;font-weight:700;margin:0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 0 calc(14px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs[hidden]{display:none}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute);text-decoration:none;min-height:48px;justify-content:center}
+nav.tabs a[aria-current=page]{color:var(--ink);font-weight:700}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
+.check{display:flex;align-items:center;gap:12px;padding:6px 0;font-size:16px;text-align:start;width:100%;min-height:44px}
+.box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center}
+.check[aria-pressed=true] .box{background:var(--blue);border-color:var(--blue)}
+.check[aria-pressed=true] .box::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
+.check[aria-pressed=true] span.t{color:var(--mute);text-decoration:line-through}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;font-size:14px}
+.steps button{background:var(--line);color:var(--sub);border-radius:10px;padding:9px 0;min-height:40px}
+.steps button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.qtext{margin:0;font-size:23px;font-weight:800;line-height:1.45;white-space:pre-line}
+.ans{white-space:pre-line;font-size:16px;line-height:1.7;margin:0}
+.tip{background:var(--orS);border-radius:14px;padding:12px 16px;white-space:pre-line}
+.tip b{display:block;font-size:13px;color:var(--or)}
+.gl{background:var(--soft);border-radius:14px;padding:12px 16px;font-size:15px;white-space:pre-line}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grade button{border-radius:16px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px}
+.grade .no{background:var(--redS);color:var(--red)}.grade .yes{background:var(--blue);color:#fff}
+.grade b{font-size:18px}.grade span{font-size:13px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;background:var(--soft)}
+.memo{background:var(--card);border-radius:16px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;text-align:start;width:100%}
+.memo .hide{display:block;background:#FDE2E1;color:#A13D0C;border-radius:8px;text-align:center;font-size:13px;padding:6px}
+.memo .shown{white-space:pre-line;color:var(--blueT);font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;font-size:13px;color:var(--mute)}
+.cal span{padding:6px 0;border-radius:8px}
+.cal .on{background:var(--blue);color:#fff;font-weight:700}.cal .today{outline:2px solid var(--ink);color:var(--ink);font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.stat div{background:var(--soft);border-radius:12px;padding:10px 0;font-size:12px;color:var(--sub)}
+.stat b{display:block;font-size:20px;color:var(--ink)}
+.kv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.5}
+.kv span:first-child{color:var(--sub)}
+.timer{background:#191F28;color:#fff}
+.timer .clock{font-size:56px;font-weight:800;text-align:center;letter-spacing:1px;margin:4px 0}
+.subj{display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;font-size:16px;width:100%;min-height:44px}
+.subj[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:700}
+.qitem{background:var(--card);border-radius:16px;padding:16px 18px;white-space:pre-line;font-size:15px;line-height:1.65}
+.qitem .row{margin-top:10px}
+.small{font-size:13px;color:var(--mute)}
+textarea{width:100%;min-height:220px;font-size:16px;line-height:1.7;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--soft);resize:vertical}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:14px;z-index:9;max-width:90vw}
+.empty{text-align:center;color:var(--sub);padding:28px 10px}
+.prog{height:6px;background:var(--line);border-radius:3px}.prog i{display:block;height:6px;background:var(--blue);border-radius:3px}
+.lsvg svg{width:100%;height:auto;display:block;border-radius:14px}
+.lv{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}.lv.필수{background:var(--orS);color:var(--or)}.lv.이해{background:var(--blueS);color:var(--blueT)}.lv.읽기{background:var(--soft);color:var(--sub)}
+.lecpage{min-height:58vh}.lech{font-size:22px}
+@media(min-width:900px){.lecpage{padding:36px 44px;gap:18px}.lech{font-size:28px}.lecb{font-size:18px;line-height:1.9}.lecpage .lsvg{max-width:560px}}
+.hgrid,.lgrid,.cmp{display:flex;flex-direction:column;gap:14px}
+@media(min-width:900px){
+body{padding-left:200px}
+nav.tabs{top:0;bottom:0;right:auto;width:200px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;gap:4px;padding:28px 12px;border-top:0;border-right:1px solid var(--line)}
+nav.tabs a{flex-direction:row;justify-content:flex-start;gap:12px;font-size:16px;padding:10px 14px;border-radius:12px}
+nav.tabs a[aria-current=page]{background:var(--soft)}
+nav.tabs::before{content:"루모라 공부";font-weight:800;font-size:19px;padding:0 14px 16px}
+.app{max-width:1080px;padding:32px 36px 60px}
+.hgrid,.lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.qtext{font-size:26px}
+.toast{bottom:32px}
+}
+.status{font-size:12px;color:var(--mute);text-align:center}
+.login{max-width:420px;margin:12vh auto 0;padding:0 18px;display:flex;flex-direction:column;gap:14px}
+.login input,.tok input{width:100%;font-size:17px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.err{color:var(--red);font-size:14px;min-height:20px;margin:0}
+.sync{position:fixed;top:8px;right:10px;font-size:12px;color:var(--mute);z-index:6}
+</style>
+<main class="app" id="view"><p class="empty">불러오는 중…</p></main>
+<div class="sync" id="sync"></div>
+<div id="toast" class="toast" hidden></div>
+<nav class="tabs" aria-label="메뉴">
+<a href="#home" data-t="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>홈</a>
+<a href="#cards" data-t="cards"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg>오답</a>
+<a href="#memo" data-t="memo"><svg viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/></svg>암기</a>
+<a href="#plan" data-t="plan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>계획</a>
+<a href="#record" data-t="record"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>기록</a>
+</nav>
+<script>
+{
+const EX=[{id:'son',n:'손해사정사'},{id:'semusa',n:'세무사'},{id:'toeic',n:'토익'},{id:'mk',n:'매경'}];
+const EXN=Object.fromEntries(EX.map(e=>[e.id,e.n]));
+const ROT=['의학 상해','제3보험','책임근재','의학 질병','책임근재','제3보험/자동차'];
+const EXAMS=[['1/31 · 2/28','토익 응시 → 700점','or',1],['3/14','토익 마지막 기회 (3/23 발표)','or'],['3/22 ~ 26','세무사 1차 원서 접수','grn'],['4/24','세무사 1차','grn',1],['7월 말 예상','손해사정사 2차 · 공고 후 확정','blueT',1],['10/23','매경TEST 125회 · 600점','sub',1]];
+const PERIODS=[{to:'2027-03-14',l:'~ 3/14',r:{son:55,toeic:25,semusa:20}},{to:'2027-04-24',l:'3/15 ~ 4/24',r:{semusa:60,son:40}},{to:'2027-07-31',l:'4/25 ~ 시험',r:{son:100}},{to:'2027-12-31',l:'8월 ~',r:{mk:50,semusa:50}}];
+const COL={son:'#3182F6',toeic:'#F59F00',semusa:'#0F9D58',mk:'#8B95A1'};
+const WEEK1={'2026-12-16':{son:'의학 상해 1장 1절 3~16쪽',toeic:'진단: RC 100문항 75분',semusa:'회계란 무엇인가 · 회계등식'},'2026-12-17':{son:'제3보험 실손의료보험 165쪽~',toeic:'진단: LC 100문항 45분 → 점수 확인',semusa:'거래와 분개'},'2026-12-18':{son:'책임근재 책임법리·손해배상 산정',toeic:'단어 30 + Part 5 20문제',semusa:'계정과 전기'},'2026-12-19':{son:'의학 질병 종양',toeic:'단어 30 + LC Part 2 25문제',semusa:'시산표'},'2026-12-21':{son:'책임근재 이어서',toeic:'단어 30 + Part 7 직독직해 2지문',semusa:'결산과 재무제표'},'2026-12-22':{son:'의학 상해 1장 2절 골격계 17쪽~',toeic:'단어 30 + Part 5 20문제',semusa:'1주 복습 문제'}};
+const TPH=[['2027-01-10','단어 30 + Part 5 20문제 + LC Part 2 25문제 + Part 7 2지문'],['2027-01-30','실전 모의(주 2회) + 틀린 문제 정리'],['2027-01-31','토익 응시일'],['2027-02-27','약점 보강 + 모의 주 2회'],['2027-02-28','토익 응시일'],['2027-03-14','마지막 기회 3/14 준비']];
+const SPH=[['2027-01-31','회계학개론: 회계원리 → 중급회계 핵심'],['2027-03-14','세법학개론 기초 + 재정학 미시'],['2027-04-10','4과목 기출(2020~2026) + 상법 핵심'],['2027-04-23','기출 회차별 시간 재고 풀기']];
+const TOPICS={'의학':[['정형외과 손상',13],['종양',10],['심장',7],['신경계 질환',7],['당뇨',6]],'제3보험':[['약관 조항 해석·적용',13],['후유장해 평가',12],['실손의료보험 계산',12],['진단비 지급',11],['계약 전 알릴의무',7]],'책임근재':[['의무배상책임보험',11],['사용자배상책임',10],['근재 재해보상',9],['영업배상책임',9],['손해배상 이론',7],['책임법리',7],['CGL',7]],'자동차':[['담보별 사례',10],['지급기준',9],['자배법 책임',8],['과실·손익상계',7]]};
+const REPO='davidy0508-source/lumora-settle',DPATH='study/data.enc.json';
+const S={pw:'',D:null,exam:'son',step:2,idx:0,show:false,mf:'son',ex:{s:'제3보험',r:null},timer:null,write:'',sent:null,err:'',tokForm:false,sync:''};
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+S.exam=LS.get('lm_study_exam')||'son';try{S.timer=JSON.parse(LS.get('lm_study_timer')||'null')}catch(e){}
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d);x.setDate(x.getDate()+n);return ymd(x)};
+const md=s=>{const [,m,d]=s.split('-').map(Number);return m+'/'+d};
+const DOW='일월화수목금토';
+const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2400)};
+const fmtMin=m=>{m=Math.round(m||0);return m>=60?Math.floor(m/60)+'시간 '+pad(m%60)+'분':m+'분'};
+const period=d=>PERIODS.find(p=>d<=p.to)||PERIODS[PERIODS.length-1];
+const phase=(arr,d)=>(arr.find(p=>d<=p[0])||arr[arr.length-1])[1];
+
+/* ---------- 암호화 저장 (관리자 페이지와 같은 방식: PBKDF2 + AES-GCM, GitHub 저장소) ---------- */
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)};
+async function dkey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function dec(j,pw){const k=await dkey(pw,ub(j.s),j.iter);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))))}
+async function enc(o,pw){const s=crypto.getRandomValues(new Uint8Array(16)),i=crypto.getRandomValues(new Uint8Array(12)),iter=200000;const k=await dkey(pw,s,iter);const c=await crypto.subtle.encrypt({name:'AES-GCM',iv:i},k,new TextEncoder().encode(JSON.stringify(o)));return {s:b64(s),i:b64(i),c:b64(c),iter}}
+async function fetchRemote(){
+  try{const tk=LS.get('lm_gh');const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+DPATH+'?ref=main&t='+Date.now(),{cache:'no-store',headers:tk?{Authorization:'Bearer '+tk}:{}});if(r.ok){const j=await r.json();return {sha:j.sha,file:JSON.parse(atob(j.content.replace(/\n/g,'')))}}}catch(e){}
+  const r=await fetch('/'+DPATH+'?t='+Date.now(),{cache:'no-store'});return {sha:null,file:await r.json()};
+}
+function merge(a,b){const o={cards:{},memo:{},days:{},lessons:{},lprog:{},xres:{},meta:null};for(const k of ['cards','memo','days','lessons','lprog','xres']){const x=a[k]||{},y=b[k]||{};for(const id of new Set([...Object.keys(x),...Object.keys(y)])){const p=x[id],q=y[id];o[k][id]=!p?q:!q?p:((q.u||0)>(p.u||0)?q:p)}}const ma=a.meta||{},mb=b.meta||{};o.meta=(mb.u||0)>(ma.u||0)?mb:ma;return o}
+let dirty=false,pushing=false,pushT=null;
+function put(kind,id,obj){obj.u=Date.now();if(kind==='meta')S.D.meta=obj;else S.D[kind][id]=obj;dirty=true;LS.set('lm_study_cache',JSON.stringify(S.D));render();clearTimeout(pushT);pushT=setTimeout(pushNow,1200)}
+async function pushNow(){
+  if(pushing||!dirty)return;const tok=LS.get('lm_gh');
+  if(!tok){S.sync='저장 대기 (기록 탭)';sync();return}
+  pushing=true;S.sync='저장 중…';sync();
+  try{
+    const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
+    const g=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+DPATH+'?ref=main&t='+Date.now(),{cache:'no-store',headers:H});
+    if(!g.ok)throw new Error('GitHub 확인 실패 ('+g.status+')');
+    const j=await g.json();const remote=await dec(JSON.parse(atob(j.content.replace(/\n/g,''))),S.pw);
+    dirty=false;const m=merge(remote,S.D);S.D=m;
+    const body=JSON.stringify(await enc(m,S.pw));
+    const p=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+DPATH,{method:'PUT',headers:H,body:JSON.stringify({message:'공부 기록 저장',content:btoa(body),sha:j.sha})});
+    if(p.status===409||p.status===422){dirty=true;pushing=false;setTimeout(pushNow,800);return}
+    if(!p.ok)throw new Error('저장 실패 ('+p.status+')');
+    LS.set('lm_study_cache',JSON.stringify(S.D));S.sync='저장됨 '+new Date().toTimeString().slice(0,5);
+  }catch(e){dirty=true;S.sync='저장 안 됨 · '+e.message;toast('저장 안 됨: '+e.message)}
+  pushing=false;sync();render();if(dirty&&!/안 됨/.test(S.sync))setTimeout(pushNow,1500);
+}
+async function pull(){try{const {file}=await fetchRemote();const r=await dec(file,S.pw);S.D=merge(r,S.D||{});LS.set('lm_study_cache',JSON.stringify(S.D));render()}catch(e){}}
+function sync(){const e=$('#sync');if(e)e.textContent=S.sync}
+async function login(pw,keep){
+  S.err='';
+  try{const {file}=await fetchRemote();const d=await dec(file,pw);S.pw=pw;
+    let cache=null;try{cache=JSON.parse(LS.get('lm_study_cache')||'null')}catch(e){}
+    S.D=cache?merge(d,cache):d;if(cache&&JSON.stringify(S.D)!==JSON.stringify(d)){dirty=true;setTimeout(pushNow,500)}
+    if(keep)LS.set('lm_study_pw',pw);render();
+  }catch(e){S.err=e.name==='OperationError'?'비밀번호가 맞지 않아요':'불러오지 못했어요. 인터넷 연결을 확인해 주세요';LS.del('lm_study_pw');render()}
+}
+
+/* ---------- 화면 ---------- */
+const NORM=t=>String(t||'').toLowerCase().replace(/[\s·,.\/()\[\]\-:~'"“”‘’…]/g,'');
+const TOKS=t=>String(t||'').toLowerCase().split(/[^0-9a-z가-힣①-⑳]+/).filter(Boolean);
+function kgrade(kw,text){const n=NORM(text),tk=TOKS(text),hit=[],miss=[];
+  for(const g of kw||[]){const alts=g.split('|');const ok=alts.some(a=>{const x=NORM(a);return x.length<=1?tk.includes(x):n.includes(x)});(ok?hit:miss).push(alts[0])}
+  const tot=hit.length+miss.length;return {ok:tot>0&&miss.length<=Math.floor(tot*0.2),hit,miss,tot}}
+const gradeBox=(g,ap)=>`<div class="card" style="border:2px solid ${g.ok?'var(--blue)':'var(--red)'}"><div class="row"><b style="font-size:20px;color:${g.ok?'var(--blueT)':'var(--red)'}">${g.ok?'정답이에요 ✓':'오답이에요 ✗'}</b><span class="small">핵심 키워드 ${g.hit.length}/${g.tot}</span></div>${g.miss.length?`<p class="ans"><b style="color:var(--red)">빠진 내용:</b> ${g.miss.map(esc).join(', ')}</p>`:''}${g.hit.length?`<p class="small">쓴 내용: ${g.hit.map(esc).join(', ')}</p>`:''}<p class="small">${g.ok?'맞힌 걸로 기록했어요.':'오답 카드에 자동으로 넣었어요.'} 키워드로 채점해요. ${g.ok?'':"뜻은 맞는데 표현이 달라 틀렸다고 나오면 '이의'를 누르세요. Claude가 다시 봐요."}${ap?' · 이의 접수됨':''}</p>${ap||g.ok?'':'<button class="chip" id="appeal" style="align-self:flex-start">이의 · Claude 확인 요청</button>'}</div>`;
+let VO=[];const loadV=()=>{try{VO=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){}};try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
+const VS=(()=>{try{return JSON.parse(localStorage.getItem('lm_study_voice')||'{}')}catch(e){return {}}})();if(VS.rate)S.rate=VS.rate;
+const saveVS=()=>{try{VS.rate=S.rate;localStorage.setItem('lm_study_voice',JSON.stringify(VS))}catch(e){}};
+const ACC={US:['en-US','미국'],GB:['en-GB','영국'],AU:['en-AU','호주'],CA:['en-CA','캐나다']};
+function pickV(g,acc){if(VS.name&&g!=='m'&&(!acc||acc===(VS.acc||'US'))){const f=VO.find(v=>v.name===VS.name);if(f)return f}
+  const al=acc&&ACC[acc]?ACC[acc][0]:VS.acc&&ACC[VS.acc]?ACC[VS.acc][0]:'en-US';const lf=l=>VO.filter(v=>v.lang.replace('_','-').toLowerCase()===l.toLowerCase());const us=lf(al),u2=us.length?us:lf('en-US'),pool=u2.length?u2:VO;const male=/male(?!.*female)|david|daniel|alex|fred|guy|mark|james|tom|aaron/i,fem=/female|samantha|zira|susan|karen|victoria|jenny|aria|google us english/i;
+  return (g==='m'?pool.find(v=>male.test(v.name)):pool.find(v=>fem.test(v.name)))||pool[g==='m'?Math.min(1,pool.length-1):0]||null}
+function speak(segs){try{speechSynthesis.cancel();const rate=S.rate||0.9;(segs||[]).forEach(x=>{const u=new SpeechSynthesisUtterance(x.t);u.lang='en-US';u.rate=rate;const v=pickV(x.v,x.acc);if(v){u.voice=v;u.lang=v.lang}else u.pitch=x.v==='m'?0.8:1.2;speechSynthesis.speak(u)})}catch(e){toast('이 기기에서는 음성 재생이 안 돼요')}}
+const playBox=(k)=>`<div class="card" style="background:#191F28;color:#fff"><div class="row"><b>🔊 들어 보세요</b><span class="small" style="color:#B0B8C1">이어폰 추천</span></div><div class="grade"><button class="yes" data-play="${k}"><b>▶ 듣기</b><span>다시 누르면 처음부터</span></button><button class="no" style="background:#333D4B;color:#fff" id="rate"><b>속도 ${S.rate===0.75?'느리게':S.rate===1?'보통':'조금 느리게'}</b><span>누르면 바뀌어요</span></button></div></div>`;
+const CIRC='①②③④⑤';
+const mcBox=(it,chosen,key)=>`<div class="card" style="gap:8px">${it.mc.map((o,i)=>{const ok=i===it.ans,pick=i===chosen,done=chosen!==undefined&&chosen!==null;const bg=done?(ok?'var(--blueS)':pick?'var(--redS)':'var(--soft)'):'var(--soft)',bd=done&&ok?'2px solid var(--blue)':done&&pick?'2px solid var(--red)':'2px solid transparent';
+  return `<button data-mc="${key}:${i}" ${done?'disabled':''} style="text-align:start;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:${bg};border:${bd};min-height:48px;font-size:16px;width:100%;color:var(--ink)"><b style="flex:none">${it.mcl==='num'?CIRC[i]:'('+'ABCDE'[i]+')'}</b><span>${esc(o)}</span>${done&&ok?'<b style="margin-left:auto;color:var(--blueT)">정답</b>':done&&pick?'<b style="margin-left:auto;color:var(--red)">내 선택</b>':''}</button>`}).join('')}</div>`;
+const LS_=()=>S.D.lessons||(S.D.lessons={}),LP=()=>S.D.lprog||(S.D.lprog={});
+function curLesson(ex){const L=Object.values(LS_()).filter(l=>l.exam===ex&&!(LP()[l.id]||{}).done).sort((a,b)=>a.date.localeCompare(b.date));return L[0]||null}
+const C=()=>S.D.cards,M=()=>S.D.memo,DY=()=>S.D.days,META=()=>S.D.meta||{};
+const dayDoc=d=>DY()[d]||{mins:{},done:[]};
+function saveDay(d,f){const x=JSON.parse(JSON.stringify(dayDoc(d)));x.mins=x.mins||{};x.done=x.done||[];f(x);put('days',d,x)}
+function todayTasks(ex){
+  const d=today(),w=WEEK1[d],m=META();
+  if(ex==='son'){const cl=curLesson('son'),subj=cl?cl.subj:ROT[(m.rot||0)%ROT.length];return {head:subj+' 차례',items:[{k:'son-card',t:'오답 복습'},{k:'son-memo',t:'필수 암기 가리고 떠올리기'},{k:'son-new',t:'오늘 진도 끝내기: '+(w?w.son:subj+' · '+((m.next||{})[subj]||''))}]}}
+  if(ex==='toeic')return {head:'토익 · 700점',items:[{k:'toeic-new',t:'오늘 진도 끝내기'},{k:'toeic-1',t:w?w.toeic:phase(TPH,d)},{k:'toeic-w',t:'단어 30개'}]};
+  if(ex==='semusa')return {head:'세무사 1차 · 4/24',items:[{k:'semusa-new',t:'오늘 진도 끝내기: '+(w?w.semusa:phase(SPH,d))},{k:'semusa-card',t:'오답 복습'}]};
+  return {head:'매경TEST · 10/23',items:d<'2027-08-01'?[{k:'mk-wait',t:'8월부터 테마 01 시작 · 지금은 쉬는 기간 (미리 해도 돼요)'}]:[{k:'mk-new',t:'오늘 진도 끝내기 (하루 5테마)'}]};
+}
+const due=ex=>Object.values(C()).filter(c=>c.exam===ex&&!c.done&&!c.pend&&c.next<=today()).sort((a,b)=>a.next.localeCompare(b.next)||(a.no||0)-(b.no||0));
+const pend=ex=>Object.values(C()).filter(c=>c.exam===ex&&c.pend);
+function ratioBar(r){return `<div class="bar">${Object.entries(r).map(([k,v])=>`<i style="width:${v}%;background:${COL[k]}"></i>`).join('')}</div><div class="chips" style="gap:14px;font-size:14px">${Object.entries(r).map(([k,v])=>`<b style="color:${COL[k]}">${EXN[k]} ${v}</b>`).join('')}</div>`}
+const exChips=(list)=>`<div class="chips" role="group" aria-label="종목">${list.map(e=>`<button class="chip" data-ex="${e.id}" aria-pressed="${e.id===S.exam}">${e.n}</button>`).join('')}</div>`;
+
+function vLogin(){return `<div class="login"><h1>루모라 공부</h1><p class="sub">손해사정사 · 세무사 · 토익 · 매경</p><form id="lf" style="display:flex;flex-direction:column;gap:12px"><label class="sub" for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required><label class="check" style="min-height:40px"><input type="checkbox" id="keep" checked style="width:22px;height:22px"> 이 기기에서 로그인 유지</label><button class="btn" type="submit">들어가기</button><p class="err">${esc(S.err)}</p></form><div style="margin-top:18px;text-align:left">${installBox()}</div></div>`}
+
+function vHome(){
+  const d=new Date(),tk=todayTasks(S.exam),day=dayDoc(today()),dn=due(S.exam).length,p=period(today()),pn=pend(S.exam).length;
+  return `${installBox()}${exChips(EX)}
+  <div><p class="sub">${d.getMonth()+1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일 · ${esc(tk.head)}</p><h1>오늘 할 일</h1></div>
+  <div class="hgrid"><div style="display:flex;flex-direction:column;gap:14px">${lessonBox(S.exam)}${S.exam==='semusa'?`<button class="card" data-xopen="sem" style="text-align:start;width:100%;color:inherit"><div class="row"><span class="tag g">기출 문제</span><span class="small">2020~2026 · 1,120문제</span></div><p class="big">세무사 1차 기출 풀기</p><p class="sub">재정학 · 세법학개론 · 회계학개론 · 상법 · 누르면 바로 채점</p></button>`:''}
+  ${true?`<a class="card" href="#cards" style="text-decoration:none;color:inherit"><div class="row"><span class="tag b">오답 복습</span><span class="small">${pn?'채점 대기 '+pn+'장 · ':''}3번 맞히면 졸업</span></div><p class="big">오늘 다시 볼 카드 ${dn}장</p><span class="btn">${dn?'복습 시작하기':'오늘 복습 끝'}</span></a>`:''}
+  </div><div style="display:flex;flex-direction:column;gap:14px"><div class="card"><h2>체크리스트</h2>${tk.items.map(i=>`<button class="check" data-done="${i.k}" aria-pressed="${day.done.includes(i.k)}"><span class="box"></span><span class="t">${esc(i.t)}${i.note?` <span class="small">· ${esc(i.note)}</span>`:''}</span></button>`).join('')}</div>
+  ${S.exam==='son'?`<div class="card"><div class="row"><h2>진도 순환</h2><span class="small">빠진 날은 다음 순서로</span></div><p class="big">${esc((curLesson('son')||{}).subj||ROT[(META().rot||0)%ROT.length])}</p><p class="small">진도를 완료하면 자동으로 다음 순서로 넘어가요</p><a class="row" href="#exams" style="color:inherit;text-decoration:none;min-height:44px"><span>기출 모음 · 37~49회</span><span class="small">보기 ›</span></a></div>`:''}
+  <a class="btn dark" href="#timer">${S.timer?'공부 시간 재는 중 · '+esc(EXN[S.timer.ex]):'공부 시간 재기 시작'}</a>
+  <div class="card"><div class="row"><h2>지금 비중</h2><span class="small">${esc(p.l)}</span></div>${ratioBar(p.r)}</div>
+  </div></div>`;
+}
+function lessonBox(ex){const l=curLesson(ex);if(!l)return true?`<div class="card"><div class="row"><span class="tag g">오늘 진도</span></div><p class="sub">오늘 진도 문제는 Claude가 준비해서 넣어요. 아직 없으면 대화로 진행해요.</p></div>`:'';
+  const lp=LP()[l.id]||{pos:0},n=l.items.length,qn=l.items.filter(i=>i.t==='q').length;
+  return `<a class="card" href="#lec" style="text-decoration:none;color:inherit"><div class="row"><span class="tag g">${l.date>today()?md(l.date)+' 진도 · 미리 하기':l.date<today()?'밀린 진도':'오늘 진도'}</span><span class="small">${esc(l.pages||'')}${QX(ex)?'':' · 문제 '+qn+'개'}</span></div><p class="big">${esc(l.title)}</p><div class="prog"><i style="width:${Math.min(lp.pos,n)/n*100}%"></i></div></a>${(l.lec&&Object.keys(lp.read||{}).length>=l.lec.length)||lp.pos>=n?`<button class="btn" id="lFinish" style="background:var(--grn)">진도 완료 → 다음 과목으로</button>`:''}<div class="grade" style="margin-top:-6px"><a class="btn dark" href="#lec">설명으로 공부${l.lec?' ('+Object.keys(lp.read||{}).length+'/'+l.lec.length+')':''}</a>${QX(ex)?`<button class="btn" data-xopen="${ex}">기출 풀기</button>`:`<a class="btn" href="#lesson">문제로 공부${lp.pos?' ('+Math.min(lp.pos,n)+'/'+n+')':''}</a>`}</div>`}
+let DIP=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;render()});
+function installBox(){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone||LS.get('lm_inst_hide'))return '';const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),sam=/SamsungBrowser/i.test(ua),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+  const how=DIP?'<button class="btn" id="inst" style="margin-top:6px">📲 앱 설치하기</button>'
+   :inapp?'<p class="sub">카카오톡·네이버 안에서 열면 설치가 안 돼요. 오른쪽 위 메뉴(⋮) → <b>다른 브라우저로 열기</b>(크롬·사파리)를 누른 뒤 다시 들어오세요.</p>'
+   :ios?'<ol class="sub" style="margin:6px 0 0 18px;line-height:1.7"><li>사파리로 이 페이지 열기</li><li>아래쪽 <b>공유 버튼(□↑)</b> 누르기</li><li><b>홈 화면에 추가</b> → 추가</li></ol>'
+   :sam?'<ol class="sub" style="margin:6px 0 0 18px;line-height:1.7"><li>아래쪽 <b>메뉴(≡)</b> 누르기</li><li><b>현재 페이지 추가 → 홈 화면</b></li></ol>'
+   :'<ol class="sub" style="margin:6px 0 0 18px;line-height:1.7"><li>크롬 오른쪽 위 <b>메뉴(⋮)</b> 누르기</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b> → 설치</li></ol>';
+  return `<div class="card" style="border:2px solid var(--blue)"><div class="row"><h2>📱 휴대폰에 앱으로 설치</h2><button class="small" id="insthide" style="background:none;border:0;color:var(--sub)">닫기</button></div><p class="sub">설치하면 홈 화면 아이콘으로 바로 열리고, 주소창 없이 앱처럼 전체 화면으로 써요. 로그인도 유지돼요.</p>${how}</div>`}
+window.addEventListener('appinstalled',()=>{DIP=null;try{render()}catch(e){}});
+
+function vCards(){
+  const list=due(S.exam),pl=pend(S.exam);
+  const top=exChips(EX);
+  if(S.mcRes){const c=S.mcCard,ok=S.mcRes.ok;return `<h1>${ok?'정답이에요 ✓':'오답이에요 ✗'}</h1><div class="card"><p class="qtext" style="font-size:19px">${esc(c.q)}</p></div>${mcBox(c,S.mcPick.ch,'X')}${c.exp?`<div class="card"><p class="sub">해설</p><p class="ans">${esc(c.exp)}</p></div>`:''}<p class="sub" style="text-align:center">${ok?'맞힌 횟수가 올라갔어요':'0부터 다시 · 내일 다시 나와요'}</p><button class="btn" id="mcOk">다음 카드</button>`}
+  if(S.cres){const r=S.cres;return `<h1>채점 결과</h1>${gradeBox(r.g,r.ap)}<div class="cmp"><div class="card"><p class="sub">내 답안</p><p class="ans">${esc(r.t)}</p></div><div class="card" style="border:2px solid var(--blue)"><p class="sub">【모범답안】</p><p class="ans">${esc(r.a)}</p></div></div><p class="sub" style="text-align:center">${r.g.ok?(r.streak>=3?'3번 맞혔어요! 2주 뒤 마지막으로 한 번 읽으면 졸업':'맞힌 횟수 '+r.streak+'/3 · 다음 복습 '+md(r.next)):'0부터 다시 · 내일 다시 나와요'}</p><button class="btn" id="cresOk">다음 카드</button>`}
+  if(S.sent){const c=C()[S.sent];return `<h1>제출했어요</h1><div class="card"><span class="tag o">채점 대기</span><p class="sub">Claude가 다음 공부 때 채점해요. 통과하면 맞힌 횟수가 올라가요.</p><p class="ans">${esc(c.w&&c.w.t)}</p></div><div class="card"><p class="sub">모범답안과 비교해 보세요</p><p class="ans">${esc(c.a)}</p></div><button class="btn" id="sentOk">다음 카드</button>`}
+  if(!list.length){const all=Object.values(C()).filter(c=>c.exam===S.exam&&!c.done&&!c.pend).sort((a,b)=>a.next.localeCompare(b.next));const nx=all[0];
+    return `${top}<h1>오답 카드</h1><div class="card empty"><p class="big">오늘 볼 카드가 없어요</p><p class="sub">${nx?'다음 복습: '+md(nx.next)+' · '+all.length+'장 대기 중':'오답 카드는 Claude와 공부하다 틀리면 들어와요'}</p>${pl.length?`<p class="sub">채점 대기 ${pl.length}장</p>`:''}</div>`}
+  if(S.idx>=list.length)S.idx=0;
+  const c=list[S.idx];
+  if(c.mc)return `<div class="row"><a href="#home" aria-label="닫기" style="width:44px;height:44px;display:grid;place-items:center;color:inherit"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></a><b>${S.idx+1} / ${list.length}</b><span style="width:44px"></span></div><div class="card"><div class="chips"><span class="tag">${esc(c.subj||'')}</span><span class="tag ${c.streak?'b':''}">맞힌 횟수 ${c.streak||0}/3</span></div><p class="qtext" style="font-size:20px">${esc(c.q)}</p></div>${c.listen?`<div class="card" style="background:#191F28;color:#fff"><button class="btn" data-cplay="${esc(c.id)}">▶ 듣기</button></div>`:''}${mcBox(c,undefined,'C'+c.id)}<p class="sub" style="text-align:center">답을 누르면 바로 채점돼요</p>`;
+  if((c.streak||0)>=3)return `<h1>졸업 전 마지막 읽기</h1><div class="card"><span class="tag b">3번 맞힘 · 2주 뒤 마지막 확인</span><p class="qtext" style="font-size:20px">${esc(c.q)}</p></div><div class="card"><p class="sub">모범답안</p><p class="ans">${esc(c.a)}</p></div><button class="btn" id="grad">읽었어요 · 졸업</button>`;
+  const force3=(c.streak||0)>=2,step=force3?3:S.step;
+  const head=`<div class="row"><a href="#home" aria-label="닫기" style="width:44px;height:44px;display:grid;place-items:center;color:inherit"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></a><b>${S.idx+1} / ${list.length}</b><span style="width:44px"></span></div>
+  <div class="prog"><i style="width:${S.idx/list.length*100}%"></i></div>
+  <div class="steps" role="group" aria-label="단계">${['1 보고 읽기','2 떠올리기','3 직접 쓰기'].map((t,i)=>`<button data-step="${i+1}" aria-pressed="${step===i+1}" ${force3&&i<2?'disabled':''}>${t}</button>`).join('')}</div>`;
+  const tags=`<div class="chips"><span class="tag">${esc(c.subj||'')}${c.sec?' · '+esc(c.sec):''}</span>${c.lv?`<span class="lv ${esc(c.lv)}">${c.lv==='필수'?'【필수】':'['+esc(c.lv)+']'}</span>`:c.must?'<span class="lv 필수">【필수】</span>':''}<span class="tag ${c.streak?'b':''}">맞힌 횟수 ${c.streak||0}/3</span></div>`;
+  const answer=`<div class="card"><p class="sub">모범답안</p><p class="ans">${esc(c.a)}</p></div>${c.tip?`<div class="tip"><b>외우는 법</b>${esc(c.tip)}</div>`:''}${c.gloss?`<div class="gl"><b class="small">글자 풀이</b>\n${esc(c.gloss)}</div>`:''}`;
+  if(step===1)return head+`<div class="card">${tags}<p class="qtext">${esc(c.q)}</p></div>${answer}<p class="sub" style="text-align:center">읽기 단계는 채점하지 않아요. 다 읽었으면 2단계로.</p><button class="btn" data-step="2">떠올리기로</button>`;
+  if(step===2){
+    if(!S.show)return head+`<div class="card" style="min-height:46vh">${tags}<p class="qtext">${esc(c.q)}</p><p class="sub" style="margin-top:auto">답을 보기 전에 머릿속으로 끝까지 떠올려 보세요. 종이에 써 보면 더 좋아요.</p></div><button class="btn" id="showAns">답 보기</button>`;
+    return head+`<div class="card">${tags}<p class="sub" style="font-weight:700">${esc(c.q)}</p></div>${answer}<p class="sub" style="text-align:center">솔직하게 눌러 주세요. 보고 맞힌 건 '몰랐다'예요.</p><div class="grade"><button class="no" data-g="0"><b>몰랐다</b><span>내일 다시 · 0부터</span></button><button class="yes" data-g="1"><b>맞혔다</b><span>${(c.streak||0)===0?'3일 뒤 · 1/3':'1주 뒤 · 2/3'}</span></button></div>`;
+  }
+  return head+`<div class="card">${tags}<p class="qtext" style="font-size:20px">${esc(c.q)}</p><label for="wr" class="sub">${force3?'마지막 확인이에요. 답안을 시험지에 쓰듯 적어 주세요':'답안을 시험지에 쓰듯 적어 주세요'}</label><textarea id="wr" placeholder="1. ">${esc(S.write)}</textarea><span class="small">답을 보면서 쓴 건 정답으로 치지 않아요</span></div><button class="btn" id="submitW">${c.kw?'제출하고 바로 채점':'제출 · Claude 채점 받기'}</button><p class="small" style="text-align:center">${c.kw?'핵심 키워드로 바로 채점해요':'제출한 답안은 Claude가 다음 공부 때 채점해요'}</p>`;
+}
+function grade(ok){
+  const list=due(S.exam),c=list[S.idx];if(!c)return;const x=JSON.parse(JSON.stringify(c)),t=today();
+  if(!ok){x.streak=0;x.next=addDays(t,1)}else{x.streak=(x.streak||0)+1;x.next=addDays(t,x.streak===1?3:7)}
+  x.hist=[...(c.hist||[]),{d:t,r:ok?1:0}];S.show=false;S.write='';S.step=2;put('cards',c.id,x);
+  toast(ok?'다음 복습 '+md(x.next):'내일 다시 나와요');
+}
+function submitW(){const list=due(S.exam),c=list[S.idx];const t=($('#wr')||{}).value||'';if(!t.trim()){toast('답안을 먼저 써 주세요');return}
+  if(c.kw){const g=kgrade(c.kw,t),x=JSON.parse(JSON.stringify(c)),d=today();x.mine=t;x.hist=[...(c.hist||[]),{d,r:g.ok?1:0,w:1}];
+    if(g.ok){x.streak=(x.streak||0)+1;x.next=addDays(d,x.streak>=3?14:x.streak===1?3:7)}else{x.streak=0;x.next=addDays(d,1)}
+    S.cres={id:c.id,g,q:c.q,a:c.a,t,streak:x.streak,next:x.next};S.write='';put('cards',c.id,x);return}
+  const x=JSON.parse(JSON.stringify(c));x.w={t,d:today()};x.pend=true;S.write='';S.sent=c.id;put('cards',c.id,x)}
+
+const QX=ex=>ex==='toeic'||ex==='mk';
+const modeTabs=m=>`<div class="steps" style="grid-template-columns:repeat(2,minmax(0,1fr))"><a href="#lec" style="text-decoration:none"><button tabindex="-1" aria-pressed="${m==='lec'}" style="width:100%">설명으로 공부</button></a>${QX(S.exam)?`<button data-xopen="${S.exam}" style="width:100%">기출 풀기</button>`:`<a href="#lesson" style="text-decoration:none"><button tabindex="-1" aria-pressed="${m==='q'}" style="width:100%">문제로 공부</button></a>`}</div>`;
+function vLec(){
+  const l=curLesson(S.exam)||Object.values(LS_()).find(x=>x.id===S.lastL);if(!l)return `<h1>설명</h1><div class="card empty">준비된 진도가 없어요</div>`;
+  S.lastL=l.id;const lp=LP()[l.id]||{},rd=lp.read||{},sec=l.lec||[];
+  if(!sec.length)return `<div class="row"><a href="#home" style="color:inherit;min-height:44px;display:flex;align-items:center">‹ 홈</a></div>${modeTabs('lec')}<div class="card empty">이 진도는 설명이 없어요. 문제로 공부해 주세요.</div>`;
+  const qn=i=>{const a=sec[i].q,b=i+1<sec.length?sec[i+1].q:l.items.length;return l.items.slice(a,b).filter(x=>x.t==='q').length};
+  const all=Object.keys(rd).length>=sec.length;
+  let i=S.lsec;if(i===undefined||S.lsecL!==l.id){i=sec.findIndex((_,k)=>!rd[k]);if(i<0)i=0;S.lsecL=l.id}
+  i=Math.max(0,Math.min(sec.length-1,i));S.lsec=i;const x=sec[i];
+  const dots=`<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${sec.map((_,k)=>`<button data-sec="${k}" aria-label="${k+1}번째 주제" style="width:${k===i?28:12}px;height:12px;border-radius:6px;padding:0;min-height:12px;background:${k===i?'var(--blue)':rd[k]?'var(--blueS)':'var(--line)'}"></button>`).join('')}</div>`;
+  return `<div class="row"><a href="#home" style="color:inherit;min-height:44px;display:flex;align-items:center">‹ 홈</a><span class="small">${Object.keys(rd).length}/${sec.length} 읽음</span></div>${modeTabs('lec')}
+  <div class="row"><div><p class="sub">${esc(l.title)}</p><h1 style="font-size:23px">${i+1} / ${sec.length}</h1></div></div>${dots}
+  <section class="card lecpage"><div class="chips"><span class="lv ${esc(x.lv)}">${x.lv==='필수'?'【필수】':'['+esc(x.lv)+']'}</span><span class="tag">근거 ${esc(x.src)}</span>${rd[i]?'<span class="tag b">읽음</span>':''}</div><h2 class="lech">${esc(x.h)}</h2>${x.svg?`<div class="lsvg">${x.svg}</div>`:''}${x.listen?playBox('s'+i):''}<p class="ans lecb">${esc(x.body)}</p>${x.key&&x.key.length?`<div class="tip lecb"><b>꼭 기억</b>${x.key.map(k=>'· '+esc(k)).join('\n')}</div>`:''}${x.gloss?`<div class="gl"><b class="small">글자 풀이</b>\n${esc(x.gloss)}</div>`:''}</section>
+  <div class="grade"><button class="no" style="background:var(--card);color:var(--ink)" data-secgo="-1" ${i===0?'disabled':''}><b>이전</b><span>${i>0?esc(sec[i-1].h):'첫 주제'}</span></button><button class="yes" data-readnext="${i}"><b>${i<sec.length-1?'읽었어요 → 다음':'읽었어요 · 끝'}</b><span>${i<sec.length-1?esc(sec[i+1].h):'설명 끝'}</span></button></div>
+  ${QX(S.exam)||!qn(i)?'':`<button class="btn ghost" style="background:var(--card)" data-lq="${x.q}">이 부분 문제 풀기 (${qn(i)}문제)</button>`}
+  ${all?`<div class="card" style="border:2px solid var(--blue)"><p class="big">설명을 다 읽었어요!</p><p class="sub">문제로 확인하거나, 바로 다음 과목으로 넘어가요.</p><div class="grade">${QX(S.exam)?`<button class="btn ghost" data-xopen="${S.exam}">기출 풀기</button>`:'<a class="btn ghost" href="#lesson">문제로 확인하기</a>'}<button class="btn" id="lFinish">진도 완료 → 다음 과목</button></div></div>`:''}`;
+}
+function vLesson(){
+  const l=curLesson(S.exam)||Object.values(LS_()).find(x=>x.id===S.lastL);if(!l)return `<h1>오늘 진도</h1><div class="card empty">준비된 진도가 없어요</div>`;
+  S.lastL=l.id;const lp=LP()[l.id]||{pos:0,res:{}},n=l.items.length,pos=Math.min(lp.pos||0,n);
+  const head=`<div class="row"><a href="#home" aria-label="닫기" style="width:44px;height:44px;display:grid;place-items:center;color:inherit"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></a><b>${Math.min(pos+1,n)} / ${n}</b>${pos>0?'<button class="chip" id="lPrev">이전</button>':'<span style="width:44px"></span>'}</div>${l.lec?modeTabs('q'):''}<div class="prog"><i style="width:${pos/n*100}%"></i></div>`;
+  if(pos>=n){const qs=l.items.map((it,i)=>[it,i]).filter(([it])=>it.t==='q'),ok=qs.filter(([,i])=>(lp.res||{})[i]===1).length,ng=qs.filter(([,i])=>(lp.res||{})[i]===0).length;
+    return head+`<h1>진도 끝!</h1><div class="card"><p class="big">${esc(l.title)}</p><div class="stat"><div><b>${qs.length}</b>문제</div><div><b style="color:var(--blueT)">${ok}</b>알았다</div><div><b style="color:var(--red)">${ng}</b>몰랐다</div><div><b>${ng}</b>오답 카드</div></div><p class="sub">몰랐던 문제는 오답 카드로 들어가서 내일부터 복습에 나와요.</p></div><button class="btn" id="lFinish">진도 완료 → 다음 순서로</button>`}
+  const it=l.items[pos],shown=S.lshow||it.t==='c';
+  const svg=it.svg?`<div class="lsvg">${it.svg}</div>`:'';
+  if(it.t==='c')return head+`<div class="card"><h2>${esc(it.title)}</h2><p class="ans">${esc(it.body)}</p></div>${svg}${it.gloss?`<div class="gl"><b class="small">글자 풀이</b>\n${esc(it.gloss)}</div>`:''}<button class="btn" id="lNext">다음</button>`;
+  const r=(lp.res||{})[pos];
+  const tags=`<div class="chips"><span class="lv ${esc(it.lv)}">${it.lv==='필수'?'【필수】':'['+esc(it.lv)+']'}</span><span class="tag">${esc(it.kind)}</span>${it.src?`<span class="tag">교재 ${esc(it.src)}</span>`:''}${it.ref?`<span class="tag g">기출 ${esc(it.ref)}</span>`:''}</div>`;
+  const pre=it.intro?`<div class="tip" style="background:var(--grnS)"><b style="color:var(--grn)">먼저 알고 가요</b>${esc(it.intro)}</div>`:'';
+  if(it.mc){const ch=(lp.mcc||{})[pos];const done=ch!==undefined;
+    return head+pre+(it.listen?playBox('i'+pos):'')+(it.intro||!it.exp?svg:'')+`<div class="card">${tags}<p class="qtext" style="font-size:20px">${esc(it.q)}</p></div>${mcBox(it,ch,'L'+pos)}${done?`<div class="card" style="border:2px solid ${ch===it.ans?'var(--blue)':'var(--red)'}"><b style="font-size:19px;color:${ch===it.ans?'var(--blueT)':'var(--red)'}">${ch===it.ans?'정답이에요 ✓':'오답이에요 ✗ · 오답 카드에 넣었어요'}</b>${it.exp?`<p class="ans">${esc(it.exp)}</p>`:''}</div>${it.tip?`<div class="tip"><b>외우는 법</b>${esc(it.tip)}</div>`:''}${it.gloss?`<div class="gl"><b class="small">글자 풀이</b>\n${esc(it.gloss)}</div>`:''}<button class="btn" id="lNext">다음</button>`:'<p class="sub" style="text-align:center">답을 누르면 바로 채점돼요</p>'}`}
+  if(!shown)return head+pre+(it.listen?playBox('i'+pos):'')+(it.intro||!it.exp?svg:'')+`<div class="card">${tags}<p class="qtext">${esc(it.q)}</p><label for="la" class="sub">내 답안 (시험지에 쓰듯 적어 보세요)</label><textarea id="la" placeholder="1. " style="min-height:160px">${esc(S.la||'')}</textarea><span class="small">안 써도 되지만, 써 보면 훨씬 오래 남아요</span></div><button class="btn" id="lShow">${it.kw?'제출하고 채점 · 답이 비어 있으면 답 보기':'답 보기'}</button>`;
+  const mine=((lp.w||{})[pos]||'').trim(),g=(lp.g||{})[pos];
+  return head+`<div class="card">${tags}<p class="sub" style="font-weight:700">${esc(it.q)}</p></div>${g?gradeBox(g,(lp.ap||{})[pos]):''}${it.listen?playBox('i'+pos):''}<div class="cmp">${mine?`<div class="card" style="border:2px solid var(--line)"><p class="sub">내 답안</p><p class="ans">${esc(mine)}</p></div>`:''}<div class="card" style="border:2px solid var(--blue)"><p class="sub">【모범답안】 · 빠진 키워드를 비교해 보세요</p><p class="ans">${esc(it.a)}</p></div>${mine?'':'<span></span>'}</div>${it.exp?`<div class="card"><p class="sub">해설</p><p class="ans">${esc(it.exp)}</p></div>`:''}${!it.intro&&it.exp?svg:''}${it.tip?`<div class="tip"><b>외우는 법</b>${esc(it.tip)}</div>`:''}${it.gloss?`<div class="gl"><b class="small">글자 풀이</b>\n${esc(it.gloss)}</div>`:''}
+  ${r===undefined?`<p class="sub" style="text-align:center">솔직하게! 보고 알게 된 건 '몰랐다'예요.</p><div class="grade"><button class="no" data-lg="0"><b>몰랐다</b><span>오답 카드로</span></button><button class="yes" data-lg="1"><b>알았다</b><span>다음 문제</span></button></div>`:`<button class="btn" id="lNext">다음</button>`}`;
+}
+function lGrade(ok){const l=curLesson(S.exam);if(!l)return;const lp=JSON.parse(JSON.stringify(LP()[l.id]||{pos:0,res:{}}));lp.res=lp.res||{};const pos=lp.pos||0,it=l.items[pos];lp.res[pos]=ok?1:0;
+  if(!ok)mkLessonCard(l,pos,it,(lp.w||{})[pos]);
+  lp.pos=pos+1;S.lshow=false;put('lprog',l.id,lp);scrollTo(0,0)}
+function mkLessonCard(l,pos,it,mine){const id='L'+l.id.slice(1)+'-'+pos;if(C()[id])return;put('cards',id,{id,exam:l.exam,subj:l.subj,sec:(it.ref?'기출 '+it.ref:it.src?'교재 '+it.src:l.title),q:it.q,a:it.a,tip:it.tip||'',gloss:it.gloss||'',must:it.lv==='필수',lv:it.lv,kw:it.kw||null,...(it.mc?{mc:it.mc,ans:it.ans,mcl:it.mcl||null,exp:it.exp||'',listen:it.listen||null}:{}),streak:0,next:addDays(today(),1),done:false,hist:[{d:today(),r:0}],no:Date.now(),...(mine?{mine}:{})})}
+function lMove(d){const l=curLesson(S.exam);if(!l)return;const lp=JSON.parse(JSON.stringify(LP()[l.id]||{pos:0,res:{}}));lp.pos=Math.max(0,Math.min(l.items.length,(lp.pos||0)+d));S.lshow=d<0&&l.items[lp.pos]&&lp.res&&lp.res[lp.pos]!==undefined;put('lprog',l.id,lp);scrollTo(0,0)}
+function lFinish(){const l=curLesson(S.exam);if(!l)return;const lp=JSON.parse(JSON.stringify(LP()[l.id]||{}));lp.done=true;lp.doneAt=today();put('lprog',l.id,lp);
+  {const m=JSON.parse(JSON.stringify(META()));if(l.exam==='son'){const nx=Object.values(LS_()).filter(x=>x.exam==='son'&&x.id!==l.id&&!(LP()[x.id]||{}).done).sort((a,b)=>a.date.localeCompare(b.date))[0];let r=(m.rot||0)+1;if(nx)for(let k=0;k<6;k++){if(ROT[(r+k)%6]===nx.subj||ROT[(r+k)%6].startsWith(nx.subj)){r+=k;break}}m.rot=r}m.next=m.next||{};if(l.after)m.next[l.subj==='세무사 1차'?'세무사 1차':l.subj==='토익'?'토익':l.subj==='매경TEST'?'매경TEST':l.subj]=l.after;put('meta','',m)}
+  saveDay(today(),x=>{const k=l.exam+'-new';if(!x.done.includes(k))x.done.push(k)});S.lastL=null;location.hash='#home';toast('진도 완료! 수고했어요')}
+
+function vMemo(){
+  const items=Object.values(M()).filter(m=>m.exam===S.mf).sort((a,b)=>(a.no||0)-(b.no||0));
+  return `<h1>필수 암기</h1><div class="chips">${EX.map(e=>`<button class="chip" data-mf="${e.id}" aria-pressed="${e.id===S.mf}">${e.n}</button>`).join('')}</div>
+  <div class="row"><p class="sub">답이 가려져 있어요. 떠올린 뒤 눌러서 확인하세요.</p><button class="chip" id="memoAll">${S.memoAll?'모두 가리기':'모두 보기'}</button></div>
+  ${items.length?items.map(m=>`<button class="memo" data-m="${esc(m.id)}"><b>${esc(m.q)}</b>${(S.open||{})[m.id]||S.memoAll?`<span class="shown">${esc(m.a)}</span>`:'<span class="hide">눌러서 보기</span>'}</button>`).join(''):'<div class="card empty">아직 암기 항목이 없어요. 공부하면서 【필수】가 나오면 Claude가 넣어요.</div>'}`;
+}
+function vPlan(){
+  const p=period(today()),r=(META().rot||0)%ROT.length,nx=META().next||{};
+  return `<h1>2027 계획표</h1>
+  <div class="card"><h2>시험 일정</h2>${EXAMS.map(e=>`<div class="kv"><span>${e[0]}</span><span style="color:var(--${e[2]});${e[3]?'font-weight:700':''}">${e[1]}</span></div>`).join('')}</div>
+  <div class="card"><div class="row"><h2>기간별 비중</h2><span class="small">하루 4시간 기준</span></div>${PERIODS.map(q=>`<div style="display:flex;flex-direction:column;gap:6px;${q===p?'':'opacity:.65'}"><span class="small" style="${q===p?'color:var(--ink);font-weight:700':''}">${q.l}${q===p?' · 지금':''}</span>${ratioBar(q.r)}</div>`).join('')}</div>
+  <div class="card"><div class="row"><h2>손해사정사 6일 순환</h2><span class="small">일요일 쉼</span></div>${ROT.map((s,i)=>`<div class="row" style="padding:6px 10px;margin:0 -10px;border-radius:10px;${i===r?'background:var(--orS);font-weight:700':''}"><span>${i+1} · ${s}</span><span class="small">${esc(nx[s]||'')}</span></div>`).join('')}<p class="small">1회독은 3월 말까지 · 4/25부터 손해사정사만</p></div>
+  <div class="card"><h2>토익 → 700점</h2>${[['~ 12/21','실전 모의 1회로 지금 점수 확인 · 단어 30개 시작'],['12/22 ~ 1/10','Part 5 20문제 · LC Part 2 25문제 · Part 7 2지문 매일'],['1/11 ~ 1/30','실전 모의 주 2회 + 오답 정리'],['1/31 · 2/28','응시 → 700 넘으면 끝, 시간은 세무사로'],['3/14','마지막 기회']].map(x=>`<div class="kv"><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div>
+  <div class="card"><h2>세무사 1차 · 4/24</h2><p class="small">회계·세법에서 점수, 재정학·상법은 과락(40)만 피하기</p>${[['~ 1/31','회계학개론: 회계원리 → 중급회계 핵심'],['2/1 ~ 3/14','세법학개론 기초 · 재정학 미시'],['3/15 ~ 4/10','4과목 기출 2020~2026 · 상법 핵심'],['4/11 ~ 4/23','기출 회차별 시간 재고 풀기']].map(x=>`<div class="kv"><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div>
+  <div class="card"><h2>매경TEST · 10/23</h2><div class="kv"><span>8월</span><span>테마 01부터 하루 5테마 → 중순 1회독</span></div><div class="kv"><span>9월</span><span>2회독</span></div><div class="kv"><span>10월</span><span>모의고사 2회 + 시사용어</span></div></div>`;
+}
+function vRecord(){
+  const t=today(),[y,m]=t.split('-').map(Number),first=new Date(y,m-1,1),last=new Date(y,m,0).getDate();
+  let cal='';for(const w of DOW)cal+=`<span>${w}</span>`;for(let i=0;i<first.getDay();i++)cal+='<span></span>';
+  for(let d=1;d<=last;d++){const k=y+'-'+pad(m)+'-'+pad(d),x=DY()[k],on=x&&((x.done||[]).length||Object.values(x.mins||{}).some(v=>v>0));cal+=`<span class="${on?'on':''} ${k===t?'today':''}">${d}</span>`}
+  const tot={};for(let i=0;i<7;i++){const x=DY()[addDays(t,-i)];if(x)for(const [e,v] of Object.entries(x.mins||{}))tot[e]=(tot[e]||0)+v}
+  const sum=Object.values(tot).reduce((a,b)=>a+b,0);
+  const cs=Object.values(C()).filter(c=>c.exam===S.exam),cnt=[0,1,2].map(n=>cs.filter(c=>!c.done&&(c.streak||0)===n).length),nx=META().next||{},hasTok=!!LS.get('lm_gh');
+  return `<h1>기록</h1><div class="card"><h2>${m}월 공부한 날</h2><div class="cal">${cal}</div><span class="small">파랑 = 공부한 날 · 테두리 = 오늘</span></div>
+  <div class="card"><div class="row"><h2>최근 7일 공부 시간</h2><b>${fmtMin(sum)}</b></div>${sum?`<div class="bar">${Object.entries(tot).map(([k,v])=>`<i style="width:${v/sum*100}%;background:${COL[k]}"></i>`).join('')}</div>${Object.entries(tot).map(([k,v])=>`<div class="row" style="font-size:15px"><span style="color:${COL[k]};font-weight:700">${EXN[k]}</span><span>${fmtMin(v)} · ${Math.round(v/sum*100)}%</span></div>`).join('')}`:'<p class="sub">아직 잰 시간이 없어요. 홈에서 공부 시간 재기를 눌러 보세요.</p>'}</div>
+  ${exChips(EX)}
+  <div class="card"><div class="row"><h2>${EXN[S.exam]} 오답 카드</h2><span class="small">3번 맞히면 졸업</span></div><div class="stat"><div><b style="color:var(--red)">${cnt[0]}</b>0번</div><div><b>${cnt[1]}</b>1번</div><div><b>${cnt[2]}</b>2번</div><div><b style="color:var(--blueT)">${cs.filter(c=>c.done).length}</b>졸업</div></div>${pend(S.exam).length?`<p class="small">채점 대기 ${pend(S.exam).length}장 · Claude가 다음 공부 때 채점</p>`:''}</div>
+  <div class="card"><h2>과목별 다음 진도</h2>${Object.entries(nx).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>
+  <div class="card"><h2>저장 열쇠</h2><p class="sub">${hasTok?'이 기기는 저장 열쇠가 있어요. 기록이 바로 저장돼요.':'이 기기에는 저장 열쇠가 없어요. 관리자 페이지에 쓰는 GitHub 토큰을 한 번만 넣어 주세요. 같은 폰에서 관리자 앱에 이미 넣었다면 자동으로 연결돼요.'}</p>${S.tokForm||!hasTok?`<form id="tf" class="tok" style="display:flex;flex-direction:column;gap:8px"><input id="tok" placeholder="github_pat_…" autocomplete="off"><button class="btn dark" type="submit">저장</button></form>`:'<button class="chip" id="tokEdit">열쇠 바꾸기</button>'}<p class="small">${esc(S.sync||'')}</p></div>
+  <button class="btn ghost" id="logout">로그아웃</button>`;
+}
+function vTimer(){
+  const t=S.timer,day=dayDoc(today()),run=t?(Date.now()-t.start)/60000:0,sec=t?Math.floor((Date.now()-t.start)/1000):0;
+  const clock=pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec/60)%60)+':'+pad(sec%60),tot=Object.values(day.mins||{}).reduce((a,b)=>a+b,0)+run;
+  return `<div class="row"><a href="#home" aria-label="닫기" style="width:44px;height:44px;display:grid;place-items:center;color:inherit"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></a><b>공부 시간</b><span style="width:44px"></span></div>
+  <div class="card timer"><p class="sub" style="color:#B0B8C1;text-align:center">${t?'지금 공부 중 · '+esc(EXN[t.ex]):'과목을 고르고 시작하세요'}</p><div class="clock" id="clock">${clock}</div><p class="sub" style="color:#B0B8C1;text-align:center">오늘 합계 ${fmtMin(tot)}</p>
+  ${t?'<div class="grade"><button class="no" id="tCancel"><b>취소</b><span>저장 안 함</span></button><button class="yes" id="tStop"><b>끝내고 저장</b><span>오늘 기록에 더해요</span></button></div>':`<button class="btn" id="tStart">${esc(EXN[S.tsel||S.exam])} 시작</button>`}</div>
+  <div class="card"><h2>과목 · 오늘</h2>${EX.map(e=>`<button class="subj" data-ts="${e.id}" aria-pressed="${(t?t.ex:(S.tsel||S.exam))===e.id}" ${t?'disabled':''}><span>${e.n}</span><span>${fmtMin((day.mins||{})[e.id]||0)}</span></button>`).join('')}</div>
+  <div class="card"><div class="row"><h2>목표 비중</h2><span class="small">${esc(period(today()).l)}</span></div>${ratioBar(period(today()).r)}</div>`;
+}
+let EXD=null,EXL=false,SMD=null,SML=false,TOD=null,TOL=false;
+const XR=()=>S.D.xres||(S.D.xres={});
+
+const XO={toeic:{t:'토익 실제 기출',why:'토익 문제의 저작권은 ETS에 있어서 앱 안에 옮겨 담을 수 없어요. 대신 공식 공개본을 바로 열어요.',links:[['한국TOEIC위원회 실제 기출 (무료 · 로그인 없음 · 해설 영상)','https://www.toeic.co.kr'],['ETS 공식 샘플 시험 (PDF)','https://www.ets.org/content/ets-org/language-master/ko/home/toeic/test-takers/prepare.html']],note:'한국TOEIC위원회가 ETS와 협의해 정기시험 실제 문제를 해마다 공개해요. 홈페이지에서 "실제 기출" 메뉴를 찾으면 돼요.'},
+ mk:{t:'매경TEST 기출',why:'매경TEST는 무료로 공개된 공식 기출이 없어요. 기출은 매경 공식 가이드북과 유료 앱(맞추다 등)에만 있어요.',links:[['매경TEST 공식 홈페이지','https://exam.mk.co.kr/']],note:'가지고 계신 교재(공식 가이드 모의고사)를 Claude에게 올려 주시면, 이 화면에 한 문제씩 풀 수 있게 넣어 드려요. 교재 문제는 저작권 때문에 암호화해서 창식님만 보이게 넣어요.'}};
+function xOuter(k){const o=XO[k],lg=(XR()[k+'|log']||{}).l||[];
+  return `<section class="card"><h2>${o.t}</h2><p class="sub">${o.why}</p>${o.links.map(([t,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}<p class="small">${o.note}</p></section>
+  <section class="card"><h2>푼 기록 남기기</h2><p class="small">한 세트 풀고 점수를 적어 두면 여기 쌓여요. 틀린 문제는 아래에서 오답 카드로 넣으세요.</p>
+  <label for="olN" class="sub">무엇을 풀었나</label><input class="fi" id="olN" placeholder="예: 실제 기출 1차 RC" value="${esc((S.fx||{}).olN||'')}">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="olS" class="sub">맞은 수</label><input class="fi" id="olS" inputmode="numeric" value="${esc((S.fx||{}).olS||'')}"></div><div><label for="olT" class="sub">전체</label><input class="fi" id="olT" inputmode="numeric" value="${esc((S.fx||{}).olT||'')}"></div></div>
+  <button class="btn" id="olSave">기록 저장</button>
+  ${lg.length?lg.slice().reverse().map(x=>`<div class="row" style="font-size:15px"><span>${esc(x.d)} · ${esc(x.n)}</span><b>${x.s}/${x.t}</b></div>`).join(''):'<p class="small">아직 기록이 없어요</p>'}</section>
+  <section class="card"><h2>틀린 문제 → 오답 카드</h2><label for="ocQ" class="sub">문제 (요약해도 돼요)</label><textarea id="ocQ" style="min-height:90px">${esc((S.fx||{}).ocQ||'')}</textarea><label for="ocA" class="sub">정답과 이유</label><textarea id="ocA" style="min-height:70px">${esc((S.fx||{}).ocA||'')}</textarea><button class="btn" id="ocSave">오답 카드에 넣기</button><p class="small">내일부터 복습 일정(1일→3일→1주→2주)에 나와요.</p></section>`}
+function vExams(){
+  const X=S.ex;X.k=X.k||'son';
+  if(X.k==='son'&&!EXD&&!EXL){EXL=true;fetch('exams.json').then(r=>r.json()).then(j=>{EXD=j;render()}).catch(()=>{EXD={};render()})}
+  if(X.k==='toeic'&&!TOD&&!TOL){TOL=true;fetch('toeic.enc.json').then(r=>r.json()).then(j=>dec(j,S.pw)).then(j=>{TOD=j;render()}).catch(()=>{TOD={};render()})}
+  if(X.k==='sem'&&!SMD&&!SML){SML=true;fetch('semusa1.json').then(r=>r.json()).then(j=>{SMD=j;render()}).catch(()=>{SMD={};render()})}
+  const top=`<div class="row"><a href="#home" style="color:inherit;min-height:44px;display:flex;align-items:center">‹ 홈</a><span></span></div><h1>기출 모음</h1><div class="steps" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-xk="son" aria-pressed="${X.k==='son'}">손해사정사 2차</button><button data-xk="sem" aria-pressed="${X.k==='sem'}">세무사 1차</button><button data-xk="toeic" aria-pressed="${X.k==='toeic'}">토익</button><button data-xk="mk" aria-pressed="${X.k==='mk'}">매경TEST</button></div>`;
+  if(X.k==='mk'||(X.k==='toeic'&&TOD&&!Object.keys(TOD).length))return top+xOuter(X.k);
+  const TK=X.k==='toeic';const rs=X.k==='son'?['37','38','39','40','41','42','43','44','45','46','47','48','49']:TK?['1','2','3','4','5','6','7','8','9','10']:['2020','2021','2022','2023','2024','2025','2026'];
+  const subs=X.k==='son'?Object.keys(TOPICS):TK?['Part 2','Part 5','Part 6','Part 7']:['재정학','세법학개론','회계학개론','상법'];
+  if(!subs.includes(X.s))X.s=subs[X.k==='son'?1:TK?0:2];
+  const data=X.k==='son'?EXD:TK?TOD:SMD;
+  const list=data&&X.r&&data[X.k==='son'?X.s:X.r]&&data[X.k==='son'?X.s:X.r][X.k==='son'?X.r:X.s];
+  const qs=list?(X.k==='son'?list.q:list):null;
+  const xk=X.k+'|'+X.r+'|'+X.s,xr=XR()[xk]||{};
+  const score=r=>{const v=XR()[X.k+'|'+r+'|'+X.s];if(!v||!v.c)return '';const n=Object.keys(v.c).length,ok=Object.values(v.c).filter(x=>x===1).length;return X.k!=='son'?`<span class="small" style="display:block">${ok}/${n}</span>`:''};
+  const pick=`<div class="chips">${subs.map(k=>`<button class="chip" data-es="${k}" aria-pressed="${k===X.s}">${k}</button>`).join('')}</div>
+  ${X.k==='son'?`<details class="card"><summary style="font-weight:700;cursor:pointer;min-height:32px">${esc(X.s)} 주제별 · 자주 나온 순</summary>${(TOPICS[X.s]||[]).map(([n,c])=>`<div style="display:flex;flex-direction:column;gap:5px;margin-top:8px"><div class="row" style="font-size:15px"><b>${n}</b><span style="color:var(--blueT);font-weight:700">${c}/13회</span></div><div class="prog"><i style="width:${c/13*100}%"></i></div></div>`).join('')}</details>`:''}
+  <div class="card"><h2>${X.k==='son'?'회차':TK?'회차 (ETS 토익 정기시험 실전 1000 '+(X.s==='Part 2'?'LC':'RC')+')':'연도'} 고르기</h2><div style="display:grid;grid-template-columns:repeat(${X.k==='son'?5:4},minmax(0,1fr));gap:6px">${rs.map(r=>`<button class="rch" data-er="${r}" aria-pressed="${r===X.r}">${X.k==='son'?r+'회':TK?'TEST '+r:r}${score(r)||(TK&&data&&!(data[r]||{})[X.s]?'<span class="small" style="display:block">준비 중</span>':'')}</button>`).join('')}</div></div>`;
+  if(!X.r)return top+pick+(TK?`<p class="small">문제·정답·해설: ETS 토익 정기시험 실전 1000 Vol.1 RC (창식님 드라이브 '토익교재 스캔'). 책 해설의 정답과 보기 글자가 맞는지 확인된 문제만 넣었어요. 저작권 때문에 암호화해서 창식님만 열 수 있어요.</p>`:'')+(X.k==='sem'?`<p class="small">문제·정답: 한국산업인력공단 Q-net(공공누리 제1유형) · 기추리 조판본. 2027년 시험 기준으로 정답이 바뀐 문항은 바뀐 정답으로 채점해요.</p>`:'');
+  if(!qs)return top+pick+`<p class="empty">${data?(TK?'이 회차 '+esc(X.s)+'는 아직 준비 중이에요. 순서대로 넣고 있어요.':'이 회차 문제가 없어요'):'문제 불러오는 중…'}</p>`;
+  let i=Math.max(0,Math.min(qs.length-1,X.i||0));X.i=i;
+  const nav=`<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center">${qs.map((q,k)=>{const n=X.k==='son'?k+1:q.n,c=(xr.c||{})[n],w=(xr.w||{})[n];const bg=k===i?'var(--ink)':c===1?'var(--blueS)':c===0?'var(--redS)':w?'var(--orS)':'var(--card)',col=k===i?'var(--bg)':'var(--ink)';return `<button data-xi="${k}" style="min-width:36px;min-height:36px;border-radius:8px;font-size:13px;background:${bg};color:${col}">${n}</button>`}).join('')}</div>`;
+  const head=`<div class="row"><button class="chip" data-er="${X.r}">‹ ${X.k==='son'?X.r+'회':TK?'TEST '+X.r:X.r} ${esc(X.s)} 목록 닫기</button><span class="small">${i+1} / ${qs.length}</span></div>${nav}`;
+  const foot=`<div class="grade"><button class="no" style="background:var(--card);color:var(--ink)" data-xgo="-1" ${i===0?'disabled':''}><b>이전</b><span>${i>0?(X.k==='son'?i:qs[i-1].n)+'번':'처음'}</span></button><button class="yes" data-xgo="1" ${i>=qs.length-1?'disabled':''}><b>다음</b><span>${i<qs.length-1?(X.k==='son'?i+2:qs[i+1].n)+'번':'끝'}</span></button></div>`;
+  if(X.k!=='son'){const q=qs[i],ch=(xr.p||{})[q.n],done=ch!==undefined;const it={mc:q.lc&&!done?q.o.map(()=>'듣고 고르기'):q.o,ans:(q.a||[])[0],mcl:TK?null:'num'};
+    const ok=done&&(q.a||[]).includes(ch);
+    const SET=TK&&q.set?((data[X.r]||{}).P7sets||{})[q.set]:null;
+    return top+head+(SET?p7Box(SET,q):'')+(q.lc?lcBox(q,done):'')+`<section class="card lecpage" style="min-height:0;${q.lc?'display:none':''}"><div class="chips"><span class="tag">${TK?'TEST '+X.r:X.r} ${esc(X.s)} ${q.n}번</span>${q.ko?'<span class="tag o">질문 원문 누락 · 책 번역</span>':''}${q.type?`<span class="tag g">${esc(q.type)}</span>`:''}${q.ch?'<span class="tag o">2027 기준 정답 변경</span>':''}</div><p class="qtext" style="font-size:19px;white-space:pre-line">${esc(q.q)}</p></section>
+    ${q.a&&q.a.length?mcBox(Object.assign(it,{ans:done?(q.a.includes(ch)?ch:q.a[0]):undefined}),done?ch:undefined,'S'+q.n):'<div class="card">2027년 기준으로 맞는 선택지가 없는 문항이에요(법 개정). 건너뛰세요.</div>'}
+    ${done?`<div class="card" style="border:2px solid ${ok?'var(--blue)':'var(--red)'}"><b style="font-size:19px;color:${ok?'var(--blueT)':'var(--red)'}">${ok?'정답이에요 ✓':'오답이에요 ✗ · 오답 카드에 넣었어요'}</b>${TK&&q.lc?`<p class="small">정답: (${'ABCD'[q.a[0]]}) ${esc(q.o[q.a[0]])}</p></div>${lcAfter(q)}`:TK&&SET?`<p class="small">정답: (${'ABCD'[q.a[0]]}) ${esc(q.o[q.a[0]])}</p></div>${p7After(SET,q)}`:TK&&q.jd?`<p class="small">정답: (${'ABCD'[q.a[0]]}) ${esc(q.o[q.a[0]])}</p></div>${jdBox(q)}`:TK?`<p class="small">정답: (${'ABCD'[q.a[0]]}) ${esc(q.o[q.a[0]])}</p></div>${q.tr?`<div class="card"><p class="sub">번역</p><p class="ans">${esc(q.tr)}</p></div>`:''}${q.exp?`<div class="card"><p class="sub">해설 (책)</p><p class="ans">${esc(q.exp)}</p>${q.voc?`<p class="small">어휘 · ${esc(q.voc)}</p>`:''}<p class="small">스캔본이라 해설 글자가 일부 깨질 수 있어요</p></div>`:''}`:`<p class="small">정답: ${q.a.map(x=>CIRC[x]).join('·')}${q.ch?' (2027년 시험 기준)':''} · 해설이 필요하면 Claude에게 "${X.r} ${X.s} ${q.n}번 설명"이라고 물어보세요</p></div>`}`:(TK?'<p class="sub" style="text-align:center">답을 누르면 바로 채점돼요</p>':'<p class="sub" style="text-align:center">답을 누르면 바로 채점돼요 · 표·그림 문제는 원본 PDF(드라이브 \'세무사 시험\' 폴더) 확인</p>')}`+foot}
+  const q=qs[i],n=i+1,w=(xr.w||{})[n],g=(xr.g||{})[n];
+  return top+head+`<section class="card lecpage" style="min-height:0"><div class="chips"><span class="tag">${X.r}회 ${esc(X.s)} ${n}번</span>${w?'<span class="tag o">답안 제출함</span>':''}</div><p class="ans lecb" style="white-space:pre-line">${esc(q)}</p></section>
+  ${g?`<div class="card" style="border:2px solid ${g.ok?'var(--blue)':'var(--red)'}"><b style="font-size:19px;color:${g.ok?'var(--blueT)':'var(--red)'}">${g.ok?'Claude 채점: 통과 ✓':'Claude 채점: 보완 필요 ✗'}</b><p class="ans">${esc(g.c||'')}</p></div>`:''}
+  <div class="card"><label for="xa" class="sub">내 답안 (시험지에 쓰듯)</label><textarea id="xa" placeholder="1. ">${esc(S.xa!==undefined&&S.xaK===xk+n?S.xa:(w||''))}</textarea><div class="grade"><button class="no" style="background:var(--soft);color:var(--ink)" data-xcard="${n}"><b>오답 카드로 담기</b><span>복습에 넣기</span></button><button class="yes" data-xsub="${n}"><b>${w?'다시 제출':'제출 · 채점 받기'}</b><span>Claude가 채점</span></button></div><p class="small">서술형 기출은 모범답안이 없어서 Claude가 채점해요. 다음 공부 때 결과가 여기와 오답 카드에 표시돼요.</p></div>`+foot;
+}
+
+function vPanel(){if(!S.vOpen)return '';const accs=Object.keys(ACC).filter(k=>VO.some(v=>v.lang.replace('_','-').toLowerCase()===ACC[k][0].toLowerCase()));
+ const cur=VS.acc||'US',list=VO.filter(v=>v.lang.replace('_','-').toLowerCase()===(ACC[cur]||ACC.US)[0].toLowerCase());
+ return `<div style="background:var(--soft);border-radius:14px;padding:14px;margin-top:10px"><p class="sub">발음 (나라)</p><div class="chips">${accs.length?accs.map(k=>`<button class="chip" data-vacc="${k}" aria-pressed="${k===cur}">${ACC[k][1]}</button>`).join(''):'<span class="small">이 기기에 영어 음성이 없어요</span>'}</div>
+ <p class="sub" style="margin-top:10px">목소리 (누르면 미리 들려요)</p>${list.length?list.map(v=>`<button data-vname="${esc(v.name)}" style="display:block;width:100%;text-align:left;border:${VS.name===v.name?'2px solid var(--blue)':'1px solid var(--line)'};background:var(--card);border-radius:10px;padding:10px 12px;margin:6px 0;color:inherit;font:inherit">${VS.name===v.name?'✓ ':''}${esc(v.name)}</button>`).join(''):'<p class="small">이 발음의 목소리가 이 기기에 없어요</p>'}
+ <p class="sub" style="margin-top:10px">속도</p><div class="chips">${[[0.75,'느리게'],[0.9,'조금 느리게'],[1,'보통'],[1.1,'조금 빠르게']].map(([r,t])=>`<button class="chip" data-vrate="${r}" aria-pressed="${(S.rate||0.9)===r}">${t}</button>`).join('')}</div>
+ <p class="small" style="margin-top:8px">목소리는 휴대폰·컴퓨터에 깔린 음성을 써요. 목록이 적으면 기기 설정 → 텍스트 음성 변환(TTS)에서 영어 음성을 추가하면 늘어나요.</p></div>`}
+
+const ACCK={US:'미국',GB:'영국',CA:'캐나다',AU:'호주'};
+const spk=x=>(x.g==='f'?'여':'남')+' · '+ACCK[x.acc];
+function lcSegs(q,k){const L=q.lc,a=[];if(k===undefined||k===-1)a.push({t:q.q,v:L.qs.g==='f'?'w':'m',acc:L.qs.acc});if(k===undefined||k>=0)q.o.forEach((o,i)=>{if(k===undefined||k===i)a.push({t:'ABC'[i]+'. '+o,v:L.as.g==='f'?'w':'m',acc:L.as.acc})});return a}
+function lcBox(q,done){return `<div class="card" style="background:#191F28;color:#fff"><div class="row"><b>🎧 TEST ${esc(S.ex.r)} Part 2 · ${q.n}번</b><span class="small" style="color:#B0B8C1">질문 ${spk(q.lc.qs)} → 응답 ${spk(q.lc.as)}</span></div>
+ <p style="color:#D1D6DB;margin:6px 0 10px">${done?'다시 들어 보고 아래 스크립트로 확인하세요':'질문과 (A)(B)(C) 세 응답을 듣고 가장 알맞은 응답을 고르세요. 글은 답을 고른 뒤에 보여요.'}</p>
+ <div class="grade"><button class="yes" data-lcp="${q.n}"><b>▶ 듣기</b><span>질문 + 응답 3개</span></button><button class="no" style="background:#333D4B;color:#fff" data-lcq="${q.n}"><b>질문만 다시</b><span>${spk(q.lc.qs)}</span></button></div>
+ <button id="vset" style="margin-top:8px;width:100%;min-height:44px;border-radius:12px;border:1px solid #4E5968;background:#333D4B;color:#fff;font:inherit;font-weight:600">속도·목소리 설정 ${S.vOpen?'▲':'▼'}</button>${vPanel()}
+ <p class="small" style="color:#8B95A1;margin-top:6px">기기 음성(TTS)으로 화자의 성별·나라 발음에 맞춰 읽어요. 그 나라 목소리가 기기에 없으면 미국 발음으로 읽어요.</p></div>`}
+function lcAfter(q){const L=q.lc;const row=(k,tag,en,ko,ex,ok)=>`<button data-lcs="${q.n}:${k}" style="display:block;width:100%;text-align:left;background:${ok?'var(--blueS)':'var(--soft)'};border:${ok?'2px solid var(--blue)':'0'};border-radius:12px;padding:10px 14px;margin:6px 0;color:inherit;font:inherit"><span class="small">${tag}</span><span style="display:block;font-size:17px;font-weight:600;line-height:1.45">${esc(en)}</span><span style="display:block;color:var(--sub);margin-top:3px;font-size:15px">${esc(ko)}</span>${ex?`<span style="display:block;margin-top:4px;font-size:14px;color:${ok?'var(--blueT)':'var(--sub)'}">${esc(ex)}</span>`:''}</button>`;
+ return `<div class="card"><div class="row"><b style="font-size:18px">스크립트</b><span class="small">줄을 누르면 그 부분만 들려요</span></div>${L.qt||''}
+ ${row(-1,'질문 · '+spk(L.qs),q.q,L.qko,q.type?'유형: '+q.type:'',false)}
+ ${q.o.map((o,i)=>row(i,'('+'ABC'[i]+') · '+spk(L.as),o,L.oko[i],L.oex[i],i===q.a[0])).join('')}</div>
+ ${q.voc?`<div class="card"><p class="sub">어휘</p><p class="ans">${esc(q.voc)}</p></div>`:''}
+ <p class="small" style="text-align:center">스크립트·번역·해설: ETS 토익 정기시험 실전 1000 Vol.1 LC 해설 (스캔본이라 글자가 일부 깨질 수 있어요)</p>`}
+function p7Box(S7,q){const open=S.p7open!==q.set+'c';
+ return `<details class="card" ${open?'open':''} data-p7t="${esc(q.set)}"><summary style="font-weight:700;cursor:pointer;min-height:32px">지문 ${esc(S7.id)}번 · ${esc(S7.kind||'')}</summary>${S7.note?`<p class="small" style="color:var(--red)">${esc(S7.note)}</p>`:''}${S7.texts.map(t=>`<div style="margin-top:12px"><span class="tag">${esc(t.h)}</span><p style="white-space:pre-line;font-size:17px;line-height:1.65;margin-top:8px">${esc(t.p)}</p></div>`).join('')}</details>`}
+function p7After(S7,q){
+ return `<div class="card"><p class="sub">왜 정답일까</p><p class="ans">${esc(q.why||'')}</p></div>
+ ${S7.jd.length?'':'<div class="card"><p class="small">이 지문은 영어 원문이 스캔에 없어 직독직해 대신 책 번역으로 보여 드려요.</p></div>'}
+ <details class="card" ${S7.jd.length?'':'hidden'}><summary style="font-weight:700;cursor:pointer;min-height:32px">지문 직독직해 (줄을 누르면 들려요)</summary>
+ <button class="chip" data-splay="${esc(q.set)}" style="margin-top:8px">▶ 지문 전체 듣기</button>
+ ${S7.jd.map((c,i)=>`<button data-sch="${esc(q.set)}|${i}" style="display:block;width:100%;text-align:left;background:var(--soft);border:0;border-radius:12px;padding:10px 14px;margin:6px 0;color:inherit;font:inherit"><span style="display:block;font-size:17px;font-weight:600;line-height:1.45">${esc(c[0])}</span><span style="display:block;color:var(--sub);margin-top:3px;font-size:15px">${esc(c[1])}</span></button>`).join('')}
+ <button class="btn ghost" id="vset" style="margin-top:4px">듣기 설정 (발음·목소리·속도) ${S.vOpen?'▲':'▼'}</button>${vPanel()}</details>
+ <div class="card"><p class="sub">이 지문에서 꼭 외울 표현</p>${(S7.key||[]).map(k=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(k[0])}</b><span style="text-align:right">${esc(k[1])}</span></div>`).join('')}</div>`}
+function jdBox(q){const j=q.jd,ans=q.o[q.a[0]];const hl=t=>{const e=esc(t),a=esc(ans),i=e.indexOf(a);return i<0?e:e.slice(0,i)+'<mark style="background:#FFE9A8;padding:0 2px;border-radius:4px">'+a+'</mark>'+e.slice(i+a.length)};
+ return `<div class="card"><div class="row"><b style="font-size:18px">직독직해</b><button class="chip" data-tplay="${q.n}">▶ 원문 듣기</button></div><p class="small">줄을 누르면 그 부분만 들려요</p>
+ ${j.ch.map((c,i)=>`<button data-tch="${q.n}:${i}" style="display:block;width:100%;text-align:left;background:var(--soft);border:0;border-radius:12px;padding:12px 14px;margin:8px 0;color:inherit;font:inherit"><span style="display:block;font-size:18px;font-weight:600;line-height:1.45">${hl(c[0])}</span><span style="display:block;color:var(--sub);margin-top:4px;font-size:16px">${esc(c[1])}</span></button>`).join('')}
+ <button class="btn ghost" id="vset" style="margin-top:4px">듣기 설정 (발음·목소리·속도) ${S.vOpen?'▲':'▼'}</button>${vPanel()}</div>
+ <div class="card"><p class="sub">전체 해석</p><p class="ans" style="font-size:18px">${esc(j.tr)}</p></div>
+ <div class="card"><p class="sub">왜 정답일까</p><p class="ans">${esc(j.why)}</p></div>
+ <div class="card"><p class="sub">꼭 외울 표현</p>${j.key.map(k=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(k[0])}</b><span style="text-align:right">${esc(k[1])}</span></div>`).join('')}</div>
+ ${q.src?`<p class="small" style="text-align:center">정답 근거: ${esc(q.src)}</p>`:''}${q.exp?`<details class="card"><summary class="sub">책 해설 보기 (스캔본)</summary><p class="ans">${esc(q.exp)}</p></details>`:''}`}
+function xmc(n,ch){const X=S.ex,xk=X.k+'|'+X.r+'|'+X.s,v=JSON.parse(JSON.stringify(XR()[xk]||{}));const TK=X.k==='toeic',DD=TK?TOD:SMD;const q=((DD[X.r]||{})[X.s]||[]).find(x=>x.n===n);if(!q)return;
+  v.p=v.p||{};v.c=v.c||{};v.p[n]=ch;const ok=(q.a||[]).includes(ch);v.c[n]=ok?1:0;put('xres',xk,v);
+  if(!ok){const id=(TK?'T':'S')+X.r+'-'+X.s+'-'+n;if(!C()[id])put('cards',id,{id,exam:TK?'toeic':'semusa',subj:TK?'토익 '+X.s:'세무사 1차 '+X.s,sec:TK?'TEST '+X.r+' '+n+'번':X.r+'년 '+n+'번',q:(TK&&q.set&&(DD[X.r].P7sets||{})[q.set]?(DD[X.r].P7sets[q.set].texts.map(t=>'['+t.h+']\n'+t.p).join('\n\n')+'\n\n──────\n'):'')+q.q,a:TK?'정답: ('+'ABCD'[q.a[0]]+') '+q.o[q.a[0]]+(q.set?'\n\n왜: '+(q.why||'')+'\n(지문 '+q.set+'번은 기출 모음에서 다시 볼 수 있어요)':q.jd?'\n\n'+q.jd.ch.map(c=>c[0]+' / '+c[1]).join('\n')+'\n\n해석: '+q.jd.tr+'\n왜: '+q.jd.why+'\n\n외울 표현\n'+q.jd.key.map(k=>'· '+k[0]+' — '+k[1]).join('\n'):(q.tr?'\n번역: '+q.tr:'')):'정답: '+q.a.map(x=>CIRC[x]).join('·'),...(TK&&q.exp?{exp:q.exp}:{}),mc:q.o,ans:q.a[0],mcl:TK?null:'num',streak:0,next:addDays(today(),1),done:false,hist:[{d:today(),r:0}],no:Date.now()})}}
+const VIEWS={lec:vLec,lesson:vLesson,home:vHome,cards:vCards,memo:vMemo,plan:vPlan,record:vRecord,timer:vTimer,exams:vExams};
+const route=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'home'};
+function render(){
+  const el=$('#view'),nav=$('nav.tabs');
+  if(!S.D){nav.hidden=true;el.innerHTML=LS.get('lm_study_pw')&&!S.err?'<p class="empty">불러오는 중…</p>':vLogin();return}
+  nav.hidden=false;const r=route(),ta=$('#wr');if(ta)S.write=ta.value;const la=$('#la');if(la)S.la=la.value;
+  el.innerHTML=VIEWS[r]();sync();
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.t===r||((r==='timer'||r==='exams'||r==='lesson'||r==='lec')&&a.dataset.t==='home')?'page':'false'));
+}
+window.addEventListener('hashchange',()=>{try{speechSynthesis.cancel()}catch(e){}S.step=2;S.show=false;S.sent=null;S.cres=null;S.mcRes=null;S.lshow=false;render();scrollTo(0,0)});
+document.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='lf'){const pw=$('#pw').value;$('#view').querySelector('.err').textContent='확인 중…';login(pw,$('#keep').checked)}
+  if(e.target.id==='tf'){const t=$('#tok').value.trim();if(t){LS.set('lm_gh',t);S.tokForm=false;toast('저장 열쇠를 넣었어요');dirty=true;pushNow();render()}}
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!S.D)return;const d=b.dataset;
+  if(d.ex){S.exam=d.ex;S.idx=0;LS.set('lm_study_exam',d.ex);render();return}
+  if(d.done){const k=d.done;saveDay(today(),x=>{x.done=x.done.includes(k)?x.done.filter(v=>v!==k):[...x.done,k]});return}
+  if(d.step){S.step=+d.step;S.show=false;render();return}
+  if(d.g){grade(d.g==='1');return}
+  if(d.lg){lGrade(d.lg==='1');return}
+  if(d.mc!==undefined){const [k,v]=d.mc.split(':'),ch=+v;
+    if(k[0]==='L'){const l=curLesson(S.exam);if(!l)return;const lp=JSON.parse(JSON.stringify(LP()[l.id]||{pos:0,res:{}}));const pos=+k.slice(1),it=l.items[pos];lp.mcc=lp.mcc||{};lp.mcc[pos]=ch;lp.res=lp.res||{};lp.res[pos]=ch===it.ans?1:0;if(ch!==it.ans)mkLessonCard(l,pos,it,null);put('lprog',l.id,lp);return}
+    if(k[0]==='S'){xmc(+k.slice(1),ch);return}
+    if(k[0]==='C'){const c=C()[k.slice(1)];if(!c)return;S.mcPick={id:c.id,ch};const ok=ch===c.ans;S.mcRes={id:c.id,ok};const x=JSON.parse(JSON.stringify(c)),dd=today();x.hist=[...(c.hist||[]),{d:dd,r:ok?1:0}];if(ok){x.streak=(x.streak||0)+1;if(x.streak>=3){x.done=true}else x.next=addDays(dd,x.streak===1?3:7)}else{x.streak=0;x.next=addDays(dd,1)}S.mcCard=JSON.parse(JSON.stringify(c));put('cards',c.id,x);return}
+    return}
+  if(d.cplay!==undefined){const c=C()[d.cplay];if(c&&c.listen)speak(c.listen);return}
+  if(d.vacc!==undefined){VS.acc=d.vacc;VS.name='';saveVS();render();return}
+  if(d.vname!==undefined){VS.name=d.vname;saveVS();render();speak([{t:'Hello. This is how I sound when I read your TOEIC questions.',v:'w'}]);return}
+  if(d.vrate!==undefined){S.rate=+d.vrate;saveVS();render();speak([{t:'This is the reading speed.',v:'w'}]);return}
+  if(d.splay!==undefined||d.sch!==undefined){const X=S.ex,[sid,ci]=(d.splay??d.sch).split('|');const S7=((TOD||{})[X.r]||{}).P7sets?.[sid];if(S7){const t=ci===undefined?S7.jd.map(c=>c[0]).join(' '):S7.jd[+ci][0];speak([{t,v:'w'}])}return}
+  if(d.lcp!==undefined||d.lcq!==undefined||d.lcs!==undefined){const X=S.ex;const [n,k]=String(d.lcp??d.lcq??d.lcs).split(':');const q=(((TOD||{})[X.r]||{})[X.s]||[]).find(x=>x.n===+n);if(q&&q.lc)speak(lcSegs(q,d.lcq!==undefined?-1:k===undefined?undefined:+k));return}
+  if(d.tplay!==undefined||d.tch!==undefined){const X=S.ex,[n,ci]=(d.tplay??d.tch).split(':');const q=(((TOD||{})[X.r]||{})[X.s]||[]).find(x=>x.n===+n);if(q&&q.jd){const t=ci===undefined?q.jd.ch.map(c=>c[0]).join(' '):q.jd.ch[+ci][0];speak([{t,v:'w'}])}return}
+  if(d.play!==undefined){const l=curLesson(S.exam)||Object.values(LS_()).find(x=>x.id===S.lastL);if(l){const k=d.play,o=k[0]==='i'?l.items[+k.slice(1)]:(l.lec||[])[+k.slice(1)];if(o&&o.listen)speak(o.listen)}return}
+  if(d.sec!==undefined){S.lsec=+d.sec;render();scrollTo(0,0);return}
+  if(d.secgo!==undefined){S.lsec=(S.lsec||0)+(+d.secgo);render();scrollTo(0,0);return}
+  if(d.readnext!==undefined){const l=curLesson(S.exam);if(l){const k=+d.readnext;const lp=JSON.parse(JSON.stringify(LP()[l.id]||{pos:0,res:{}}));lp.read=lp.read||{};lp.read[k]=today();S.lsec=Math.min(k+1,(l.lec||[]).length-1);put('lprog',l.id,lp);scrollTo(0,0)}return}
+  if(d.rd!==undefined){const l=curLesson(S.exam);if(l){const lp=JSON.parse(JSON.stringify(LP()[l.id]||{pos:0,res:{}}));lp.read=lp.read||{};if(lp.read[d.rd])delete lp.read[d.rd];else lp.read[d.rd]=today();const y=scrollY;put('lprog',l.id,lp);scrollTo(0,y)}return}
+  if(d.lq!==undefined){const l=curLesson(S.exam);if(l){const lp=JSON.parse(JSON.stringify(LP()[l.id]||{pos:0,res:{}}));lp.pos=+d.lq;S.lshow=false;put('lprog',l.id,lp);location.hash='#lesson'}return}
+  if(d.mf){S.mf=d.mf;render();return}
+  if(d.m){S.open=S.open||{};S.open[d.m]=!S.open[d.m];render();return}
+  if(d.xopen){S.ex.k=d.xopen;S.ex.r=null;S.ex.i=0;location.hash='#exams';return}
+  if(d.xk){S.ex.k=d.xk;S.ex.r=null;S.ex.i=0;render();return}
+  if(d.xi!==undefined){S.ex.i=+d.xi;S.xa=undefined;render();scrollTo(0,0);return}
+  if(d.xgo!==undefined){S.ex.i=(S.ex.i||0)+(+d.xgo);S.xa=undefined;render();scrollTo(0,0);return}
+  if(d.xsub!==undefined){const X=S.ex,xk=X.k+'|'+X.r+'|'+X.s,t=(($('#xa')||{}).value||'').trim();if(!t){toast('답안을 먼저 써 주세요');return}const v=JSON.parse(JSON.stringify(XR()[xk]||{}));v.w=v.w||{};v.w[d.xsub]=t;v.wd=v.wd||{};v.wd[d.xsub]=today();S.xa=undefined;put('xres',xk,v);toast('제출했어요. Claude가 다음 공부 때 채점해요');return}
+  if(d.xcard!==undefined){const X=S.ex,n=+d.xcard,id='q'+X.r+'-'+X.s+'-'+n;if(C()[id]){toast('이미 담겨 있어요');return}put('cards',id,{id,exam:'son',subj:X.s,sec:X.r+'회 '+n+'번',q:EXD[X.s][X.r].q[n-1],a:'모범답안은 Claude와 이 문제를 풀 때 채워 넣어요.',streak:0,next:addDays(today(),1),done:false,hist:[],no:Date.now()});toast('오답 카드에 담았어요');return}
+  if(d.es){S.ex.s=d.es;S.ex.r=null;S.ex.i=0;render();return}
+  if(d.er){S.ex.r=S.ex.r===d.er?null:d.er;S.ex.i=0;render();return}
+  if(d.ts){S.tsel=d.ts;render();return}
+  switch(b.id){
+    case 'vset':S.vOpen=!S.vOpen;render();break;
+    case 'rate':S.rate=S.rate===0.75?1:S.rate===1?0.9:0.75;saveVS();render();break;
+    case 'lShow':{const t=(($('#la')||{}).value||'').trim();S.la='';S.lshow=true;const l=curLesson(S.exam);if(t&&l){const lp=JSON.parse(JSON.stringify(LP()[l.id]||{pos:0,res:{}}));const pos=lp.pos||0,it=l.items[pos];lp.w=lp.w||{};lp.w[pos]=t;
+      if(it.kw){const g=kgrade(it.kw,t);lp.g=lp.g||{};lp.g[pos]=g;lp.res=lp.res||{};lp.res[pos]=g.ok?1:0;if(!g.ok)mkLessonCard(l,pos,it,t)}
+      put('lprog',l.id,lp)}else render();scrollTo(0,0);break}
+    case 'appeal':{const l=curLesson(S.exam);if(route()==='lesson'&&l){const lp=JSON.parse(JSON.stringify(LP()[l.id]||{}));lp.ap=lp.ap||{};lp.ap[lp.pos||0]=today();put('lprog',l.id,lp)}else if(S.cres){const c=C()[S.cres.id];if(c){const x=JSON.parse(JSON.stringify(c));x.appeal=today();put('cards',c.id,x)}S.cres.ap=1;render()}toast('Claude가 다음 공부 때 다시 확인해요');break}
+    case 'lNext':lMove(1);break;
+    case 'lPrev':lMove(-1);break;
+    case 'lFinish':lFinish();break;
+    case 'grad':{const c=due(S.exam)[S.idx];if(c){const x=JSON.parse(JSON.stringify(c));x.done=true;x.hist=[...(c.hist||[]),{d:today(),r:1}];put('cards',c.id,x);toast('졸업! 이 카드는 끝났어요')}break}
+    case 'showAns':S.show=true;render();break;
+    case 'memoAll':S.memoAll=!S.memoAll;render();break;
+    case 'submitW':submitW();break;
+    case 'olSave':{const k=S.ex.k,n=($('#olN').value||'').trim(),sc=parseInt($('#olS').value,10),tt=parseInt($('#olT').value,10);if(!n||isNaN(sc)||isNaN(tt)||tt<=0||sc<0||sc>tt){toast('무엇을 풀었는지와 점수(맞은 수 ≤ 전체)를 적어 주세요');break}const v=JSON.parse(JSON.stringify(XR()[k+'|log']||{l:[]}));v.l=v.l||[];v.l.push({d:today(),n,s:sc,t:tt});S.fx={};put('xres',k+'|log',v);toast('기록했어요');break}
+    case 'ocSave':{const k=S.ex.k,q=($('#ocQ').value||'').trim(),a=($('#ocA').value||'').trim();if(!q||!a){toast('문제와 정답을 둘 다 적어 주세요');break}const id='X'+k+'-'+Date.now();S.fx={};put('cards',id,{id,exam:k,subj:k==='toeic'?'토익 기출':'매경 기출',sec:'기출 오답',q,a,mine:'',streak:0,next:addDays(today(),1),done:false,hist:[{d:today(),r:0}],no:Date.now()});toast('오답 카드에 넣었어요');break}
+    case 'sentOk':S.sent=null;render();break;
+    case 'cresOk':S.cres=null;render();break;
+    case 'mcOk':S.mcRes=null;S.mcPick=null;S.mcCard=null;render();break;
+    case 'inst':if(DIP){DIP.prompt();DIP.userChoice.finally(()=>{DIP=null;render()})}break;
+    case 'insthide':LS.set('lm_inst_hide','1');render();break;
+    case 'tokEdit':S.tokForm=true;render();break;
+    case 'logout':LS.del('lm_study_pw');LS.del('lm_study_cache');S.D=null;S.pw='';render();break;
+    case 'rotNext':{const m={...META(),rot:(META().rot||0)+1};saveDay(today(),x=>{if(!x.done.includes('son-new'))x.done.push('son-new')});put('meta','',m);toast('다음 순서: '+ROT[m.rot%ROT.length]);break}
+    case 'tStart':S.timer={ex:S.tsel||S.exam,start:Date.now()};LS.set('lm_study_timer',JSON.stringify(S.timer));render();break;
+    case 'tCancel':S.timer=null;LS.del('lm_study_timer');render();break;
+    case 'tStop':{const t=S.timer,min=Math.round((Date.now()-t.start)/60000),day=ymd(new Date(t.start));S.timer=null;LS.del('lm_study_timer');saveDay(day,x=>{x.mins[t.ex]=(x.mins[t.ex]||0)+min});toast(fmtMin(min)+' 저장했어요');break}
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='xa'){S.xa=e.target.value;S.xaK=S.ex.k+'|'+S.ex.r+'|'+S.ex.s+((S.ex.i||0)+1)}if(e.target.id==='wr')S.write=e.target.value;if(e.target.id==='la')S.la=e.target.value;if(['olN','olS','olT','ocQ','ocA'].includes(e.target.id)){S.fx=S.fx||{};S.fx[e.target.id]=e.target.value}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.D&&!dirty)pull()});
+setInterval(()=>{if(S.timer&&route()==='timer'){const el=$('#clock');if(el){const s=Math.floor((Date.now()-S.timer.start)/1000);el.textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)}}},1000);
+render();
+const kp=LS.get('lm_study_pw');if(kp)login(kp,true);
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/study/sw.js',{scope:'/study/',updateViaCache:'none'}).catch(()=>{});const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||!had)return;rl=true;if(!dirty)location.reload()})}
+}
+</script>
+</body>
+</html>

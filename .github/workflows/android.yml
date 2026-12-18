@@ -1,0 +1,33 @@
+name: android-build
+on:
+  push:
+    paths: ['android/app/**', 'android/*.gradle', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Build unsigned AAB
+        working-directory: android
+        run: |
+          mkdir -p out
+          gradle --no-daemon bundleRelease > out/build.log 2>&1 && echo OK > out/status.txt || echo FAIL > out/status.txt
+          tail -40 out/build.log
+      - name: Save output to repo
+        run: |
+          cp android/app/build/outputs/bundle/riderRelease/*.aab android/out/rider-release-unsigned.aab 2>/dev/null || true
+          cp android/app/build/outputs/bundle/adminRelease/*.aab android/out/admin-release-unsigned.aab 2>/dev/null || true
+          cp android/app/build/outputs/bundle/bncmRelease/*.aab android/out/bncm-release-unsigned.aab 2>/dev/null || true
+          git config user.name "android-build"
+          git config user.email "actions@github.com"
+          git add -f android/out/
+          git commit -m "android: built AAB ${GITHUB_SHA::7} [skip ci]" || exit 0
+          git pull --rebase
+          git push

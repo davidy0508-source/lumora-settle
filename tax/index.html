@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>루모라 기사 세무 관리 — 화면 시안</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif !important}
+body{margin:0;background:#dfe3e8;color:#10131a}
+a{color:#0b4f8a}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:#0b4f8a;margin:0;flex:none}
+#Apply input,#Status input{accent-color:#1d5c4a}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #e3e6eb;white-space:nowrap;font-size:14px}
+th{font-size:13px;color:#5b6270;font-weight:500;background:#f6f7f9} td.n{text-align:right;font-variant-numeric:tabular-nums}
+header.top{background:#10131a;color:#fff;padding:28px 20px}
+header.top .in{max-width:1240px;margin:0 auto}
+header.top b{color:#e6c27a;font-size:13px;letter-spacing:.5px}
+header.top h1{margin:6px 0 8px;font-size:26px}
+header.top p{margin:0;color:#a9b0bd;font-size:14px;line-height:1.6}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 60px}
+h2{font-size:20px;margin:28px 4px 4px} .sub{margin:0 4px 16px;color:#5b6270;font-size:14px}
+.row{display:flex;gap:28px;overflow-x:auto;padding:4px 4px 16px;align-items:flex-start}
+.scr{flex:none} .scr h3{font-size:14px;color:#3b4352;margin:0 0 8px 4px}
+.dev{width:390px;border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(16,19,26,.18);background:#fff}
+.dev > div{min-height:0 !important}
+.wide{width:100%} .wide .dev{width:100%;border-radius:14px} .wide .dev > div{padding:20px 16px 28px !important}
+@media (max-width:440px){.row{flex-direction:column;overflow:visible} .dev{width:calc(100vw - 32px)} .dev > div{width:100% !important}}
+h1,h2,p{word-break:keep-all}
+nav.jump{position:sticky;top:0;z-index:20;background:rgba(223,227,232,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid #cfd5dc}
+nav.jump .in{max-width:1240px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+nav.jump .in::-webkit-scrollbar{display:none}
+nav.jump a{flex:none;font-size:13px;font-weight:700;color:#10131a;text-decoration:none;background:#fff;border:1px solid #cfd5dc;border-radius:999px;padding:8px 12px}
+nav.jump a.g{color:#1d5c4a}
+.scr{scroll-margin-top:64px}
+.pcnote{display:none;font-size:12px;color:#5b6270;margin:0 4px 8px}
+@media (max-width:640px){
+ header.top{padding:22px 16px} header.top h1{font-size:22px}
+ main{padding:12px 12px 48px} h2{font-size:18px;margin-top:20px}
+ .row{gap:22px}
+ .pcnote{display:block}
+ .wide .dev > div{padding:14px 12px 22px !important}
+ .wide [style*="repeat(6, minmax(0, 1fr))"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+ .wide [style*="repeat(2, minmax(0, 1fr))"]{grid-template-columns:1fr !important}
+ .wide [style*="repeat(3, minmax(0, 1fr))"]{grid-template-columns:1fr !important}
+ .wide [style*="flex: 1 1 140px"]{flex:1 1 calc(33.3% - 8px) !important;min-width:0 !important;padding:10px 12px !important}
+ .wide [style*="flex: 1 1 140px"] div[style*="font-size: 26px"]{font-size:22px !important}
+ .wide [style*="flex: 1 1 140px"] div[style*="font-size: 13px"]{font-size:12px !important;white-space:nowrap}
+ .wide h1{font-size:18px !important}
+ .wide [style*="flex: 1 1 520px"],.wide [style*="flex: 1 1 400px"],.wide [style*="flex: 1 1 380px"]{flex-basis:100% !important}
+ .wide [style*="min-width: 220px"]{min-width:0 !important;max-width:none !important;flex-basis:100% !important}
+}
+.note{background:#fff;border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.7;color:#3b4352;margin:8px 4px 0}
+</style></head><body>
+<header class="top"><div class="in"><b>주식회사 루모라 × 제휴 세무사 제안</b><h1>라이더 종합소득세 — 화면 시안</h1>
+<p>화면 속 이름·금액은 모두 예시입니다. [대괄호]는 세무사님과 정할 값입니다. 화면의 버튼을 누르면 다음 화면으로 이동합니다.</p><a href="/tax/proposal/" style="display:inline-block;margin-top:14px;background:#e6c27a;color:#10131a;font-weight:700;text-decoration:none;padding:10px 16px;border-radius:12px;font-size:14px">← 제안서 보기</a></div></header>
+<nav class="jump" aria-label="화면 바로가기"><div class="in"><a href="#Main">① 홈</a><a href="#TaxHome">② 소득 리포트</a><a href="#Send">③ 자료 보내기</a><a class="g" href="#Apply">④ 신청</a><a class="g" href="#Status">⑤ 진행</a><a class="g" href="#TaxFirm">⑥ 관리 (PC)</a><a class="g" href="#TaxFirmDetail">⑦ 상세 (PC)</a></div></nav>
+<main>
+<h2>루모라 기사 앱</h2><p class="sub">지급한 회사로서 라이더 본인의 소득 자료만 보여주고, 본인이 동의하면 세무사에게 보냅니다.</p>
+<div class="row"><section class="scr" id="Main"><h3>① 기사 앱 홈 · 세금 입구</h3><div class="dev">
+<div style="width: 390px; min-height: 844px; box-sizing: border-box; background: #eef0f3; font-family: 'Noto Sans KR', sans-serif; color: #10131a; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <div style="width: 48px; height: 48px; border-radius: 12px; background: #10131a; color: #e6c27a; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px">L</div>
+    <div style="flex: 1">
+      <div style="font-size: 20px; font-weight: 800">루모라 라이더</div>
+      <div style="font-size: 12px; color: #5b6270; word-break: keep-all">주식회사 루모라 · 쿠팡이츠플러스</div>
+    </div>
+    <a href="#TaxHome" aria-label="2026 소득 리포트 열기" style="display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 11px 0 9px; border-radius: 999px; background: #10131a; color: #e6c27a; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 2px 8px rgba(16,19,26,.18)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>내 소득</a>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 6px">
+    <span style="padding: 8px 12px; border-radius: 999px; background: #0b4f8a; border: 1px solid #0b4f8a; font-size: 14px; color: #fff; font-weight: 700">주간 정산</span>
+    <span style="padding: 8px 12px; border-radius: 999px; background: #fff; border: 1px solid #e3e6eb; font-size: 14px; color: #5b6270">익일정산</span>
+    <span style="padding: 8px 12px; border-radius: 999px; background: #fff; border: 1px solid #e3e6eb; font-size: 14px; color: #5b6270">물량</span>
+    <span style="padding: 8px 12px; border-radius: 999px; background: #fff; border: 1px solid #e3e6eb; font-size: 14px; color: #5b6270">내 현황</span>
+    <span style="padding: 8px 12px; border-radius: 999px; background: #fff; border: 1px solid #e3e6eb; font-size: 14px; color: #5b6270">문의</span>
+  </div>
+
+  <div style="background: #fff; border: 1px dashed #c9ced6; border-radius: 14px; min-height: 420px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #5b6270">기존 주간 정산 화면 그대로</div>
+</div>
+</div></section><section class="scr" id="TaxHome"><h3>② 2026 소득 리포트</h3><div class="dev">
+<div style="width: 390px; min-height: 2280px; box-sizing: border-box; background: #eef0f3; font-family: 'Noto Sans KR', sans-serif; color: #10131a; display: flex; flex-direction: column">
+  <div style="background: #10131a; color: #fff; padding: 12px 16px 26px; border-radius: 0 0 24px 24px">
+    <div style="display: flex; align-items: center; gap: 4px">
+      <a href="#Main" aria-label="홈으로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #fff"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <div style="font-size: 13px; color: #e6c27a; font-weight: 700; letter-spacing: .5px">2026 소득 리포트</div>
+    </div>
+    <div style="padding: 6px 4px 0">
+      <div style="font-size: 14px; color: #a9b0bd">홍길동 님이 올해 루모라에서 받은 돈 (세전)</div>
+      <div style="margin-top: 4px; font-size: 34px; font-weight: 800; color: #e6c27a; letter-spacing: -0.5px">18,240,000원</div>
+      <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <div style="background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 12px">
+          <div style="font-size: 12px; color: #a9b0bd">원천징수된 세금 (3.3%)</div>
+          <div style="font-size: 18px; font-weight: 800; margin-top: 2px">601,920원</div>
+        </div>
+        <div style="background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 12px">
+          <div style="font-size: 12px; color: #a9b0bd">소득세 · 지방소득세</div>
+          <div style="font-size: 15px; font-weight: 700; margin-top: 4px">547,200 · 54,720</div>
+        </div>
+      </div>
+      <div style="margin-top: 18px; height: 110px; display: flex; align-items: flex-end; gap: 5px">
+        
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="width: 100%; border-radius: 4px 4px 0 0; background: #e6c27a; height: 67px"></div>
+            <div style="font-size: 10px; color: #a9b0bd">1월</div>
+          </div>
+        
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="width: 100%; border-radius: 4px 4px 0 0; background: #e6c27a; height: 60px"></div>
+            <div style="font-size: 10px; color: #a9b0bd">2월</div>
+          </div>
+        
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="width: 100%; border-radius: 4px 4px 0 0; background: #e6c27a; height: 73px"></div>
+            <div style="font-size: 10px; color: #a9b0bd">3월</div>
+          </div>
+        
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="width: 100%; border-radius: 4px 4px 0 0; background: #e6c27a; height: 77px"></div>
+            <div style="font-size: 10px; color: #a9b0bd">4월</div>
+          </div>
+        
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="width: 100%; border-radius: 4px 4px 0 0; background: #e6c27a; height: 81px"></div>
+            <div style="font-size: 10px; color: #a9b0bd">5월</div>
+          </div>
+        
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="width: 100%; border-radius: 4px 4px 0 0; background: #e6c27a; height: 75px"></div>
+            <div style="font-size: 10px; color: #a9b0bd">6월</div>
+          </div>
+        
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="width: 100%; border-radius: 4px 4px 0 0; background: #e6c27a; height: 79px"></div>
+            <div style="font-size: 10px; color: #a9b0bd">7월</div>
+          </div>
+        
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="width: 100%; border-radius: 4px 4px 0 0; background: #e6c27a; height: 85px"></div>
+            <div style="font-size: 10px; color: #a9b0bd">8월</div>
+          </div>
+        
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="width: 100%; border-radius: 4px 4px 0 0; background: #e6c27a; height: 78px"></div>
+            <div style="font-size: 10px; color: #a9b0bd">9월</div>
+          </div>
+        
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="width: 100%; border-radius: 4px 4px 0 0; background: #e6c27a; height: 82px"></div>
+            <div style="font-size: 10px; color: #a9b0bd">10월</div>
+          </div>
+        
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="width: 100%; border-radius: 4px 4px 0 0; background: #e6c27a; height: 86px"></div>
+            <div style="font-size: 10px; color: #a9b0bd">11월</div>
+          </div>
+        
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <div style="width: 100%; border-radius: 4px 4px 0 0; background: rgba(230,194,122,.35); height: 79px"></div>
+            <div style="font-size: 10px; color: #a9b0bd">12월</div>
+          </div>
+        
+      </div>
+      <div style="margin-top: 8px; font-size: 12px; color: #a9b0bd">12월은 진행 중 · 쿠팡·배민 정산과 프로모션 합계</div>
+    </div>
+  </div>
+
+  <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 18px">
+      <div style="font-size: 15px; font-weight: 700">월별 내역</div>
+      <div style="margin-top: 2px; display: flex; flex-direction: column">
+        
+          <div style="display: flex; gap: 12px; align-items: center; padding: 11px 4px; margin: 0; border-radius: 12px; background: transparent; border-bottom: 1px solid #e3e6eb">
+            <div style="width: 38px; height: 38px; flex: none; border-radius: 10px; background: #10131a; color: #e6c27a; display: flex; align-items: center; justify-content: center"><b style="font-size: 16px; font-weight: 800">12</b><span style="font-size: 10px; color: #c9ad6e; margin-left: 1px">월</span></div>
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><span style="font-size: 16px; font-weight: 800">1,570,000<small style="font-size: 12px; font-weight: 600; color: #5b6270; margin-left: 1px">원</small></span><span style="display: none; font-size: 11px; font-weight: 700; color: #10131a; background: #e6c27a; border-radius: 999px; padding: 2px 8px">최고</span></div>
+              <div style="height: 4px; background: #eef0f3; border-radius: 2px; margin: 6px 0 5px; overflow: hidden"><div style="height: 100%; width: 92%; border-radius: 2px; background: linear-gradient(90deg,#c9a55a,#e6c27a)"></div></div>
+              <div style="font-size: 12px; color: #5b6270">원천징수 51,810원</div>
+            </div>
+          </div>
+        
+          <div style="display: flex; gap: 12px; align-items: center; padding: 11px 10px; margin: 2px -6px; border-radius: 12px; background: #fffaf0; border-bottom: 1px solid transparent">
+            <div style="width: 38px; height: 38px; flex: none; border-radius: 10px; background: #10131a; color: #e6c27a; display: flex; align-items: center; justify-content: center"><b style="font-size: 16px; font-weight: 800">11</b><span style="font-size: 10px; color: #c9ad6e; margin-left: 1px">월</span></div>
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><span style="font-size: 16px; font-weight: 800">1,700,000<small style="font-size: 12px; font-weight: 600; color: #5b6270; margin-left: 1px">원</small></span><span style="display: inline-block; font-size: 11px; font-weight: 700; color: #10131a; background: #e6c27a; border-radius: 999px; padding: 2px 8px">최고</span></div>
+              <div style="height: 4px; background: #eef0f3; border-radius: 2px; margin: 6px 0 5px; overflow: hidden"><div style="height: 100%; width: 100%; border-radius: 2px; background: linear-gradient(90deg,#c9a55a,#e6c27a)"></div></div>
+              <div style="font-size: 12px; color: #5b6270">원천징수 56,100원</div>
+            </div>
+          </div>
+        
+          <div style="display: flex; gap: 12px; align-items: center; padding: 11px 4px; margin: 0; border-radius: 12px; background: transparent; border-bottom: 1px solid #e3e6eb">
+            <div style="width: 38px; height: 38px; flex: none; border-radius: 10px; background: #10131a; color: #e6c27a; display: flex; align-items: center; justify-content: center"><b style="font-size: 16px; font-weight: 800">10</b><span style="font-size: 10px; color: #c9ad6e; margin-left: 1px">월</span></div>
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><span style="font-size: 16px; font-weight: 800">1,620,000<small style="font-size: 12px; font-weight: 600; color: #5b6270; margin-left: 1px">원</small></span><span style="display: none; font-size: 11px; font-weight: 700; color: #10131a; background: #e6c27a; border-radius: 999px; padding: 2px 8px">최고</span></div>
+              <div style="height: 4px; background: #eef0f3; border-radius: 2px; margin: 6px 0 5px; overflow: hidden"><div style="height: 100%; width: 95%; border-radius: 2px; background: linear-gradient(90deg,#c9a55a,#e6c27a)"></div></div>
+              <div style="font-size: 12px; color: #5b6270">원천징수 53,460원</div>
+            </div>
+          </div>
+        
+          <div style="display: flex; gap: 12px; align-items: center; padding: 11px 4px; margin: 0; border-radius: 12px; background: transparent; border-bottom: 1px solid #e3e6eb">
+            <div style="width: 38px; height: 38px; flex: none; border-radius: 10px; background: #10131a; color: #e6c27a; display: flex; align-items: center; justify-content: center"><b style="font-size: 16px; font-weight: 800">9</b><span style="font-size: 10px; color: #c9ad6e; margin-left: 1px">월</span></div>
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><span style="font-size: 16px; font-weight: 800">1,540,000<small style="font-size: 12px; font-weight: 600; color: #5b6270; margin-left: 1px">원</small></span><span style="display: none; font-size: 11px; font-weight: 700; color: #10131a; background: #e6c27a; border-radius: 999px; padding: 2px 8px">최고</span></div>
+              <div style="height: 4px; background: #eef0f3; border-radius: 2px; margin: 6px 0 5px; overflow: hidden"><div style="height: 100%; width: 91%; border-radius: 2px; background: linear-gradient(90deg,#c9a55a,#e6c27a)"></div></div>
+              <div style="font-size: 12px; color: #5b6270">원천징수 50,820원</div>
+            </div>
+          </div>
+        
+          <div style="display: flex; gap: 12px; align-items: center; padding: 11px 4px; margin: 0; border-radius: 12px; background: transparent; border-bottom: 1px solid #e3e6eb">
+            <div style="width: 38px; height: 38px; flex: none; border-radius: 10px; background: #10131a; color: #e6c27a; display: flex; align-items: center; justify-content: center"><b style="font-size: 16px; font-weight: 800">8</b><span style="font-size: 10px; color: #c9ad6e; margin-left: 1px">월</span></div>
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><span style="font-size: 16px; font-weight: 800">1,680,000<small style="font-size: 12px; font-weight: 600; color: #5b6270; margin-left: 1px">원</small></span><span style="display: none; font-size: 11px; font-weight: 700; color: #10131a; background: #e6c27a; border-radius: 999px; padding: 2px 8px">최고</span></div>
+              <div style="height: 4px; background: #eef0f3; border-radius: 2px; margin: 6px 0 5px; overflow: hidden"><div style="height: 100%; width: 99%; border-radius: 2px; background: linear-gradient(90deg,#c9a55a,#e6c27a)"></div></div>
+              <div style="font-size: 12px; color: #5b6270">원천징수 55,440원</div>
+            </div>
+          </div>
+        
+          <div style="display: flex; gap: 12px; align-items: center; padding: 11px 4px; margin: 0; border-radius: 12px; background: transparent; border-bottom: 1px solid #e3e6eb">
+            <div style="width: 38px; height: 38px; flex: none; border-radius: 10px; background: #10131a; color: #e6c27a; display: flex; align-items: center; justify-content: center"><b style="font-size: 16px; font-weight: 800">7</b><span style="font-size: 10px; color: #c9ad6e; margin-left: 1px">월</span></div>
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><span style="font-size: 16px; font-weight: 800">1,560,000<small style="font-size: 12px; font-weight: 600; color: #5b6270; margin-left: 1px">원</small></span><span style="display: none; font-size: 11px; font-weight: 700; color: #10131a; background: #e6c27a; border-radius: 999px; padding: 2px 8px">최고</span></div>
+              <div style="height: 4px; background: #eef0f3; border-radius: 2px; margin: 6px 0 5px; overflow: hidden"><div style="height: 100%; width: 92%; border-radius: 2px; background: linear-gradient(90deg,#c9a55a,#e6c27a)"></div></div>
+              <div style="font-size: 12px; color: #5b6270">원천징수 51,480원</div>
+            </div>
+          </div>
+        
+          <div style="display: flex; gap: 12px; align-items: center; padding: 11px 4px; margin: 0; border-radius: 12px; background: transparent; border-bottom: 1px solid #e3e6eb">
+            <div style="width: 38px; height: 38px; flex: none; border-radius: 10px; background: #10131a; color: #e6c27a; display: flex; align-items: center; justify-content: center"><b style="font-size: 16px; font-weight: 800">6</b><span style="font-size: 10px; color: #c9ad6e; margin-left: 1px">월</span></div>
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><span style="font-size: 16px; font-weight: 800">1,490,000<small style="font-size: 12px; font-weight: 600; color: #5b6270; margin-left: 1px">원</small></span><span style="display: none; font-size: 11px; font-weight: 700; color: #10131a; background: #e6c27a; border-radius: 999px; padding: 2px 8px">최고</span></div>
+              <div style="height: 4px; background: #eef0f3; border-radius: 2px; margin: 6px 0 5px; overflow: hidden"><div style="height: 100%; width: 88%; border-radius: 2px; background: linear-gradient(90deg,#c9a55a,#e6c27a)"></div></div>
+              <div style="font-size: 12px; color: #5b6270">원천징수 49,170원</div>
+            </div>
+          </div>
+        
+          <div style="display: flex; gap: 12px; align-items: center; padding: 11px 4px; margin: 0; border-radius: 12px; background: transparent; border-bottom: 1px solid #e3e6eb">
+            <div style="width: 38px; height: 38px; flex: none; border-radius: 10px; background: #10131a; color: #e6c27a; display: flex; align-items: center; justify-content: center"><b style="font-size: 16px; font-weight: 800">5</b><span style="font-size: 10px; color: #c9ad6e; margin-left: 1px">월</span></div>
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><span style="font-size: 16px; font-weight: 800">1,610,000<small style="font-size: 12px; font-weight: 600; color: #5b6270; margin-left: 1px">원</small></span><span style="display: none; font-size: 11px; font-weight: 700; color: #10131a; background: #e6c27a; border-radius: 999px; padding: 2px 8px">최고</span></div>
+              <div style="height: 4px; background: #eef0f3; border-radius: 2px; margin: 6px 0 5px; overflow: hidden"><div style="height: 100%; width: 95%; border-radius: 2px; background: linear-gradient(90deg,#c9a55a,#e6c27a)"></div></div>
+              <div style="font-size: 12px; color: #5b6270">원천징수 53,130원</div>
+            </div>
+          </div>
+        
+          <div style="display: flex; gap: 12px; align-items: center; padding: 11px 4px; margin: 0; border-radius: 12px; background: transparent; border-bottom: 1px solid #e3e6eb">
+            <div style="width: 38px; height: 38px; flex: none; border-radius: 10px; background: #10131a; color: #e6c27a; display: flex; align-items: center; justify-content: center"><b style="font-size: 16px; font-weight: 800">4</b><span style="font-size: 10px; color: #c9ad6e; margin-left: 1px">월</span></div>
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><span style="font-size: 16px; font-weight: 800">1,520,000<small style="font-size: 12px; font-weight: 600; color: #5b6270; margin-left: 1px">원</small></span><span style="display: none; font-size: 11px; font-weight: 700; color: #10131a; background: #e6c27a; border-radius: 999px; padding: 2px 8px">최고</span></div>
+              <div style="height: 4px; background: #eef0f3; border-radius: 2px; margin: 6px 0 5px; overflow: hidden"><div style="height: 100%; width: 89%; border-radius: 2px; background: linear-gradient(90deg,#c9a55a,#e6c27a)"></div></div>
+              <div style="font-size: 12px; color: #5b6270">원천징수 50,160원</div>
+            </div>
+          </div>
+        
+          <div style="display: flex; gap: 12px; align-items: center; padding: 11px 4px; margin: 0; border-radius: 12px; background: transparent; border-bottom: 1px solid #e3e6eb">
+            <div style="width: 38px; height: 38px; flex: none; border-radius: 10px; background: #10131a; color: #e6c27a; display: flex; align-items: center; justify-content: center"><b style="font-size: 16px; font-weight: 800">3</b><span style="font-size: 10px; color: #c9ad6e; margin-left: 1px">월</span></div>
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><span style="font-size: 16px; font-weight: 800">1,450,000<small style="font-size: 12px; font-weight: 600; color: #5b6270; margin-left: 1px">원</small></span><span style="display: none; font-size: 11px; font-weight: 700; color: #10131a; background: #e6c27a; border-radius: 999px; padding: 2px 8px">최고</span></div>
+              <div style="height: 4px; background: #eef0f3; border-radius: 2px; margin: 6px 0 5px; overflow: hidden"><div style="height: 100%; width: 85%; border-radius: 2px; background: linear-gradient(90deg,#c9a55a,#e6c27a)"></div></div>
+              <div style="font-size: 12px; color: #5b6270">원천징수 47,850원</div>
+            </div>
+          </div>
+        
+          <div style="display: flex; gap: 12px; align-items: center; padding: 11px 4px; margin: 0; border-radius: 12px; background: transparent; border-bottom: 1px solid #e3e6eb">
+            <div style="width: 38px; height: 38px; flex: none; border-radius: 10px; background: #10131a; color: #e6c27a; display: flex; align-items: center; justify-content: center"><b style="font-size: 16px; font-weight: 800">2</b><span style="font-size: 10px; color: #c9ad6e; margin-left: 1px">월</span></div>
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><span style="font-size: 16px; font-weight: 800">1,180,000<small style="font-size: 12px; font-weight: 600; color: #5b6270; margin-left: 1px">원</small></span><span style="display: none; font-size: 11px; font-weight: 700; color: #10131a; background: #e6c27a; border-radius: 999px; padding: 2px 8px">최고</span></div>
+              <div style="height: 4px; background: #eef0f3; border-radius: 2px; margin: 6px 0 5px; overflow: hidden"><div style="height: 100%; width: 69%; border-radius: 2px; background: linear-gradient(90deg,#c9a55a,#e6c27a)"></div></div>
+              <div style="font-size: 12px; color: #5b6270">원천징수 38,940원</div>
+            </div>
+          </div>
+        
+          <div style="display: flex; gap: 12px; align-items: center; padding: 11px 4px; margin: 0; border-radius: 12px; background: transparent; border-bottom: 1px solid transparent">
+            <div style="width: 38px; height: 38px; flex: none; border-radius: 10px; background: #10131a; color: #e6c27a; display: flex; align-items: center; justify-content: center"><b style="font-size: 16px; font-weight: 800">1</b><span style="font-size: 10px; color: #c9ad6e; margin-left: 1px">월</span></div>
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px"><span style="font-size: 16px; font-weight: 800">1,320,000<small style="font-size: 12px; font-weight: 600; color: #5b6270; margin-left: 1px">원</small></span><span style="display: none; font-size: 11px; font-weight: 700; color: #10131a; background: #e6c27a; border-radius: 999px; padding: 2px 8px">최고</span></div>
+              <div style="height: 4px; background: #eef0f3; border-radius: 2px; margin: 6px 0 5px; overflow: hidden"><div style="height: 100%; width: 78%; border-radius: 2px; background: linear-gradient(90deg,#c9a55a,#e6c27a)"></div></div>
+              <div style="font-size: 12px; color: #5b6270">원천징수 43,560원</div>
+            </div>
+          </div>
+        
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; padding-top: 12px; border-top: 1px dashed #e3e6eb; font-size: 14px; font-weight: 700"><span>합계 12개월</span><span style="font-size: 18px">18,240,000원</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5b6270; margin-top: 4px"><span>월평균</span><span>1,520,000원</span></div>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 18px">
+      <div style="font-size: 15px; font-weight: 700">내 서류</div>
+      <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px">
+        <a href="#" style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; border: 1px solid #e3e6eb; border-radius: 10px; color: #10131a; text-decoration: none; font-size: 14px"><span>월별 지급·원천징수 내역 (PDF·엑셀)</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b4f8a" stroke-width="2.2" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"></path></svg></a>
+        <div style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; border: 1px solid #e3e6eb; border-radius: 10px; font-size: 14px; color: #5b6270; background: #f6f7f9"><span>사업소득 원천징수영수증</span><span style="font-size: 12px">12월분 신고 후 발급</span></div>
+      </div>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 18px">
+      <div style="font-size: 15px; font-weight: 700">내 정보</div>
+      <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+        <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">이름</span><span>홍길동</span></div>
+        <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">정산 방식</span><span>주정산</span></div>
+        <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">소속 지점</span><span>권선중앙2</span></div>
+        <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">입금 계좌</span><span>농협 ****1234</span></div>
+        </div>
+      <a href="#" style="margin-top: 14px; display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; border: 1px solid #e3e6eb; font-size: 14px; text-decoration: none">정보가 틀려요 → 문의하기</a>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 18px">
+      <div style="font-size: 15px; font-weight: 700">5월은 종합소득세 신고 기간</div>
+      <div style="margin-top: 8px; font-size: 14px; color: #3b4352; line-height: 1.6">사업소득이 있으면 2027년 5월 1일~31일에 종합소득세를 신고해야 해요. 홈택스에서 직접 하거나, 원하는 세무사에게 맡길 수 있어요.</div>
+      <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px">
+        <a href="#Send" style="display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 12px; background: #0b4f8a; color: #fff; font-size: 15px; font-weight: 700; text-decoration: none">세무사에게 내 자료 보내기</a>
+      </div>
+    </div>
+
+    <div style="font-size: 12px; color: #5b6270; line-height: 1.6; text-align: center; padding: 0 8px">루모라는 지급한 회사로서 내 소득 자료만 보여드려요.<br>세금 신고·상담은 하지 않아요.</div>
+  </div>
+</div>
+</div></section><section class="scr" id="Send"><h3>③ 자료 보내기 · 동의</h3><div class="dev">
+<div style="width: 390px; min-height: 1340px; box-sizing: border-box; background: #eef0f3; font-family: 'Noto Sans KR', sans-serif; color: #10131a; padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <a href="#TaxHome" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #10131a"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <div style="font-size: 18px; font-weight: 800">세무사에게 내 자료 보내기</div>
+  </div>
+
+  <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 15px; font-weight: 700">보내는 곳</div>
+    <div style="display: flex; gap: 12px; align-items: center; padding: 14px; border: 2px solid #0b4f8a; border-radius: 12px; font-size: 14px; line-height: 1.5"><span style="width: 40px; height: 40px; flex: none; border-radius: 10px; background: #1d5c4a; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center">세</span><span><b>[세무사 사무소명]</b><br><span style="color: #5b6270; font-size: 13px">루모라와 자료 연동이 된 세무사예요. 보내면 세무사 페이지가 열려요.</span></span></div>
+    <div style="font-size: 12px; color: #5b6270; line-height: 1.5">루모라는 세무사에게서 돈을 받지 않아요.</div>
+  </div>
+
+  <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 18px">
+    <div style="font-size: 15px; font-weight: 700">개인정보 제3자 제공 동의</div>
+    <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5">
+      <div style="display: flex; gap: 10px"><span style="width: 76px; flex: none; color: #5b6270">받는 곳</span><span>[세무사 사무소명]</span></div>
+      <div style="display: flex; gap: 10px"><span style="width: 76px; flex: none; color: #5b6270">목적</span><span>2026년 귀속 종합소득세 신고 상담·대리</span></div>
+      <div style="display: flex; gap: 10px"><span style="width: 76px; flex: none; color: #5b6270">보내는 것</span><span>이름, 휴대폰 번호, 2026년 월별 지급액·원천징수액</span></div>
+      <div style="display: flex; gap: 10px"><span style="width: 76px; flex: none; color: #5b6270">보관 기간</span><span>[세무사와 정할 기간]</span></div>
+    </div>
+    <div style="margin-top: 12px; background: #f6f7f9; border-radius: 10px; padding: 12px; font-size: 13px; color: #3b4352; line-height: 1.6">동의하지 않아도 돼요. 동의하지 않아도 정산과 앱 이용에는 아무 불이익이 없어요.</div>
+    <div style="margin-top: 8px; background: #e7f0f9; border-radius: 10px; padding: 12px; font-size: 13px; color: #0b4f8a; line-height: 1.6">주민등록번호는 루모라가 보내지 않아요. 필요하면 세무사가 직접 받아요.</div>
+    <label style="margin-top: 14px; display: flex; gap: 10px; font-size: 14px; font-weight: 700; line-height: 1.5"><input type="checkbox" style="margin-top: 1px">위 내용을 확인했고, 제공에 동의해요</label>
+  </div>
+
+  <a href="#Apply" style="display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 12px; background: #0b4f8a; color: #fff; font-size: 16px; font-weight: 700; text-decoration: none">동의하고 보내기</a>
+  <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 15px; font-weight: 700">다른 세무사에게 맡길 거라면</div>
+    <div style="font-size: 13px; color: #5b6270; line-height: 1.6">내 소득 자료를 내려받아 직접 보내세요. 이건 동의 없이 바로 받을 수 있어요.</div>
+    <div role="button" style="display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: 12px; border: 1px solid #c9cdd4; color: #10131a; font-size: 15px; font-weight: 700; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11m0 0l-5-5m5 5l5-5M5 20h14"></path></svg>내 소득 자료 내려받기 (PDF)</div>
+  </div>
+  <div style="font-size: 12px; color: #5b6270; text-align: center; line-height: 1.6">동의는 언제든 이 화면에서 철회할 수 있어요.<br>신고·상담·수수료는 세무사와 직접 진행해요.</div>
+</div>
+</div></section></div>
+<h2>세무사님 페이지 (사무소 명의)</h2><p class="sub">신청·상담·수수료·진행은 모두 세무사님 명의 페이지에서 이뤄집니다.</p>
+<div class="row"><section class="scr" id="Apply"><h3>④ 세무사 페이지 · 신청</h3><div class="dev">
+<div style="width: 390px; min-height: 2140px; box-sizing: border-box; background: #f3f5f2; font-family: 'Noto Sans KR', sans-serif; color: #10131a; display: flex; flex-direction: column">
+  <div style="background: #fff; border-bottom: 1px solid #e1e6e1; padding: 14px 16px; display: flex; align-items: center; gap: 10px">
+    <div style="width: 40px; height: 40px; border-radius: 10px; background: #1d5c4a; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800">세</div>
+    <div style="flex: 1">
+      <div style="font-size: 16px; font-weight: 800">[세무사 사무소명]</div>
+      <div style="font-size: 12px; color: #5b6270">세무사 [이름]</div>
+    </div>
+  </div>
+
+  <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="padding: 4px 2px">
+      <div style="font-size: 20px; font-weight: 800">종합소득세 신고 신청</div>
+      <div style="margin-top: 4px; font-size: 13px; color: #5b6270">2026년 귀속 · 신고 기간 2027년 5월 1일~31일</div>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e1e6e1; border-radius: 14px; padding: 18px">
+      <div style="font-size: 13px; color: #1d5c4a; font-weight: 700">루모라에서 받은 자료</div>
+      <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+        <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">이름 · 연락처</span><span>홍길동 · 010-****-1234</span></div>
+        <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">2026년 지급액</span><span>18,240,000원</span></div>
+        <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">원천징수액</span><span>601,920원</span></div>
+      </div>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e1e6e1; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 16px">
+      <div style="font-size: 15px; font-weight: 700">1단계 · 기본 정보</div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font-size: 14px">2026년에 루모라 말고 받은 돈 (모두 고르기)</div>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 14px"><input type="checkbox">다른 배달 플랫폼·대행사</label>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 14px"><input type="checkbox">직장 월급 (근로소득)</label>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 14px"><input type="checkbox">그 밖의 소득 (이자·임대 등)</label>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 14px"><input type="checkbox" checked>없음</label>
+      </div>
+      <fieldset style="border: 0; margin: 0; padding: 0">
+        <legend style="font-size: 14px; padding: 0; margin-bottom: 8px">작년(2025년 귀속) 종합소득세 신고를 했나요?</legend>
+        <div style="display: flex; gap: 6px">
+          <label style="flex: 1; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border: 1px solid #e1e6e1; border-radius: 10px; font-size: 13px; white-space: nowrap"><input type="radio" name="prev" checked>했어요</label>
+          <label style="flex: 1; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border: 1px solid #e1e6e1; border-radius: 10px; font-size: 13px; white-space: nowrap"><input type="radio" name="prev">안 했어요</label>
+          <label style="flex: 1; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border: 1px solid #e1e6e1; border-radius: 10px; font-size: 13px; white-space: nowrap"><input type="radio" name="prev">몰라요</label>
+        </div>
+      </fieldset>
+      <div style="display: flex; gap: 10px">
+        <label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px">부양가족 수
+          <input type="number" placeholder="0" style="width: 100%; min-height: 44px; border: 1px solid #e1e6e1; border-radius: 10px; padding: 0 12px; font-size: 15px; font-family: inherit; box-sizing: border-box">
+        </label>
+        <label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px">사업자등록
+          <select style="width: 100%; box-sizing: border-box; min-height: 44px; border: 1px solid #e1e6e1; border-radius: 10px; padding: 0 10px; font-size: 15px; font-family: inherit; background: #fff"><option>없음</option><option>있음</option></select>
+        </label>
+      </div>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e1e6e1; border-radius: 14px; padding: 18px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 700">2단계 · 자료 올리기</span><span style="font-size: 13px; color: #1d5c4a; font-weight: 700">3 / 12</span></div>
+      <div style="margin-top: 4px; font-size: 13px; color: #5b6270; line-height: 1.5">있는 것만 올리면 돼요. 사진으로 찍어도 돼요.</div>
+
+      <div style="margin-top: 14px; font-size: 12px; font-weight: 700; color: #5b6270; letter-spacing: .3px">경비 · 꼭 필요해요</div>
+      <div style="margin-top: 6px; display: flex; flex-direction: column; gap: 8px">
+        <div style="border: 1px solid #e1e6e1; border-radius: 12px; padding: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><div><div style="font-size: 14px; font-weight: 700">카드 사용내역</div><div style="font-size: 12px; color: #5b6270">2026년 1월~12월 · 엑셀 또는 PDF</div></div><span style="font-size: 12px; font-weight: 700; color: #1f6f43; background: #e6f4ec; border-radius: 999px; padding: 4px 10px; white-space: nowrap">올림</span></div>
+          <a href="#" style="margin-top: 8px; display: inline-block; font-size: 12px; text-decoration: none">카드사 앱에서 내려받는 방법 ›</a>
+        </div>
+        <div style="border: 1px solid #e1e6e1; border-radius: 12px; padding: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><div><div style="font-size: 14px; font-weight: 700">통장 거래내역</div><div style="font-size: 12px; color: #5b6270">배달비가 들어오는 통장 · 2026년 1월~12월</div></div><a href="#" style="font-size: 13px; font-weight: 700; color: #fff; background: #1d5c4a; border-radius: 999px; padding: 7px 12px; text-decoration: none; white-space: nowrap">올리기</a></div>
+          <a href="#" style="margin-top: 8px; display: inline-block; font-size: 12px; text-decoration: none">은행 앱에서 내려받는 방법 ›</a>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px; font-size: 12px; font-weight: 700; color: #5b6270; letter-spacing: .3px">경비 · 있으면 세금이 줄 수 있어요</div>
+      <div style="margin-top: 6px; display: flex; flex-direction: column">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid #eef1ee; font-size: 14px"><span>오토바이 구입·할부 계약서</span><a href="#" style="font-size: 13px; font-weight: 700; text-decoration: none">올리기</a></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid #eef1ee; font-size: 14px"><span>오토바이 보험료 영수증</span><span style="font-size: 12px; font-weight: 700; color: #1f6f43">올림</span></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid #eef1ee; font-size: 14px"><span>수리비 영수증</span><a href="#" style="font-size: 13px; font-weight: 700; text-decoration: none">올리기</a></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid #eef1ee; font-size: 14px"><span>헬멧·배달가방 등 장비 영수증</span><a href="#" style="font-size: 13px; font-weight: 700; text-decoration: none">올리기</a></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; font-size: 14px"><span>휴대폰 요금 내역</span><a href="#" style="font-size: 13px; font-weight: 700; text-decoration: none">올리기</a></div>
+      </div>
+
+      <div style="margin-top: 16px; font-size: 12px; font-weight: 700; color: #5b6270; letter-spacing: .3px">공제 · 해당되면 올려주세요</div>
+      <div style="margin-top: 6px; display: flex; flex-direction: column">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid #eef1ee; font-size: 14px"><span>국민연금·건강보험 납부내역</span><span style="font-size: 12px; font-weight: 700; color: #1f6f43">올림</span></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid #eef1ee; font-size: 14px"><span>가족관계증명서 (부양가족 있으면)</span><a href="#" style="font-size: 13px; font-weight: 700; text-decoration: none">올리기</a></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid #eef1ee; font-size: 14px"><span>노란우산·연금저축·IRP 납입증명</span><a href="#" style="font-size: 13px; font-weight: 700; text-decoration: none">올리기</a></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; font-size: 14px"><span>기부금 영수증</span><a href="#" style="font-size: 13px; font-weight: 700; text-decoration: none">올리기</a></div>
+      </div>
+
+      <div style="margin-top: 16px; font-size: 12px; font-weight: 700; color: #5b6270; letter-spacing: .3px">다른 소득 · 1단계에서 골랐다면</div>
+      <div style="margin-top: 6px; display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; font-size: 14px"><span>다른 곳 원천징수영수증·지급내역</span><a href="#" style="font-size: 13px; font-weight: 700; text-decoration: none">올리기</a></div>
+
+      <div style="margin-top: 12px; background: #e8f1ed; border-radius: 10px; padding: 12px; font-size: 12px; color: #1d5c4a; line-height: 1.6">올린 파일은 저희 사무소에만 저장돼요. 루모라는 볼 수 없어요.</div>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e1e6e1; border-radius: 14px; padding: 18px">
+      <div style="font-size: 15px; font-weight: 700">3단계 · 홈택스 수임동의 (신청 후)</div>
+      <div style="margin-top: 6px; font-size: 13px; color: #3b4352; line-height: 1.6">신청하시면 저희 사무소가 홈택스에 수임 등록을 하고 문자로 알려드려요. 홈택스 › 세무대리·납세관리 › 나의 세무대리 관리 › 나의 신고대리 수임동의에서 동의해 주세요.</div>
+      <a href="https://www.hometax.go.kr" style="margin-top: 12px; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 10px; border: 1px solid #1d5c4a; color: #1d5c4a; font-size: 15px; font-weight: 700; text-decoration: none">홈택스 열기</a>
+    </div>
+
+    <div style="background: #fff; border: 1px solid #e1e6e1; border-radius: 14px; padding: 18px">
+      <div style="display: flex; justify-content: space-between; font-size: 15px"><span style="font-weight: 700">신고 수수료</span><span style="font-weight: 800">[금액]원</span></div>
+      <div style="margin-top: 6px; font-size: 13px; color: #5b6270; line-height: 1.6">신고가 끝난 뒤 저희 사무소로 결제해요. 결과(환급 또는 납부)는 국세청 자료와 올린 자료를 확인한 뒤 알려드려요.</div>
+      <label style="margin-top: 12px; display: flex; gap: 10px; font-size: 14px; line-height: 1.5"><input type="checkbox" style="margin-top: 1px">수수료와 진행 방식을 확인했어요</label>
+    </div>
+
+    <a href="#Status" style="display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 12px; background: #1d5c4a; color: #fff; font-size: 16px; font-weight: 700; text-decoration: none">신청하기</a>
+    <div style="font-size: 12px; color: #5b6270; text-align: center">자료는 신청 후에도 진행 화면에서 더 올릴 수 있어요.</div>
+
+    <div style="font-size: 11px; color: #5b6270; line-height: 1.6; text-align: center; padding: 4px 8px 0">이 페이지는 [세무사 사무소명]이 운영합니다 · 세무사 [이름] · 사업자등록번호 [번호] · [전화번호]</div>
+  </div>
+</div>
+</div></section><section class="scr" id="Status"><h3>⑤ 세무사 페이지 · 진행</h3><div class="dev">
+<div style="width: 390px; min-height: 1500px; box-sizing: border-box; background: #f3f5f2; font-family: 'Noto Sans KR', sans-serif; color: #10131a; display: flex; flex-direction: column">
+  <div style="background: #fff; border-bottom: 1px solid #e1e6e1; padding: 14px 16px; display: flex; align-items: center; gap: 10px">
+    <div style="width: 40px; height: 40px; border-radius: 10px; background: #1d5c4a; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800">세</div>
+    <div style="flex: 1">
+      <div style="font-size: 16px; font-weight: 800">[세무사 사무소명]</div>
+      <div style="font-size: 12px; color: #5b6270">세무사 [이름]</div>
+    </div>
+  </div>
+  <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+  <div style="font-size: 20px; font-weight: 800; padding: 4px 2px">신고 진행 상황</div>
+  <div style="background: #fff; border: 1px solid #e1e6e1; border-radius: 14px; padding: 18px">
+    <div style="font-size: 13px; color: #5b6270">2026년 귀속 종합소득세 · 홍길동 님</div>
+    <div style="margin-top: 4px; font-size: 20px; font-weight: 800">세무사가 검토 중이에요</div>
+    <div style="margin-top: 16px; display: flex; flex-direction: column">
+      
+        <div style="display: flex; gap: 12px">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 24px">
+            <div style="width: 24px; height: 24px; border-radius: 50%; background: #1f6f43; border: 2px solid #1f6f43; box-sizing: border-box; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">✓</div>
+            <div style="width: 2px; flex: 1; min-height: 22px; background: #1f6f43"></div>
+          </div>
+          <div style="padding-bottom: 16px">
+            <div style="font-size: 15px; font-weight: 500; color: #10131a">신청 완료</div>
+            <div style="font-size: 12px; color: #5b6270">12월 20일</div>
+          </div>
+        </div>
+      
+        <div style="display: flex; gap: 12px">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 24px">
+            <div style="width: 24px; height: 24px; border-radius: 50%; background: #1f6f43; border: 2px solid #1f6f43; box-sizing: border-box; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">✓</div>
+            <div style="width: 2px; flex: 1; min-height: 22px; background: #1f6f43"></div>
+          </div>
+          <div style="padding-bottom: 16px">
+            <div style="font-size: 15px; font-weight: 500; color: #10131a">홈택스 수임동의 확인</div>
+            <div style="font-size: 12px; color: #5b6270">12월 20일</div>
+          </div>
+        </div>
+      
+        <div style="display: flex; gap: 12px">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 24px">
+            <div style="width: 24px; height: 24px; border-radius: 50%; background: #1d5c4a; border: 2px solid #1d5c4a; box-sizing: border-box; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</div>
+            <div style="width: 2px; flex: 1; min-height: 22px; background: #e1e6e1"></div>
+          </div>
+          <div style="padding-bottom: 16px">
+            <div style="font-size: 15px; font-weight: 800; color: #10131a">세무사 검토</div>
+            <div style="font-size: 12px; color: #5b6270">추가 자료 1건 요청</div>
+          </div>
+        </div>
+      
+        <div style="display: flex; gap: 12px">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 24px">
+            <div style="width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid #c9ced6; box-sizing: border-box; color: #5b6270; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">4</div>
+            <div style="width: 2px; flex: 1; min-height: 22px; background: #e1e6e1"></div>
+          </div>
+          <div style="padding-bottom: 16px">
+            <div style="font-size: 15px; font-weight: 500; color: #5b6270">신고 완료</div>
+            <div style="font-size: 12px; color: #5b6270">5월 중</div>
+          </div>
+        </div>
+      
+        <div style="display: flex; gap: 12px">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 24px">
+            <div style="width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid #c9ced6; box-sizing: border-box; color: #5b6270; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">5</div>
+            <div style="width: 2px; flex: 1; min-height: 22px; background: transparent"></div>
+          </div>
+          <div style="padding-bottom: 16px">
+            <div style="font-size: 15px; font-weight: 500; color: #5b6270">결과 안내</div>
+            <div style="font-size: 12px; color: #5b6270">환급 또는 납부</div>
+          </div>
+        </div>
+      
+    </div>
+  </div>
+
+  <div style="background: #fff; border: 1px solid #e1e6e1; border-radius: 14px; padding: 18px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 700">올린 자료</span><span style="font-size: 13px; color: #1d5c4a; font-weight: 700">4 / 12</span></div>
+    <div style="height: 6px; background: #eef1ee; border-radius: 3px; margin: 10px 0 12px; overflow: hidden"><div style="width: 33%; height: 100%; background: #1d5c4a; border-radius: 3px"></div></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <span style="font-size: 12px; color: #1f6f43; background: #e6f4ec; border-radius: 999px; padding: 5px 10px">✓ 카드 사용내역</span>
+      <span style="font-size: 12px; color: #1f6f43; background: #e6f4ec; border-radius: 999px; padding: 5px 10px">✓ 통장 거래내역</span>
+      <span style="font-size: 12px; color: #1f6f43; background: #e6f4ec; border-radius: 999px; padding: 5px 10px">✓ 오토바이 보험료</span>
+      <span style="font-size: 12px; color: #1f6f43; background: #e6f4ec; border-radius: 999px; padding: 5px 10px">✓ 건강보험</span>
+      <span style="font-size: 12px; color: #8a4b08; background: #fff4e5; border-radius: 999px; padding: 5px 10px">요청 · 국민연금</span>
+    </div>
+    <a href="#Apply" style="margin-top: 12px; display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; border: 1px solid #e1e6e1; font-size: 14px; text-decoration: none">자료 더 올리기</a>
+  </div>
+
+  <div style="background: #fff4e5; border: 1px solid #f3d9b1; border-radius: 14px; padding: 18px">
+    <div style="font-size: 13px; font-weight: 700; color: #8a4b08">세무사 요청 · 12월 22일</div>
+    <div style="margin-top: 6px; font-size: 15px; line-height: 1.55">국민연금 납부내역을 올려 주세요. 공제 여부를 확인하는 데 필요해요.</div>
+    <a href="#" style="margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: 10px; background: #8a4b08; color: #fff; font-size: 15px; font-weight: 700; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>사진·파일 올리기</a>
+    <a href="#" style="margin-top: 8px; display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; border: 1px solid #f3d9b1; color: #8a4b08; font-size: 14px; text-decoration: none">자료 받는 방법 보기 (국민연금 홈페이지)</a>
+  </div>
+
+  <div style="background: #fff; border: 1px solid #e1e6e1; border-radius: 14px; padding: 18px">
+    <div style="font-size: 15px; font-weight: 700">결과</div>
+    <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+      <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">신고 방식</span><span style="color: #5b6270">세무사 확정 후 안내</span></div>
+      <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">낼 세금 (결정세액)</span><span style="color: #5b6270">신고 후 안내</span></div>
+      <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">이미 낸 세금 (원천징수)</span><span>601,920원</span></div>
+      <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px dashed #e1e6e1; font-weight: 700"><span>환급 또는 추가 납부</span><span style="color: #5b6270; font-weight: 500">신고 후 안내</span></div>
+      <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">신고 수수료</span><span>[금액]원</span></div>
+    </div>
+    <div style="margin-top: 12px; background: #f6f7f9; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #3b4352; line-height: 1.6">환급금은 국세청이 홈택스에 등록된 내 계좌로 보내요. 지방소득세도 함께 신고해 드려요. 근로·자녀장려금 대상인지도 같이 확인해 드려요.</div>
+    <button disabled style="margin-top: 14px; width: 100%; min-height: 50px; border-radius: 12px; border: 0; background: #e1e6e1; color: #5b6270; font-size: 15px; font-weight: 700; font-family: inherit">신고 끝나면 수수료 결제</button>
+  </div>
+
+  <div style="display: flex; gap: 8px">
+    <a href="#" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; background: #fff; border: 1px solid #e1e6e1; font-size: 14px; text-decoration: none; color: #10131a">세무사에게 전화</a>
+    <a href="#" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 12px; background: #fff; border: 1px solid #e1e6e1; font-size: 14px; text-decoration: none; color: #10131a">세무사에게 메시지</a>
+  </div>
+  <div style="font-size: 11px; color: #5b6270; text-align: center; line-height: 1.6">이 페이지는 [세무사 사무소명]이 운영합니다 · 세무사 [이름] · 사업자등록번호 [번호]</div>
+  </div>
+</div>
+</div></section></div>
+<div class="row"><section class="scr wide" id="TaxFirm"><h3>⑥ 세무사 관리 화면 (PC)</h3><p class="pcnote">PC용 화면이에요. 표는 옆으로 밀어서 보세요.</p><div class="dev">
+<div style="min-height: 900px; box-sizing: border-box; background: #eef0f3; font-family: 'Noto Sans KR', sans-serif; color: #10131a; padding: 28px 32px 40px">
+<div style="max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+    <div style="width: 44px; height: 44px; border-radius: 10px; background: #1d5c4a; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px">세</div>
+    <div style="flex: 1; min-width: 260px">
+      <div style="font-size: 13px; color: #5b6270">[세무사 사무소명] · 루모라 연동 자료</div>
+      <h1 style="margin: 0; font-size: 22px; font-weight: 800">기사 종합소득세 신청 관리 · 2026년 귀속</h1>
+    </div>
+    <span style="font-size: 12px; background: #fff4e5; color: #8a4b08; border: 1px solid #f3d9b1; border-radius: 8px; padding: 6px 10px">예시 데이터</span>
+    <a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #1d5c4a; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none">선택한 자료 엑셀 받기</a>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 10px">
+    
+      <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 12px; padding: 14px 16px; flex: 1 1 140px">
+        <div style="font-size: 13px; color: #5b6270">전체 신청</div>
+        <div style="font-size: 26px; font-weight: 800; color: #10131a">6</div>
+      </div>
+    
+      <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 12px; padding: 14px 16px; flex: 1 1 140px">
+        <div style="font-size: 13px; color: #5b6270">신청 접수</div>
+        <div style="font-size: 26px; font-weight: 800; color: #3b4352">1</div>
+      </div>
+    
+      <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 12px; padding: 14px 16px; flex: 1 1 140px">
+        <div style="font-size: 13px; color: #5b6270">수임 완료</div>
+        <div style="font-size: 26px; font-weight: 800; color: #1d5c4a">1</div>
+      </div>
+    
+      <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 12px; padding: 14px 16px; flex: 1 1 140px">
+        <div style="font-size: 13px; color: #5b6270">검토 중</div>
+        <div style="font-size: 26px; font-weight: 800; color: #8a4b08">2</div>
+      </div>
+    
+      <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 12px; padding: 14px 16px; flex: 1 1 140px">
+        <div style="font-size: 13px; color: #5b6270">신고 완료</div>
+        <div style="font-size: 26px; font-weight: 800; color: #1f6f43">1</div>
+      </div>
+    
+      <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 12px; padding: 14px 16px; flex: 1 1 140px">
+        <div style="font-size: 13px; color: #5b6270">결과 안내</div>
+        <div style="font-size: 26px; font-weight: 800; color: #1f6f43">1</div>
+      </div>
+    
+  </div>
+
+  <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; overflow: hidden">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 16px; border-bottom: 1px solid #e3e6eb">
+      <label style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; max-width: 320px; min-height: 40px; border: 1px solid #e3e6eb; border-radius: 10px; padding: 0 12px; color: #5b6270"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input placeholder="이름 검색" aria-label="검색" style="border: 0; outline: 0; font-size: 14px; font-family: inherit; flex: 1; min-width: 0"></label>
+      <span style="padding: 8px 12px; border-radius: 999px; background: #1d5c4a; color: #fff; font-size: 13px">전체</span>
+      <span style="padding: 8px 12px; border-radius: 999px; background: #f6f7f9; font-size: 13px">검토 중</span>
+      <span style="padding: 8px 12px; border-radius: 999px; background: #f6f7f9; font-size: 13px">다른 소득 있음</span>
+      <span style="padding: 8px 12px; border-radius: 999px; background: #f6f7f9; font-size: 13px">신고 완료</span>
+      <div style="flex: 1"></div>
+      <a href="#" style="font-size: 14px; text-decoration: none; padding: 8px 4px">상태 일괄 변경</a>
+      <a href="#" style="font-size: 14px; text-decoration: none; padding: 8px 4px">기사에게 메시지</a>
+    </div>
+    <div style="overflow-x: auto">
+      <table style="width: 100%; border-collapse: collapse">
+        <thead><tr>
+          <th><input type="checkbox" aria-label="전체 선택"></th>
+          <th>이름</th><th>연락처</th><th>지점</th>
+          <th style="text-align: right">2026 지급액</th><th style="text-align: right">소득세 3%</th><th style="text-align: right">지방세 0.3%</th>
+          <th>수임동의</th><th>신고 방식 (예상)</th><th>다른 소득</th><th>자료</th><th>신청일</th><th>상태</th><th></th>
+        </tr></thead>
+        <tbody>
+          
+            <tr>
+              <td><input type="checkbox" aria-label="선택"></td>
+              <td style="font-weight: 700">홍길동</td><td>010-****-1234</td><td>권선중앙2</td>
+              <td class="n">18,240,000</td><td class="n">547,200</td><td class="n">54,720</td>
+              <td style="color: #1f6f43; font-weight: 700">완료</td><td>단순경비율</td><td>없음</td><td><span style="font-weight: 700; color: #10131a">4/12</span></td><td>12/20</td>
+              <td><span style="display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #fff4e5; color: #8a4b08">검토 중</span></td>
+              <td><a href="#TaxFirmDetail" style="font-size: 13px; text-decoration: none">상세</a></td>
+            </tr>
+          
+            <tr>
+              <td><input type="checkbox" aria-label="선택"></td>
+              <td style="font-weight: 700">김민수</td><td>010-****-5521</td><td>영통동부</td>
+              <td class="n">41,600,000</td><td class="n">1,248,000</td><td class="n">124,800</td>
+              <td style="color: #1f6f43; font-weight: 700">완료</td><td>기준경비율·장부</td><td>없음</td><td><span style="font-weight: 700; color: #10131a">9/12</span></td><td>12/21</td>
+              <td><span style="display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #e7f0f9; color: #1d5c4a">수임 완료</span></td>
+              <td><a href="#" style="font-size: 13px; text-decoration: none">상세</a></td>
+            </tr>
+          
+            <tr>
+              <td><input type="checkbox" aria-label="선택"></td>
+              <td style="font-weight: 700">이서준</td><td>010-****-9083</td><td>권선중앙2</td>
+              <td class="n">9,850,000</td><td class="n">295,500</td><td class="n">29,550</td>
+              <td style="color: #1f6f43; font-weight: 700">완료</td><td>단순경비율</td><td>없음</td><td><span style="font-weight: 700; color: #10131a">3/12</span></td><td>12/18</td>
+              <td><span style="display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #e6f4ec; color: #1f6f43">신고 완료</span></td>
+              <td><a href="#" style="font-size: 13px; text-decoration: none">상세</a></td>
+            </tr>
+          
+            <tr>
+              <td><input type="checkbox" aria-label="선택"></td>
+              <td style="font-weight: 700">박지훈</td><td>010-****-3370</td><td>권선중앙2</td>
+              <td class="n">31,200,000</td><td class="n">936,000</td><td class="n">93,600</td>
+              <td style="color: #1f6f43; font-weight: 700">완료</td><td>단순경비율</td><td>있음 (직장)</td><td><span style="font-weight: 700; color: #10131a">6/12</span></td><td>12/19</td>
+              <td><span style="display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #fff4e5; color: #8a4b08">검토 중</span></td>
+              <td><a href="#" style="font-size: 13px; text-decoration: none">상세</a></td>
+            </tr>
+          
+            <tr>
+              <td><input type="checkbox" aria-label="선택"></td>
+              <td style="font-weight: 700">최영호</td><td>010-****-6612</td><td>영통동부</td>
+              <td class="n">12,430,000</td><td class="n">372,900</td><td class="n">37,290</td>
+              <td style="color: #8a4b08; font-weight: 700">대기</td><td>단순경비율</td><td>없음</td><td><span style="font-weight: 700; color: #8a4b08">0/12</span></td><td>12/22</td>
+              <td><span style="display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #f6f7f9; color: #3b4352">신청 접수</span></td>
+              <td><a href="#" style="font-size: 13px; text-decoration: none">상세</a></td>
+            </tr>
+          
+            <tr>
+              <td><input type="checkbox" aria-label="선택"></td>
+              <td style="font-weight: 700">정우진</td><td>010-****-4408</td><td>권선중앙2</td>
+              <td class="n">15,980,000</td><td class="n">479,400</td><td class="n">47,940</td>
+              <td style="color: #1f6f43; font-weight: 700">완료</td><td>단순경비율</td><td>없음</td><td><span style="font-weight: 700; color: #10131a">5/12</span></td><td>12/17</td>
+              <td><span style="display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #1f6f43; color: #ffffff">결과 안내</span></td>
+              <td><a href="#" style="font-size: 13px; text-decoration: none">상세</a></td>
+            </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 14px">
+    <div style="flex: 1 1 380px; background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 18px">
+      <div style="font-size: 15px; font-weight: 700">자료가 들어오는 곳</div>
+      <div style="margin-top: 8px; font-size: 14px; color: #3b4352; line-height: 1.8">루모라: 이름, 휴대폰 번호, 월별 지급액·원천징수액 (동의한 기사만, 주민번호 없음). 기사가 직접: 카드·통장 내역, 경비 영수증, 공제 자료 — 사무소 저장소에만 보관.</div>
+    </div>
+    <div style="flex: 1 1 380px; background: #e8f1ed; border: 1px solid #cfe2d8; border-radius: 14px; padding: 18px">
+      <div style="font-size: 15px; font-weight: 700; color: #1d5c4a">역할 나누기</div>
+      <div style="margin-top: 8px; font-size: 14px; color: #3b4352; line-height: 1.8">루모라: 지급한 회사로서 동의한 기사의 지급 자료만 전달, 돈·혜택은 받지 않음 · 세무사: 상담, 신고서 작성·제출, 결과 안내, 수수료 청구 (모두 사무소 명의)</div>
+    </div>
+  </div>
+</div>
+</div>
+</div></section></div>
+<div class="row"><section class="scr wide" id="TaxFirmDetail"><h3>⑦ 세무사 기사 상세 (PC)</h3><p class="pcnote">PC용 화면이에요. 표는 옆으로 밀어서 보세요.</p><div class="dev">
+<div style="min-height: 1040px; box-sizing: border-box; background: #eef0f3; font-family: 'Noto Sans KR', sans-serif; color: #10131a; padding: 28px 32px 40px">
+<div style="max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+    <a href="#TaxFirm" aria-label="목록으로" style="width: 44px; height: 44px; border-radius: 10px; background: #fff; border: 1px solid #e3e6eb; display: flex; align-items: center; justify-content: center; color: #10131a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <div style="flex: 1; min-width: 240px">
+      <div style="font-size: 13px; color: #5b6270">[세무사 사무소명] · 2026년 귀속 종합소득세</div>
+      <h1 style="margin: 0; font-size: 22px; font-weight: 800">홍길동 <span style="font-size: 14px; font-weight: 700; color: #8a4b08; background: #fff4e5; border-radius: 999px; padding: 4px 10px; vertical-align: middle">검토 중</span></h1>
+    </div>
+    <span style="font-size: 12px; background: #fff4e5; color: #8a4b08; border: 1px solid #f3d9b1; border-radius: 8px; padding: 6px 10px">예시 데이터</span>
+    <a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #fff; border: 1px solid #e3e6eb; color: #10131a; font-size: 14px; font-weight: 700; text-decoration: none">기사에게 메시지</a>
+    <a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #1d5c4a; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none">신고 결과 입력</a>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+    <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 20px">
+        <div style="font-size: 15px; font-weight: 700">기본 정보</div>
+        <div style="margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; font-size: 14px">
+          <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">연락처</span><span>010-****-1234</span></div>
+          <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">지점</span><span>권선중앙2</span></div>
+          <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">홈택스 수임동의</span><span style="color: #1f6f43; font-weight: 700">완료 12/20</span></div>
+          <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">사업자등록</span><span>없음</span></div>
+          <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">작년 신고</span><span>했음</span></div>
+          <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">부양가족</span><span>0명</span></div>
+          <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">다른 소득</span><span>없음</span></div>
+          <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">동의일</span><span>2026-12-20</span></div>
+        </div>
+      </div>
+
+      <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 20px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 700">소득 · 루모라 지급분</span><span style="font-size: 12px; color: #5b6270">간이지급명세서 신고값 기준</span></div>
+        <div style="margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <div style="background: #f6f7f9; border-radius: 10px; padding: 12px"><div style="font-size: 12px; color: #5b6270">수입금액</div><div style="font-size: 18px; font-weight: 800">18,240,000</div></div>
+          <div style="background: #f6f7f9; border-radius: 10px; padding: 12px"><div style="font-size: 12px; color: #5b6270">소득세 3%</div><div style="font-size: 18px; font-weight: 800">547,200</div></div>
+          <div style="background: #f6f7f9; border-radius: 10px; padding: 12px"><div style="font-size: 12px; color: #5b6270">지방소득세 0.3%</div><div style="font-size: 18px; font-weight: 800">54,720</div></div>
+        </div>
+        <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; font-size: 12px; text-align: center">
+          <div style="background: #f6f7f9; border-radius: 8px; padding: 6px 2px"><div style="color: #5b6270">1월</div><b>1,320,000</b></div>
+          <div style="background: #f6f7f9; border-radius: 8px; padding: 6px 2px"><div style="color: #5b6270">2월</div><b>1,180,000</b></div>
+          <div style="background: #f6f7f9; border-radius: 8px; padding: 6px 2px"><div style="color: #5b6270">3월</div><b>1,450,000</b></div>
+          <div style="background: #f6f7f9; border-radius: 8px; padding: 6px 2px"><div style="color: #5b6270">4월</div><b>1,520,000</b></div>
+          <div style="background: #f6f7f9; border-radius: 8px; padding: 6px 2px"><div style="color: #5b6270">5월</div><b>1,610,000</b></div>
+          <div style="background: #f6f7f9; border-radius: 8px; padding: 6px 2px"><div style="color: #5b6270">6월</div><b>1,490,000</b></div>
+          <div style="background: #f6f7f9; border-radius: 8px; padding: 6px 2px"><div style="color: #5b6270">7월</div><b>1,560,000</b></div>
+          <div style="background: #f6f7f9; border-radius: 8px; padding: 6px 2px"><div style="color: #5b6270">8월</div><b>1,680,000</b></div>
+          <div style="background: #f6f7f9; border-radius: 8px; padding: 6px 2px"><div style="color: #5b6270">9월</div><b>1,540,000</b></div>
+          <div style="background: #f6f7f9; border-radius: 8px; padding: 6px 2px"><div style="color: #5b6270">10월</div><b>1,620,000</b></div>
+          <div style="background: #f6f7f9; border-radius: 8px; padding: 6px 2px"><div style="color: #5b6270">11월</div><b>1,700,000</b></div>
+          <div style="background: #f6f7f9; border-radius: 8px; padding: 6px 2px"><div style="color: #5b6270">12월</div><b>1,570,000</b></div>
+        </div>
+        <a href="#" style="margin-top: 12px; display: inline-block; font-size: 13px; text-decoration: none">월별 자료 엑셀 받기 ›</a>
+      </div>
+
+      <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 20px">
+        <div style="font-size: 15px; font-weight: 700">신고 방식 판단</div>
+        <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+          <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">2026년 수입금액 (루모라)</span><span>18,240,000원</span></div>
+          <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">직전연도(2025) 수입금액</span><span style="color: #5b6270">홈택스 확인 필요</span></div>
+          <div style="display: flex; justify-content: space-between"><span style="color: #5b6270">업종</span><span>퀵서비스 배달원 (940918)</span></div>
+        </div>
+        <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap">
+          <span style="font-size: 13px; font-weight: 700; color: #fff; background: #1d5c4a; border-radius: 999px; padding: 6px 12px">단순경비율 (예상)</span>
+          <span style="font-size: 13px; color: #3b4352; background: #f6f7f9; border-radius: 999px; padding: 6px 12px">간편장부와 비교</span>
+          <span style="font-size: 13px; color: #3b4352; background: #f6f7f9; border-radius: 999px; padding: 6px 12px">기준경비율</span>
+        </div>
+        <div style="margin-top: 10px; font-size: 12px; color: #5b6270; line-height: 1.6">예상은 2026년 수입금액만 본 값이에요. 직전연도 수입·다른 소득을 보고 세무사가 확정해요.</div>
+      </div>
+    </div>
+
+    <div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 20px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 700">자료 체크</span><span style="font-size: 13px; font-weight: 700; color: #1d5c4a">4 / 12</span></div>
+        <div style="margin-top: 10px; display: flex; flex-direction: column; font-size: 14px">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef0f3"><span style="flex: 1">카드 사용내역</span><span style="font-size: 12px; font-weight: 700; color: #1f6f43">받음</span><a href="#" style="font-size: 13px; text-decoration: none">보기</a></div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef0f3"><span style="flex: 1">통장 거래내역</span><span style="font-size: 12px; font-weight: 700; color: #1f6f43">받음</span><a href="#" style="font-size: 13px; text-decoration: none">보기</a></div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef0f3"><span style="flex: 1">오토바이 보험료</span><span style="font-size: 12px; font-weight: 700; color: #1f6f43">받음</span><a href="#" style="font-size: 13px; text-decoration: none">보기</a></div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef0f3"><span style="flex: 1">건강보험 납부내역</span><span style="font-size: 12px; font-weight: 700; color: #1f6f43">받음</span><a href="#" style="font-size: 13px; text-decoration: none">보기</a></div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef0f3"><span style="flex: 1">국민연금 납부내역</span><span style="font-size: 12px; font-weight: 700; color: #8a4b08">요청함 12/22</span><a href="#" style="font-size: 13px; text-decoration: none; visibility: hidden">보기</a></div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef0f3"><span style="flex: 1">오토바이 구입·할부 계약서</span><span style="font-size: 12px; color: #5b6270">없음</span><a href="#" style="font-size: 13px; text-decoration: none">요청</a></div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef0f3"><span style="flex: 1">수리비 영수증</span><span style="font-size: 12px; color: #5b6270">없음</span><a href="#" style="font-size: 13px; text-decoration: none">요청</a></div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef0f3"><span style="flex: 1">장비 영수증</span><span style="font-size: 12px; color: #5b6270">없음</span><a href="#" style="font-size: 13px; text-decoration: none">요청</a></div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef0f3"><span style="flex: 1">휴대폰 요금 내역</span><span style="font-size: 12px; color: #5b6270">없음</span><a href="#" style="font-size: 13px; text-decoration: none">요청</a></div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef0f3"><span style="flex: 1">노란우산·연금저축·IRP</span><span style="font-size: 12px; color: #5b6270">해당 없음</span><span style="width: 26px"></span></div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef0f3"><span style="flex: 1">가족관계증명서</span><span style="font-size: 12px; color: #5b6270">해당 없음</span><span style="width: 26px"></span></div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 0"><span style="flex: 1">기부금 영수증</span><span style="font-size: 12px; color: #5b6270">해당 없음</span><span style="width: 26px"></span></div>
+        </div>
+        <a href="#" style="margin-top: 12px; display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; background: #1d5c4a; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none">고른 자료 한 번에 요청하기</a>
+        <div style="margin-top: 10px; font-size: 12px; color: #5b6270; line-height: 1.6">카드·통장 파일은 사무소 저장소에만 있어요. 신고 후 [보관 기간]이 지나면 지워져요.</div>
+      </div>
+
+      <div style="background: #fff; border: 1px solid #e3e6eb; border-radius: 14px; padding: 20px">
+        <div style="font-size: 15px; font-weight: 700">진행 기록</div>
+        <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+          <div style="display: flex; gap: 10px"><span style="width: 44px; flex: none; color: #5b6270">12/22</span><span>국민연금 납부내역 요청 (기사 앱 알림)</span></div>
+          <div style="display: flex; gap: 10px"><span style="width: 44px; flex: none; color: #5b6270">12/21</span><span>카드·통장·보험료·건강보험 받음</span></div>
+          <div style="display: flex; gap: 10px"><span style="width: 44px; flex: none; color: #5b6270">12/20</span><span>홈택스 수임동의 완료</span></div>
+          <div style="display: flex; gap: 10px"><span style="width: 44px; flex: none; color: #5b6270">12/20</span><span>신청 · 루모라 자료 받음 (기사 동의)</span></div>
+        </div>
+        <label style="margin-top: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5b6270">내부 메모
+          <textarea rows="3" placeholder="예) 휴대폰 요금 경비 반영 여부 확인" style="border: 1px solid #e3e6eb; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit; resize: none; color: #10131a"></textarea>
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div></section></div>
+<div class="note">루모라는 신고서 작성·세무 상담을 하지 않고, 세무사님께 어떤 대가도 받지 않습니다. 주민등록번호는 루모라가 보내지 않습니다. 홈택스 수임 등록에 필요한 주민등록번호는 세무사님이 라이더에게 직접 받습니다.</div>
+</main>
+<script>document.querySelectorAll('a[href="#"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault()})});document.querySelectorAll('a[href^="https://www.hometax"]').forEach(function(a){a.target='_blank';a.rel='noopener'});</script></body></html>

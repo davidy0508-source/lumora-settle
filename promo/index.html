@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>쿠팡 프로모션 시뮬레이터</title>
+<meta name="claude:search" content="배달 기사(쿠팡·배민 합산) 자체 프로모션 조건을 자유롭게 조합해 지급액을 미리 계산하는 시뮬레이터입니다. 주간·하루 기준 단가, 구간별 단가, 달성 보너스, 일수 보너스, 자격 조건과 거절률을 설정하면 주차별 지출과 기사별 변화가 바로 계산됩니다. 청록색 비교 카드와 조건 카드로 된 모바일 계산기 화면입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1416);--ink:light-dark(#111827,#eef2f3);--mut:light-dark(#4b5563,#9aa6ab);--soft:light-dark(#f3f4f6,#1b2326);--line:light-dark(#e5e7eb,#2a3438);--tl:light-dark(#0f766e,#2dd4bf);--tlbg:light-dark(#f0fdfa,#10302c);--red:light-dark(#b42318,#ff8a80);--grn:light-dark(#0f766e,#5eead4);--amb:light-dark(#7a3e00,#ffc078);--ambbg:light-dark(#fff4e5,#33240f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--tl);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--tl);color:#fff;padding:14px 0}.top .wrap{display:flex;align-items:center;gap:10px}.top b{font-size:18px}.top small{display:block;font-size:12px;opacity:.85}#out{margin-left:auto;white-space:nowrap;flex:none;min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.6);border-radius:8px;background:transparent;color:#fff;font-size:13px;cursor:pointer}
+#lg{padding:40px 0}#lg form{max-width:360px;display:grid;gap:10px}#lg input{min-height:48px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}#lg button{min-height:48px;border:0;border-radius:10px;background:var(--tl);color:#fff;font-weight:700;cursor:pointer}#le{color:var(--red);font-size:14px;min-height:20px;margin:0}
+</style>
+<header class="top"><div class="wrap"><div><b>프로모션 시뮬레이터</b><small>쿠팡 권선중앙2 + 배민 영통A 실제 일별 건수 · <span id="upd"></span></small></div><button type="button" id="out" hidden>로그아웃</button></div></header>
+<section id="lg"><div class="wrap"><form id="lf"><label for="uid">아이디</label><input type="text" id="uid" autocomplete="username"><label for="pw">비밀번호</label><input type="password" id="pw" autocomplete="current-password"><button type="submit">열기</button><p id="le"></p></form></div></section>
+
+<div id="app" hidden>
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:2px}.chips button{flex:none;scroll-snap-align:start;min-height:38px;padding:0 13px;border-radius:19px;border:1px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer}.chips button.on{background:var(--tl);border-color:var(--tl);color:#fff;font-weight:700}
+.sum{display:flex;align-items:baseline;gap:8px;margin-top:8px}.sum .a{color:var(--mut);font-size:15px}.sum .b{font-size:22px;font-weight:700}.sum .d{margin-left:auto;font-size:18px;font-weight:700}
+.pos{color:var(--grn)}.neg{color:var(--red)}
+.hero{padding:18px 0 4px}.hero .p{font-size:14px;color:var(--mut)}.hero h1{margin:4px 0 14px;font-size:26px;line-height:1.3;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cd{border-radius:18px;padding:15px 16px;background:var(--soft)}.cd.t{background:var(--tl);color:#fff}.cd span{font-size:14px;opacity:.85}.cd b{display:block;font-size:28px;line-height:1.2;margin-top:4px}.cd small{font-size:13px;opacity:.85}
+.note{margin-top:12px;background:var(--ambbg);color:var(--amb);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6}
+</style>
+<div class="bar"><div class="wrap"><div class="chips" id="wks"></div><div class="sum"><span class="a" id="sNow"></span><span class="b" id="sNew"></span><span class="d" id="sDiff"></span></div></div></div>
+<section class="hero"><div class="wrap">
+<div class="p" id="hp"></div>
+<h1 id="hh"></h1>
+<div class="cards"><div class="cd"><span>지금</span><b id="cNow"></b><small id="cNowN"></small></div><div class="cd t"><span>바꾸면</span><b id="cNew"></b><small id="cNewN"></small></div></div>
+<div class="note" id="note"></div>
+</div></section>
+
+<style>
+.sec{padding:22px 0 0}.sec h2{font-size:18px;margin:0 0 10px}
+.pre{display:flex;flex-wrap:wrap;gap:8px}.pre button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:15px;cursor:pointer}.pre button.on{background:var(--tl);border-color:var(--tl);color:#fff;font-weight:700}
+.box{border:1px solid var(--line);border-radius:18px;padding:14px}
+.say{background:var(--tlbg);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.6}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+.rule{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}.rule.on{border-color:var(--tl)}.rule.off{background:var(--soft)}
+.rh{display:flex;align-items:center;gap:10px}.rh .tt{flex:1}.rh .tt b{display:block;font-size:15px}.rh .tt span{font-size:13px;color:var(--mut)}
+.sw{flex:none;position:relative;width:48px;height:28px;border-radius:14px;border:0;background:var(--line);cursor:pointer}.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}.sw.on{background:var(--tl)}.sw.on::after{left:23px}
+.del{flex:none;min-height:36px;padding:0 10px;border:0;background:none;color:var(--mut);font-size:13px;cursor:pointer}
+.fl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:14px}.fl>span{flex:1}.fl>span{color:var(--mut)}
+.st{display:flex;align-items:center;gap:4px}.st button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer}.st input{width:84px;height:40px;text-align:center;font-size:16px;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{min-height:38px;padding:0 10px;border:0;background:var(--bg);font-size:13px;cursor:pointer}.seg button.on{background:var(--tl);color:#fff}
+.tier{border-top:1px dashed var(--line);margin-top:10px;padding-top:2px}
+.add{width:100%;margin-top:10px;min-height:44px;border-radius:12px;border:1px dashed var(--tl);background:var(--bg);color:var(--tl);font-size:15px;font-weight:700;cursor:pointer}
+.menu[hidden]{display:none}.menu{display:grid;gap:6px;margin-top:8px}.menu button{text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}.menu button b{display:block;font-size:15px}
+</style>
+<section class="sec"><div class="wrap">
+<h2>조건 고르기</h2>
+<div class="pre" id="pre"></div>
+</div></section>
+<section class="sec"><div class="wrap"><div class="box">
+<h2 style="margin:0 0 8px">직접 설정</h2>
+<div class="say" id="say"></div>
+<p class="hint">지급 조건을 원하는 만큼 만들고, 켜진 것을 모두 더해서 지급합니다. 조건마다 무엇을 셀지(주 건수·하루 건수·달성 일수), 어떻게 줄지(넘는 만큼·전체·정액), 구간 끝, 요일, 조건별 최소 건수와 최대 금액을 정합니다. 숫자는 직접 치거나 − / + 로 바꿉니다.</p>
+<div id="rules"></div>
+<button type="button" class="add" id="addb">+ 지급 조건 추가</button>
+<button type="button" class="more" id="blank" style="margin-top:8px">모두 지우고 처음부터 만들기</button>
+<h2 style="margin:20px 0 0;font-size:16px">지급 자격</h2>
+<div id="conds"></div>
+</div></div></section>
+
+<style>
+.wk{display:flex;align-items:center;gap:8px;width:100%;padding:12px 8px;border:0;border-bottom:1px solid var(--line);background:var(--bg);font-size:15px;cursor:pointer;text-align:left}.wk.on{background:var(--tlbg);border-radius:10px}.wk .l{width:84px;color:var(--mut);font-size:14px}.wk .l small{display:block;font-size:11px}.wk .m{flex:1}.wk .r{font-weight:700}
+.tag{font-size:11px;color:var(--amb);font-weight:500}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) auto 66px;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.rr b{font-weight:700}.rr .s{font-size:12px;color:var(--mut)}.rr .a{text-align:right;font-size:14px;white-space:nowrap}.rr .d{text-align:right;font-weight:700}
+.dd{display:flex;gap:2px;margin-top:3px;flex-wrap:wrap}.dd i{font-style:normal;font-size:11px;min-width:24px;text-align:center;border-radius:4px;background:var(--soft);color:var(--mut);padding:0 2px}.dd i.y{background:var(--tl);color:#fff}
+.more{width:100%;margin-top:12px;min-height:48px;border-radius:14px;border:0;background:var(--soft);font-size:15px;font-weight:700;cursor:pointer}
+.srt{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin:4px 0 6px}.srt select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-size:15px}
+</style>
+<section class="sec"><div class="wrap">
+<h2>주차별</h2>
+<p class="hint" style="margin:-4px 0 4px">누르면 위 숫자와 아래 명단이 바뀝니다</p>
+<div id="wlist"></div>
+</div></section>
+<section class="sec" style="padding-bottom:40px"><div class="wrap">
+<h2 id="lt">기사별 변화</h2>
+<div class="srt">정렬 <select id="sort"><option value="d">변화 큰 순</option><option value="n">바뀐 금액순</option><option value="c">지금 금액순</option><option value="t">주 건수순</option></select></div>
+<div id="list"></div>
+<button type="button" class="more" id="moreb"></button>
+<p class="hint" id="foot"></p>
+</div></section>
+</div>
+
+<script>
+{
+const LG=document.getElementById('lg'),LF=document.getElementById('lf'),LE=document.getElementById('le');
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function open1(pw,B,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(B.s),iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(B.i)},key,ub(B.c))))}
+async function unlock(uid,pw){const r=await fetch('data.json?t='+Date.now());const D=await r.json();let data;if(uid==='이민주'){data=await open1(pw,D.v,D.iter)}else{try{data=await open1(pw,D,D.iter)}catch(x){if(uid)throw x;data=await open1(pw,D.v,D.iter)}}return {data,up:D.updated}}
+async function go(uid,pw,auto){LE.textContent='여는 중';try{const o=await unlock(uid,pw);LG.hidden=true;document.getElementById('app').hidden=false;document.getElementById('out').hidden=false;document.getElementById('upd').textContent='데이터 '+o.up;start(o.data)}catch(e){LE.textContent=auto?'':'아이디 또는 비밀번호가 맞지 않습니다.'}}
+LF.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('pw').value,u=(document.getElementById('uid').value||'').trim();if(!v){LE.textContent='비밀번호를 입력하세요.';return}try{localStorage.removeItem('lm_promo_out');localStorage.setItem('lm_admin_uid',u)}catch(x){}go(u,v,false)});
+document.getElementById('out').addEventListener('click',()=>{try{localStorage.setItem('lm_promo_out','1')}catch(x){}location.reload()});
+try{const s=localStorage.getItem('lm_promo_out')?null:localStorage.getItem('lm_admin_keep');if(s){const o=JSON.parse(decodeURIComponent(escape(atob(s))));if(o&&o.p)go((o.u||'').trim(),o.p,true)}}catch(e){}
+try{document.getElementById('uid').value=localStorage.getItem('lm_admin_uid')||''}catch(e){}
+
+function start(DATA){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+const man=n=>{const v=Math.round(n/1000)/10;return v.toLocaleString('ko-KR')+'만'};
+const sman=n=>(n>0?'+':n<0?'−':'')+man(Math.abs(n));
+const wonS=n=>n>=10000&&n%10000===0?(n/10000).toLocaleString('ko-KR')+'만 원':won(n)+'원';
+const DW={all:'매일',we:'금·토·일',wd:'월~목'};
+const BS={week:'주 건수',day:'하루 건수',days:'달성 일수'};
+const MS={over:'넘는 만큼',all:'전체 건수',flat:'정액'};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const RD={on:1,b:'week',dth:30,m:'over',th:50,to:0,u:1500,dw:'all',rminW:0,rmaxW:0,rmax:0};
+const mk=o=>Object.assign(clone(RD),o);
+const BASE={rules:[],gate:{on:1,th:30,n:5},rej:{on:1,max:10},minW:{on:0,n:100},cap:{on:0,v:300000}};
+const EMPTY={rules:[],gate:{on:0,th:30,n:5},rej:{on:0,max:10},minW:{on:0,n:100},cap:{on:0,v:300000}};
+const CUR=Object.assign(clone(BASE),{rules:[mk({})]});
+const PRE=[
+ ['지금 방식',CUR],
+ ['주 100건 + 250건 5만',Object.assign(clone(BASE),{rules:[mk({th:100}),mk({m:'flat',th:250,u:50000})]})],
+ ['하루 30건 + 5일 8만',Object.assign(clone(BASE),{gate:{on:0,th:30,n:5},rules:[mk({b:'day',th:30}),mk({b:'days',dth:30,m:'flat',th:5,u:80000})]})],
+ ['하루 30건 + 5일 10만',Object.assign(clone(BASE),{gate:{on:0,th:30,n:5},rules:[mk({b:'day',th:30}),mk({b:'days',dth:30,m:'flat',th:5,u:100000})]})],
+ ['하루 20건',Object.assign(clone(BASE),{gate:{on:0,th:30,n:5},rules:[mk({b:'day',th:20})]})],
+ ['100건 초과 1천 / 250건 달성 시 1건부터 1천',Object.assign(clone(BASE),{rules:[mk({th:100,u:1000,rmaxW:250}),mk({m:'all',th:250,u:1000})]})],
+ ['구간 100~200건 1천 / 200건~ 1,500',Object.assign(clone(BASE),{rules:[mk({th:100,to:200,u:1000}),mk({th:200,u:1500})]})]];
+let S=clone(CUR),WI=DATA.length-2,SORT='d',SHOW=10;
+try{const s=JSON.parse(localStorage.getItem('cpsim5')||'null');if(s&&s.S&&s.S.rules)S=s.S;if(s&&s.W!=null&&DATA[s.W])WI=s.W}catch(e){}
+const save=()=>{try{localStorage.setItem('cpsim5',JSON.stringify({S,W:WI}))}catch(e){}};
+const isWe=(w,j)=>{const [m,d]=w.d[j].split('/').map(Number);const y=m>=9?2026:2027;const g=new Date(y,m-1,d).getDay();return g===5||g===6||g===0};
+function rejOk(r,s){if(!s.rej.on)return true;if(r[3]!=null)return r[3]<s.rej.max;return !r[2]}
+const INF=1e9;
+function rulePay(w,a,tot,R){
+ const sel=a.map((c,j)=>R.dw==='all'||(R.dw==='we')===isWe(w,j));
+ if(R.rminW&&tot<R.rminW)return 0;
+ if(R.rmaxW&&tot>=R.rmaxW)return 0;
+ const hi=R.to>0?R.to:INF;let p=0;
+ const one=x=>R.m==='over'?Math.max(0,Math.min(x,hi)-R.th)*R.u:R.m==='all'?(x>=R.th?Math.min(x,hi)*R.u:0):(x>=R.th?R.u:0);
+ if(R.b==='week')p=one(a.reduce((t,c,j)=>t+(sel[j]?c:0),0));
+ else if(R.b==='day')a.forEach((c,j)=>{if(sel[j])p+=one(c)});
+ else p=one(a.filter((c,j)=>sel[j]&&c>=R.dth).length);
+ return R.rmax>0?Math.min(p,R.rmax):p}
+function pay(w,r,s){
+ const a=r[1],tot=a.reduce((x,y)=>x+y,0);if(!tot||!rejOk(r,s))return 0;
+ if(s.gate.on&&a.filter(c=>c>=s.gate.th).length<s.gate.n)return 0;
+ if(s.minW.on&&tot<s.minW.n)return 0;
+ let p=0;for(const R of s.rules)if(R.on)p+=rulePay(w,a,tot,R);
+ if(s.cap.on)p=Math.min(p,s.cap.v);
+ return p}
+function ruleText(R){
+ const U=R.b==='days'?'일':'건',B=R.b==='week'?'주':R.b==='day'?'하루':`하루 ${R.dth}건 이상인 날이 주`;
+ let t;
+ if(R.m==='over')t=`${B} ${R.th}${U} 넘는 ${U==='일'?'날':'건'}마다 ${won(R.u)}원`+(R.to>0?` (${R.to}${U}까지)`:'');
+ else if(R.m==='all')t=`${B} ${R.th}${U} 이상이면 ${R.to>0?R.to+U+'까지 ':''}${U==='일'?'하루':'건'}마다 ${won(R.u)}원`;
+ else t=R.b==='day'?`하루 ${R.th}건 이상인 날마다 ${wonS(R.u)}`:`${B} ${R.th}${U} 이상이면 ${wonS(R.u)}`;
+ if(R.dw!=='all')t+=` (${DW[R.dw]}만)`;
+ if(R.rminW)t+=` · 주 ${R.rminW}건 이상일 때`;
+ if(R.rmaxW)t+=` · 주 ${R.rmaxW}건 미만일 때`;
+ if(R.rmax)t+=` · 최대 ${wonS(R.rmax)}`;
+ return t}
+function condText(){const c=[];if(S.gate.on)c.push(`하루 ${S.gate.th}건 이상 주 ${S.gate.n}일`);if(S.minW.on)c.push(`주 ${S.minW.n}건 이상`);if(S.rej.on)c.push(`거절률 ${S.rej.max}% 미만`);if(S.cap.on)c.push(`1인 한 주 최대 ${wonS(S.cap.v)}`);return c}
+const stp=(path,val,step,unit)=>`<div class="st"><button type="button" data-step="${path}" data-d="${-step}" aria-label="줄이기">−</button><input type="number" inputmode="numeric" data-path="${path}" value="${val}" aria-label="${unit}"><button type="button" data-step="${path}" data-d="${step}" aria-label="늘리기">+</button></div>`;
+const fl=(label,path,val,step,unit)=>`<div class="fl"><span>${label}</span>${stp(path,val,step,unit)}</div>`;
+const sg=(label,key,i,opts,cur)=>`<div class="fl"><span>${label}</span><div class="seg">${Object.entries(opts).map(([k,v])=>`<button type="button" data-set="${i}.${key}.${k}" class="${cur===k?'on':''}">${v}</button>`).join('')}</div></div>`;
+function drawRules(){
+ $('rules').innerHTML=S.rules.map((R,i)=>{let body='';
+  if(R.on){const U=R.b==='days'?'일':'건';
+   body=sg('무엇을 셀까',"b",i,BS,R.b)+(R.b==='days'?fl('하루 몇 건 이상인 날',`r.${i}.dth`,R.dth,5,'건'):'')
+   +sg('어떻게 줄까',"m",i,MS,R.m)
+   +fl(R.m==='over'?`몇 ${U} 넘으면`:`몇 ${U} 이상이면`,`r.${i}.th`,R.th,R.b==='days'?1:R.b==='day'?5:10,U)
+   +(R.m!=='flat'?fl(`몇 ${U}까지 (0 = 끝없음)`,`r.${i}.to`,R.to,R.b==='days'?1:R.b==='day'?5:10,U):'')
+   +fl(R.m==='flat'?(R.b==='day'?'하루당 금액 (원)':'금액 (원)'):(R.b==='days'?'하루당 (원)':'건당 (원)'),`r.${i}.u`,R.u,R.m==='flat'||R.b==='days'?5000:100,'원')
+   +sg('어느 요일',"dw",i,DW,R.dw)
+   +fl('이 조건만: 주 최소 건수 (0 = 없음)',`r.${i}.rminW`,R.rminW,10,'건')
+   +fl('이 조건만: 주 몇 건 미만일 때 (0 = 없음)',`r.${i}.rmaxW`,R.rmaxW||0,10,'건')
+   +fl('이 조건만: 최대 금액 (0 = 없음)',`r.${i}.rmax`,R.rmax,10000,'원')
+   +`<div class="fl"><button type="button" class="del" style="color:var(--tl)" data-dup="${i}">복제</button><button type="button" class="del" data-delrule="${i}">삭제</button></div>`}
+  return `<div class="rule ${R.on?'on':'off'}"><div class="rh"><button type="button" class="sw ${R.on?'on':''}" data-tog="${i}" aria-label="지급 조건 ${i+1} 켜기 끄기"></button><div class="tt"><b>지급 조건 ${i+1}</b><span>${esc(ruleText(R))}</span></div></div>${body}</div>`}).join('')||'<p class="hint">지급 조건이 없습니다. 아래 버튼으로 하나씩 만드세요.</p>';
+ const C=[['gate','하루 건수 × 주 일수',`하루 ${S.gate.th}건 이상인 날이 주 ${S.gate.n}일 이상`,fl('하루 몇 건 이상','c.gate.th',S.gate.th,5,'건')+fl('주 며칠','c.gate.n',S.gate.n,1,'일')],
+  ['minW','주 최소 건수',`주 ${S.minW.n}건 이상`,fl('주 몇 건 이상','c.minW.n',S.minW.n,10,'건')],
+  ['rej','거절률',`주간 거절률 ${S.rej.max}% 미만`,fl('몇 % 미만','c.rej.max',S.rej.max,1,'%')],
+  ['cap','한 주 최대 금액',`1인 최대 ${wonS(S.cap.v)}`,fl('최대 (원)','c.cap.v',S.cap.v,50000,'원')]];
+ $('conds').innerHTML=C.map(([k,n,t,b])=>`<div class="rule ${S[k].on?'on':'off'}"><div class="rh"><button type="button" class="sw ${S[k].on?'on':''}" data-ctog="${k}" aria-label="${n} 켜기 끄기"></button><div class="tt"><b>${n}</b><span>${esc(t)}</span></div></div>${S[k].on?b:''}</div>`).join('');
+}
+function setPath(path,v){const p=path.split('.');const o0=p.shift()==='r'?S.rules:S;let o=o0;const last=p.pop();for(const k of p)o=o[k];o[last]=v}
+// 결과
+function calc(i){const w=DATA[i];return w.r.map(r=>({r,t:r[1].reduce((x,y)=>x+y,0),c:pay(w,r,CUR),n:pay(w,r,S)})).filter(x=>x.c||x.n)}
+function draw(){
+ const R=DATA.map((w,i)=>calc(i)),sum=(L,k)=>L.reduce((a,b)=>a+b[k],0);
+ const L=R[WI],w=DATA[WI],c=sum(L,'c'),v=sum(L,'n'),d=v-c,ex=L.filter(x=>x.c),dl=ex.map(x=>x.n-x.c),nw=L.filter(x=>!x.c&&x.n),gone=L.filter(x=>x.c&&!x.n);
+ $('wks').innerHTML=DATA.map((x,i)=>`<button type="button" data-w="${i}" class="${i===WI?'on':''}">${esc(x.l)}${x.n?' 예상':''}</button>`).reverse().join('');
+ $('sNow').textContent=man(c)+' →';$('sNew').textContent=man(v);$('sDiff').textContent=sman(d);$('sDiff').className='d '+(d<0?'pos':d>0?'neg':'');
+ $('hp').textContent=`${w.l} · ${w.p}${w.n?' · 진행 중 예상':''}`;
+ $('hh').textContent=d<0?`이 조건이면 ${man(-d)} 원 덜 나가요`:d>0?`이 조건이면 ${man(d)} 원 더 나가요`:'지금과 같은 금액이에요';
+ $('cNow').textContent=man(c);$('cNowN').textContent=`${ex.length}명 지급`;$('cNew').textContent=man(v);$('cNewN').textContent=`${L.filter(x=>x.n).length}명 지급`;
+ const avg=dl.length?dl.reduce((a,b)=>a+b,0)/dl.length:0;
+ $('note').textContent=(ex.length?`지금 받는 ${ex.length}명은 1인당 평균 ${sman(avg)} 원 (${sman(Math.min(...dl))} ~ ${sman(Math.max(...dl))}). `:'')+(nw.length?`지금은 못 받는 ${nw.length}명이 새로 받아요 (${man(sum(nw,'n'))}). `:'')+(gone.length?`${gone.length}명은 못 받게 돼요.`:'');
+ $('pre').innerHTML=PRE.map((p,i)=>`<button type="button" data-p="${i}" class="${JSON.stringify(p[1])===JSON.stringify(S)?'on':''}">${esc(p[0])}</button>`).join('');
+ const pays=S.rules.filter(r=>r.on).map(ruleText),cd=condText();
+ $('say').textContent=(pays.length?pays.join(' + '):'지급 조건 없음')+(cd.length?` (조건: ${cd.join(', ')})`:'');
+ const mx=1;$('wlist').innerHTML=R.map((L2,i)=>{const a=sum(L2,'c'),b=sum(L2,'n');return `<button type="button" class="wk ${i===WI?'on':''}" data-w="${i}"><span class="l">${esc(DATA[i].l)}${DATA[i].n?' <span class="tag">예상</span>':''}<small>${esc(DATA[i].p)}</small></span><span class="m">${man(a)} → <b>${man(b)}</b></span><span class="r ${b-a<0?'pos':b-a>0?'neg':''}">${sman(b-a)}</span></button>`}).reverse().join('');
+ const key={d:x=>-Math.abs(x.n-x.c),n:x=>-x.n,c:x=>-x.c,t:x=>-x.t}[SORT];const A=L.slice().sort((a,b)=>key(a)-key(b));
+ $('lt').textContent=`${w.l} 기사별 변화 (${A.length}명)`;
+ $('list').innerHTML=A.slice(0,SHOW).map(x=>{const df=x.n-x.c,a=x.r[1],b=x.r[5]?x.r[5].reduce((p,q)=>p+q,0):0;return `<div class="rr"><div><b>${esc(x.r[0])}</b> <span class="s">${x.t}건${b?` · 배민 ${b}`:''}${x.r[3]!=null?` · 거절률 ${x.r[3]}%`:''}${x.r[4]?' · <span class="tag">12/15 30건 가정</span>':''}</span><div class="dd">${a.map((c,j)=>`<i class="${c>=30?'y':''}" title="${esc(w.d[j])}">${c}</i>`).join('')}</div></div><div class="a">${x.c?man(x.c):'0'} → <b>${man(x.n)}</b></div><div class="d ${df<0?'neg':df>0?'pos':''}">${df?sman(df):'0'}</div></div>`}).join('')||'<p class="hint">받는 기사가 없습니다.</p>';
+ $('moreb').hidden=A.length<=SHOW;$('moreb').textContent=`나머지 ${A.length-SHOW}명 보기`;
+ $('foot').textContent='건수: 쿠팡 08:00~02:59 배차, 배민 09:00~02:59 배차 기준 일별 합산 · 파란 칸 = 30건 이상인 날 · 거절률: 쿠팡 벤더 라이더 현황 (거절+취소)÷완료, 배민만 탄 기사는 미반영 · 10% 공제자 제외'+(w.n?' · '+w.n:'');
+ save()}
+// 이벤트
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!$('app').contains(b))return;const D=b.dataset;
+ if(D.w!=null){WI=+D.w;SHOW=10;draw();return}
+ if(D.p!=null){S=clone(PRE[+D.p][1]);drawRules();draw();return}
+ if(D.step){const inp=document.querySelector(`input[data-path="${D.step}"]`);const v=Math.max(0,(+inp.value||0)+(+D.d));inp.value=v;setPath(D.step,v);updText();draw();return}
+ if(D.tog!=null){S.rules[+D.tog].on^=1;drawRules();draw();return}
+ if(D.ctog){S[D.ctog].on^=1;drawRules();draw();return}
+ if(D.delrule!=null){S.rules.splice(+D.delrule,1);drawRules();draw();return}
+ if(D.dup!=null){S.rules.splice(+D.dup+1,0,clone(S.rules[+D.dup]));drawRules();draw();return}
+ if(D.set){const [i,k,v]=D.set.split('.');S.rules[+i][k]=v;drawRules();draw();return}
+ if(b.id==='addb'){S.rules.push(mk({}));drawRules();draw();return}
+ if(b.id==='blank'){S=clone(EMPTY);drawRules();draw();return}
+ if(b.id==='moreb'){SHOW+=1000;draw();return}});
+function updText(){document.querySelectorAll('.rule').forEach(()=>{});const spans=$('rules').querySelectorAll('.rh .tt span');S.rules.forEach((R,i)=>{if(spans[i])spans[i].textContent=ruleText(R)})}
+$('app').addEventListener('input',e=>{const p=e.target.dataset.path;if(!p)return;setPath(p,Math.max(0,+e.target.value||0));updText();draw()});
+$('sort').addEventListener('change',e=>{SORT=e.target.value;draw()});
+drawRules();draw();
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preAdminReleaseBuild UP-TO-DATE
+> Task :app:generateAdminReleaseResValues
+> Task :app:processAdminReleaseGoogleServices
+> Task :app:mapAdminReleaseSourceSetPaths
+> Task :app:generateAdminReleaseResources
+> Task :app:checkAdminReleaseAarMetadata
+> Task :app:packageAdminReleaseResources
+> Task :app:mergeAdminReleaseResources
+> Task :app:createAdminReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksAdminRelease
+> Task :app:parseAdminReleaseLocalResources
+> Task :app:processAdminReleaseMainManifest
+> Task :app:processAdminReleaseManifest
+> Task :app:processApplicationManifestAdminReleaseForBundle
+> Task :app:extractAdminReleaseVersionControlInfo
+> Task :app:mergeAdminReleaseShaders
+> Task :app:compileAdminReleaseShaders NO-SOURCE
+> Task :app:generateAdminReleaseAssets UP-TO-DATE
+> Task :app:mergeAdminReleaseAssets
+> Task :app:desugarAdminReleaseFileDependencies
+> Task :app:generateAdminReleaseBuildConfig
+> Task :app:javaPreCompileAdminRelease
+> Task :app:processAdminReleaseJavaRes NO-SOURCE
+> Task :app:processAdminReleaseManifestForPackage
+> Task :app:checkAdminReleaseDuplicateClasses
+> Task :app:mergeAdminReleaseStartupProfile
+> Task :app:mergeAdminReleaseJniLibFolders
+> Task :app:mergeAdminReleaseJavaResource
+> Task :app:mergeAdminReleaseNativeLibs NO-SOURCE
+> Task :app:stripAdminReleaseDebugSymbols NO-SOURCE
+> Task :app:writeAdminReleaseAppMetadata
+> Task :app:mergeAdminReleaseArtProfile
+> Task :app:processAdminReleaseResources
+> Task :app:collectAdminReleaseDependencies
+> Task :app:bundleAdminReleaseResources
+> Task :app:mergeExtDexAdminRelease
+> Task :app:compileAdminReleaseJavaWithJavac
+> Task :app:dexBuilderAdminRelease
+> Task :app:mergeAdminReleaseGlobalSynthetics
+> Task :app:configureAdminReleaseDependencies
+> Task :app:extractAdminReleaseNativeSymbolTables NO-SOURCE
+> Task :app:extractProguardFiles
+> Task :app:generateAdminReleaseLintVitalReportModel
+> Task :app:preBncmReleaseBuild UP-TO-DATE
+> Task :app:generateBncmReleaseResValues
+> Task :app:processBncmReleaseGoogleServices
+> Task :app:parseAdminReleaseIntegrityConfig
+> Task :app:mapBncmReleaseSourceSetPaths
+> Task :app:generateBncmReleaseResources
+> Task :app:createBncmReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksBncmRelease
+> Task :app:processBncmReleaseMainManifest
+> Task :app:processBncmReleaseManifest
+> Task :app:processApplicationManifestBncmReleaseForBundle
+> Task :app:checkBncmReleaseAarMetadata
+> Task :app:mergeDexAdminRelease
+> Task :app:packageBncmReleaseResources
+> Task :app:mergeBncmReleaseResources
+> Task :app:buildAdminReleasePreBundle
+> Task :app:parseBncmReleaseLocalResources
+> Task :app:processBncmReleaseManifestForPackage
+> Task :app:extractBncmReleaseVersionControlInfo
+> Task :app:mergeBncmReleaseShaders
+> Task :app:compileBncmReleaseShaders NO-SOURCE
+> Task :app:generateBncmReleaseAssets UP-TO-DATE
+> Task :app:mergeBncmReleaseAssets
+> Task :app:desugarBncmReleaseFileDependencies
+> Task :app:generateBncmReleaseBuildConfig
+> Task :app:javaPreCompileBncmRelease
+> Task :app:processBncmReleaseJavaRes NO-SOURCE
+> Task :app:processBncmReleaseResources
+> Task :app:compileAdminReleaseArtProfile
+> Task :app:mergeBncmReleaseJavaResource
+> Task :app:bundleBncmReleaseResources
+> Task :app:compileBncmReleaseJavaWithJavac
+> Task :app:dexBuilderBncmRelease
+> Task :app:mergeBncmReleaseGlobalSynthetics
+> Task :app:mergeBncmReleaseStartupProfile
+> Task :app:checkBncmReleaseDuplicateClasses
+> Task :app:mergeBncmReleaseJniLibFolders
+> Task :app:mergeBncmReleaseNativeLibs NO-SOURCE
+> Task :app:stripBncmReleaseDebugSymbols NO-SOURCE
+> Task :app:writeBncmReleaseAppMetadata
+> Task :app:mergeBncmReleaseArtProfile
+> Task :app:collectBncmReleaseDependencies
+> Task :app:configureBncmReleaseDependencies
+> Task :app:extractBncmReleaseNativeSymbolTables NO-SOURCE
+> Task :app:generateBncmReleaseLintVitalReportModel
+> Task :app:parseBncmReleaseIntegrityConfig
+> Task :app:preRiderReleaseBuild UP-TO-DATE
+> Task :app:generateRiderReleaseResValues
+> Task :app:mergeExtDexBncmRelease
+> Task :app:processRiderReleaseGoogleServices
+> Task :app:mapRiderReleaseSourceSetPaths
+> Task :app:generateRiderReleaseResources
+> Task :app:mergeDexBncmRelease
+> Task :app:buildBncmReleasePreBundle
+> Task :app:mergeRiderReleaseResources
+> Task :app:createRiderReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRiderRelease
+> Task :app:compileBncmReleaseArtProfile
+> Task :app:processRiderReleaseMainManifest
+> Task :app:processRiderReleaseManifest
+> Task :app:processApplicationManifestRiderReleaseForBundle
+> Task :app:checkRiderReleaseAarMetadata
+> Task :app:packageRiderReleaseResources
+> Task :app:processRiderReleaseManifestForPackage
+> Task :app:parseRiderReleaseLocalResources
+> Task :app:extractRiderReleaseVersionControlInfo
+> Task :app:checkRiderReleaseDuplicateClasses
+> Task :app:generateRiderReleaseBuildConfig
+> Task :app:javaPreCompileRiderRelease
+> Task :app:desugarRiderReleaseFileDependencies
+> Task :app:mergeRiderReleaseStartupProfile
+> Task :app:processRiderReleaseResources
+> Task :app:mergeExtDexRiderRelease
+> Task :app:bundleRiderReleaseResources
+> Task :app:compileRiderReleaseJavaWithJavac
+> Task :app:dexBuilderRiderRelease
+> Task :app:mergeRiderReleaseShaders
+> Task :app:compileRiderReleaseShaders NO-SOURCE
+> Task :app:generateRiderReleaseAssets UP-TO-DATE
+> Task :app:mergeRiderReleaseAssets
+> Task :app:lintVitalAnalyzeBncmRelease
+> Task :app:mergeRiderReleaseGlobalSynthetics
+> Task :app:lintVitalAnalyzeAdminRelease
+> Task :app:processRiderReleaseJavaRes NO-SOURCE
+> Task :app:lintVitalReportBncmRelease
+> Task :app:lintVitalBncmRelease
+> Task :app:lintVitalReportAdminRelease
+> Task :app:lintVitalAdminRelease
+> Task :app:mergeRiderReleaseJavaResource
+> Task :app:mergeRiderReleaseJniLibFolders
+> Task :app:mergeRiderReleaseNativeLibs NO-SOURCE
+> Task :app:stripRiderReleaseDebugSymbols NO-SOURCE
+> Task :app:writeRiderReleaseAppMetadata
+> Task :app:mergeRiderReleaseArtProfile
+> Task :app:mergeDexRiderRelease
+> Task :app:collectRiderReleaseDependencies
+> Task :app:buildRiderReleasePreBundle
+> Task :app:configureRiderReleaseDependencies
+> Task :app:extractRiderReleaseNativeSymbolTables NO-SOURCE
+> Task :app:packageAdminReleaseBundle
+> Task :app:packageBncmReleaseBundle
+> Task :app:generateRiderReleaseLintVitalReportModel
+> Task :app:compileRiderReleaseArtProfile
+> Task :app:parseRiderReleaseIntegrityConfig
+> Task :app:signAdminReleaseBundle
+> Task :app:produceAdminReleaseBundleIdeListingFile
+> Task :app:createAdminReleaseBundleListingFileRedirect
+> Task :app:bundleAdminRelease
+> Task :app:signBncmReleaseBundle
+> Task :app:produceBncmReleaseBundleIdeListingFile
+> Task :app:createBncmReleaseBundleListingFileRedirect
+> Task :app:bundleBncmRelease
+> Task :app:lintVitalAnalyzeRiderRelease
+> Task :app:lintVitalReportRiderRelease
+> Task :app:lintVitalRiderRelease
+> Task :app:packageRiderReleaseBundle
+> Task :app:signRiderReleaseBundle
+> Task :app:produceRiderReleaseBundleIdeListingFile
+> Task :app:createRiderReleaseBundleListingFileRedirect
+> Task :app:bundleRiderRelease
+> Task :app:bundleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797558077777.json
+
+BUILD SUCCESSFUL in 33s
+139 actionable tasks: 139 executed

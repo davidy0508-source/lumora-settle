@@ -1,0 +1,5 @@
+<resources>
+  <string name="app_name">바이크노트</string>
+  <string name="ch_name">바이크노트 알림</string>
+  <string name="ch_desc">견적 답변·예약 확정·정비 완료 알림</string>
+</resources>
