@@ -38,7 +38,7 @@ public class EntryActivity extends Activity {
     channel();
     try {
       stepsSup = Steps.supported(this);
-      if (stepsSup && Steps.granted(this)) { stepsPending = true; Steps.read(this, n -> { stepsN = n; stepsPending = false; }); Steps.samsung(this, k -> stepsSh = k); }
+      if (stepsSup && Steps.granted(this)) { stepsPending = true; Steps.read(this, n -> { stepsN = n; stepsPending = false; }); Steps.samsung(this, k -> stepsSh = (int) k); }
     } catch (Throwable t) { stepsPending = false; }
     // 앱을 열면 아이콘 숫자 배지·쌓인 알림 정리 (2026-12-15)
     try { getSharedPreferences("lm", MODE_PRIVATE).edit().putInt("badge", 0).apply(); getSystemService(NotificationManager.class).cancelAll(); Badge.set(this, 0); } catch (Exception e) { }
