@@ -597,10 +597,25 @@ function rcCars(){const all=BK.concat((window.BKH||[]).map(b=>Object.assign(b,{_
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">${rate?`<details style="flex:1;min-width:240px"><summary class="mut" style="cursor:pointer;font-size:13px">렌탈료 기준 보기 (만 나이)</summary><div style="margin-top:6px">${rate.querySelector('.s')?rate.querySelector('.s').outerHTML:''}</div></details>`:''}<button type="button" class="btn" data-rcx="1" style="font-size:13px">리스 관리대장 엑셀</button></div>
  <div class="mut" style="font-size:12px;margin-top:6px">카드를 누르면 차량 정보 수정·배정·반납을 할 수 있어요.</div>`;}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-rc]');if(c){const b=(window.__RCL||[])[+c.dataset.rc];if(b&&!b.__rep)bikeForm(b);return}if(e.target.closest('[data-rcx]')){const x=$('xb');if(x)x.click();}});
-document.addEventListener('input',e=>{if(e.target.id==='rcq'){RCQ=e.target.value;const p=e.target.selectionStart;renderLpay();const n=$('rcq');if(n){n.focus();n.setSelectionRange(p,p);}}});
+/* 검색칸 글자 칠 때 화면을 다시 그려도 입력칸은 그대로 둠 — 입력칸을 새로 만들면 한글 조합(ㅈ+ㅣ+ㄴ→진)이 깨져 'ㅈ지진'처럼 들어감 (12/19)
+   보이지 않는 곳에 새로 그린 뒤, 지금 입력칸만 남기고 나머지를 새 내용으로 바꿈. 구조가 다르면 예전 방식(다시 그리고 포커스)으로. */
+function lpKeepInput(inp,draw){const live=$('ext');if(!inp||!inp.id||!live||!live.contains(inp)){draw();return;}const iid=inp.id;
+  const chain=[];for(let n=inp;n&&n!==live;n=n.parentNode)chain.push(n);
+  const idn=[...live.querySelectorAll('[id]')];idn.forEach(n=>{n.dataset.kid=n.id;n.removeAttribute('id');});   // 그리는 동안 같은 id가 두 개면 새 화면 대신 옛 화면을 잡을 수 있어서 잠시 뗌
+  const g=document.createElement('div');live.id='ext__live';g.id='ext';g.style.display='none';live.parentNode.insertBefore(g,live);
+  let ok=false;try{draw();const N=g.querySelector('#'+CSS.escape(iid));
+    if(N&&N.tagName===inp.tagName){const nc=[];for(let n=N;n&&n!==g;n=n.parentNode)nc.push(n);
+      ok=nc.length===chain.length&&nc.every((n,i)=>n.tagName===chain[i].tagName);
+      if(ok){for(let i=1;i<=chain.length;i++){const P=i<chain.length?chain[i]:live,NP=i<nc.length?nc[i]:g,keep=chain[i-1],nk=nc[i-1];
+          [...P.childNodes].forEach(c=>{if(c!==keep)c.remove();});[...NP.childNodes].forEach(c=>{if(c===nk)return;P.insertBefore(c,(nk.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_PRECEDING)?keep:null);});
+          [...P.attributes].forEach(a=>{if(a.name!=='id'&&!NP.hasAttribute(a.name))P.removeAttribute(a.name);});[...NP.attributes].forEach(a=>{if(a.name!=='id')P.setAttribute(a.name,a.value);});}
+        [...N.attributes].forEach(a=>{if(a.name!=='value'&&inp.getAttribute(a.name)!==a.value)inp.setAttribute(a.name,a.value);});}}}
+  finally{g.remove();live.id='ext';idn.forEach(n=>{if(n.isConnected&&!n.id)n.id=n.dataset.kid;delete n.dataset.kid;});}
+  if(!ok){const p=inp.selectionStart;draw();const n=$(iid);if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}}}
+document.addEventListener('input',e=>{if(e.target.id==='rcq'){RCQ=e.target.value;lpKeepInput(e.target,renderLpay);}});
 document.addEventListener('change',e=>{if(e.target.id==='rcs'){RCS=e.target.value;renderLpay();}});
 document.addEventListener('click',e=>{const f=e.target.closest('[data-rpf]');if(f){RPF=f.dataset.rpf;window.__LPFO=!!document.querySelector('.rpfd[open]');renderLpay();}});
-document.addEventListener('input',e=>{if(e.target.id==='rpq'){RPQ=e.target.value.trim();const p=e.target.selectionStart;window.__LPFO=!!document.querySelector('.rpfd[open]');renderLpay();const n=$('rpq');if(n){n.focus();n.setSelectionRange(p,p);}}});
+document.addEventListener('input',e=>{if(e.target.id==='rpq'){RPQ=e.target.value.trim();window.__LPFO=!!document.querySelector('.rpfd[open]');lpKeepInput(e.target,renderLpay);}});
 
 /* 렌탈료 입금·미납 안내 문자 (12/18). 법 검토: 본인에게만(제3자 고지 금지, 채권추심법 8조의3·9조 7호), 밤 9시~아침 8시 발송 경고(같은 법 9조 3호 취지), 위협·불이익 문구 없음, 이미 냈으면 무시 안내 */
 const RPM_ACCT='새마을금고 9003-3144-0967-1 (예금주 JIN DARONG)';
@@ -1479,7 +1494,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  setInterval(()=>{if(document.body.classList.contains('vmode'))load();},60*1000);  // 실적 탭 보고 있을 때 1분마다 새로
 })();
 </script>
-<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612191400';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612191430';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* 기사 앱 비밀번호 초기화 (2026-12-15) */
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
  const load=()=>fetch('../rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{window.RPW=j||{};}).catch(()=>{window.RPW={};});load();
@@ -1528,5 +1543,5 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const iv=setInterval(()=>{if((window.ROLE==='admin'&&!window.STAFF)&&window.QADM&&document.getElementById('t-q')){if(mount())clearInterval(iv);}},600);
 })();
 </script>
-<script src="/admin/m.js?v=202612191400"></script><script src="/admin/apply.js?v=202612170345"></script><script src="/admin/rr.js?v=202612191400"></script><!-- 휴대폰 화면 (760px 이하만, 2026-12-17 대표 승인) -->
+<script src="/admin/m.js?v=202612191430"></script><script src="/admin/apply.js?v=202612170345"></script><script src="/admin/rr.js?v=202612191430"></script><!-- 휴대폰 화면 (760px 이하만, 2026-12-17 대표 승인) -->
 </body></html>
