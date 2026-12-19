@@ -143,6 +143,15 @@ body.v2mt.mfon #bnav{display:none!important}
 .mtmap .ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex:none;background:var(--bg);color:var(--ink)}
 .mtmap .nv .ic{background:#03C75A;color:#fff}.mtmap .kk .ic{background:#FEE500;color:#191919}.mtmap .tl .ic{background:light-dark(#e9f6f0,#16301f);color:light-dark(#127F57,#74d3a6)}
 .mtmap .cl{width:100%;height:46px;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;margin:0}
+/* 걸음 수 (12/19) */
+.stp{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.stp .ic{width:38px;height:38px;border-radius:12px;background:light-dark(#E8F5EE,#14352a);color:#169C6B;display:flex;align-items:center;justify-content:center;flex:none}
+.stp .tx{flex:1;min-width:0}.stp .tx span{display:block;font-size:12.5px;color:var(--sub)}.stp .tx b{font-size:22px;font-weight:800;letter-spacing:-.3px}.stp .tx b small{font-size:13px;font-weight:600;color:var(--sub);margin-left:2px}
+.stp .rt{text-align:right;font-size:11.5px;color:var(--sub);line-height:1.45;flex:none}.stp .rt i{font-style:normal;color:#169C6B;font-weight:700}
+.stpc{margin:0 0 12px;padding:14px 16px;border-radius:20px;border:1.5px dashed light-dark(#b9dcc9,#2c5a46);background:light-dark(#f5fbf8,#11241c)}
+.stpc b{font-size:15px;display:block}.stpc p{margin:4px 0 10px;font-size:12.5px;color:var(--sub);line-height:1.5}
+.stpc button{border:0;border-radius:12px;padding:11px 14px;background:#169C6B;color:#fff;font:inherit;font-weight:700;font-size:14px;width:100%}.stpc button:disabled{opacity:.6}
+.stpc .er{color:#d14343;font-size:12.5px;margin:6px 0 0}
 /* 운행 기록 (12/18) */
 .tlbar{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 12px;padding:11px 14px;border:1px solid var(--line);border-radius:16px;background:var(--paper);font:inherit;color:var(--ink);text-align:left;height:auto;box-sizing:border-box}
 .tlbar .i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:light-dark(#eaf6ef,#16301f);color:light-dark(#127F57,#74d3a6);flex:none}.tlbar b{font-size:14px;white-space:nowrap}
@@ -1233,7 +1242,8 @@ const tlClock=t=>{const d=new Date(t);return d.getHours()+':'+String(d.getMinute
 const tlKm=m=>(m/1000).toFixed(1);
 // 홈 첫 화면 한 줄 (수익 카드 밑, 12/18 A안)
 function tlStrip(){const on=tlEnabled(),C=on?tlCalc(tlGet(tlYmd(Date.now()))):null;
-  const v=!on?'켜면 오늘 다닌 길이 이 폰에만 남아요':TLV.err?'위치 권한을 확인해 주세요':C.pts.length<2?'움직이면 거리가 쌓여요':`${tlKm(C.dist)}km · ${tlHMk(C.move)}`;
+  const sg=on&&typeof stGet==='function'?stGet(tlYmd(Date.now())):null;
+  const v=!on?'켜면 오늘 다닌 길이 이 폰에만 남아요':TLV.err?'위치 권한을 확인해 주세요':C.pts.length<2?(sg?`걸음 ${stN(sg.n)}보`:'움직이면 거리가 쌓여요'):sg?`${tlKm(C.dist)}km · ${stN(sg.n)}보`:`${tlKm(C.dist)}km · ${tlHMk(C.move)}`;
   const tag=on&&!TLV.err?(TLV.watch!=null||tlEnabled()?'<em>● 기록 중</em>':''):'';
   return `<button type="button" class="tlbar" id="tlbar"><span class="i"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg></span><b>${on?'오늘 운행':'운행 기록 켜기'}</b><span class="v">${v}</span>${tag}<span class="ar">›</span></button>`;}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tlbar');if(b){e.preventDefault();tlShow(true);}});
@@ -1242,7 +1252,7 @@ function tlRow(){const on=tlEnabled(),C=on?tlCalc(tlGet(tlYmd(Date.now()))):null
   const sub=!on?'켜면 오늘 다닌 길과 거리가 이 폰에만 남아요':TLV.err?'위치 권한을 확인해 주세요':C.pts.length<2?'기록 중 · 움직이면 거리가 쌓여요':`${tlKm(C.dist)}km · ${tlHMk(C.move)} · 기록 중`;
   return `<button type="button" class="hrow" id="tlopen"><span class="hri tlri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg></span><span class="hrt"><b>${on?'오늘 운행 기록':'운행 기록 켜기'}</b><span>${sub}</span></span><span style="color:var(--sub);font-size:20px;flex:none">›</span></button>`;}
 // 상세 화면
-function tlShow(on){TLV.on=on;document.body.classList.toggle('v2tl',on);let pg=$('tlpg');
+function tlShow(on){TLV.on=on;if(on&&typeof stRefresh==='function')setTimeout(()=>stRefresh(false),0);document.body.classList.toggle('v2tl',on);let pg=$('tlpg');
   if(on){if(!pg){pg=document.createElement('div');pg.id='tlpg';$('view').appendChild(pg);}TLV.d=TLV.d||tlYmd(Date.now());tlDraw();window.scrollTo(0,0);}
   else{TLV.map=null;if(pg)pg.innerHTML='';const b=$('tlbar');if(b)b.outerHTML=tlStrip();}}
 function tlBack(){if(!TLV.on)return false;tlShow(false);return true;}
@@ -1270,9 +1280,9 @@ function tlDraw(soft){const pg=$('tlpg');if(!pg||!TLV.on)return;TLV.ld=Date.now(
     if(C.lastp)flow.push({t:tlClock(C.lastp.t),a:day===today?'마지막 위치':'끝',p:C.lastp,c:'now'});}
   flow.forEach(x=>{if(x.c==='mv'){let d=0;for(let i=1;i<C.pts.length;i++){const a=C.pts[i-1],b=C.pts[i];if(b.t>x.f&&b.t<=x.to){const dd=tlDist(a,b),dt=(b.t-a.t)/1000;if(dt>0&&dt<=600&&dd/dt<45&&dd>=20)d+=dd;}}x.km=d;}});
   const sc=soft&&window.scrollY;
-  pg.innerHTML=head+strip+(C.pts.length<2?`<div class="v2card tlempty">${day===today?'아직 기록이 적어요.<br>움직이면 지도에 길이 그려져요.':'이날은 기록이 없어요.'}</div>`:
+  pg.innerHTML=head+strip+(C.pts.length<2?`<div class="v2card tlempty">${day===today?'아직 기록이 적어요.<br>움직이면 지도에 길이 그려져요.':'이날은 기록이 없어요.'}</div>`+stCard(day):
 `<div class="v2card tlmapc"><div id="tlmap"></div><div class="tllg"><span><i class="st"></i>출발</span><span><i class="sp"></i>멈춘 곳</span><span><i class="nw"></i>${day===today?'마지막 위치':'끝'}</span></div></div>
-<div class="tlst"><div class="v2card"><span>이동 거리</span><b>${tlKm(C.dist)}<small> km</small></b></div><div class="v2card"><span>운행 시간</span><b>${tlHM(C.move)}</b></div><div class="v2card"><span>멈춘 시간</span><b>${tlHM(C.stop)}</b></div></div>
+<div class="tlst"><div class="v2card"><span>이동 거리</span><b>${tlKm(C.dist)}<small> km</small></b></div><div class="v2card"><span>운행 시간</span><b>${tlHM(C.move)}</b></div><div class="v2card"><span>멈춘 시간</span><b>${tlHM(C.stop)}</b></div></div>${stCard(day)}
 <div class="v2card"><div class="v2h">시간대별 거리<span>${H[0]}시 ~ ${H[H.length-1]}시</span></div><div class="tlbars">${bars}</div><div class="tlbt">${tick.map(h=>`<span>${h}시</span>`).join('')}</div></div>
 <div class="v2card"><div class="v2h">하루 흐름<span>${tlClock(C.first.t)} ~ ${tlClock(C.lastp.t)}</span></div><div class="tlfl">${flow.map(x=>`<div class="tlfi"><div class="tm">${x.t}</div><i class="${x.c}"></i><div class="tx"><b>${esc(x.a)}</b><span ${x.p?`data-rg="${x.p.la},${x.p.lo}"`:''}>${x.c==='mv'?tlKm(x.km||0)+'km':''}</span></div></div>`).join('')}</div></div>`)+
 `<div class="tlctl"><button type="button" id="tloff">${TLV.watch!=null?'기록 멈추기':'기록 다시 켜기'}</button><button type="button" id="tldel">이날 기록 지우기</button></div>
@@ -1283,6 +1293,51 @@ function tlDraw(soft){const pg=$('tlpg');if(!pg||!TLV.on)return;TLV.ld=Date.now(
   $('tloff').onclick=()=>{if(TLV.watch!=null){tlStop();tlLS('lm_tl_on','0');}else{tlLS('lm_tl_on','1');tlStart();}tlDraw();if(!tlEnabled())tlDraw();};
   $('tldel').onclick=()=>{if(!confirm('이날 운행 기록을 지울까요? 되돌릴 수 없어요.'))return;tlLS('lm_tl_'+day,null);if(day===today)TLV.last=null;tlDraw();};
   if(C.pts.length>=2)tlMap(C,day===today);}
+// 걸음 수 (12/19 대표 승인) — 안드로이드 플레이 앱(1.1.8~): 헬스 커넥트는 앱이 앞에 있을 때만 읽혀서
+//   ① 앱을 열 때 앱이 주소에 ?stv=1&stg=&stp=&std= 를 붙여 줌  ② 운행 기록을 열 때 lumorastep://steps 로 앱의 보이지 않는 화면을 잠깐 띄워
+//   읽고 같은 주소 #stp=…&std=…&stok=1 로 돌아옴(# 만 바뀌어 화면 다시 안 그림). 아이폰: 단축어가 ?stp=&sts=sc 로 돌아옴(ST_IOS 켜기 전엔 안 보임)
+//   걸음 수는 이 폰에만 저장, 서버로 안 보냄, 7일 지나면 삭제
+const ST_IOS=false,ST_IOS_LINK='';
+const ST={last:0,busy:false,err:''};
+function stOkD(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d||'')))return false;for(let i=0;i<TL_DAYS;i++)if(tlYmd(Date.now()-i*864e5)===d)return true;return false;}
+function stGet(d){try{const o=JSON.parse(tlLS('lm_st_'+d)||'null');return o&&o.n>=0?o:null}catch(e){return null}}
+function stPut(d,n,src){n=Math.round(+n);if(!stOkD(d)||!Number.isFinite(n)||n<0||n>200000)return false;tlLS('lm_st_'+d,JSON.stringify({n,at:Date.now(),src:src==='sc'?'sc':'hc'}));
+  try{for(const k of Object.keys(localStorage))if(/^lm_st_\d{4}-\d{2}-\d{2}$/.test(k)&&!stOkD(k.slice(6)))localStorage.removeItem(k);}catch(e){}return true;}
+function stN(n){return Number(n).toLocaleString('ko-KR');}
+const STFOOT='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="8" cy="8" rx="3" ry="4.5"/><ellipse cx="7.6" cy="15.6" rx="2" ry="1.6"/><ellipse cx="16" cy="11" rx="3" ry="4.5"/><ellipse cx="16.4" cy="18.6" rx="2" ry="1.6"/></svg>';
+function stCan(){return tlLS('lm_st_app')==='2'&&tlLS('lm_st_no')!=='1';}
+function stCard(day){const s=stGet(day),today=tlYmd(Date.now());
+  if(s){const tm=new Date(s.at),fresh=Date.now()-s.at<120000,rt=day!==today?'':`<i>${fresh?'방금 갱신':String(tm.getHours()).padStart(2,'0')+':'+String(tm.getMinutes()).padStart(2,'0')+' 기준'}</i>`;
+    const kmw=s.n*0.7/1000;
+    return `<div class="v2card stp" id="stcard"><div class="ic">${STFOOT}</div><div class="tx"><span>${day===today?'오늘 걸음':'걸음'}</span><b>${stN(s.n)}<small>보</small></b></div><div class="rt">${kmw>=0.1?'약 '+kmw.toFixed(1)+'km 걸음':''}${rt?(kmw>=0.1?'<br>':'')+rt:''}</div></div>`;}
+  if(day!==today)return '';
+  if(stCan()&&tlLS('lm_st_ok')!=='1')return `<div class="stpc" id="stcard"><b>👟 걸음 수도 같이 볼까요?</b><p>폰이 세고 있는 걸음 수를 가져와요. 이 폰에만 저장되고 회사로 보내지 않아요.</p><button type="button" id="stgo" ${ST.busy?'disabled':''}>${ST.busy?'권한 확인 중…':'걸음 수 연결하기'}</button>${ST.err?`<div class="er">${esc(ST.err)}</div>`:''}</div>`;
+  if(ST_IOS&&ST_IOS_LINK&&/iPhone|iPad/.test(navigator.userAgent))return `<div class="stpc" id="stcard"><b>👟 걸음 수도 같이 볼까요?</b><p>아이폰 '단축어'로 건강 앱 걸음 수를 가져와요. 처음 한 번만 설치하면 돼요. 이 폰에만 저장돼요.</p><button type="button" id="stios">단축어 설치하기</button></div>`;
+  return '';}
+function stPaint(){const today=tlYmd(Date.now());const b=$('tlbar');if(b&&typeof tlStrip==='function'){const t=document.createElement('div');t.innerHTML=tlStrip();if(t.firstElementChild)b.replaceWith(t.firstElementChild);}
+  if(TLV.on){const c=$('stcard'),h=stCard(TLV.d||today);if(c){if(h){const t=document.createElement('div');t.innerHTML=h;c.replaceWith(t.firstElementChild);}else c.remove();}else if(h)tlDraw(true);}}
+function stBase(){return location.origin+location.pathname+location.search;}
+function stGo(kind){const b=stBase();const u='intent://'+kind+'?ret='+encodeURIComponent(b)+'#Intent;scheme=lumorastep;package=kr.ai.lumora.rider;S.browser_fallback_url='+encodeURIComponent(b+'#stno=1')+';end';
+  if(typeof window.__stCap==='function'){window.__stCap(u);return true;}   // 점검용
+  if(!/^https:\/\/lumora\.ai\.kr\//.test(b))return false;   // 실제 사이트에서만
+  try{location.href=u;return true;}catch(e){return false}}
+function stRefresh(force){if(!tlEnabled()||!stCan()||tlLS('lm_st_ok')!=='1'||document.hidden)return;if(!force&&Date.now()-ST.last<15000)return;ST.last=Date.now();stGo('steps');}
+function stTake(str,src){const q=new URLSearchParams(str);let hit=false;
+  if(q.get('stv')==='1'){tlLS('lm_st_app','2');tlLS('lm_st_no',null);hit=true;}
+  if(q.has('stg')){tlLS('lm_st_ok',q.get('stg')==='1'?'1':'0');hit=true;}
+  if(q.has('stok')){const ok=q.get('stok')==='1';tlLS('lm_st_ok',ok?'1':'0');if(ST.busy&&!ok)ST.err='걸음 수 권한을 허용해야 볼 수 있어요.';else if(ok)ST.err='';ST.busy=false;hit=true;}
+  if(q.get('stno')==='1'){tlLS('lm_st_no','1');ST.busy=false;hit=true;}
+  if(q.has('stp')){stPut(q.get('std')||tlYmd(Date.now()),q.get('stp'),q.get('sts')==='sc'?'sc':src);hit=true;}
+  return hit;}
+function stHash(){const h=location.hash.slice(1);if(!/(^|&)(stp|stok|stno)=/.test(h))return;stTake(h,'hc');ST.last=Date.now();
+  try{history.replaceState(history.state,'',stBase());}catch(e){}stPaint();}
+addEventListener('hashchange',stHash);
+addEventListener('popstate',e=>{if(/(^|[#&])(stp|stok|stno)=/.test(location.hash)){e.stopImmediatePropagation();stHash();}},true);   // 앱에서 걸음 수를 들고 돌아온 # 은 뒤로가기로 보지 않음
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('#stgo');if(g){ST.busy=true;ST.err='';stPaint();if(!stGo('connect')){ST.busy=false;ST.err='앱에서만 연결할 수 있어요.';stPaint();}setTimeout(()=>{if(ST.busy){ST.busy=false;stPaint();}},30000);return;}
+  const i=e.target.closest&&e.target.closest('#stios');if(i&&ST_IOS_LINK)location.href=ST_IOS_LINK;});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TLV.on)setTimeout(()=>stRefresh(false),400);});
+(()=>{try{const q=new URLSearchParams(location.search);if(stTake(location.search,'hc')){['stv','stg','stp','std','sts'].forEach(k=>q.delete(k));
+  history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}stHash();}catch(e){}})();
 // 카카오맵
 let tlSdk=null;
 function tlKakao(){if(window.kakao&&kakao.maps&&kakao.maps.LatLng)return Promise.resolve();if(tlSdk)return tlSdk;
@@ -1622,7 +1677,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612191437';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612191540';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;

@@ -11,6 +11,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import com.google.androidbrowserhelper.trusted.LauncherActivity;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.android.play.core.appupdate.AppUpdateManager;
@@ -25,10 +26,19 @@ public class EntryActivity extends Activity {
   private String token = null;
 
   private boolean started = false;
+  // 걸음 수 (12/19): 앱을 열 때 오늘 걸음 수를 같이 읽어 주소에 붙임 (기사앱·안드로이드 14 이상·권한 허용 때만)
+  private boolean stepsSup = false;
+  private volatile long stepsN = -1;
+  private volatile boolean stepsPending = false;
+  private long goT0 = 0;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     channel();
+    try {
+      stepsSup = Steps.supported(this);
+      if (stepsSup && Steps.granted(this)) { stepsPending = true; Steps.read(this, n -> { stepsN = n; stepsPending = false; }); }
+    } catch (Throwable t) { stepsPending = false; }
     // 앱을 열면 아이콘 숫자 배지·쌓인 알림 정리 (2026-12-15)
     try { getSharedPreferences("lm", MODE_PRIVATE).edit().putInt("badge", 0).apply(); getSystemService(NotificationManager.class).cancelAll(); Badge.set(this, 0); } catch (Exception e) { }
     // 새 버전이 있으면 구글 업데이트 화면을 먼저 띄움 (2026-12-15)
@@ -78,11 +88,21 @@ public class EntryActivity extends Activity {
   }
 
   private void go() {
-    if (done) return; done = true;
+    if (done) return;
+    if (stepsPending) {   // 걸음 수 읽기는 보통 0.1~0.3초 — 최대 0.8초만 기다림
+      if (goT0 == 0) goT0 = SystemClock.uptimeMillis();
+      if (SystemClock.uptimeMillis() - goT0 < 800) { new Handler(Looper.getMainLooper()).postDelayed(this::go, 50); return; }
+    }
+    done = true;
     String url = getIntent().getStringExtra("url");
     if (url == null || !url.startsWith(BuildConfig.START_URL)) url = BuildConfig.START_URL;
     Uri u = Uri.parse(url);
     if (token != null) u = u.buildUpon().appendQueryParameter("fcm", token).build();
+    if (stepsSup) {
+      Uri.Builder ub = u.buildUpon().appendQueryParameter("stv", "1").appendQueryParameter("stg", Steps.granted(this) ? "1" : "0");
+      if (stepsN >= 0) ub.appendQueryParameter("stp", String.valueOf(stepsN)).appendQueryParameter("std", Steps.today()).appendQueryParameter("sts", "hc");
+      u = ub.build();
+    }
     Intent i = new Intent(this, LauncherActivity.class);
     i.setAction(Intent.ACTION_VIEW);
     i.setData(u);
