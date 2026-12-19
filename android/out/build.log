@@ -6,8 +6,8 @@ Daemon will be stopped at the end of the build
 > Task :app:processAdminReleaseGoogleServices
 > Task :app:mapAdminReleaseSourceSetPaths
 > Task :app:generateAdminReleaseResources
-> Task :app:packageAdminReleaseResources
 > Task :app:checkAdminReleaseAarMetadata
+> Task :app:packageAdminReleaseResources
 > Task :app:mergeAdminReleaseResources
 > Task :app:createAdminReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksAdminRelease
@@ -18,13 +18,13 @@ Daemon will be stopped at the end of the build
 > Task :app:extractAdminReleaseVersionControlInfo
 > Task :app:mergeAdminReleaseShaders
 > Task :app:compileAdminReleaseShaders NO-SOURCE
+> Task :app:processAdminReleaseManifestForPackage
 > Task :app:generateAdminReleaseAssets UP-TO-DATE
 > Task :app:mergeAdminReleaseAssets
 > Task :app:desugarAdminReleaseFileDependencies
 > Task :app:generateAdminReleaseBuildConfig
-> Task :app:processAdminReleaseManifestForPackage
-> Task :app:javaPreCompileAdminRelease
 > Task :app:processAdminReleaseJavaRes NO-SOURCE
+> Task :app:javaPreCompileAdminRelease
 > Task :app:mergeAdminReleaseStartupProfile
 > Task :app:mergeAdminReleaseJniLibFolders
 > Task :app:checkAdminReleaseDuplicateClasses
@@ -58,24 +58,24 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:buildAdminReleasePreBundle
 > Task :app:createBncmReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksBncmRelease
+> Task :app:mergeBncmReleaseResources
 > Task :app:processBncmReleaseMainManifest
 > Task :app:processBncmReleaseManifest
 > Task :app:processApplicationManifestBncmReleaseForBundle
-> Task :app:mergeBncmReleaseResources
 > Task :app:checkBncmReleaseAarMetadata
 > Task :app:packageBncmReleaseResources
 > Task :app:parseBncmReleaseLocalResources
 > Task :app:processBncmReleaseManifestForPackage
-> Task :app:compileAdminReleaseArtProfile
 > Task :app:extractBncmReleaseVersionControlInfo
 > Task :app:mergeBncmReleaseShaders
 > Task :app:compileBncmReleaseShaders NO-SOURCE
 > Task :app:generateBncmReleaseAssets UP-TO-DATE
+> Task :app:compileAdminReleaseArtProfile
 > Task :app:mergeBncmReleaseAssets
 > Task :app:desugarBncmReleaseFileDependencies
 > Task :app:generateBncmReleaseBuildConfig
-> Task :app:processBncmReleaseJavaRes NO-SOURCE
 > Task :app:javaPreCompileBncmRelease
+> Task :app:processBncmReleaseJavaRes NO-SOURCE
 > Task :app:checkBncmReleaseDuplicateClasses
 > Task :app:mergeBncmReleaseStartupProfile
 > Task :app:processBncmReleaseResources
@@ -102,8 +102,8 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:preRiderReleaseBuild UP-TO-DATE
 > Task :app:generateRiderReleaseResValues
 > Task :app:mergeDexBncmRelease
-> Task :app:processRiderReleaseGoogleServices
 > Task :app:buildBncmReleasePreBundle
+> Task :app:processRiderReleaseGoogleServices
 > Task :app:mapRiderReleaseSourceSetPaths
 > Task :app:generateRiderReleaseResources
 > Task :app:compileBncmReleaseArtProfile
@@ -131,54 +131,54 @@ Note: Recompile with -Xlint:deprecation for details.
 Note: /home/runner/work/lumora-settle/lumora-settle/android/app/src/main/java/kr/ai/lumora/rider/StepsActivity.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-> Task :app:lintVitalAnalyzeBncmRelease
-> Task :app:lintVitalAnalyzeAdminRelease
 > Task :app:dexBuilderRiderRelease
 > Task :app:mergeRiderReleaseShaders
 > Task :app:compileRiderReleaseShaders NO-SOURCE
 > Task :app:generateRiderReleaseAssets UP-TO-DATE
 > Task :app:mergeRiderReleaseAssets
-> Task :app:lintVitalReportAdminRelease
 > Task :app:mergeRiderReleaseGlobalSynthetics
-> Task :app:lintVitalReportBncmRelease
-> Task :app:lintVitalAdminRelease
-> Task :app:lintVitalBncmRelease
 > Task :app:processRiderReleaseJavaRes NO-SOURCE
-> Task :app:packageAdminReleaseBundle
-> Task :app:packageBncmReleaseBundle
-> Task :app:mergeRiderReleaseJavaResource
+> Task :app:mergeDexRiderRelease
 > Task :app:mergeRiderReleaseJniLibFolders
 > Task :app:mergeRiderReleaseNativeLibs NO-SOURCE
 > Task :app:stripRiderReleaseDebugSymbols NO-SOURCE
 > Task :app:writeRiderReleaseAppMetadata
 > Task :app:mergeRiderReleaseArtProfile
-> Task :app:signAdminReleaseBundle
+> Task :app:compileRiderReleaseArtProfile
 > Task :app:collectRiderReleaseDependencies
-> Task :app:produceAdminReleaseBundleIdeListingFile
-> Task :app:createAdminReleaseBundleListingFileRedirect
-> Task :app:bundleAdminRelease
 > Task :app:configureRiderReleaseDependencies
 > Task :app:extractRiderReleaseNativeSymbolTables NO-SOURCE
-> Task :app:mergeDexRiderRelease
+> Task :app:mergeRiderReleaseJavaResource
 > Task :app:generateRiderReleaseLintVitalReportModel
 > Task :app:buildRiderReleasePreBundle
+> Task :app:parseRiderReleaseIntegrityConfig
+> Task :app:lintVitalAnalyzeAdminRelease
+> Task :app:lintVitalAnalyzeBncmRelease
+> Task :app:lintVitalReportAdminRelease
+> Task :app:lintVitalReportBncmRelease
+> Task :app:lintVitalAdminRelease
+> Task :app:lintVitalBncmRelease
+> Task :app:packageAdminReleaseBundle
+> Task :app:packageBncmReleaseBundle
+> Task :app:lintVitalAnalyzeRiderRelease
+> Task :app:signAdminReleaseBundle
+> Task :app:produceAdminReleaseBundleIdeListingFile
+> Task :app:lintVitalReportRiderRelease
+> Task :app:createAdminReleaseBundleListingFileRedirect
+> Task :app:bundleAdminRelease
 > Task :app:signBncmReleaseBundle
+> Task :app:lintVitalRiderRelease
 > Task :app:produceBncmReleaseBundleIdeListingFile
 > Task :app:createBncmReleaseBundleListingFileRedirect
 > Task :app:bundleBncmRelease
-> Task :app:parseRiderReleaseIntegrityConfig
-> Task :app:compileRiderReleaseArtProfile
-> Task :app:lintVitalAnalyzeRiderRelease
-> Task :app:lintVitalReportRiderRelease
-> Task :app:lintVitalRiderRelease
 > Task :app:packageRiderReleaseBundle
 > Task :app:signRiderReleaseBundle
 > Task :app:produceRiderReleaseBundleIdeListingFile
 > Task :app:createRiderReleaseBundleListingFileRedirect
 > Task :app:bundleRiderRelease
 > Task :app:bundleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797661122153.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797662929263.json
 [Incubating] Problems report is available at: file:///home/runner/work/lumora-settle/lumora-settle/android/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 35s
+BUILD SUCCESSFUL in 25s
 139 actionable tasks: 139 executed
