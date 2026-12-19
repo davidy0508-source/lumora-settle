@@ -11,7 +11,7 @@ const ft=x=>x?new Date(x).toLocaleString('ko-KR',{month:'numeric',day:'numeric',
 const rrnF=n=>n?n.slice(0,6)+'-'+n.slice(6):'';
 let L=null,ERR='',flt='todo',busy=0;const PICK={};
 document.head.insertAdjacentHTML('beforeend',`<style>
-body.jmode #hint,body.jmode #app>.bar,body.jmode #cards,body.jmode #ext,body.jmode section.tw,body.jmode #det,body.jmode #qsec,body.jmode #qsend,body.jmode #segwd,body.jmode #vsec,body.jmode #asec,body.jmode #csec,body.jmode #ssec,body.jmode #ksec{display:none!important}
+body.jmode #hint,body.jmode #app>.bar,body.jmode #cards,body.jmode #ext,body.jmode section.tw,body.jmode #det,body.jmode #qsec,body.jmode #qsend,body.jmode #segwd,body.jmode #vsec,body.jmode #asec,body.jmode #csec,body.jmode #ssec{display:none!important}
 #jsec{display:none}body.jmode #jsec{display:block}
 #jsec h2{font-size:17px;margin:4px 0 4px}#jsec .hint{font-size:13px;color:var(--sub);margin:0 0 12px;line-height:1.6}
 #jsec .sf{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}#jsec .sf button{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:17px;background:var(--card);font:inherit;font-size:13px;font-weight:700;color:var(--sub);cursor:pointer}#jsec .sf button[aria-pressed=true]{background:#111827;color:#fff;border-color:#111827}
@@ -52,7 +52,7 @@ function draw(){const el=document.getElementById('jsec');if(!el)return;
   const V=flt==='todo'?L.filter(x=>x.st==='확인 대기'):flt==='done'?L.filter(x=>x.st==='확인 완료'):L;
   const opts=riders().map(r=>[keyOf(r),r.name+' · '+(r.ids||[]).join(',')]).sort((a,b)=>a[1].localeCompare(b[1],'ko'));
   el.innerHTML=`<h2>원천징수 · 기사 정보 <span class="mut" style="font-size:13px;font-weight:400">대표만 보여요</span></h2>
-  <p class="hint">기사가 lumora.ai.kr/rr 에 낸 정보예요. 사진과 번호가 같으면 '맞아요 · 확인 완료' → 기사 정보에 저장되고 사진은 지워져요. 링크 보내기는 '정보 링크' 탭.</p>
+  <p class="hint">기사가 lumora.ai.kr/rr 에 낸 정보예요. 사진과 번호가 같으면 '맞아요 · 확인 완료' → 기사 정보에 저장되고 사진은 지워져요. 링크 보내기는 '지원' 탭 맨 위.</p>
   <div class="sf">${[['todo','확인할 것',c.todo],['done','확인 완료',c.done],['all','전체',c.all]].map(([k,t,n])=>`<button type="button" data-f="${k}" aria-pressed="${flt===k}">${t} ${n}</button>`).join('')}<button type="button" id="jrl">새로고침</button></div>
   <div class="sl">${V.map(x=>{const r=match(x),warn=/다름/.test(x.chk),P=x.st==='확인 대기'?plan(x,r):[];
     return `<div class="sc ${x.st==='확인 대기'?'n':''}" data-no="${x.no}">

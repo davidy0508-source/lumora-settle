@@ -1,4 +1,4 @@
-/* 기사 정보 링크 보내기 탭 (2026-12-19): 공용 링크 lumora.ai.kr/rr 을 휴대폰 문자 앱으로 보내기.
+/* 기사 정보 링크 보내기 — '지원' 탭 맨 위에 붙음 (2026-12-19 대표: 별도 탭 대신 지원 탭에 합침, 2안): 공용 링크 lumora.ai.kr/rr 을 휴대폰 문자 앱으로 보내기.
    모든 관리자 계정(대표·이민주·직원)이 사용. 누가 언제 보냈는지 서버에 남겨 다른 관리자도 봄(act risent/rimark).
    주민번호 등 제출 내용은 여기 안 보임(대표 전용 '원천징수' 탭). 문자는 휴대폰 문자 앱이 열리고 직접 '보내기'를 누름(자동 발송 없음). */
 (()=>{if(window.__sdTab)return;window.__sdTab=1;
@@ -13,9 +13,10 @@ const IOS=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&'ontouchend' i
 const smsUrl=(num,body)=>'sms:'+D(num)+(IOS?'&':'?')+'body='+encodeURIComponent(body);
 let S=null,ERR='',flt='todo',all=false,busy=0;
 document.head.insertAdjacentHTML('beforeend',`<style>
-body.kmode #hint,body.kmode #app>.bar,body.kmode #cards,body.kmode #ext,body.kmode section.tw,body.kmode #det,body.kmode #qsec,body.kmode #qsend,body.kmode #segwd,body.kmode #vsec,body.kmode #asec,body.kmode #csec,body.kmode #ssec,body.kmode #jsec{display:none!important}
-#ksec{display:none}body.kmode #ksec{display:block}
-#ksec h2{font-size:17px;margin:4px 0 6px}#ksec .lk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+#ksec{display:none;margin:0 0 14px}body.smode #ksec{display:block}
+#ksec .hd{display:flex;align-items:center;gap:8px;background:#eef3ff;border:1px solid #bfdbfe;border-radius:14px;padding:12px 14px;cursor:pointer}#ksec .hd b{font-size:15px;flex:1;min-width:0}#ksec .hd span{font-size:13px;color:#1d4ed8;font-weight:700;white-space:nowrap}#ksec .hd i{font-style:normal;font-size:13px;color:var(--sub);white-space:nowrap}
+#ksec .bd{display:none;padding:12px 2px 0}#ksec.op .bd{display:block}
+#ksec .lk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
 #ksec .lk .u{font-size:15px;font-weight:800;word-break:break-all}#ksec .lk .m{font-size:13px;color:var(--sub);white-space:pre-wrap;margin:6px 0 10px;line-height:1.5}
 #ksec .bt{display:flex;gap:6px;flex-wrap:wrap}#ksec .bt a,#ksec .bt button{flex:1 1 auto;min-height:42px;padding:0 14px;border-radius:10px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;text-decoration:none}
 #ksec .bt .p{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
@@ -41,11 +42,11 @@ function rows(){const sub=new Map(),log=new Map();
   for(const r of riders()){const p=D((r.info||{}).phone);if(!all&&!recent(r))continue;const k=p||('n:'+r.name);if(seen.has(k))continue;seen.add(k);
     out.push({name:r.name,ids:(r.ids||[]).join(', '),phone:p,sub:p?sub.get(p):null,log:p?log.get(p):null});}
   return out;}
-function count(rs){const n=rs.filter(x=>x.phone&&!x.sub).length;const b=document.getElementById('t-k');if(b)b.textContent='정보 링크';return n;}
+function count(rs){return rs.filter(x=>x.phone&&!x.sub).length;}
 function draw(){const el=document.getElementById('ksec');if(!el)return;
   const rs=rows(),todo=rs.filter(x=>x.phone&&!x.sub),done=rs.filter(x=>x.sub),nop=rs.filter(x=>!x.phone);count(rs);
   const V=flt==='todo'?todo:flt==='done'?done:flt==='nop'?nop:rs;const nx=todo.find(x=>!x.log);
-  el.innerHTML=`<h2>기사 정보 링크 보내기</h2>
+  el.innerHTML=`<div class="hd" id="khd"><b>📨 정보 입력 링크 보내기</b><span>안 낸 기사 ${todo.length}명</span><i>${el.classList.contains('op')?'접기 ▲':'펼치기 ▼'}</i></div><div class="bd">
   <div class="lk"><div class="u">${LINK}</div><div class="m">${E(MSG(''))}</div>
    <div class="bt"><a class="p" href="${E(smsUrl('',MSG('')))}" id="kall">문자 앱 열기 (받는 사람 직접 고르기)</a><button type="button" id="kcp">문구 복사</button></div></div>
   ${ERR?`<p class="mut2">${E(ERR)} <button class="btn" type="button" id="krl">다시 불러오기</button></p>`:''}
@@ -55,7 +56,8 @@ function draw(){const el=document.getElementById('ksec');if(!el)return;
   <div class="ls">${V.map(x=>{const st=x.sub?`<div class="s g">✅ 제출함 · ${ft(x.sub.t)}${x.sub.st==='확인 완료'?' · 확인 완료':''}</div>`:x.log?`<div class="s y">보냄 · ${E(x.log.by)} ${ft(x.log.t)}</div>`:x.phone?'<div class="s">아직 안 보냄</div>':'<div class="s">휴대폰 번호 없음 → 위 \'문자 앱 열기\'로 직접 보내기</div>';
     return `<div class="it ${nx&&x===nx?'nx':''}"><div class="a"><b>${E(x.name)}</b> <span class="mut" style="font-size:12px">${E(ph(x.phone))}</span>${st}</div>
     ${x.phone&&!x.sub?`<a class="sm ${x.log?'again':''}" href="${E(smsUrl(x.phone,MSG(x.name)))}" data-ph="${E(x.phone)}" data-nm="${E(x.name)}">${x.log?'다시 보내기':'문자 보내기'}</a>`:''}</div>`;}).join('')||'<p class="mut2">해당 기사가 없어요.</p>'}</div>
-  <p class="mut2">문자는 대표님·관리자 휴대폰 문자 앱에서 나가요(요금은 휴대폰 요금제대로). 누가 보냈는지는 모든 관리자에게 같이 보여요.</p>`;
+  <p class="mut2">문자는 대표님·관리자 휴대폰 문자 앱에서 나가요(요금은 휴대폰 요금제대로). 누가 보냈는지는 모든 관리자에게 같이 보여요.</p></div>`;
+  el.querySelector('#khd').onclick=()=>{el.classList.toggle('op');try{localStorage.setItem('lm_kop',el.classList.contains('op')?'1':'');}catch(e){}draw();};
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{flt=b.dataset.f;draw();});
   el.querySelector('#kall2').onchange=e=>{all=e.target.checked;draw();};
   const rl=el.querySelector('#krl');if(rl)rl.onclick=load;
@@ -65,15 +67,11 @@ function draw(){const el=document.getElementById('ksec');if(!el)return;
     api({act:'rimark',name:n,phone:p}).then(j=>{if(j&&j.ok){const L=S.log;L[L.length-1].by=j.by;}}).catch(()=>{});}));
 }
 async function load(){try{const j=await api({act:'risent'});if(j&&j.ok){S=j;ERR='';}else{S=S||{sub:[],log:[]};ERR=(j&&j.err)||'제출 기록을 불러오지 못했어요';}}catch(e){S=S||{sub:[],log:[]};ERR='제출 기록을 불러오지 못했어요';}draw();}
-function mount(){const tb=document.querySelector('.tabs');if(!tb||document.getElementById('t-k'))return false;
-  tb.insertAdjacentHTML('beforeend','<button type="button" role="tab" id="t-k" aria-selected="false" style="flex:0 0 auto">정보 링크</button>');
-  (document.getElementById('qsec')||tb).insertAdjacentHTML('afterend','<section id="ksec"></section>');
-  const off=()=>{document.body.classList.remove('kmode');const a=document.getElementById('t-k');if(a)a.setAttribute('aria-selected','false');};
-  const hook=()=>{for(const b of tb.querySelectorAll('[role=tab]'))if(b.id!=='t-k'&&!b.__km){b.__km=1;b.addEventListener('click',off);}};hook();
-  new MutationObserver(hook).observe(tb,{childList:true});
-  document.getElementById('t-k').addEventListener('click',()=>{document.body.classList.remove('qmode','amode','cmode','vmode','smode','jmode');document.body.classList.add('kmode');
-    for(const b of tb.querySelectorAll('[role=tab]'))b.setAttribute('aria-selected',b.id==='t-k');S=S||{sub:[],log:[]};draw();load();window.scrollTo(0,0);});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.classList.contains('kmode'))load();});
+function mount(){const ss=document.getElementById('ssec'),ts=document.getElementById('t-s');if(!ss||!ts)return false;if(document.getElementById('ksec'))return true;
+  ss.insertAdjacentHTML('beforebegin','<section id="ksec"></section>');try{if(localStorage.getItem('lm_kop'))document.getElementById('ksec').classList.add('op');}catch(e){}
+  S=S||{sub:[],log:[]};ts.addEventListener('click',()=>{draw();load();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.classList.contains('smode'))load();});
+  if(document.body.classList.contains('smode')){draw();load();}
   return true;}
-const iv=setInterval(()=>{if(window.ROLE&&window.QADM&&document.getElementById('t-q')&&mount())clearInterval(iv);},600);
+const iv=setInterval(()=>{if(window.ROLE&&window.QADM&&mount())clearInterval(iv);},600);
 })();
