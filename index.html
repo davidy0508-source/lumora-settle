@@ -1308,13 +1308,18 @@ function stN(n){return Number(n).toLocaleString('ko-KR');}
 const STFOOT='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="8" cy="8" rx="3" ry="4.5"/><ellipse cx="7.6" cy="15.6" rx="2" ry="1.6"/><ellipse cx="16" cy="11" rx="3" ry="4.5"/><ellipse cx="16.4" cy="18.6" rx="2" ry="1.6"/></svg>';
 // 삼성 헬스 걸음도 가져오기 (12/19 대표 시험: '내꺼에다가 넣어줘봐') — 앱 1.1.9(stv=2) 이상 + 윤창식만
 const ST_SH_TEST=['윤창식'];
+// 12/19 17:06 대표 '전체에 넣자': 삼성 헬스 버튼을 모든 기사에게 — 단, 삼성(갤럭시) 폰일 때만(크롬이 알려 주는 기종 이름이 SM- 으로 시작). 기종을 모르면 안 보임.
+function stSam(){const v=tlLS('lm_st_sam');if(v==='1'||v==='0')return v==='1';
+  try{const u=navigator.userAgentData;if(u&&u.getHighEntropyValues)u.getHighEntropyValues(['model']).then(r=>{const m=(r&&r.model)||'';tlLS('lm_st_sam',/^SM-/i.test(m)?'1':'0');if(/^SM-/i.test(m)&&typeof stPaint==='function')stPaint();}).catch(()=>{});}catch(e){}
+  return false;}
+function stShWho(){return !!P&&(ST_SH_TEST.includes(P.name)||stSam());}
 const STSHI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
-function stSH(){return !!P&&ST_SH_TEST.includes(P.name)&&tlLS('lm_st_v')==='2'&&tlLS('lm_st_ok')==='1'&&tlLS('lm_st_sh')!=='1'&&stCan();}   // 12/19 대표 '2': 삼성 헬스 걸음이 들어오면 버튼 숨김
+function stSH(){return stShWho()&&tlLS('lm_st_v')==='2'&&tlLS('lm_st_ok')==='1'&&tlLS('lm_st_sh')!=='1'&&stCan();}   // 12/19 대표 '2': 삼성 헬스 걸음이 들어오면 버튼 숨김
 function stCan(){return tlLS('lm_st_app')==='2'&&tlLS('lm_st_no')!=='1';}
 function stCard(day){const s=stGet(day),today=tlYmd(Date.now());
   if(s){const tm=new Date(s.at),fresh=Date.now()-s.at<120000,rt=day!==today?'':`<i>${fresh?'방금 갱신':String(tm.getHours()).padStart(2,'0')+':'+String(tm.getMinutes()).padStart(2,'0')+' 기준'}</i>`;
     const kmw=s.n*0.7/1000;
-    const sh=day===today&&stSH()?`<button type="button" class="stsh" id="stsh">${STSHI}삼성 헬스 걸음도 같이 가져오기<span>›</span></button>`:(day===today&&P&&ST_SH_TEST.includes(P.name)&&tlLS('lm_st_sh')==='1'?`<div class="stshok">${STSHI}삼성 헬스 걸음 포함</div>`:'');
+    const sh=day===today&&stSH()?`<button type="button" class="stsh" id="stsh">${STSHI}삼성 헬스 걸음도 같이 가져오기<span>›</span></button>`:(day===today&&stShWho()&&tlLS('lm_st_sh')==='1'?`<div class="stshok">${STSHI}삼성 헬스 걸음 포함</div>`:'');
     return `<div id="stcard"><div class="v2card stp"><div class="ic">${STFOOT}</div><div class="tx"><span>${day===today?'오늘 걸음':'걸음'}</span><b>${stN(s.n)}<small>보</small></b></div><div class="rt">${kmw>=0.1?'약 '+kmw.toFixed(1)+'km 걸음':''}${rt?(kmw>=0.1?'<br>':'')+rt:''}</div></div>${sh}</div>`;}
   if(day!==today)return '';
   if(stCan()&&tlLS('lm_st_ok')!=='1')return `<div class="stpc" id="stcard"><b>👟 걸음 수도 같이 볼까요?</b><p>폰이 세고 있는 걸음 수를 가져와요. 이 폰에만 저장되고 회사로 보내지 않아요.</p><button type="button" id="stgo" ${ST.busy?'disabled':''}>${ST.busy?'권한 확인 중…':'걸음 수 연결하기'}</button>${ST.err?`<div class="er">${esc(ST.err)}</div>`:''}</div>`;
@@ -1686,7 +1691,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612191720';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612191721';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
