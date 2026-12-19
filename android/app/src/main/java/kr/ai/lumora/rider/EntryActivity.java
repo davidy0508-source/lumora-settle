@@ -30,6 +30,7 @@ public class EntryActivity extends Activity {
   private boolean stepsSup = false;
   private volatile long stepsN = -1;
   private volatile boolean stepsPending = false;
+  private volatile int stepsSh = -1;
   private long goT0 = 0;
 
   @Override protected void onCreate(Bundle b) {
@@ -37,7 +38,7 @@ public class EntryActivity extends Activity {
     channel();
     try {
       stepsSup = Steps.supported(this);
-      if (stepsSup && Steps.granted(this)) { stepsPending = true; Steps.read(this, n -> { stepsN = n; stepsPending = false; }); }
+      if (stepsSup && Steps.granted(this)) { stepsPending = true; Steps.read(this, n -> { stepsN = n; stepsPending = false; }); Steps.samsung(this, k -> stepsSh = k); }
     } catch (Throwable t) { stepsPending = false; }
     // 앱을 열면 아이콘 숫자 배지·쌓인 알림 정리 (2026-12-15)
     try { getSharedPreferences("lm", MODE_PRIVATE).edit().putInt("badge", 0).apply(); getSystemService(NotificationManager.class).cancelAll(); Badge.set(this, 0); } catch (Exception e) { }
@@ -101,6 +102,7 @@ public class EntryActivity extends Activity {
     if (stepsSup) {
       Uri.Builder ub = u.buildUpon().appendQueryParameter("stv", "2").appendQueryParameter("stg", Steps.granted(this) ? "1" : "0");
       if (stepsN >= 0) ub.appendQueryParameter("stp", String.valueOf(stepsN)).appendQueryParameter("std", Steps.today()).appendQueryParameter("sts", "hc");
+      if (stepsSh >= 0) ub.appendQueryParameter("ssh", String.valueOf(stepsSh));
       u = ub.build();
     }
     Intent i = new Intent(this, LauncherActivity.class);

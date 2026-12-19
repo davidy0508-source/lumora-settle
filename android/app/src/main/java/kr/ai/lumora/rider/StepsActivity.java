@@ -62,10 +62,11 @@ public class StepsActivity extends Activity {
   }
 
   private void readBack() {
-    Steps.read(this, n -> {
-      if (n >= 0) back("stp=" + n + "&std=" + Steps.today() + "&stok=1");
-      else back("stok=1&sterr=1");
-    });
+    Steps.read(this, n -> Steps.samsung(this, k -> {   // 12/19: 삼성 헬스 걸음이 들어오는지도 같이 알려 줌(들어오면 버튼 숨김)
+      String sh = k >= 0 ? "&ssh=" + k : "";
+      if (n >= 0) back("stp=" + n + "&std=" + Steps.today() + "&stok=1" + sh);
+      else back("stok=1&sterr=1" + sh);
+    }));
   }
 
   private void back(String frag) {

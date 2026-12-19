@@ -6,6 +6,9 @@ import android.health.connect.AggregateRecordsRequest;
 import android.health.connect.AggregateRecordsResponse;
 import android.health.connect.HealthConnectException;
 import android.health.connect.HealthConnectManager;
+import android.health.connect.ReadRecordsRequestUsingFilters;
+import android.health.connect.ReadRecordsResponse;
+import android.health.connect.datatypes.DataOrigin;
 import android.health.connect.TimeInstantRangeFilter;
 import android.health.connect.datatypes.StepsRecord;
 import android.os.Build;
@@ -47,6 +50,29 @@ final class StepsHC {
           Long v = null;
           try { v = r.get(StepsRecord.STEPS_COUNT_TOTAL); } catch (Throwable t) { }
           cb.done(v == null ? 0 : v);
+        }
+        @Override public void onError(HealthConnectException e) { cb.done(-1); }
+      });
+    } catch (Throwable t) { cb.done(-1); }
+  }
+
+  /** 12/19 대표 '2': 삼성 헬스가 넘긴 걸음 기록이 최근 3일 안에 있는지. 1 = 있음, 0 = 없음, -1 = 못 읽음 */
+  static final String SH = "com.sec.android.app.shealth";
+  static void samsung(Context c, Cb cb) {
+    if (!granted(c)) { cb.done(-1); return; }
+    try {
+      HealthConnectManager m = c.getSystemService(HealthConnectManager.class);
+      Instant end = Instant.now();
+      Instant start = end.minusSeconds(3L * 24 * 3600);
+      ReadRecordsRequestUsingFilters<StepsRecord> req = new ReadRecordsRequestUsingFilters.Builder<>(StepsRecord.class)
+          .setTimeRangeFilter(new TimeInstantRangeFilter.Builder().setStartTime(start).setEndTime(end).build())
+          .addDataOrigins(new DataOrigin.Builder().setPackageName(SH).build())
+          .setPageSize(1).build();
+      m.readRecords(req, c.getMainExecutor(), new OutcomeReceiver<ReadRecordsResponse<StepsRecord>, HealthConnectException>() {
+        @Override public void onResult(ReadRecordsResponse<StepsRecord> r) {
+          int k = 0;
+          try { k = r.getRecords().isEmpty() ? 0 : 1; } catch (Throwable t) { k = -1; }
+          cb.done(k);
         }
         @Override public void onError(HealthConnectException e) { cb.done(-1); }
       });
