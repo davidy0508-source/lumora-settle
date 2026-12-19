@@ -47,7 +47,7 @@ public class Api {
   }
 
   /** 대기 중인 문자를 받아 보내고 결과를 알림. 보낸 건수를 돌려줌 */
-  static int run(Context c) throws Exception {
+  static synchronized int run(Context c) throws Exception {
     String sec = sp(c).getString("sec", "");
     if (sec.isEmpty()) return 0;
     JSONObject q = new JSONObject().put("act", "smspull").put("sec", sec).put("model", Build.MODEL);

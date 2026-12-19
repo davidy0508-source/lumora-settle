@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
     int p = (int) (20 * getResources().getDisplayMetrics().density); box.setPadding(p, p, p, p); sv.addView(box); setContentView(sv);
     draw();
   }
-  @Override protected void onResume() { super.onResume(); if (!Api.sp(this).getString("sec", "").isEmpty()) { draw(); check(); } }
+  @Override protected void onResume() { super.onResume(); if (!Api.sp(this).getString("sec", "").isEmpty()) { SmsService.start(this); draw(); check(); } }
 
   TextView tv(String s, float size, boolean bold) { TextView t = new TextView(this); t.setText(s); t.setTextSize(size); if (bold) t.setTypeface(Typeface.DEFAULT_BOLD); t.setPadding(0, 12, 0, 12); box.addView(t); return t; }
   Button btn(String s) { Button x = new Button(this); x.setText(s); box.addView(x, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)); return x; }
@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
     }
     boolean smsOk = checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
     boolean bat = ((PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName());
-    tv("✅ 등록된 폰이에요. 15분마다 보낼 문자가 있는지 확인해요 (아침 8시~밤 9시만 보냄).", 15, false);
+    tv("✅ 등록된 폰이에요. 30초마다 보낼 문자가 있는지 확인해서 바로 보내요 (아침 8시~밤 9시만). 위쪽 알림줄에 '루모라 문자 대기 중'이 떠 있으면 정상이에요.", 15, false);
     tv((smsOk ? "✅" : "⚠️") + " 문자 권한 " + (smsOk ? "허용됨" : "필요해요"), 15, true);
     if (!smsOk) btn("문자 권한 허용").setOnClickListener(v -> perms());
     tv((bat ? "✅" : "⚠️") + " 배터리 절약 예외 " + (bat ? "됨" : "필요해요"), 15, true);
@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
         else msg = "등록 안 됨: " + r.optString("err");
       } catch (Exception e) { msg = "연결 오류: " + e.getMessage(); }
       final String m = msg;
-      ui.post(() -> { if (m != null) { st.setText(m); return; } schedule(); draw(); perms(); });
+      ui.post(() -> { if (m != null) { st.setText(m); return; } schedule(); SmsService.start(this); draw(); perms(); });
     }).start();
   }
 
