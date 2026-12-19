@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>루모라 원천징수 정보 입력</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;background:#f3f5f9;color:#111}
+.w{max-width:480px;margin:0 auto;padding:22px 16px 40px}
+.hd{display:flex;gap:12px;align-items:center;margin-bottom:16px}.hd img{width:48px;height:48px;border-radius:13px;background:#fff}
+h1{font-size:20px;margin:0}.sub{color:#667;font-size:13px;margin-top:3px}
+.c{background:#fff;border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.step{font-size:12.5px;font-weight:800;color:#1d4ed8;margin-bottom:6px}.n{font-weight:800;font-size:18px;margin-bottom:10px;line-height:1.4}
+p{font-size:14.5px;line-height:1.6;margin:0 0 10px;color:#333}
+.why{background:#eef3ff;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.6;color:#1e3a8a}
+input[type=tel],input[type=text],input[type=password]{width:100%;height:54px;border:1px solid #d6dae2;border-radius:12px;padding:0 14px;font-size:20px;letter-spacing:2px;background:#fff}
+.rn{display:flex;align-items:center;gap:6px}.rn input{text-align:center;flex:1 1 0;min-width:0;padding:0 6px}.rn span{font-size:20px;color:#888}
+.docs{display:grid;gap:8px}.docs label{display:flex;align-items:center;gap:10px;border:1px solid #d6dae2;border-radius:12px;padding:13px 14px;font-size:15.5px;font-weight:700;cursor:pointer}
+.docs label small{display:block;font-weight:400;color:#667;font-size:12.5px;margin-top:2px}
+.docs input{width:20px;height:20px;accent-color:#1d4ed8}.docs label:has(input:checked){border-color:#1d4ed8;background:#f5f8ff}
+.pick{display:block;border:2px dashed #b6c2d6;border-radius:14px;padding:22px;text-align:center;font-weight:800;color:#1d4ed8;cursor:pointer;font-size:16px}
+.pick input{display:none}#pv{display:none;width:100%;border-radius:12px;margin-top:10px}
+.tip{font-size:13px;color:#555;line-height:1.6;background:#f8fafc;border-radius:10px;padding:10px 12px;margin-top:10px}
+button.go{width:100%;height:56px;border:0;border-radius:14px;background:#1d4ed8;color:#fff;font:inherit;font-size:17px;font-weight:800;margin-top:14px;cursor:pointer}
+button.go:disabled{background:#9db4ee}
+button.bk{width:100%;height:46px;border:0;background:none;color:#667;font:inherit;font-size:14px;margin-top:4px;cursor:pointer}
+.err{color:#dc2626;font-size:14px;font-weight:700;margin-top:10px;min-height:1px}.warn{color:#b45309;font-size:13.5px;margin-top:8px;line-height:1.5}
+.ok{text-align:center;padding:30px 18px}.ok .b{font-size:46px}.ok .n{margin-top:8px}
+.ft{text-align:center;font-size:12px;color:#889;margin-top:16px;line-height:1.7}.ft a{color:#667}
+.bar{height:5px;background:#e5e9f0;border-radius:3px;margin:0 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:#1d4ed8;transition:width .25s}
+</style></head><body><div class="w">
+<div class="hd"><img src="/icon-192.png" alt="" onerror="this.style.display='none'"><div><h1>원천징수 정보 입력</h1><div class="sub">주식회사 루모라 · 이 링크는 기사님 한 분만 쓸 수 있어요</div></div></div>
+<div class="bar"><i id="bar" style="width:0"></i></div>
+<div id="v"><div class="c"><p>불러오는 중…</p></div></div>
+<div class="ft">문의 010-5842-5811 · <a href="/privacy/" target="_blank" rel="noopener">개인정보처리방침</a></div>
+</div>
+<script>
+(()=>{
+const URL_='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
+const tok=(new URLSearchParams(location.search).get('t')||'').replace(/[^A-Za-z0-9]/g,'');
+try{history.replaceState(null,'',location.pathname+'?t='+tok);}catch(e){}
+const DOCS=[['주민등록증',''],['운전면허증',''],['모바일 신분증','PASS·정부 모바일 신분증 화면'],['외국인등록증',''],['주민등록초본','신분증이 없을 때 · 정부24에서 무료 발급']];
+const V=document.getElementById('v'),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={name:'',p4:'',doc:'',img:'',n:''};
+const api=async o=>{const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({tok},o))});return r.json();};
+const bar=p=>document.getElementById('bar').style.width=p+'%';
+function fail(msg,done){bar(done?100:0);V.innerHTML=`<div class="c ok"><div class="b">${done?'✅':'⚠️'}</div><div class="n">${E(msg)}</div>${done?'':'<p>문의: 010-5842-5811</p>'}</div>`;}
+function chk(n){n=n.replace(/\D/g,'');if(n.length!==13)return 'bad';const g=+n[6];if(g<1||g>8)return 'bad';
+  const y=((g<=2||g===5||g===6)?1900:2000)+ +n.slice(0,2),m=+n.slice(2,4),d=+n.slice(4,6),dt=new Date(y,m-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d)return 'bad';
+  const w=[2,3,4,5,6,7,8,9,2,3,4,5];let s=0;for(let i=0;i<12;i++)s+=w[i]*+n[i];return (11-s%11)%10===+n[12]?'ok':'warn';}
+// 1단계: 안내 + 휴대폰 뒷자리
+function s1(info){bar(25);V.innerHTML=`<div class="c"><div class="step">1 / 4 · 본인 확인</div><div class="n">${E(info.name)} 기사님,<br>휴대폰 번호 뒷자리 4개를 넣어 주세요</div>
+${info.again?`<p class="warn">다시 요청드려요${info.why?': '+E(info.why):''}</p>`:''}
+<input type="tel" id="p4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><div class="err" id="er"></div>
+<div class="why" style="margin-top:14px">왜 받나요? 배달 수입을 국세청에 신고(원천징수)하려면 주민등록번호가 꼭 필요해요. 법(소득세법·국세기본법 시행령 제68조)에 따라 받는 것이라 따로 동의는 받지 않아요. 번호는 암호화해서 보관하고, 서류 사진은 대표 확인이 끝나면 바로 지워요.</div>
+<button class="go" id="nx">다음</button></div>`;
+  const i=document.getElementById('p4');i.focus();i.oninput=()=>{i.value=i.value.replace(/\D/g,'').slice(0,4);};
+  document.getElementById('nx').onclick=async e=>{const er=document.getElementById('er');if(i.value.length!==4){er.textContent='4자리를 넣어 주세요';return;}
+    e.target.disabled=true;er.textContent='';try{const j=await api({act:'rrsub',p4:i.value,check:1});if(!j.ok){er.textContent=j.err||'다시 시도해 주세요';e.target.disabled=false;return;}S.p4=i.value;s2();}catch(x){er.textContent='연결이 불안정해요. 다시 눌러 주세요';e.target.disabled=false;}};}
+// 2단계: 서류 고르기
+function s2(){bar(50);V.innerHTML=`<div class="c"><div class="step">2 / 4 · 서류 고르기</div><div class="n">어떤 서류로 확인할까요?</div>
+<div class="docs">${DOCS.map(([d,t])=>`<label><input type="radio" name="d" value="${d}" ${S.doc===d?'checked':''}><div>${d}${t?`<small>${t}</small>`:''}</div></label>`).join('')}</div>
+<div class="err" id="er"></div><button class="go" id="nx">다음</button><button class="bk" id="bk">이전</button></div>`;
+  document.getElementById('bk').onclick=()=>s1({name:S.name});
+  document.getElementById('nx').onclick=()=>{const c=document.querySelector('input[name=d]:checked');if(!c){document.getElementById('er').textContent='서류를 하나 골라 주세요';return;}S.doc=c.value;s3();};}
+// 3단계: 사진
+function s3(){bar(75);V.innerHTML=`<div class="c"><div class="step">3 / 4 · 서류 사진</div><div class="n">${E(S.doc)} 사진을 올려 주세요</div>
+<label class="pick">📷 사진 찍기 / 앨범에서 고르기<input type="file" id="f" accept="image/*"></label><img id="pv" alt="">
+<div class="tip">· 이름과 주민등록번호가 잘 보이게 찍어 주세요<br>· 빛 반사 없이, 서류 전체가 나오게 찍어 주세요<br>${S.doc==='주민등록초본'?'· 정부24 → 주민등록표 초본 → 무료 발급 화면을 캡처해도 돼요<br>':''}· 사진은 대표 확인이 끝나면 바로 지워져요</div>
+<div class="err" id="er"></div><button class="go" id="nx" ${S.img?'':'disabled'}>다음</button><button class="bk" id="bk">이전</button></div>`;
+  const pv=document.getElementById('pv');if(S.img){pv.src='data:image/jpeg;base64,'+S.img;pv.style.display='block';}
+  document.getElementById('bk').onclick=s2;document.getElementById('nx').onclick=s4;
+  document.getElementById('f').onchange=async ev=>{const fl=ev.target.files[0];if(!fl)return;const er=document.getElementById('er');er.textContent='사진 줄이는 중…';
+    try{const b=await shrink(fl);S.img=b;pv.src='data:image/jpeg;base64,'+b;pv.style.display='block';er.textContent='';document.getElementById('nx').disabled=false;}
+    catch(x){er.textContent='사진을 읽지 못했어요. 다른 사진으로 해 주세요';}};}
+function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.width,im.height));
+  const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  ok(c.toDataURL('image/jpeg',.82).split(',')[1]);};im.onerror=()=>{URL.revokeObjectURL(u);no();};im.src=u;});}
+// 4단계: 번호 입력 + 제출
+function s4(){bar(90);V.innerHTML=`<div class="c"><div class="step">4 / 4 · 주민등록번호</div><div class="n">서류에 적힌 번호를 그대로 넣어 주세요</div>
+<div class="rn"><input type="tel" id="a" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="앞 6자리"><span>-</span><input type="password" id="b" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="뒤 7자리"></div>
+<div class="warn" id="wn"></div><div class="err" id="er"></div>
+<p style="font-size:13px;color:#667;margin-top:12px">${E(S.name)} 기사님 · ${E(S.doc)} 사진 1장</p>
+<button class="go" id="nx">제출하기</button><button class="bk" id="bk">이전</button></div>`;
+  const a=document.getElementById('a'),b=document.getElementById('b'),wn=document.getElementById('wn'),er=document.getElementById('er');
+  const f=()=>{a.value=a.value.replace(/\D/g,'').slice(0,6);b.value=b.value.replace(/\D/g,'').slice(0,7);if(a.value.length===6&&document.activeElement===a)b.focus();
+    const n=a.value+b.value;wn.textContent=n.length===13&&chk(n)==='warn'?'번호를 한 번 더 확인해 주세요. 2020년 10월 이후 새로 받은 번호라면 그대로 제출해도 돼요.':'';er.textContent=n.length===13&&chk(n)==='bad'?'번호 형식이 맞지 않아요':'';};
+  a.oninput=f;b.oninput=f;a.focus();document.getElementById('bk').onclick=s3;
+  document.getElementById('nx').onclick=async e=>{const n=a.value+b.value;if(chk(n)==='bad'){er.textContent='주민등록번호 13자리를 확인해 주세요';return;}
+    e.target.disabled=true;e.target.textContent='보내는 중…';er.textContent='';
+    try{const j=await api({act:'rrsub',p4:S.p4,doc:S.doc,img:S.img,n});
+      if(j.ok){S.img='';a.value='';b.value='';bar(100);V.innerHTML=`<div class="c ok"><div class="b">✅</div><div class="n">제출했어요</div><p>대표가 확인하면 끝나요. 잘못된 점이 있으면 다시 연락드릴게요.<br>서류 사진은 확인 후 바로 지워져요.</p></div>`;return;}
+      if(j.done){fail(j.err,1);return;}er.textContent=j.err||'다시 시도해 주세요';}
+    catch(x){er.textContent='연결이 불안정해요. 다시 눌러 주세요';}
+    e.target.disabled=false;e.target.textContent='제출하기';};}
+if(!tok){fail('링크가 올바르지 않아요. 받은 링크를 다시 눌러 주세요.');return;}
+api({act:'rrget'}).then(j=>{if(!j.ok){fail(j.err||'링크를 열 수 없어요',j.done);return;}S.name=j.name;s1(j);}).catch(()=>fail('연결이 불안정해요. 잠시 뒤 다시 열어 주세요.'));
+})();
+</script></body></html>
