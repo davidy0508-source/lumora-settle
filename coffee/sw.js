@@ -1,5 +1,5 @@
 // 기사 커피 앱: 화면 파일은 인터넷 우선, 끊기면 저장본. 데이터(저장창구)는 저장하지 않음
-const C='coffee-v9',SHELL=['/coffee/','/coffee/manifest.webmanifest','/coffee/icon-192.png','/coffee/icon-512.png'];
+const C='coffee-v10',SHELL=['/coffee/','/coffee/manifest.webmanifest','/coffee/icon-192.png','/coffee/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 /* 인터넷 우선, 단 1.5초 넘게 걸리면 저장본으로 먼저 열고 뒤에서 새로 받아 둠 (2026-12-18) */

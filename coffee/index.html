@@ -295,6 +295,27 @@ button:active{transform:scale(.97)}
 .pay .pn{font-style:normal;font-size:16px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pay small{font-size:12.5px;font-weight:600;line-height:1.35}
 .pay>b{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.05}.pay>b:before{content:'받을 금액';font-size:11.5px;font-weight:700;color:#9a3f1d;margin-bottom:4px;letter-spacing:0}
+/* 12/19 시안 */
+.ibtn{background:var(--brandL);color:var(--brand);box-shadow:none}
+.ibtn:active{background:#ffe2d6}
+.empty2{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 12px 10px;color:var(--sub)}
+.empty2 .e-ic{width:54px;height:54px;border-radius:17px;background:var(--brandL);color:var(--brand);display:grid;place-items:center;margin-bottom:12px}
+.empty2 .e-ic svg{width:28px;height:28px}
+.empty2 b{font-size:16px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.empty2 ol{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;text-align:left}
+.empty2 li{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600}
+.empty2 li span{width:22px;height:22px;border-radius:50%;background:#f3eee9;color:var(--sub);font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.empty2 li p{margin:0}
+.empty2 em{font-style:normal;color:var(--brand);font-weight:800}
+@media (max-width:759px){.empty2{padding:14px 8px 4px}.empty2 .e-ic{display:none}.empty2 b{font-size:15px}.empty2 li{font-size:13.5px}}
+@media (min-width:1100px){#res .empty2{padding-top:120px}}
+.mbhead{display:block;padding:18px}
+.mbhead>b{font-size:13px;opacity:.85;font-weight:700;letter-spacing:0}
+.mbchips{display:flex;gap:8px;margin:8px 0 10px;flex-wrap:wrap}
+.mbchips span{flex:1;min-width:140px;background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:2px}
+.mbchips small{font-size:12px;opacity:.85;font-weight:600}
+.mbchips em{font-style:normal;font-size:17px;font-weight:800;white-space:nowrap}
+.mbhead p{margin:0;font-size:12.5px;opacity:.85}
 /* 등록 창 메뉴 검색 */
 .msq{display:flex;align-items:center;gap:8px;background:#f6f2ee;border-radius:14px;padding:0 12px;margin:0 0 10px;border:2px solid transparent}
 .msq:focus-within{border-color:var(--brand);background:#fff}
@@ -416,7 +437,7 @@ button:active{transform:scale(.97)}
 
   <section class="pane" id="p-menu" hidden>
     <h2>메뉴</h2>
-    <div class="mbhead"><div><b>아메리카노 1,500원 · 나머지 1,000원 할인</b><span>벤티 사이즈 기준 · 아메리카노 2,500 → 1,000원 · 루모라가 잔당 500원 지급</span></div></div>
+    <div class="mbhead"><b>기사님 할인</b><div class="mbchips"><span><small>아메리카노</small><em>2,500 → 1,000원</em></span><span><small>그 외 음료</small><em>1,000원 할인</em></span></div><p>벤티 사이즈 기준 · 루모라가 잔당 500원 지급</p></div>
     <div class="msearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="mq" type="search" placeholder="메뉴 검색 (예: 라떼, ㅋㄹ)" autocomplete="off"><button type="button" id="mqx" aria-label="지우기" hidden>×</button></div>
     <div class="mchips" id="mbcats"></div>
     <div class="mempty" id="mempty" hidden>찾는 메뉴가 없어요</div>
@@ -459,8 +480,9 @@ async function sha(s){const h=await crypto.subtle.digest('SHA-256',new TextEncod
 async function call(o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({sh:SH},o))});return r.json();}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600);}
 
+let RPRE=fetch('/coffee/roster.enc.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
 async function decRoster(pw){
-  const j=await (await fetch('/coffee/roster.enc.json?t='+Date.now(),{cache:'no-store'})).json();
+  const j=(await RPRE)||await (await fetch('/coffee/roster.enc.json?t='+Date.now(),{cache:'no-store'})).json();RPRE=null;
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(j.s),iterations:j.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))));
@@ -495,7 +517,7 @@ const todayN=r=>live().filter(x=>x.day===TODAY&&r.ids.includes(x.id));
 function search(){
   const el=$('res');let hit=[];
   if(mode==='num'){
-    if(!digits){el.innerHTML='<div class="hint">기사님 앱의 쿠폰 번호나 휴대폰 뒷자리 4개를 눌러 주세요</div>';return;}
+    if(!digits){el.innerHTML='<div class="empty2"><div class="e-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a3 3 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a3 3 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v14" stroke-dasharray="2 2.5"/></svg></div><b>기사님께 번호 4자리를 받아 주세요</b><ol><li><span>1</span><p>기사님 앱 <em>커피 쿠폰</em> 화면의 번호</p></li><li><span>2</span><p>또는 <em>휴대폰 뒷자리</em> 4자리</p></li></ol></div>';return;}
     if(digits.length<4){el.innerHTML='<div class="hint">숫자 4개를 모두 눌러 주세요</div>';return;}
     hit=R.filter(r=>r.p.includes(digits));
     if(!CFM||CFM.code!==digits){const lm=codesMatch(digits);if(lm){CFM={code:digits,list:lm};}else{cfFind(digits);if(!hit.length){el.innerHTML='<div class="hint"><span class="spin"></span>쿠폰 번호 확인 중…</div>';return;}}}
@@ -678,7 +700,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/coffee/sw.js'
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.chat&&SH)helpOpen();});
 let DEFER=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-function instShow(){try{if(standalone||localStorage.getItem('lm_coffee_inst_x'))return;}catch(e){}
+function instShow(){return;/* 12/19 시안: 설치 띠 대신 위쪽 '앱 설치' 버튼만 */try{if(standalone||localStorage.getItem('lm_coffee_inst_x'))return;}catch(e){}
   if(DEFER){$('instTx').textContent='홈 화면에 설치하면 앱처럼 바로 열려요';$('instBtn').hidden=false;$('inst').hidden=false;}
   else{$('instTx').textContent='홈 화면에 앱으로 설치해 두면 더 빨라요';$('instBtn').textContent='설치 방법';$('instBtn').hidden=false;$('inst').hidden=false;}}
 const UA=navigator.userAgent,andr=/android/i.test(UA),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(UA),sams=/SamsungBrowser/i.test(UA);
