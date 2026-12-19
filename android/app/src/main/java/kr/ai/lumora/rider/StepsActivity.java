@@ -17,6 +17,7 @@ public class StepsActivity extends Activity {
   private static final String BASE = "https://lumora.ai.kr/";
   private String ret = BASE;
   private boolean sent = false;
+  private boolean shWait = false;   // 삼성 헬스 권한 화면에서 돌아오기 기다리는 중
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -26,12 +27,34 @@ public class StepsActivity extends Activity {
     if (r != null && r.startsWith(BASE) && r.indexOf('#') < 0 && r.length() < 2000) ret = r;
     String what = u != null ? u.getHost() : "steps";
     if (!Steps.supported(this)) { back("stno=1"); return; }
+    if ("shealth".equals(what) && Steps.granted(this)) {   // 12/19: 삼성 헬스가 센 걸음도 헬스 커넥트로 넘기게 권한 화면 바로 열기
+      if (openSHealth()) { shWait = true; return; }
+      readBack(); return;
+    }
     if (Steps.granted(this)) { readBack(); return; }
     if ("connect".equals(what)) {
       try { requestPermissions(new String[]{StepsHC.PERM}, 31); } catch (Exception e) { back("stok=0"); }
     } else back("stok=0");
     // 혹시 응답이 없으면 5초 뒤 그냥 돌아감
-    new Handler(Looper.getMainLooper()).postDelayed(() -> { if (!sent && !"connect".equals(what)) back("stok=0"); }, 5000);
+    new Handler(Looper.getMainLooper()).postDelayed(() -> { if (!sent && !shWait && !"connect".equals(what) && !"shealth".equals(what)) back("stok=0"); }, 5000);
+  }
+
+  private boolean openSHealth() {
+    String act = "android.health.connect.action.MANAGE_HEALTH_PERMISSIONS";
+    try {
+      getPackageManager().getPackageInfo("com.sec.android.app.shealth", 0);
+      Intent i = new Intent(act).putExtra(Intent.EXTRA_PACKAGE_NAME, "com.sec.android.app.shealth");
+      startActivity(i); return true;
+    } catch (Exception e) { }
+    try { startActivity(new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS")); return true; } catch (Exception e) { }
+    return false;
+  }
+
+  private boolean paused = false;
+  @Override protected void onPause() { super.onPause(); paused = true; }
+  @Override protected void onResume() {
+    super.onResume();
+    if (shWait && paused) { shWait = false; new Handler(Looper.getMainLooper()).postDelayed(this::readBack, 600); }   // 돌아오면 다시 읽기(삼성 헬스가 넘기는 데 시간이 조금 걸림)
   }
 
   @Override public void onRequestPermissionsResult(int rc, String[] p, int[] res) {

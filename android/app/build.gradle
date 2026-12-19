@@ -17,7 +17,7 @@ android {
   buildFeatures { buildConfig true }
   flavorDimensions 'app'
   productFlavors {
-    rider { dimension 'app'; applicationId 'kr.ai.lumora.rider'; versionCode 11; versionName '1.1.8' }   // 12/19 걸음 수(헬스 커넥트)
+    rider { dimension 'app'; applicationId 'kr.ai.lumora.rider'; versionCode 12; versionName '1.1.9' }   // 12/19 걸음 수(헬스 커넥트)
     bncm {
       dimension 'app'; applicationId 'kr.ai.lumora.bncm'; versionCode 2; versionName '1.0.1'
       manifestPlaceholders = [hostName: 'lumora.ai.kr', defaultUrl: 'https://lumora.ai.kr/m/', pathPrefix: '/m', pathRoot: '/m/']

@@ -144,6 +144,7 @@ body.v2mt.mfon #bnav{display:none!important}
 .mtmap .nv .ic{background:#03C75A;color:#fff}.mtmap .kk .ic{background:#FEE500;color:#191919}.mtmap .tl .ic{background:light-dark(#e9f6f0,#16301f);color:light-dark(#127F57,#74d3a6)}
 .mtmap .cl{width:100%;height:46px;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;margin:0}
 /* 걸음 수 (12/19) */
+.stsh{display:flex;align-items:center;gap:8px;width:100%;margin:-4px 0 12px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;text-align:left}.stsh svg{color:#1d6bd8;flex:none}.stsh span{margin-left:auto;color:var(--sub)}
 .stp{display:flex;align-items:center;gap:12px;padding:14px 16px}
 .stp .ic{width:38px;height:38px;border-radius:12px;background:light-dark(#E8F5EE,#14352a);color:#169C6B;display:flex;align-items:center;justify-content:center;flex:none}
 .stp .tx{flex:1;min-width:0}.stp .tx span{display:block;font-size:12.5px;color:var(--sub)}.stp .tx b{font-size:22px;font-weight:800;letter-spacing:-.3px}.stp .tx b small{font-size:13px;font-weight:600;color:var(--sub);margin-left:2px}
@@ -1305,11 +1306,16 @@ function stPut(d,n,src){n=Math.round(+n);if(!stOkD(d)||!Number.isFinite(n)||n<0|
   try{for(const k of Object.keys(localStorage))if(/^lm_st_\d{4}-\d{2}-\d{2}$/.test(k)&&!stOkD(k.slice(6)))localStorage.removeItem(k);}catch(e){}return true;}
 function stN(n){return Number(n).toLocaleString('ko-KR');}
 const STFOOT='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="8" cy="8" rx="3" ry="4.5"/><ellipse cx="7.6" cy="15.6" rx="2" ry="1.6"/><ellipse cx="16" cy="11" rx="3" ry="4.5"/><ellipse cx="16.4" cy="18.6" rx="2" ry="1.6"/></svg>';
+// 삼성 헬스 걸음도 가져오기 (12/19 대표 시험: '내꺼에다가 넣어줘봐') — 앱 1.1.9(stv=2) 이상 + 윤창식만
+const ST_SH_TEST=['윤창식'];
+const STSHI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+function stSH(){return !!P&&ST_SH_TEST.includes(P.name)&&tlLS('lm_st_v')==='2'&&tlLS('lm_st_ok')==='1'&&stCan();}
 function stCan(){return tlLS('lm_st_app')==='2'&&tlLS('lm_st_no')!=='1';}
 function stCard(day){const s=stGet(day),today=tlYmd(Date.now());
   if(s){const tm=new Date(s.at),fresh=Date.now()-s.at<120000,rt=day!==today?'':`<i>${fresh?'방금 갱신':String(tm.getHours()).padStart(2,'0')+':'+String(tm.getMinutes()).padStart(2,'0')+' 기준'}</i>`;
     const kmw=s.n*0.7/1000;
-    return `<div class="v2card stp" id="stcard"><div class="ic">${STFOOT}</div><div class="tx"><span>${day===today?'오늘 걸음':'걸음'}</span><b>${stN(s.n)}<small>보</small></b></div><div class="rt">${kmw>=0.1?'약 '+kmw.toFixed(1)+'km 걸음':''}${rt?(kmw>=0.1?'<br>':'')+rt:''}</div></div>`;}
+    const sh=day===today&&stSH()?`<button type="button" class="stsh" id="stsh">${STSHI}삼성 헬스 걸음도 같이 가져오기<span>›</span></button>`:'';
+    return `<div id="stcard"><div class="v2card stp"><div class="ic">${STFOOT}</div><div class="tx"><span>${day===today?'오늘 걸음':'걸음'}</span><b>${stN(s.n)}<small>보</small></b></div><div class="rt">${kmw>=0.1?'약 '+kmw.toFixed(1)+'km 걸음':''}${rt?(kmw>=0.1?'<br>':'')+rt:''}</div></div>${sh}</div>`;}
   if(day!==today)return '';
   if(stCan()&&tlLS('lm_st_ok')!=='1')return `<div class="stpc" id="stcard"><b>👟 걸음 수도 같이 볼까요?</b><p>폰이 세고 있는 걸음 수를 가져와요. 이 폰에만 저장되고 회사로 보내지 않아요.</p><button type="button" id="stgo" ${ST.busy?'disabled':''}>${ST.busy?'권한 확인 중…':'걸음 수 연결하기'}</button>${ST.err?`<div class="er">${esc(ST.err)}</div>`:''}</div>`;
   if(ST_IOS&&ST_IOS_LINK&&/iPhone|iPad/.test(navigator.userAgent))return `<div class="stpc" id="stcard"><b>👟 걸음 수도 같이 볼까요?</b><p>아이폰 '단축어'로 건강 앱 걸음 수를 가져와요. 처음 한 번만 설치하면 돼요. 이 폰에만 저장돼요.</p><button type="button" id="stios">단축어 설치하기</button></div>`;
@@ -1323,7 +1329,7 @@ function stGo(kind){const b=stBase();const u='intent://'+kind+'?ret='+encodeURIC
   try{location.href=u;return true;}catch(e){return false}}
 function stRefresh(force){if(!tlEnabled()||!stCan()||tlLS('lm_st_ok')!=='1'||document.hidden)return;if(!force&&Date.now()-ST.last<15000)return;ST.last=Date.now();stGo('steps');}
 function stTake(str,src){const q=new URLSearchParams(str);let hit=false;
-  if(q.get('stv')==='1'){tlLS('lm_st_app','2');tlLS('lm_st_no',null);hit=true;}
+  if(/^[12]$/.test(q.get('stv')||'')){tlLS('lm_st_app','2');tlLS('lm_st_v',q.get('stv'));tlLS('lm_st_no',null);hit=true;}
   if(q.has('stg')){tlLS('lm_st_ok',q.get('stg')==='1'?'1':'0');hit=true;}
   if(q.has('stok')){const ok=q.get('stok')==='1';tlLS('lm_st_ok',ok?'1':'0');if(ST.busy&&!ok)ST.err='걸음 수 권한을 허용해야 볼 수 있어요.';else if(ok)ST.err='';ST.busy=false;hit=true;}
   if(q.get('stno')==='1'){tlLS('lm_st_no','1');ST.busy=false;hit=true;}
@@ -1333,7 +1339,8 @@ function stHash(){const h=location.hash.slice(1);if(!/(^|&)(stp|stok|stno)=/.tes
   try{history.replaceState(history.state,'',stBase());}catch(e){}stPaint();}
 addEventListener('hashchange',stHash);
 addEventListener('popstate',e=>{if(/(^|[#&])(stp|stok|stno)=/.test(location.hash)){e.stopImmediatePropagation();stHash();}},true);   // 앱에서 걸음 수를 들고 돌아온 # 은 뒤로가기로 보지 않음
-document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('#stgo');if(g){ST.busy=true;ST.err='';stPaint();if(!stGo('connect')){ST.busy=false;ST.err='앱에서만 연결할 수 있어요.';stPaint();}setTimeout(()=>{if(ST.busy){ST.busy=false;stPaint();}},30000);return;}
+document.addEventListener('click',e=>{const sh=e.target.closest&&e.target.closest('#stsh');if(sh){ST.last=Date.now();stGo('shealth');return;}
+  const g=e.target.closest&&e.target.closest('#stgo');if(g){ST.busy=true;ST.err='';stPaint();if(!stGo('connect')){ST.busy=false;ST.err='앱에서만 연결할 수 있어요.';stPaint();}setTimeout(()=>{if(ST.busy){ST.busy=false;stPaint();}},30000);return;}
   const i=e.target.closest&&e.target.closest('#stios');if(i&&ST_IOS_LINK)location.href=ST_IOS_LINK;});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TLV.on)setTimeout(()=>stRefresh(false),400);});
 (()=>{try{const q=new URLSearchParams(location.search);if(stTake(location.search,'hc')){['stv','stg','stp','std','sts'].forEach(k=>q.delete(k));
@@ -1677,7 +1684,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612191620';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612191630';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;

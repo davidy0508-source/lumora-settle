@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <!-- 걸음 수 (12/19): 기사앱만. 헬스 커넥트 걸음 수 읽기 -->
   <uses-permission android:name="android.permission.health.READ_STEPS"/>
+  <queries><package android:name="com.sec.android.app.shealth"/></queries>
   <application>
     <activity android:name=".StepsActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true">
       <intent-filter>

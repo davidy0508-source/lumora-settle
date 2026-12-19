@@ -99,7 +99,7 @@ public class EntryActivity extends Activity {
     Uri u = Uri.parse(url);
     if (token != null) u = u.buildUpon().appendQueryParameter("fcm", token).build();
     if (stepsSup) {
-      Uri.Builder ub = u.buildUpon().appendQueryParameter("stv", "1").appendQueryParameter("stg", Steps.granted(this) ? "1" : "0");
+      Uri.Builder ub = u.buildUpon().appendQueryParameter("stv", "2").appendQueryParameter("stg", Steps.granted(this) ? "1" : "0");
       if (stepsN >= 0) ub.appendQueryParameter("stp", String.valueOf(stepsN)).appendQueryParameter("std", Steps.today()).appendQueryParameter("sts", "hc");
       u = ub.build();
     }
