@@ -34,6 +34,14 @@ function render(){
  if(C.st==='서명 완료'){$('step').textContent='완료';M.innerHTML=`<div class="done"><div class="big">✅</div><h3>계약이 완료됐어요</h3><p class="sm">서명한 계약서는 비앤씨모터스와 고객님 모두 보관해요.</p></div>${C.kind!=='외부'?`<div class="card">${/입금/.test(C.pay||'')?'대여료는 매주 '+((String(C.pay).match(/[월화수목금토일]요일/)||['정해진 요일'])[0])+'에 7일분('+won(C.daily*7)+'원)을 새마을금고 9003-3144-0967-1 (예금주 JIN DARONG)로 미리 입금해 주세요.':'대여료는 지금처럼 루모라 정산금에서 공제돼요. 공제가 안 된 금액만 안내받은 계좌로 입금해 주세요.'}</div><button class="btn" id="dl">계약서 PDF 받기</button>`:''}<div class="card" style="text-align:left" ${C.kind!=='외부'?'hidden':''}><b>입금해 주세요</b><div class="row"><span>첫 주 선납 (7일)</span><span>${won(C.daily*7)}원</span></div><div class="row"><span>보증금 (7일분)</span><span>${won(C.daily*7)}원</span></div><div class="row" style="font-weight:700"><span>합계</span><span>${won(C.daily*14)}원</span></div><div class="row" style="margin-top:6px"><span>입금 계좌</span><span>새마을금고 9003-3144-0967-1</span></div><div class="row"><span>예금주</span><span>JIN DARONG (비앤씨모터스)</span></div><p class="sm">입금자명은 본인 이름(${esc(C.name)})으로 해 주세요.</p><button class="btn ghost" id="cp">계좌번호 복사</button></div>${C.kind==='외부'?'<button class="btn" id="dl">계약서 PDF 받기</button>':''}`;$('dl').onclick=pdf;$('cp').onclick=async()=>{try{await navigator.clipboard.writeText('9003-3144-0967-1');$('cp').textContent='복사됨';}catch(e){$('cp').textContent='9003-3144-0967-1';}};return;}
  if(C.st==='면허 확인 대기'){$('step').textContent='1/2 면허 확인';M.innerHTML=head()+`<div class="card">올려 주신 서류를 비앤씨모터스에서 확인하고 있어요. 확인이 끝나면 이 링크를 다시 열어 서명해 주세요.</div><button class="btn ghost" id="re">서류 다시 올리기</button><button class="btn ghost" id="rl">새로고침</button>`;$('re').onclick=()=>{C.st='보냄';render();};$('rl').onclick=load;return;}
  if(C.st!=='면허 확인됨'){$('step').textContent='1/2 면허 확인';
+  if(LM==='card'){M.innerHTML=head()+`<h3>운전면허증 사진 올리기</h3><p class="sm">운전경력증명서 발급이 어려운 분은 운전면허증 앞면을 찍어서 올려 주세요. 글자가 잘 보이게, 빛이 반사되지 않게 찍어 주세요. 비앤씨모터스에서 직접 확인한 뒤 서명할 수 있어요.</p>
+  <label class="f">생년월일 6자리<input id="bd" inputmode="numeric" maxlength="6" placeholder="900101" autocomplete="off"></label>
+  <label class="f">운전면허번호<input id="lno" inputmode="numeric" placeholder="11-23-123456-78" autocomplete="off"></label>
+  <label class="f">운전면허증 앞면 사진<input id="f" type="file" accept="image/*"></label>
+  <p class="sm">사진은 비앤씨모터스만 볼 수 있게 비공개로 보관해요.</p>
+  <p class="err" id="err"></p><button class="btn" id="go">확인 요청 보내기</button>
+  <button class="btn ghost" id="lm" type="button">← 운전경력증명서로 올리기</button>`;
+  ['bd','lno','f'].forEach(i=>$(i).addEventListener('input',()=>{$('err').textContent='';}));$('go').onclick=licCard;$('lm').onclick=()=>{LM='pdf';render();scrollTo(0,0);};return;}
   M.innerHTML=head()+`<h3>운전경력증명서 올리기</h3><ol><li>아래 버튼으로 정부24에 들어가 <b>운전경력증명서</b>를 검색해요.</li><li>간편인증(카카오·네이버·PASS)으로 로그인해요.</li><li><b>주민번호 뒷자리 비공개</b>, 기간 <b>1년</b>을 골라 발급해요.</li><li>PDF로 저장한 뒤 여기에 올려요.</li></ol>
   <a class="btn ghost" href="https://www.gov.kr/search?srhQuery=%EC%9A%B4%EC%A0%84%EA%B2%BD%EB%A0%A5%EC%A6%9D%EB%AA%85%EC%84%9C" target="_blank" rel="noopener">정부24에서 발급하기 ↗</a>
   <label class="f">생년월일 6자리<input id="bd" inputmode="numeric" maxlength="6" placeholder="900101" autocomplete="off"></label>
@@ -41,8 +49,9 @@ function render(){
   <label class="f">운전경력증명서 PDF<input id="f" type="file" accept="application/pdf,.pdf"></label>
   <label class="f" id="pwl" hidden>PDF 비밀번호 (생년월일이 아니면 입력)<input id="pw" type="password" autocomplete="off"></label>
   <p class="sm">면허증을 잃어버렸어도 증명서만 있으면 돼요. 서류는 비앤씨모터스만 볼 수 있게 비공개로 보관해요.</p>
-  <p class="err" id="err"></p><button class="btn" id="go">확인 요청 보내기</button>`;
-  ['bd','lno','f','pw'].forEach(i=>$(i).addEventListener('input',()=>{$('err').textContent='';}));$('go').onclick=lic;return;}
+  <p class="err" id="err"></p><button class="btn" id="go">확인 요청 보내기</button>
+  <button class="btn ghost" id="lm" type="button">증명서 발급이 어려우면 → 운전면허증 사진으로 올리기</button>`;
+  ['bd','lno','f','pw'].forEach(i=>$(i).addEventListener('input',()=>{$('err').textContent='';}));$('go').onclick=lic;$('lm').onclick=()=>{LM='card';render();scrollTo(0,0);};return;}
  $('step').textContent='2/2 서명';
  M.innerHTML=`<div class="doc">${C.html}</div><label class="f">주소 (계약서에 들어가요)<input id="addr" placeholder="경기도 수원시 권선구 ○○로 00" autocomplete="street-address"></label>
  <div class="ag">${[['pi','개인정보 수집·이용 (이름·연락처·생년월일·주소)'],['lic','운전면허번호 수집 (면허 확인·과태료)'],['gps','차량 위치정보 수집·이용']].concat(C.kind==='외부'||/입금/.test(C.pay||'')?[]:[['ded','루모라 정산금에서 대여료 공제']]).concat([['es','전자서명으로 계약 체결']]).map(([k,t])=>`<label><input type="checkbox" class="c" data-k="${k}"> ${t} <em>(필수)</em></label>`).join('')}<label class="all"><input type="checkbox" id="all"> 모두 동의</label></div>
@@ -76,6 +85,18 @@ async function parse(buf,name,birth,pw){const r={};let lib;try{lib=await pdfjs()
   r.susp=/면허(정지|취소)|정지중|취소결정|효력정지/.test(n);
   const D=[...n.matchAll(/(20\d{2})[.년-](\d{1,2})[.월-](\d{1,2})/g)].map(m=>new Date(+m[1],+m[2]-1,+m[3]).getTime()).filter(x=>x<=Date.now()+864e5);
   if(D.length)r.recent=Date.now()-Math.max(...D)<30*864e5;r.len=n.length;}catch(e){r.fail=1;}return r;}
+let LM='pdf';   // 면허증 사진 방식 (대표 12/19 송성현: 본인 명의 폰이 없어 증명서 발급 어려움)
+async function licCard(){const err=t=>{$('err').textContent=t;};const bd=$('bd').value.replace(/\D/g,''),lno=$('lno').value.trim(),f=$('f').files[0];
+ if(bd.length!==6){err('생년월일 6자리를 입력해 주세요');$('bd').focus();return;}
+ if(lno.replace(/\D/g,'').length<10){err('운전면허번호 12자리를 입력해 주세요');$('lno').focus();return;}
+ if(!f){err('운전면허증 사진을 골라 주세요');return;}
+ if(!/^image\//.test(f.type)){err('사진 파일만 올릴 수 있어요');return;}
+ const b=$('go');b.disabled=true;b.textContent='올리는 중…';
+ try{const url=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.85));URL.revokeObjectURL(im.src);};im.onerror=no;im.src=URL.createObjectURL(f);});
+  const j=await call('lic',{birth:bd,lno,mime:'image/jpeg',kind:'card',file:url.split(',')[1]});
+  if(!j||!j.ok){err(j&&j.err||'올리지 못했어요. 다시 시도해 주세요');return;}
+  C.st=j.st;render();scrollTo(0,0);
+ }catch(x){err('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요');}finally{if(document.body.contains(b)){b.disabled=false;b.textContent='확인 요청 보내기';}}}
 async function lic(){const err=t=>{$('err').textContent=t;};const bd=$('bd').value.replace(/\D/g,''),lno=$('lno').value.trim(),f=$('f').files[0],pw=$('pw').value;
  if(bd.length!==6){err('생년월일 6자리를 입력해 주세요');$('bd').focus();return;}
  if(lno.replace(/\D/g,'').length<10){err('운전면허번호 12자리를 입력해 주세요');$('lno').focus();return;}
