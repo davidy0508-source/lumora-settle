@@ -6,8 +6,8 @@ Daemon will be stopped at the end of the build
 > Task :app:processAdminReleaseGoogleServices
 > Task :app:mapAdminReleaseSourceSetPaths
 > Task :app:generateAdminReleaseResources
-> Task :app:checkAdminReleaseAarMetadata
 > Task :app:packageAdminReleaseResources
+> Task :app:checkAdminReleaseAarMetadata
 > Task :app:mergeAdminReleaseResources
 > Task :app:createAdminReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksAdminRelease
@@ -22,24 +22,28 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeAdminReleaseAssets
 > Task :app:desugarAdminReleaseFileDependencies
 > Task :app:generateAdminReleaseBuildConfig
+> Task :app:processAdminReleaseManifestForPackage
 > Task :app:javaPreCompileAdminRelease
 > Task :app:processAdminReleaseJavaRes NO-SOURCE
-> Task :app:processAdminReleaseManifestForPackage
-> Task :app:checkAdminReleaseDuplicateClasses
 > Task :app:mergeAdminReleaseStartupProfile
 > Task :app:mergeAdminReleaseJniLibFolders
-> Task :app:mergeAdminReleaseJavaResource
+> Task :app:checkAdminReleaseDuplicateClasses
 > Task :app:mergeAdminReleaseNativeLibs NO-SOURCE
+> Task :app:processAdminReleaseResources
+> Task :app:bundleAdminReleaseResources
+> Task :app:mergeAdminReleaseJavaResource
+
+> Task :app:compileAdminReleaseJavaWithJavac
+Note: /home/runner/work/lumora-settle/lumora-settle/android/app/src/main/java/kr/ai/lumora/rider/StepsActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:mergeExtDexAdminRelease
+> Task :app:dexBuilderAdminRelease
+> Task :app:mergeAdminReleaseGlobalSynthetics
 > Task :app:stripAdminReleaseDebugSymbols NO-SOURCE
 > Task :app:writeAdminReleaseAppMetadata
 > Task :app:mergeAdminReleaseArtProfile
-> Task :app:processAdminReleaseResources
 > Task :app:collectAdminReleaseDependencies
-> Task :app:bundleAdminReleaseResources
-> Task :app:mergeExtDexAdminRelease
-> Task :app:compileAdminReleaseJavaWithJavac
-> Task :app:dexBuilderAdminRelease
-> Task :app:mergeAdminReleaseGlobalSynthetics
 > Task :app:configureAdminReleaseDependencies
 > Task :app:extractAdminReleaseNativeSymbolTables NO-SOURCE
 > Task :app:extractProguardFiles
@@ -50,18 +54,19 @@ Daemon will be stopped at the end of the build
 > Task :app:parseAdminReleaseIntegrityConfig
 > Task :app:mapBncmReleaseSourceSetPaths
 > Task :app:generateBncmReleaseResources
+> Task :app:mergeDexAdminRelease
+> Task :app:buildAdminReleasePreBundle
 > Task :app:createBncmReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksBncmRelease
 > Task :app:processBncmReleaseMainManifest
 > Task :app:processBncmReleaseManifest
 > Task :app:processApplicationManifestBncmReleaseForBundle
-> Task :app:checkBncmReleaseAarMetadata
-> Task :app:mergeDexAdminRelease
-> Task :app:packageBncmReleaseResources
 > Task :app:mergeBncmReleaseResources
-> Task :app:buildAdminReleasePreBundle
+> Task :app:checkBncmReleaseAarMetadata
+> Task :app:packageBncmReleaseResources
 > Task :app:parseBncmReleaseLocalResources
 > Task :app:processBncmReleaseManifestForPackage
+> Task :app:compileAdminReleaseArtProfile
 > Task :app:extractBncmReleaseVersionControlInfo
 > Task :app:mergeBncmReleaseShaders
 > Task :app:compileBncmReleaseShaders NO-SOURCE
@@ -69,17 +74,21 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeBncmReleaseAssets
 > Task :app:desugarBncmReleaseFileDependencies
 > Task :app:generateBncmReleaseBuildConfig
-> Task :app:javaPreCompileBncmRelease
 > Task :app:processBncmReleaseJavaRes NO-SOURCE
+> Task :app:javaPreCompileBncmRelease
+> Task :app:checkBncmReleaseDuplicateClasses
+> Task :app:mergeBncmReleaseStartupProfile
 > Task :app:processBncmReleaseResources
-> Task :app:compileAdminReleaseArtProfile
 > Task :app:mergeBncmReleaseJavaResource
 > Task :app:bundleBncmReleaseResources
+
 > Task :app:compileBncmReleaseJavaWithJavac
+Note: /home/runner/work/lumora-settle/lumora-settle/android/app/src/main/java/kr/ai/lumora/rider/StepsActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:mergeExtDexBncmRelease
 > Task :app:dexBuilderBncmRelease
 > Task :app:mergeBncmReleaseGlobalSynthetics
-> Task :app:mergeBncmReleaseStartupProfile
-> Task :app:checkBncmReleaseDuplicateClasses
 > Task :app:mergeBncmReleaseJniLibFolders
 > Task :app:mergeBncmReleaseNativeLibs NO-SOURCE
 > Task :app:stripBncmReleaseDebugSymbols NO-SOURCE
@@ -92,70 +101,73 @@ Daemon will be stopped at the end of the build
 > Task :app:parseBncmReleaseIntegrityConfig
 > Task :app:preRiderReleaseBuild UP-TO-DATE
 > Task :app:generateRiderReleaseResValues
-> Task :app:mergeExtDexBncmRelease
+> Task :app:mergeDexBncmRelease
 > Task :app:processRiderReleaseGoogleServices
+> Task :app:buildBncmReleasePreBundle
 > Task :app:mapRiderReleaseSourceSetPaths
 > Task :app:generateRiderReleaseResources
-> Task :app:mergeDexBncmRelease
-> Task :app:buildBncmReleasePreBundle
-> Task :app:mergeRiderReleaseResources
+> Task :app:compileBncmReleaseArtProfile
 > Task :app:createRiderReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRiderRelease
-> Task :app:compileBncmReleaseArtProfile
 > Task :app:processRiderReleaseMainManifest
 > Task :app:processRiderReleaseManifest
 > Task :app:processApplicationManifestRiderReleaseForBundle
 > Task :app:checkRiderReleaseAarMetadata
 > Task :app:packageRiderReleaseResources
-> Task :app:processRiderReleaseManifestForPackage
 > Task :app:parseRiderReleaseLocalResources
+> Task :app:processRiderReleaseManifestForPackage
 > Task :app:extractRiderReleaseVersionControlInfo
 > Task :app:checkRiderReleaseDuplicateClasses
 > Task :app:generateRiderReleaseBuildConfig
 > Task :app:javaPreCompileRiderRelease
+> Task :app:mergeRiderReleaseResources
 > Task :app:desugarRiderReleaseFileDependencies
 > Task :app:mergeRiderReleaseStartupProfile
 > Task :app:processRiderReleaseResources
 > Task :app:mergeExtDexRiderRelease
 > Task :app:bundleRiderReleaseResources
+
 > Task :app:compileRiderReleaseJavaWithJavac
+Note: /home/runner/work/lumora-settle/lumora-settle/android/app/src/main/java/kr/ai/lumora/rider/StepsActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:lintVitalAnalyzeBncmRelease
+> Task :app:lintVitalAnalyzeAdminRelease
 > Task :app:dexBuilderRiderRelease
 > Task :app:mergeRiderReleaseShaders
 > Task :app:compileRiderReleaseShaders NO-SOURCE
 > Task :app:generateRiderReleaseAssets UP-TO-DATE
 > Task :app:mergeRiderReleaseAssets
-> Task :app:lintVitalAnalyzeBncmRelease
-> Task :app:mergeRiderReleaseGlobalSynthetics
-> Task :app:lintVitalAnalyzeAdminRelease
-> Task :app:processRiderReleaseJavaRes NO-SOURCE
-> Task :app:lintVitalReportBncmRelease
-> Task :app:lintVitalBncmRelease
 > Task :app:lintVitalReportAdminRelease
+> Task :app:mergeRiderReleaseGlobalSynthetics
+> Task :app:lintVitalReportBncmRelease
 > Task :app:lintVitalAdminRelease
+> Task :app:lintVitalBncmRelease
+> Task :app:processRiderReleaseJavaRes NO-SOURCE
+> Task :app:packageAdminReleaseBundle
+> Task :app:packageBncmReleaseBundle
 > Task :app:mergeRiderReleaseJavaResource
 > Task :app:mergeRiderReleaseJniLibFolders
 > Task :app:mergeRiderReleaseNativeLibs NO-SOURCE
 > Task :app:stripRiderReleaseDebugSymbols NO-SOURCE
 > Task :app:writeRiderReleaseAppMetadata
 > Task :app:mergeRiderReleaseArtProfile
-> Task :app:mergeDexRiderRelease
-> Task :app:collectRiderReleaseDependencies
-> Task :app:buildRiderReleasePreBundle
-> Task :app:configureRiderReleaseDependencies
-> Task :app:extractRiderReleaseNativeSymbolTables NO-SOURCE
-> Task :app:packageAdminReleaseBundle
-> Task :app:packageBncmReleaseBundle
-> Task :app:generateRiderReleaseLintVitalReportModel
-> Task :app:compileRiderReleaseArtProfile
-> Task :app:parseRiderReleaseIntegrityConfig
 > Task :app:signAdminReleaseBundle
+> Task :app:collectRiderReleaseDependencies
 > Task :app:produceAdminReleaseBundleIdeListingFile
 > Task :app:createAdminReleaseBundleListingFileRedirect
 > Task :app:bundleAdminRelease
+> Task :app:configureRiderReleaseDependencies
+> Task :app:extractRiderReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeDexRiderRelease
+> Task :app:generateRiderReleaseLintVitalReportModel
+> Task :app:buildRiderReleasePreBundle
 > Task :app:signBncmReleaseBundle
 > Task :app:produceBncmReleaseBundleIdeListingFile
 > Task :app:createBncmReleaseBundleListingFileRedirect
 > Task :app:bundleBncmRelease
+> Task :app:parseRiderReleaseIntegrityConfig
+> Task :app:compileRiderReleaseArtProfile
 > Task :app:lintVitalAnalyzeRiderRelease
 > Task :app:lintVitalReportRiderRelease
 > Task :app:lintVitalRiderRelease
@@ -165,7 +177,8 @@ Daemon will be stopped at the end of the build
 > Task :app:createRiderReleaseBundleListingFileRedirect
 > Task :app:bundleRiderRelease
 > Task :app:bundleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797558077777.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797661122153.json
+[Incubating] Problems report is available at: file:///home/runner/work/lumora-settle/lumora-settle/android/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 33s
+BUILD SUCCESSFUL in 35s
 139 actionable tasks: 139 executed
