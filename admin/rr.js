@@ -1,7 +1,7 @@
 /* 원천징수 탭 (2026-12-19, 공용 링크 방식): lumora.ai.kr/rr 로 기사가 직접 낸 정보를 대표가 확인.
    서버: 저장창구 act rilist/riimg/rinum/riok/ridel (시트 '기사정보', 사진은 드라이브 비공개 폴더 → 확인 완료·삭제 때 지움).
    대표(ROLE admin, 직원 아님)만 보임. 확인 완료 → 기사 정보(관리자 수정 내역, 암호화)에 주민번호 저장 + 빈 칸(휴대폰·계좌·정산구분) 채움.
-   기존 계좌와 다르면 '계좌도 바꾸기'를 대표가 체크했을 때만 바꿈. 실제 배달자가 따로 있으면 taxName/taxRrn 에 저장. */
+   기존 계좌와 다르면 '계좌도 바꾸기'를 대표가 체크했을 때만 바꿈. 실제 배달자가 따로 있으면 tax_name/tax_rrn 에 저장 → 원천세 탭(whtCalc)이 그 이름·번호로 신고. */
 (()=>{if(window.__rrTab)return;window.__rrTab=1;
 const URL_='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -81,7 +81,7 @@ async function ok(x,b,acChange){if(busy)return;const r=match(x);if(!r){alert('�
     const f=prev?Object.assign({},prev.fields):Object.fromEntries(EF.map(([q])=>[q,String(i[q]??'')]));
     f.rrn=rrnF(j.n);if(!D(f.phone))f.phone=ph(x.real);if(!f.kind)f.kind=x.pay;
     if(!D(f.acct)||acChange){f.bank=x.bank;f.acct=D(j.acct||x.acct);f.holder=x.holder;}
-    if(x.alt&&j.alt){f.taxName=x.alt;f.taxRrn=rrnF(j.alt);}
+    if(x.alt&&j.alt){f.tax_name=x.alt;f.tax_rrn=rrnF(j.alt);}
     EDITS.r[k]={fields:f,at};
     try{await saveEdits();r.info=Object.assign({},r.info,f);r.edited=at;}
     catch(e){if(prev)EDITS.r[k]=prev;else delete EDITS.r[k];busy=0;alert('확인은 됐지만 기사 정보 저장이 안 됐어요: '+(e.message||'')+'\n주민번호 '+rrnF(j.n)+' — 기사 정보에서 직접 넣어 주세요.');await load();return;}
