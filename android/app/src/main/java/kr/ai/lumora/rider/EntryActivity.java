@@ -89,9 +89,9 @@ public class EntryActivity extends Activity {
 
   private void go() {
     if (done) return;
-    if (stepsPending) {   // 걸음 수 읽기는 보통 0.1~0.3초 — 최대 0.8초만 기다림
+    if (stepsPending) {   // 걸음 수 읽기는 보통 0.1~0.3초 — 최대 0.3초만 기다림 (12/19 대표: 느려짐)
       if (goT0 == 0) goT0 = SystemClock.uptimeMillis();
-      if (SystemClock.uptimeMillis() - goT0 < 800) { new Handler(Looper.getMainLooper()).postDelayed(this::go, 50); return; }
+      if (SystemClock.uptimeMillis() - goT0 < 300) { new Handler(Looper.getMainLooper()).postDelayed(this::go, 50); return; }
     }
     done = true;
     String url = getIntent().getStringExtra("url");
