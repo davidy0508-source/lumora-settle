@@ -191,7 +191,7 @@ body.mob .mplh{display:none!important}
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const $=id=>document.getElementById(id);
 const vis=b=>b&&getComputedStyle(b).display!=='none'&&!(document.body.classList.contains('viewer')&&!document.body.classList.contains('staff')&&/^t-[xa]$/.test(b.id));  // 이민주(보기 전용): 원천세·앱 설치 없음
-const ICON={'t-v':'📊','t-w':'💰','t-d':'📅','t-q':'💬','t-s':'🛵','t-p':'🎁','t-l':'📈','t-x':'🧾','t-i':'🪪','t-c':'☕','t-r':'🏍️','t-a':'📲','t-o':'🚫','t-j':'🆔'};
+const ICON={'t-v':'📊','t-w':'💰','t-d':'📅','t-q':'💬','t-s':'🛵','t-p':'🎁','t-l':'📈','t-x':'🧾','t-i':'🪪','t-c':'☕','t-r':'🏍️','t-a':'📲','t-o':'🚫','t-j':'🆔','t-k':'📨'};
 const MAIN=['t-v','t-w','t-q','t-s'];
 let nav,sheet;
 function cur(){const b=document.querySelector('.tabs [role=tab][aria-selected=true]');return b?b.id:'';}
