@@ -371,6 +371,8 @@ button:active{transform:scale(.97)}
 }
 @media (min-width:1100px) and (max-height:760px){.pad button{height:54px}.pin{height:62px}}
 </style>
+<script>try{if(localStorage.getItem('lm_coffee_keep'))document.documentElement.classList.add('auto')}catch(e){}</script>
+<style>.auto #login{display:none!important}</style>
 </head>
 <body>
 <div class="wrap">
@@ -480,19 +482,31 @@ async function sha(s){const h=await crypto.subtle.digest('SHA-256',new TextEncod
 async function call(o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({sh:SH},o))});return r.json();}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600);}
 
+/* 빠른 시작 (12/19): 암호화된 명단은 기기에 저장본을 두고 먼저 씀, 풀이 열쇠는 기기 IndexedDB(꺼낼 수 없는 형태)에 보관 → 다시 열 때 내려받기·계산 없이 바로 시작, 새 명단은 뒤에서 받아 바꿈 */
+const RKEY='lm_coffee_roster';
 let RPRE=fetch('/coffee/roster.enc.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
-async function decRoster(pw){
-  const j=(await RPRE)||await (await fetch('/coffee/roster.enc.json?t='+Date.now(),{cache:'no-store'})).json();RPRE=null;
+function idb(){return new Promise((ok,no)=>{try{const q=indexedDB.open('lm_coffee',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);}catch(e){no(e);}});}
+async function kGet(id){try{const d=await idb();return await new Promise(ok=>{const r=d.transaction('k').objectStore('k').get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null);});}catch(e){return null;}}
+async function kPut(id,k){try{const d=await idb();d.transaction('k','readwrite').objectStore('k').put(k,id);}catch(e){}}
+async function rKey(pw,j){const id=(await sha('k|'+pw))+'|'+j.s+'|'+j.iter;let k=await kGet(id);if(k)return k;
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
-  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(j.s),iterations:j.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
-  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))));
+  k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(j.s),iterations:j.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);kPut(id,k);return k;}
+async function rOpen(pw,j){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},await rKey(pw,j),ub(j.c))));}
+async function decRoster(pw){
+  let c=null;try{c=JSON.parse(localStorage.getItem(RKEY)||'null');}catch(e){}
+  if(c){try{const r=await rOpen(pw,c);rFresh(pw,c);return r;}catch(e){}}
+  const j=(await RPRE)||await (await fetch('/coffee/roster.enc.json?t='+Date.now(),{cache:'no-store'})).json();RPRE=null;
+  const r=await rOpen(pw,j);try{localStorage.setItem(RKEY,JSON.stringify(j));}catch(e){}return r;
 }
+/* 뒤에서 새 명단 확인 → 바뀌었으면 바꿔 끼움 */
+async function rFresh(pw,old){try{const j=(await RPRE)||await (await fetch('/coffee/roster.enc.json?t='+Date.now(),{cache:'no-store'})).json();RPRE=null;
+  if(!j||j.c===old.c)return;const r=await rOpen(pw,j);R=r;try{localStorage.setItem(RKEY,JSON.stringify(j));}catch(e){}if(digits)search();}catch(e){}}
 async function login(pw,keep){
   $('lmsg').textContent='';$('lbtn').disabled=true;$('lbtn').textContent='확인 중…';
-  try{R=await decRoster(pw);}catch(e){$('lmsg').textContent='비밀번호가 맞지 않아요';$('lbtn').disabled=false;$('lbtn').textContent='시작하기';try{localStorage.removeItem(KEEP)}catch(x){}return;}
+  try{R=await decRoster(pw);}catch(e){document.documentElement.classList.remove('auto');$('lmsg').textContent='비밀번호가 맞지 않아요';$('lbtn').disabled=false;$('lbtn').textContent='시작하기';try{localStorage.removeItem(KEEP)}catch(x){}return;}
   SH=await sha(pw);
   try{if(keep)localStorage.setItem(KEEP,pw);else localStorage.removeItem(KEEP);}catch(e){}
-  $('login').hidden=true;$('tabs').hidden=false;$('out').hidden=false;$('help').hidden=false;show('give');try{const c=JSON.parse(localStorage.getItem(LKEY)||'null');if(c&&c.TODAY){L=c.L;TODAY=c.TODAY;render();}}catch(e){}load();codesTick();instShow();chatLoad();try{if(Notification.permission==='granted')pushSub().catch(()=>{});}catch(e){}if(location.hash==='#chat')setTimeout(helpOpen,600);
+  document.documentElement.classList.remove('auto');$('login').hidden=true;$('tabs').hidden=false;$('out').hidden=false;$('help').hidden=false;show('give');try{const c=JSON.parse(localStorage.getItem(LKEY)||'null');if(c&&c.TODAY){L=c.L;TODAY=c.TODAY;render();}}catch(e){}load();codesTick();instShow();chatLoad();try{if(Notification.permission==='granted')pushSub().catch(()=>{});}catch(e){}if(location.hash==='#chat')setTimeout(helpOpen,600);
 }
 $('lf').onsubmit=e=>{e.preventDefault();const v=$('pw').value.trim();if(v)login(v,$('keep').checked);};
 $('out').onclick=()=>{try{localStorage.removeItem(KEEP)}catch(e){}location.reload();};
@@ -694,7 +708,7 @@ setInterval(()=>{if(SH&&!document.hidden){load();chatLoad();}},60000);
 document.addEventListener('visibilitychange',()=>{if(SH&&!document.hidden)load();});
 document.addEventListener('keydown',e=>{if(!SH||mode!=='num'||$('sheet').classList.contains('show')||!$('p-give').offsetParent)return;
   if(/^\d$/.test(e.key)&&digits.length<4){digits+=e.key;drawPins();search();}else if(e.key==='Backspace'){digits=digits.slice(0,-1);drawPins();search();}});
-try{const s=localStorage.getItem(KEEP);if(s)login(s,true);}catch(e){}
+try{const s=localStorage.getItem(KEEP);if(s){try{const c=JSON.parse(localStorage.getItem(LKEY)||'null');if(c&&c.TODAY){L=c.L;TODAY=c.TODAY;render();}}catch(e){}login(s,true);}}catch(e){}
 /* 앱 설치 */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/coffee/sw.js',{scope:'/coffee/'}).catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.chat&&SH)helpOpen();});
