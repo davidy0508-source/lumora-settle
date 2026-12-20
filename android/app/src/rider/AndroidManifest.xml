@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- 걸음 수 (12/19): 기사앱만. 헬스 커넥트 걸음 수 읽기 -->
+  <uses-permission android:name="android.permission.health.READ_STEPS"/>
+  <queries><package android:name="com.sec.android.app.shealth"/></queries>
+  <application>
+    <activity android:name=".StepsActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="lumorastep"/>
+      </intent-filter>
+    </activity>
+    <!-- 헬스 커넥트 권한 화면에서 '개인정보처리방침'을 누르면 열림 (구글 필수) -->
+    <activity android:name=".StepsInfoActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE"/></intent-filter>
+    </activity>
+    <activity-alias android:name=".ViewPermissionUsageActivity" android:exported="true" android:targetActivity=".StepsInfoActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/>
+        <category android:name="android.intent.category.HEALTH_PERMISSIONS"/>
+      </intent-filter>
+    </activity-alias>
+  </application>
+</manifest>

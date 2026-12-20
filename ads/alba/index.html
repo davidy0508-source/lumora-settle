@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>공고 복사</title>
+<style>body{font-family:sans-serif;margin:0;padding:14px;background:#f3f4f6}button,a.b{display:block;width:100%;height:52px;margin:8px 0;border:0;border-radius:12px;background:#ff6f0f;color:#fff;font-size:17px;font-weight:800;text-align:center;line-height:52px;text-decoration:none}img{width:100%;border-radius:10px;margin-top:6px}pre{white-space:pre-wrap;background:#fff;padding:10px;border-radius:10px;font-size:13px}.ok{color:#15803d;font-weight:700;text-align:center;min-height:20px}</style></head><body>
+<button id="t">1. 제목 복사</button><button id="b">2. 본문 복사</button><div class="ok" id="m"></div>
+<a class="b" href="1.jpg" download="alba1.jpg" style="background:#111827">사진 1 저장</a><a class="b" href="2.jpg" download="alba2.jpg" style="background:#111827">사진 2 저장</a>
+<img src="1.jpg"><img src="2.jpg">
+<pre id="T">쿠팡이츠플러스 권선 라이더 51번째부터 +1500원</pre>
+<pre id="B">쿠팡이츠플러스 권선중앙2 협력사 주식회사 루모라입니다.
+
+■ 프로모션 — 51번째 배달부터 건당 1,500원
+배달료와 따로, 상한 없이 드립니다. (세전)
+주 100건 7.5만 · 200건 22.5만 · 300건 37.5만 · 400건 52.5만
+
+■ 실제 지급 사례 (12월 2주차)
+392건 → 배달 정산 174만 + 프로모션 51만 = 225만 원 (세전)
+
+■ 건당 5,500원은 이렇게 나왔어요
+12/2~12/15 권선중앙2 전체 기사 26,233건 평균
+배달료 4,605원 + 프로모션 약 940원 (세전)
+날씨·시간대·건수에 따라 달라지고, 보장된 금액이 아닙니다.
+
+■ 루모라에서 일하면
+· 주정산 / 익일정산 중 선택
+· 기사 앱에서 정산 내역·지점 물량·내 거절률 바로 확인
+· 고용보험·산재보험 적용, 원천세 신고 처리
+· 원하는 요일·시간에 근무
+
+■ 프로모션 조건
+하루 30건 · 주 5일 · 거절률 10% 미만 · 08시~새벽 3시
+※ 조건은 변경될 수 있으며, 권역 물량 미달성 주는 기준이 달라집니다.
+
+■ 이런 분 환영
+초보 · 부업 · 다른 지사에서 옮기려는 기사님 모두 상담 가능
+(지금은 렌탈 오토바이가 없어 본인 오토바이가 필요합니다)
+
+지원하기 또는 채팅으로 편하게 문의 주세요.</pre>
+<script>const c=async(id,n)=>{const s=document.getElementById(id).innerText;try{await navigator.clipboard.writeText(s)}catch(e){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}document.getElementById('m').textContent=n+' 복사됨';};
+document.getElementById('t').onclick=()=>c('T','제목');document.getElementById('b').onclick=()=>c('B','본문');</script></body></html>

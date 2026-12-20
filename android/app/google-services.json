@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "496344110764",
+    "project_id": "lumora-rider",
+    "storage_bucket": "lumora-rider.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:496344110764:android:03b8d4eeb4035c006df109",
+        "android_client_info": {
+          "package_name": "kr.ai.lumora.rider"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCobOZzKfjAB7YbFqFxzhN422RHzIqrHr0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:496344110764:android:ab3739d00174f1216df109",
+        "android_client_info": {
+          "package_name": "kr.ai.lumora.admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCobOZzKfjAB7YbFqFxzhN422RHzIqrHr0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:496344110764:android:2a25be922eb1df9a6df109",
+        "android_client_info": {
+          "package_name": "kr.ai.lumora.bncm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCobOZzKfjAB7YbFqFxzhN422RHzIqrHr0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

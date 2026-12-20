@@ -1,0 +1,41 @@
+plugins {
+  id 'com.android.application'
+  id 'com.google.gms.google-services'
+}
+android {
+  namespace 'kr.ai.lumora.rider'
+  compileSdk 36
+  defaultConfig {
+    applicationId 'kr.ai.lumora.rider'
+    minSdk 24
+    targetSdk 36
+    versionCode 10
+    versionName '1.1.7'
+    manifestPlaceholders = [hostName: 'lumora.ai.kr', defaultUrl: 'https://lumora.ai.kr/', pathPrefix: '/index.html', pathRoot: '/']   // 12/18: 기사앱은 기사앱 주소만 (다른 앱 주소를 가로채지 않게)
+    buildConfigField 'String', 'START_URL', '"https://lumora.ai.kr/"'
+  }
+  buildFeatures { buildConfig true }
+  flavorDimensions 'app'
+  productFlavors {
+    rider { dimension 'app'; applicationId 'kr.ai.lumora.rider'; versionCode 14; versionName '1.2.1' }   // 12/19 걸음 수(헬스 커넥트)
+    bncm {
+      dimension 'app'; applicationId 'kr.ai.lumora.bncm'; versionCode 2; versionName '1.0.1'
+      manifestPlaceholders = [hostName: 'lumora.ai.kr', defaultUrl: 'https://lumora.ai.kr/m/', pathPrefix: '/m', pathRoot: '/m/']
+      buildConfigField 'String', 'START_URL', '"https://lumora.ai.kr/m/"'
+    }
+    admin {
+      dimension 'app'; applicationId 'kr.ai.lumora.admin'; versionCode 6; versionName '1.1.4'
+      manifestPlaceholders = [hostName: 'lumora.ai.kr', defaultUrl: 'https://lumora.ai.kr/admin/', pathPrefix: '/admin', pathRoot: '/admin/']
+      buildConfigField 'String', 'START_URL', '"https://lumora.ai.kr/admin/"'
+    }
+  }
+  buildTypes { release { minifyEnabled false } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+  implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+  implementation platform('com.google.firebase:firebase-bom:33.7.0')
+  implementation 'com.google.firebase:firebase-messaging'
+  implementation 'androidx.core:core:1.13.1'
+  implementation 'com.google.android.play:app-update:2.1.0'
+}

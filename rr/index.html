@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>루모라 기사 정보 입력</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;background:#f3f5f9;color:#111}
+.w{max-width:480px;margin:0 auto;padding:20px 16px 34px}
+h1{font-size:21px;margin:0}.sub{color:#667;font-size:13px;margin:4px 0 14px;line-height:1.5}
+.c{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.h{font-size:13px;font-weight:800;color:#1d4ed8;margin-bottom:10px}
+label.t{display:block;font-weight:700;font-size:14.5px;margin:14px 0 6px}label.t:first-of-type{margin-top:0}label.t i{font-style:normal;color:#1d4ed8;font-size:12px;margin-left:4px;font-weight:600}
+input[type=text],input[type=tel],input[type=password],select{width:100%;height:48px;border:1px solid #d6dae2;border-radius:11px;padding:0 13px;font-size:16px;background:#fff;color:#111;font-family:inherit}
+input:disabled{background:#f3f4f6;color:#888}
+.row{display:flex;gap:6px;align-items:center}.row input{flex:1 1 0;min-width:0;text-align:center}
+.ck{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px;cursor:pointer}.ck input{width:20px;height:20px;accent-color:#1d4ed8;margin:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg label{flex:1 1 30%;min-height:44px;border:1px solid #d6dae2;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer;text-align:center;padding:4px}
+.seg input{display:none}.seg label:has(input:checked){border-color:#1d4ed8;background:#eef3ff;color:#1d4ed8}
+.pick{display:block;border:2px dashed #b6c2d6;border-radius:12px;padding:16px;text-align:center;font-weight:800;color:#1d4ed8;font-size:15px;cursor:pointer;margin-top:8px}.pick input{display:none}
+#pv{display:none;width:100%;border-radius:10px;margin-top:8px}
+.note{font-size:12.5px;color:#555;background:#f8fafc;border-radius:10px;padding:9px 11px;margin-top:8px;line-height:1.55}
+.box9{border:1px solid #fde68a;background:#fffbeb;border-radius:12px;padding:12px;margin-top:10px;display:none}
+.law{font-size:12.5px;color:#1e3a8a;background:#eef3ff;border-radius:10px;padding:10px 12px;line-height:1.6}
+.warn{color:#b45309;font-size:13px;margin-top:6px;line-height:1.5}.err{color:#dc2626;font-size:14px;font-weight:700;margin:10px 0 0;text-align:center}
+button.go{width:100%;height:56px;border:0;border-radius:14px;background:#1d4ed8;color:#fff;font:inherit;font-size:17px;font-weight:800;margin-top:6px;cursor:pointer}button.go:disabled{background:#9db4ee}
+.n{display:inline-block;width:20px;height:20px;border-radius:10px;background:#111827;color:#fff;font-size:11.5px;text-align:center;line-height:20px;margin-right:6px}
+.ok{text-align:center;padding:34px 18px}.ok b{font-size:46px;display:block}.ok p{font-size:15px;line-height:1.7;color:#333}
+.ft{text-align:center;font-size:12px;color:#889;margin-top:14px;line-height:1.7}.ft a{color:#667}
+details{font-size:12.5px;color:#555;margin-top:6px}details summary{color:#1d4ed8;cursor:pointer}
+.hp{position:absolute;left:-9999px}
+</style></head><body><div class="w" id="w">
+<h1>루모라 기사 정보 입력</h1><div class="sub">정산과 소득신고에 필요한 정보예요. 한 번만 입력하면 돼요. (약 2분)</div>
+<form id="f" autocomplete="off" novalidate>
+<input class="hp" name="hp" tabindex="-1" aria-hidden="true">
+<div class="c"><div class="h">쿠팡에 등록된 정보</div>
+<label class="t" for="name"><span class="n">1</span>이름</label><input type="text" id="name" maxlength="20" placeholder="쿠팡에 등록된 이름">
+<label class="t" for="cp"><span class="n">2</span>쿠팡에 등록된 전화번호</label><input type="tel" id="cp" inputmode="numeric" maxlength="13" placeholder="010-0000-0000">
+<label class="t" for="birth"><span class="n">3</span>생년월일 6자리<i>기사 앱 로그인에 써요</i></label><input type="tel" id="birth" inputmode="numeric" maxlength="6" placeholder="예) 900101">
+<label class="t" for="real"><span class="n">4</span>실제로 쓰는 전화번호</label><input type="tel" id="real" inputmode="numeric" maxlength="13" placeholder="010-0000-0000">
+<label class="ck"><input type="checkbox" id="same">2번과 같아요</label>
+</div>
+<div class="c"><div class="h">주민등록번호 (소득신고용)</div>
+<label class="t"><span class="n">5</span>주민등록번호</label>
+<div class="row"><input type="tel" id="n1" inputmode="numeric" maxlength="6" placeholder="앞 6자리"><span>-</span><input type="password" id="n2" inputmode="numeric" maxlength="7" placeholder="뒤 7자리"></div>
+<div class="warn" id="nw"></div>
+<label class="t">신분증 사진 1장</label>
+<div class="seg" id="docs"></div>
+<label class="pick">📷 사진 찍기 / 앨범에서 고르기<input type="file" id="file" accept="image/*"></label><img id="pv" alt="">
+<div class="note">· 이름과 번호가 잘 보이게 찍어 주세요<br>· 신분증이 없으면 정부24 '주민등록표 초본'(무료) 화면을 캡처해도 돼요<br>· 사진은 대표 확인이 끝나면 바로 지워요</div>
+</div>
+<div class="c"><div class="h">정산</div>
+<label class="t"><span class="n">6</span>입금 계좌</label>
+<select id="bank"><option value="">은행 선택</option></select>
+<input type="tel" id="acct" inputmode="numeric" maxlength="20" placeholder="계좌번호 (숫자만)" style="margin-top:6px">
+<input type="text" id="holder" maxlength="20" placeholder="예금주" style="margin-top:6px">
+<label class="t"><span class="n">7</span>정산 방식</label><div class="seg"><label><input type="radio" name="pay" value="주정산">주정산</label><label><input type="radio" name="pay" value="익일정산">익일정산</label></div>
+<label class="t"><span class="n">8</span>지점</label><div class="seg"><label><input type="radio" name="br" value="권선중앙2">권선중앙2</label><label><input type="radio" name="br" value="영통동부">영통동부</label></div>
+</div>
+<div class="c"><div class="h">해당되는 분만</div>
+<label class="t"><span class="n">9</span>쿠팡에 등록된 사람과 실제로 배달하는 사람이 다른가요?</label>
+<div class="seg"><label><input type="radio" name="diff" value="0" checked>아니요</label><label><input type="radio" name="diff" value="1">네, 달라요</label></div>
+<div class="box9" id="box9">
+<label class="t" for="altName" style="margin-top:0">실제로 배달하는 사람 이름</label><input type="text" id="altName" maxlength="20" placeholder="이름">
+<label class="t">실제로 배달하는 사람 주민등록번호</label>
+<div class="row"><input type="tel" id="a1" inputmode="numeric" maxlength="6" placeholder="앞 6자리"><span>-</span><input type="password" id="a2" inputmode="numeric" maxlength="7" placeholder="뒤 7자리"></div>
+<div class="note" style="background:#fff">소득신고는 실제로 배달해서 돈을 번 사람 이름으로 해요(국세기본법 제14조). 실제로 탄 사람이 아닌 다른 사람 이름으로는 신고할 수 없어요.</div>
+</div></div>
+<div class="c"><div class="law">주민등록번호는 소득세법·국세기본법 시행령 제68조에 따라 받으므로 따로 동의는 받지 않아요. 암호화해서 보관하고 대표만 봐요.</div>
+<label class="ck" style="margin-top:12px"><input type="checkbox" id="agree">연락처·계좌를 정산에 쓰는 것에 동의해요</label>
+<details><summary>내용 보기</summary>수집 항목: 이름, 전화번호, 생년월일, 입금 계좌, 정산 방식, 지점 · 목적: 배달 정산금 지급과 연락 · 보관: 거래가 끝난 뒤 5년(세법 보관 의무) 후 파기 · 동의하지 않으면 정산을 할 수 없어요.</details>
+</div>
+<button class="go" id="go" type="submit">제출하기</button><div class="err" id="er"></div>
+</form>
+<div class="ft">문의 010-5842-5811 · <a href="/privacy/" target="_blank" rel="noopener">개인정보처리방침</a></div>
+</div>
+<script>
+(()=>{
+const URL_='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
+const $=id=>document.getElementById(id),D=s=>String(s||'').replace(/\D/g,'');
+const DOCS=['주민등록증','운전면허증','모바일 신분증','외국인등록증','주민등록초본'];
+const BANKS=['국민','신한','우리','하나','농협','기업','카카오뱅크','토스뱅크','케이뱅크','새마을금고','우체국','신협','수협','SC제일','부산','대구','광주','전북','경남','제주','씨티','산업','저축은행'];
+$('docs').innerHTML=DOCS.map((d,i)=>`<label><input type="radio" name="doc" value="${d}" ${i?'':'checked'}>${d}</label>`).join('');
+$('bank').insertAdjacentHTML('beforeend',BANKS.map(b=>`<option>${b}</option>`).join(''));
+let IMG='';
+const fmtPh=el=>{const v=D(el.value).slice(0,11);el.value=v.length>7?v.slice(0,3)+'-'+v.slice(3,v.length-4)+'-'+v.slice(-4):v.length>3?v.slice(0,3)+'-'+v.slice(3):v;};
+['cp','real'].forEach(id=>$(id).addEventListener('input',()=>{fmtPh($(id));if(id==='cp'&&$('same').checked)$('real').value=$('cp').value;}));
+['birth','n1','n2','a1','a2'].forEach(id=>$(id).addEventListener('input',()=>{const el=$(id);el.value=D(el.value).slice(0,+el.maxLength);}));
+$('acct').addEventListener('input',()=>{$('acct').value=$('acct').value.replace(/[^\d-]/g,'');});
+$('same').onchange=()=>{const s=$('same').checked;$('real').disabled=s;if(s)$('real').value=$('cp').value;};
+$('n1').addEventListener('input',()=>{if($('n1').value.length===6)$('n2').focus();});$('a1').addEventListener('input',()=>{if($('a1').value.length===6)$('a2').focus();});
+document.querySelectorAll('input[name=diff]').forEach(r=>r.onchange=()=>{$('box9').style.display=document.querySelector('input[name=diff]:checked').value==='1'?'block':'none';});
+function chk(n){n=D(n);if(n.length!==13)return 'bad';const g=+n[6];if(g<1||g>8)return 'bad';
+  const y=((g<=2||g===5||g===6)?1900:2000)+ +n.slice(0,2),m=+n.slice(2,4),d=+n.slice(4,6),dt=new Date(y,m-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d)return 'bad';
+  const w=[2,3,4,5,6,7,8,9,2,3,4,5];let s=0;for(let i=0;i<12;i++)s+=w[i]*+n[i];return (11-s%11)%10===+n[12]?'ok':'warn';}
+const nwarn=()=>{const n=$('n1').value+$('n2').value,b=D($('birth').value);$('nw').textContent=n.length===13?(chk(n)==='bad'?'번호 형식이 맞지 않아요':chk(n)==='warn'?'번호를 한 번 더 확인해 주세요. 2020년 10월 이후 새로 받은 번호라면 그대로 내도 돼요.':(b.length===6&&n.slice(0,6)!==b?'생년월일(3번)과 앞자리가 달라요. 한 번 더 확인해 주세요.':'')):'';};
+['n1','n2','birth'].forEach(id=>$(id).addEventListener('input',nwarn));
+function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.width,im.height));
+  const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82).split(',')[1]);};
+  im.onerror=()=>{URL.revokeObjectURL(u);no();};im.src=u;});}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('er').textContent='';try{IMG=await shrink(f);$('pv').src='data:image/jpeg;base64,'+IMG;$('pv').style.display='block';}catch(x){IMG='';$('er').textContent='사진을 읽지 못했어요. 다른 사진으로 해 주세요';}};
+const val=n=>{const r=document.querySelector(`input[name=${n}]:checked`);return r?r.value:'';};
+$('f').onsubmit=async e=>{e.preventDefault();const er=$('er'),bad=(m,id)=>{er.textContent=m;if(id){$(id).focus();$(id).scrollIntoView({block:'center'});}return false;};
+  const o={act:'riadd',hp:document.querySelector('[name=hp]').value,name:$('name').value.trim(),cp:D($('cp').value),birth:D($('birth').value),real:D($('same').checked?$('cp').value:$('real').value),
+    n:$('n1').value+$('n2').value,doc:val('doc'),img:IMG,bank:$('bank').value,acct:D($('acct').value),holder:$('holder').value.trim(),pay:val('pay'),br:val('br'),diff:val('diff')==='1',
+    altName:$('altName').value.trim(),altN:$('a1').value+$('a2').value,agree:$('agree').checked};
+  if(o.name.length<2)return bad('이름을 넣어 주세요','name');
+  if(!/^01\d{8,9}$/.test(o.cp))return bad('쿠팡에 등록된 전화번호를 확인해 주세요','cp');
+  if(o.birth.length!==6)return bad('생년월일 6자리를 넣어 주세요','birth');
+  if(!/^01\d{8,9}$/.test(o.real))return bad('실제로 쓰는 전화번호를 확인해 주세요','real');
+  if(chk(o.n)==='bad')return bad('주민등록번호 13자리를 확인해 주세요','n1');
+  if(!o.img)return bad('신분증 사진을 올려 주세요');
+  if(!o.bank)return bad('은행을 골라 주세요','bank');if(o.acct.length<8)return bad('계좌번호를 확인해 주세요','acct');if(!o.holder)return bad('예금주를 넣어 주세요','holder');
+  if(!o.pay)return bad('정산 방식을 골라 주세요');if(!o.br)return bad('지점을 골라 주세요');
+  if(o.diff){if(o.altName.length<2)return bad('실제로 배달하는 사람 이름을 넣어 주세요','altName');if(chk(o.altN)==='bad')return bad('실제로 배달하는 사람 주민등록번호를 확인해 주세요','a1');}
+  if(!o.agree)return bad('연락처·계좌 이용에 동의해 주세요');
+  const b=$('go');b.disabled=true;b.textContent='보내는 중…';er.textContent='';
+  try{const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});const j=await r.json();
+    if(j.ok){IMG='';$('w').innerHTML=`<div class="c ok"><b>✅</b><h1>제출했어요</h1><p>대표가 확인하면 끝나요.<br>잘못된 점이 있으면 다시 연락드릴게요.<br>신분증 사진은 확인 후 바로 지워져요.</p></div><div class="ft">문의 010-5842-5811</div>`;window.scrollTo(0,0);return;}
+    er.textContent=j.err||'다시 시도해 주세요';}
+  catch(x){er.textContent='연결이 불안정해요. 다시 눌러 주세요';}
+  b.disabled=false;b.textContent='제출하기';};
+})();
+</script></body></html>

@@ -1,0 +1,37 @@
+{
+ "name": "커피브라더 · 루모라 기사 커피",
+ "short_name": "커피브라더",
+ "description": "루모라 기사님께 커피를 할인해 드리는 커피브라더 매장용 앱",
+ "start_url": "/coffee/",
+ "scope": "/coffee/",
+ "id": "/coffee/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#f7f5f2",
+ "theme_color": "#f7f5f2",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "/coffee/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/coffee/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/coffee/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ]
+}

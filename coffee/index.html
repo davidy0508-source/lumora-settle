@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>브라더커피 · 루모라 기사 커피</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<link rel="manifest" href="/coffee/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/coffee/icon-192.png">
+<link rel="icon" href="/coffee/icon-192.png">
+<meta name="theme-color" content="#f7f5f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="기사 커피">
+<style>
+:root{--bg:#f6f3ef;--card:#fff;--ink:#1d1916;--sub:#8b8178;--faint:#b9b0a7;--line:#ece6df;--es:#2c1e15;--cara:#c47a35;--caraL:#fbf1e6;--ok:#1a9b5b;--bad:#d64545;--badL:#fdeeee;--r:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.wrap{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:0 18px calc(84px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;padding:max(16px,env(safe-area-inset-top)) 0 10px}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--es);display:grid;place-items:center;font-size:18px}
+.brand{flex:1;line-height:1.2}
+.brand b{display:block;font-size:16px;font-weight:700}
+.brand span{font-size:12px;color:var(--sub)}
+.ask2{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--es);background:var(--card);border-radius:999px;padding:8px 12px}
+.ask2:active{background:var(--line)}
+.hl{display:flex;gap:8px;margin-top:4px}.hl a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:16px;border-radius:16px;font-weight:700;text-decoration:none;font-size:16px}
+.hl a.c{background:var(--es);color:#fff}.hl a.m{background:var(--caraL);color:#8a5a2b}
+.helpbox{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:14px 16px;margin-top:12px;font-size:14px;color:var(--sub)}.helpbox span{flex:1}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;padding:4px 2px 10px;margin-bottom:8px}
+.bub{max-width:82%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.bub.me{align-self:flex-end;background:var(--es);color:#fff;border-bottom-right-radius:6px}
+.bub.ad{align-self:flex-start;background:var(--caraL);color:var(--ink);border-bottom-left-radius:6px}
+.bub small{display:block;font-size:11px;opacity:.65;margin-top:4px}
+.bub .rf{display:block;font-size:12px;opacity:.8;margin-bottom:4px}
+.who2{font-size:11px;color:var(--sub);align-self:flex-start;margin:4px 4px -4px}
+.wait{align-self:flex-end;font-size:11px;color:var(--faint);margin:-4px 4px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin:0 -2px}
+.chip{flex:none;font-size:13px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--sub);background:var(--card)}
+.chip.on{border-color:var(--es);color:var(--es);background:var(--caraL)}
+.send{display:flex;gap:8px;align-items:flex-end}
+.send textarea{flex:1;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;resize:none;min-height:50px;max-height:120px;outline:none;background:var(--card);color:var(--ink)}
+.send textarea:focus{border-color:var(--es)}
+.send button{background:var(--es);color:#fff;border-radius:14px;padding:14px 16px;font-weight:700;flex:none}
+.send button:disabled{opacity:.4}
+.mini{display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:13px}
+.mini a,.mini button{color:var(--sub);text-decoration:underline;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bad);display:inline-block;margin-left:2px}
+.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--sub)}
+.ico:active{background:var(--line)}
+.login{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 4px 60px}
+.login .cup{width:72px;height:72px;border-radius:24px;background:var(--es);display:grid;place-items:center;font-size:36px;margin-bottom:22px;box-shadow:0 10px 30px #2c1e1530}
+.login h1{font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:800;letter-spacing:-.03em}
+.login p{color:var(--sub);margin:0 0 28px;font-size:15px}
+.field{width:100%;font:inherit;font-size:18px;padding:17px 18px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);outline:none;transition:border-color .15s}
+.field:focus{border-color:var(--es)}
+.chk{display:flex;align-items:center;gap:8px;margin:14px 2px 22px;font-size:14px;color:var(--sub)}
+.chk input{width:18px;height:18px;accent-color:var(--es)}
+.cta{width:100%;padding:18px;border-radius:16px;background:var(--es);color:#fff;font-size:17px;font-weight:700;transition:transform .08s,opacity .15s}
+.cta:active{transform:scale(.98)}
+.cta:disabled{opacity:.4}
+.err{color:var(--bad);font-size:14px;font-weight:600;min-height:20px;margin-top:12px;text-align:center}
+.stat{display:flex;gap:10px;margin:6px 0 16px}
+.stat div{flex:1;background:var(--card);border-radius:16px;padding:12px 14px}
+.stat small{display:block;font-size:12px;color:var(--sub);margin-bottom:2px}
+.stat b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat b em{font-style:normal;font-size:13px;font-weight:600;color:var(--sub);margin-left:2px}
+[hidden]{display:none!important}
+.ask{font-size:20px;font-weight:700;margin:4px 0 12px;letter-spacing:-.02em}
+.ask span{color:var(--cara)}
+.mode{display:flex;background:#ebe5de;border-radius:12px;padding:3px;margin-bottom:14px}
+.mode button{flex:1;padding:9px;border-radius:10px;font-size:14px;font-weight:600;color:var(--sub)}
+.mode button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0001}
+.pins{display:flex;gap:10px;justify-content:center;margin:4px 0 14px}
+.pin{width:58px;height:66px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);display:grid;place-items:center;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;transition:border-color .12s}
+.pin.cur{border-color:var(--es)}
+.namebox{margin-bottom:14px}
+.res{min-height:76px;margin-bottom:12px}
+.hint{color:var(--faint);text-align:center;font-size:14px;padding:26px 0}
+.none{background:var(--badL);color:var(--bad);border-radius:16px;padding:16px;text-align:center;font-size:14px;font-weight:600}
+.rider{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 12px 12px 14px;margin-bottom:8px;animation:up .18s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(6px)}}
+.av{width:44px;height:44px;border-radius:14px;background:var(--caraL);color:var(--cara);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.rider .who{flex:1;min-width:0}
+.rider .who b{font-size:18px;font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--sub);background:var(--bg);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px;font-variant-numeric:tabular-nums}
+.rider .who small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.give{background:var(--es);color:#fff;border-radius:13px;padding:12px 16px;font-size:15px;font-weight:700;flex:none}
+.give:active{transform:scale(.96)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto}
+.pad button{height:62px;border-radius:16px;background:var(--card);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;transition:background .08s}
+.pad button:active{background:#e6dfd6}
+.pad .fn{font-size:15px;font-weight:600;color:var(--sub);background:transparent}
+h2{font-size:20px;font-weight:800;margin:6px 0 14px;letter-spacing:-.02em}
+.list{background:var(--card);border-radius:var(--r);padding:4px 16px}
+.li{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li .t{font-size:13px;color:var(--sub);width:44px;font-variant-numeric:tabular-nums}
+.li .n{flex:1;font-weight:600}
+.li.x .n,.li.x .t{color:var(--faint);text-decoration:line-through}
+.sm{font-size:13px;font-weight:600;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:7px 11px}
+.empty{color:var(--faint);text-align:center;padding:34px 0;font-size:14px}
+.big{background:var(--es);color:#fff;border-radius:var(--r);padding:20px;margin-bottom:12px}
+.big small{opacity:.7;font-size:13px}
+.big .amt{font-size:34px;font-weight:800;margin:6px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.big .cups{opacity:.85;font-size:14px}
+.cur2{background:var(--card);border-radius:var(--r);padding:16px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.cur2 small{display:block;color:var(--sub);font-size:13px;margin-bottom:2px}
+.cur2 b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.pill{font-size:12px;font-weight:700;color:var(--cara);background:var(--caraL);border-radius:999px;padding:5px 10px}
+.sub2{font-size:13px;font-weight:700;color:var(--sub);margin:18px 4px 8px}
+.wk{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.wk:first-child{border-top:0}
+.wk span{color:var(--sub);font-size:13px}
+.note{font-size:12px;color:var(--faint);text-align:center;margin:14px 0 0;line-height:1.6}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fffffff2;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs div{display:flex;width:100%;max-width:520px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:600;color:var(--faint)}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--es)}
+.dim{position:fixed;inset:0;background:#1d191666;z-index:10;opacity:0;pointer-events:none;transition:opacity .2s}
+.dim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;background:var(--card);border-radius:26px 26px 0 0;padding:12px 22px calc(22px + env(safe-area-inset-bottom));z-index:11;transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.sheet.show{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 18px}
+.sheet .av{width:56px;height:56px;font-size:22px;border-radius:18px;margin-bottom:14px}
+.sheet h3{font-size:24px;margin:0 0 4px;font-weight:800;letter-spacing:-.03em}
+.sheet .desc{color:var(--sub);margin:0 0 18px;font-size:15px;line-height:1.5}
+.pay{display:flex;justify-content:space-between;align-items:center;background:var(--caraL);border-radius:16px;padding:16px 18px;margin-bottom:18px}
+.pay span{color:#8a5a2b;font-weight:600;font-size:15px}
+.pay b{font-size:26px;font-weight:800;color:var(--cara);font-variant-numeric:tabular-nums}
+.row2{display:flex;gap:8px}
+.row2 .cta{flex:2}
+.row2 .sec{flex:1;padding:18px;border-radius:16px;background:var(--bg);font-weight:700;color:var(--sub)}
+.done{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;padding:30px;text-align:center}
+.done.show{opacity:1;pointer-events:auto}
+.ring{width:96px;height:96px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin-bottom:22px;transform:scale(.4);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.done.show .ring{transform:none}
+.ring svg{width:50px;height:50px;stroke:#fff;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;transition:stroke-dashoffset .35s .15s}
+.done.show .ring svg{stroke-dashoffset:0}
+.done h3{font-size:26px;margin:0 0 8px;font-weight:800}
+.done p{color:var(--sub);margin:0;font-size:16px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:13px 18px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:.2s;z-index:30;max-width:calc(100% - 36px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* 메뉴 선택 */
+.sheet{max-height:92vh;overflow:auto}
+.mcats{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 -2px}
+.mcat{flex:none;font-size:13px;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--sub);background:var(--card)}
+.mcat.on{border-color:var(--es);background:var(--es);color:#fff}
+.mlist{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:34vh;overflow:auto;margin-bottom:8px}
+.mi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--card)}
+.mi span{font-size:14px;font-weight:600;line-height:1.25}.mi b{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.mi.on{border-color:var(--cara);background:var(--caraL)}.mi.on b{color:var(--cara)}
+.mcust{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin-bottom:8px}.mcust .field{font-size:16px;padding:12px}
+.mvn{font-size:13px;color:var(--sub);font-weight:600;margin-top:10px}
+.mup{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub);margin:2px 2px 12px}.mup input{width:18px;height:18px;accent-color:var(--es)}
+#paybox{gap:10px}#paybox span{line-height:1.35;flex:1;min-width:0;font-size:14px}#paybox b{white-space:nowrap;flex:none}
+@media (min-width:760px){.mlist{grid-template-columns:1fr 1fr 1fr}}
+@media (min-height:820px){.pad button{height:68px}}
+#p-give{flex:1;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto 1fr auto;grid-template-areas:"inst" "stat" "modes" "num" "name" "res" "pad"}
+#p-give>.stat{grid-area:stat}#inst{grid-area:inst}#modes{grid-area:modes}#m-num{grid-area:num}#m-name{grid-area:name}#res{grid-area:res}#pad{grid-area:pad;align-self:end}
+.inst{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:14px}
+.inst b{flex:1;font-weight:600}
+.inst button{background:var(--es);color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700}
+.inst .x{background:none;color:var(--faint);padding:4px 6px;font-size:18px}
+/* 태블릿: 왼쪽 키패드, 오른쪽 결과 */
+@media (min-width:760px){
+ .wrap{max-width:980px;padding:0 28px calc(92px + env(safe-area-inset-bottom))}
+ .tabs div{max-width:980px}
+ .rider{padding:16px 16px 16px 18px}.rider .who b{font-size:20px}.av{width:52px;height:52px;font-size:21px}.give{padding:15px 22px;font-size:17px}
+ .pad button{height:72px;font-size:28px}
+ .pin{width:66px;height:74px}
+ #p-today,#p-week{max-width:640px;width:100%;margin:0 auto}
+ .sheet{max-width:560px;bottom:auto;top:50%;border-radius:26px;transform:translateY(-40%) scale(.96);opacity:0;pointer-events:none;transition:transform .2s,opacity .2s}
+ .sheet.show{transform:translateY(-50%);opacity:1;pointer-events:auto}
+ .sheet .grab{display:none}
+ .login{max-width:440px;margin:0 auto;width:100%}
+}
+/* 가로 태블릿: 왼쪽 키패드, 오른쪽 결과 */
+@media (min-width:900px) and (orientation:landscape){
+ #p-give{grid-template-columns:minmax(330px,400px) 1fr;column-gap:28px;grid-template-rows:auto auto auto auto auto 1fr;grid-template-areas:"inst inst" "stat res" "modes res" "num res" "name res" "pad res"}
+ #res{background:#efe9e2;border-radius:24px;padding:16px;margin:0;min-height:0;overflow:auto;max-height:calc(100vh - 190px)}
+ #res .hint{padding:80px 0;font-size:16px}
+}
+/* 세로 태블릿: 한 줄, 큰 버튼 */
+@media (min-width:760px) and (orientation:portrait){
+ .wrap{max-width:640px}
+ .pad button{height:92px;font-size:32px}
+ .pin{width:78px;height:88px;font-size:36px}
+ .ask{font-size:24px}
+ #res{min-height:110px}
+}
+</style>
+<style id="brand2026">
+/* ===== 커피브라더 브랜드 디자인 (2026-12-16) ===== */
+:root{--bg:#f7f5f2;--card:#fff;--ink:#1a1614;--sub:#857b73;--faint:#b8afa7;--line:#eee8e2;--es:#1a1614;--brand:#e8582c;--brandD:#cf4719;--brandL:#fff1eb;--cara:#e8582c;--caraL:#fff1eb;--ok:#14935a;--okL:#e8f7ef;--r:22px;--sh:0 1px 2px rgba(26,22,20,.04),0 6px 20px rgba(26,22,20,.06)}
+body{background:var(--bg)}
+.top{position:sticky;top:0;z-index:6;background:rgba(247,245,242,.88);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);margin:0 -18px;padding:max(12px,env(safe-area-inset-top)) 18px 12px;gap:10px}
+.logo{width:42px;height:42px;border-radius:13px;box-shadow:0 4px 12px rgba(232,88,44,.28);object-fit:cover}
+.brand b{font-size:17px;font-weight:800;letter-spacing:-.02em}.brand span{font-size:12px;font-weight:500}
+.ask2{background:var(--card);color:var(--ink);box-shadow:var(--sh);padding:9px 12px;position:relative}
+.ask2 .dot{position:absolute;top:4px;right:4px;margin:0}
+.ibtn{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:#fff;background:var(--brand);border-radius:999px;padding:9px 13px;box-shadow:0 4px 12px rgba(232,88,44,.3)}
+.ibtn:active{background:var(--brandD)}
+.ico{color:var(--faint)}
+@media (max-width:420px){.ask2 .lbl,.ibtn .lbl{display:none}.ask2,.ibtn{padding:10px}}
+/* 로그인 */
+.login .cup{width:84px;height:84px;border-radius:26px;box-shadow:0 14px 34px rgba(232,88,44,.35)}
+.login h1{font-size:28px}.login h1 em{font-style:normal;color:var(--brand)}
+.field:focus{border-color:var(--brand)}
+.cta{background:var(--brand);box-shadow:0 6px 18px rgba(232,88,44,.28)}
+.cta:active{background:var(--brandD)}
+.chk input,.mup input{accent-color:var(--brand)}
+/* 요약 */
+.stat{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:4px;gap:0}
+.stat div{background:none;padding:12px 16px}
+.stat div+div{border-left:1px solid var(--line)}
+.stat b{font-size:24px;letter-spacing:-.02em}
+/* 입력 */
+.ask{font-size:19px;font-weight:800;letter-spacing:-.03em;text-align:center;margin:10px 0 14px}.ask span{color:var(--brand)}
+.pin{background:var(--card);border:2px solid transparent;box-shadow:var(--sh);border-radius:18px;width:62px;height:70px;font-size:32px}
+.pin.cur{border-color:var(--brand)}
+.pin:not(:empty){color:var(--ink)}
+.hint{color:var(--faint);font-weight:500}
+.rider{box-shadow:var(--sh);border-radius:20px;padding:14px}
+.av{background:var(--brandL);color:var(--brand);border-radius:15px}
+.give{background:var(--brand);border-radius:14px;box-shadow:0 4px 12px rgba(232,88,44,.25)}
+.give:active{background:var(--brandD)}
+.tag{background:#f3eee9}
+.pad{gap:10px}
+.pad button{background:var(--card);box-shadow:0 1px 0 rgba(26,22,20,.06),0 2px 8px rgba(26,22,20,.04);border-radius:18px;font-weight:600}
+.pad button:active{background:var(--brandL);color:var(--brand)}
+.pad .fn{box-shadow:none;background:transparent}
+.none{border-radius:18px}
+/* 목록·정산 */
+h2{font-size:22px}
+.list{box-shadow:var(--sh)}
+.big{background:linear-gradient(135deg,#e8582c,#c9431a);box-shadow:0 12px 30px rgba(232,88,44,.3)}
+.cur2,.helpbox{box-shadow:var(--sh)}
+.pill{background:var(--brandL);color:var(--brand)}
+.sm{border-radius:10px}
+/* 하단 탭 */
+.tabs{background:rgba(255,255,255,.92);border-top:1px solid var(--line)}
+.tabs button{position:relative;font-size:11.5px}
+.tabs button.on{color:var(--brand)}
+.tabs button.on:before{content:"";position:absolute;top:-6px;left:50%;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--brand);transform:translateX(-50%)}
+/* 바텀시트 */
+.sheet{border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(26,22,20,.12)}
+#sbody>.av:first-child{float:left;width:52px;height:52px;font-size:21px;border-radius:16px;margin:0 12px 8px 0}
+#sbody>.av:first-child+h3{padding-top:4px}
+#sbody>.av:first-child~.desc:first-of-type{margin-bottom:2px}
+#sbody .desc{clear:none}
+#menubox,#sbody .mp{clear:both}
+#menubox{padding-top:8px}
+.mcat.on{background:var(--ink);border-color:var(--ink)}
+.mi{border-radius:14px}
+.mi.on{border-color:var(--brand);background:var(--brandL)}.mi.on b{color:var(--brand)}
+.pay{background:var(--brandL)}.pay span{color:#9a3f1d}.pay b{color:var(--brand)}
+.row2 .sec{background:#f3eee9}
+.done .ring{background:var(--ok)}
+/* 설치 안내 */
+.inst{box-shadow:var(--sh);border-radius:18px}
+.inst button{background:var(--brand)}
+.steps{counter-reset:s;margin:4px 0 14px;padding:0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
+.steps li:first-child{border-top:0}
+.steps li:before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;margin-top:1px}
+.steps b{color:var(--ink)}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:7px;background:#f3eee9;font-weight:800;font-size:14px;vertical-align:-2px}
+.ihead{display:flex;gap:14px;align-items:center;margin:2px 0 10px}.ihead img{width:56px;height:56px;border-radius:17px;box-shadow:0 6px 16px rgba(232,88,44,.28)}.ihead h3{margin:0 0 3px}.ihead .desc{margin:0}
+@media (max-width:520px){#paybox span{font-size:13px}}
+.ilinks{display:flex;gap:8px;margin-top:4px}.ilinks a,.ilinks button{flex:1;text-align:center;padding:14px;border-radius:14px;font-weight:700;font-size:15px;text-decoration:none;background:#f3eee9;color:var(--ink)}
+.ilinks .pri{background:var(--brand);color:#fff}
+@media (min-width:760px) and (max-width:1099px){.top{margin:0 -28px;padding-left:28px;padding-right:28px}}
+/* 속도·디자인 다듬기 (2026-12-18) */
+body{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+button{touch-action:manipulation}
+button:active{transform:scale(.97)}
+.pad button,.give,.cta,.mi,.mcat,.tabs button{transition:transform .08s ease,background-color .12s ease,box-shadow .12s ease}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.rider{animation:rin .18s ease-out}
+@keyframes rin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stat b,.pin{font-feature-settings:"tnum"}
+.li .t{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#paybox span,.pay span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pay .pn{font-style:normal;font-size:16px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pay small{font-size:12.5px;font-weight:600;line-height:1.35}
+.pay>b{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.05}.pay>b:before{content:'받을 금액';font-size:11.5px;font-weight:700;color:#9a3f1d;margin-bottom:4px;letter-spacing:0}
+/* 12/19 시안 */
+.ibtn{background:var(--brandL);color:var(--brand);box-shadow:none}
+.ibtn:active{background:#ffe2d6}
+.empty2{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 12px 10px;color:var(--sub)}
+.empty2 .e-ic{width:54px;height:54px;border-radius:17px;background:var(--brandL);color:var(--brand);display:grid;place-items:center;margin-bottom:12px}
+.empty2 .e-ic svg{width:28px;height:28px}
+.empty2 b{font-size:16px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.empty2 ol{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;text-align:left}
+.empty2 li{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600}
+.empty2 li span{width:22px;height:22px;border-radius:50%;background:#f3eee9;color:var(--sub);font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.empty2 li p{margin:0}
+.empty2 em{font-style:normal;color:var(--brand);font-weight:800}
+@media (max-width:759px){.empty2{padding:14px 8px 4px}.empty2 .e-ic{display:none}.empty2 b{font-size:15px}.empty2 li{font-size:13.5px}}
+@media (min-width:1100px){#res .empty2{padding-top:120px}}
+.mbhead{display:block;padding:18px}
+.mbhead>b{font-size:13px;opacity:.85;font-weight:700;letter-spacing:0}
+.mbchips{display:flex;gap:8px;margin:8px 0 10px;flex-wrap:wrap}
+.mbchips span{flex:1;min-width:140px;background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:2px}
+.mbchips small{font-size:12px;opacity:.85;font-weight:600}
+.mbchips em{font-style:normal;font-size:17px;font-weight:800;white-space:nowrap}
+.mbhead p{margin:0;font-size:12.5px;opacity:.85}
+/* 등록 창 메뉴 검색 */
+.msq{display:flex;align-items:center;gap:8px;background:#f6f2ee;border-radius:14px;padding:0 12px;margin:0 0 10px;border:2px solid transparent}
+.msq:focus-within{border-color:var(--brand);background:#fff}
+.msq svg{width:18px;height:18px;color:var(--faint);flex:none}
+.msq input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:16px;padding:12px 0;color:var(--ink)}
+.mnone{grid-column:1/-1;text-align:center;color:var(--faint);padding:24px 0;font-size:15px}
+/* 메뉴 탭 */
+.msearch{position:sticky;top:66px;z-index:5;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:0 12px;margin:0 0 10px;border:2px solid transparent}
+.msearch:focus-within{border-color:var(--brand)}
+.msearch svg{width:20px;height:20px;color:var(--faint);flex:none}
+.msearch input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:16px;padding:14px 0;color:var(--ink)}
+.msearch input::-webkit-search-cancel-button{display:none}
+.msearch button{flex:none;width:26px;height:26px;border-radius:50%;background:#efe9e2;color:var(--sub);font-size:17px;line-height:1}
+.mempty{text-align:center;color:var(--faint);padding:50px 0;font-size:15px}
+.mbi[hidden],.mbsec[hidden]{display:none!important}
+.mbhead{background:linear-gradient(135deg,#e8582c,#c9431a);color:#fff;border-radius:var(--r);padding:16px 18px;margin:0 0 14px;box-shadow:0 10px 26px rgba(232,88,44,.25)}
+.mbhead b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em}.mbhead span{display:block;font-size:13px;opacity:.88;margin-top:3px;line-height:1.4}
+.mchips{display:flex;gap:6px;overflow-x:auto;margin:0 -18px 6px;padding:2px 18px 8px;scrollbar-width:none}
+.mchips::-webkit-scrollbar{display:none}
+.mchips button{flex:none;padding:8px 14px;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+.mbsec{margin:10px 0 18px}.mbsec h4{font-size:16px;font-weight:800;margin:0 0 8px;display:flex;align-items:center;gap:6px}.mbsec h4 small{font-size:12px;color:var(--faint);font-weight:700}
+.mbgrid{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.mbi{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-top:1px solid var(--line)}.mbi:first-child{border-top:0}
+.mbn{font-size:15px;font-weight:600;min-width:0}
+.mbp{display:flex;align-items:baseline;gap:8px;flex:none}.mbp s{font-size:13px;color:var(--faint)}.mbp b{font-size:17px;font-weight:800;color:var(--brand)}.mbp em{font-style:normal;font-size:12px;margin-left:1px}
+@media (min-width:760px){#p-menu{max-width:760px;width:100%;margin:0 auto}.mchips{margin:0 0 6px;padding:2px 0 8px}.mbgrid{display:grid;grid-template-columns:1fr 1fr}.mbi{border-top:1px solid var(--line)!important}.mbgrid{margin-top:-1px}}
+@media (min-width:1100px){#p-menu{max-width:900px}.msearch{top:10px}}
+.tabs div{max-width:560px}
+/* ===== PC: 왼쪽 사이드 메뉴 ===== */
+@media (min-width:1100px){
+ body:has(#tabs:not([hidden])){padding-left:232px}
+ .wrap{max-width:1120px;padding:0 40px 40px}
+ .top{margin:0 -40px;padding:18px 40px 14px}
+ .tabs{top:0;bottom:0;right:auto;width:232px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--line);background:#fff;padding:96px 14px 20px}
+ .tabs:before{content:"커피브라더";position:absolute;top:28px;left:24px;font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--ink);padding-left:44px;line-height:36px;background:url(/coffee/icon-192.png) left center/36px 36px no-repeat}
+ .tabs div{flex-direction:column;max-width:none;gap:4px}
+ .tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:13px 14px;border-radius:12px;font-size:15px;font-weight:700}
+ .tabs button svg{width:22px;height:22px}
+ .tabs button:hover{background:#f7f3ef}
+ .tabs button.on{background:var(--brandL)}
+ .tabs button.on:before{display:none}
+ body:has(#tabs:not([hidden])) .top .logo,body:has(#tabs:not([hidden])) .top .brand{visibility:hidden}
+ #p-give{grid-template-columns:400px 1fr;column-gap:32px;grid-template-rows:auto auto auto auto auto 1fr;grid-template-areas:"inst inst" "stat res" "modes res" "num res" "name res" "pad res"}
+ #res{background:#efe9e2;border-radius:24px;padding:18px;margin:0;min-height:0;overflow:auto;max-height:calc(100vh - 150px)}
+ #res .hint{padding:90px 0;font-size:16px}
+ #pad{align-self:start;margin-top:22px}
+ .pad button{height:64px;font-size:26px;cursor:pointer}
+ .pad button:hover{background:#fbf8f5}
+ button{cursor:pointer}
+ #p-today,#p-week{max-width:760px}
+ .sheet{max-width:520px}
+ .login{max-width:420px}
+}
+@media (min-width:1100px) and (max-height:760px){.pad button{height:54px}.pin{height:62px}}
+</style>
+<script>try{if(localStorage.getItem('lm_coffee_keep'))document.documentElement.classList.add('auto')}catch(e){}</script>
+<style>.auto #login{display:none!important}</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img class="logo" src="/coffee/icon-192.png" alt="">
+    <div class="brand"><b>커피브라더</b><span>루모라 기사 커피</span></div>
+    <button class="ibtn" id="ibtn" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="lbl">앱 설치</span></button>
+    <button class="ask2" id="help" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="lbl">관리자 문의</span></button>
+    <button class="ico" id="out" type="button" hidden aria-label="로그아웃"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+  </div>
+
+  <section class="login" id="login">
+    <img class="cup" src="/coffee/icon-192.png" alt="">
+    <h1>루모라 기사님께<br>커피를 <em>1,000원</em>에</h1>
+    <p>루모라에서 받은 매장 비밀번호를 입력해 주세요.</p>
+    <form id="lf">
+      <input class="field" id="pw" type="password" autocomplete="current-password" placeholder="매장 비밀번호">
+      <label class="chk"><input id="keep" type="checkbox" checked> 이 기기에서 로그인 유지</label>
+      <button class="cta" id="lbtn">시작하기</button>
+    </form>
+    <div class="err" id="lmsg"></div>
+  </section>
+
+  <section class="pane" id="p-give" hidden>
+    <div class="inst" id="inst" hidden><span style="font-size:20px">📲</span><b id="instTx">홈 화면에 추가하면 앱처럼 쓸 수 있어요</b><button type="button" id="instBtn">설치</button><button type="button" class="x" id="instX" aria-label="닫기">×</button></div>
+    <div class="stat">
+      <div><small>오늘</small><b id="s-today">0<em>잔</em></b></div>
+      <div><small>이번 주 루모라 지급</small><b id="s-week">0<em>원</em></b></div>
+    </div>
+    <div class="mode" id="modes" hidden></div>
+    <div id="m-num">
+      <div class="ask"><span>쿠폰 번호</span> 또는 <span>휴대폰 뒷자리</span> 4자리</div>
+      <div class="pins" id="pins"><div class="pin cur"></div><div class="pin"></div><div class="pin"></div><div class="pin"></div></div>
+    </div>
+    <div id="m-name" hidden>
+      <div class="ask">기사님 <span>이름</span></div>
+      <div class="namebox"><input class="field" id="nq" autocomplete="off" placeholder="예: 홍길동"></div>
+    </div>
+    <div class="res" id="res"><div class="hint">기사님께 휴대폰 뒷자리를 물어보세요</div></div>
+    <div class="pad" id="pad">
+      <button type="button">1</button><button type="button">2</button><button type="button">3</button>
+      <button type="button">4</button><button type="button">5</button><button type="button">6</button>
+      <button type="button">7</button><button type="button">8</button><button type="button">9</button>
+      <button type="button" class="fn" data-k="clr">전체 지움</button><button type="button">0</button><button type="button" class="fn" data-k="del" aria-label="지우기">⌫</button>
+    </div>
+  </section>
+
+  <section class="pane" id="p-today" hidden>
+    <h2>오늘 제공 내역 <span id="t-cnt" style="color:var(--cara)"></span></h2>
+    <div class="list" id="today"><div class="empty">불러오는 중…</div></div>
+    <p class="note">잘못 등록한 건은 오늘 안에만 취소할 수 있어요.<br>취소하면 받은 금액은 기사님께 돌려주세요.</p>
+    <div class="helpbox"><span>지난 날짜를 잘못 찍었거나 기사를 잘못 골랐다면 관리자 문의로 수정을 요청하세요.</span><button class="ask2" type="button" data-help>문의</button></div>
+  </section>
+
+  <section class="pane" id="p-week" hidden>
+    <h2>정산</h2>
+    <div class="big" id="wbig"></div>
+    <div class="cur2" id="wcur"></div>
+    <div class="sub2">지난 정산</div>
+    <div class="list" id="weeks"></div>
+    <div class="helpbox"><span>정산 금액이 이상하거나 수정할 내용이 있으면 관리자에게 알려 주세요.</span><button class="ask2" type="button" data-help>문의</button></div>
+    <p class="note">매주 금요일 ~ 다음 주 목요일 사용분을 금요일에 정산해요.<br>아메리카노는 2,500원 → 1,000원, 다른 음료는 1,000원 할인(벤티)이에요. 루모라는 메뉴와 상관없이 잔당 500원을 지급해요.</p>
+  </section>
+
+  <section class="pane" id="p-menu" hidden>
+    <h2>메뉴</h2>
+    <div class="mbhead"><b>기사님 할인</b><div class="mbchips"><span><small>아메리카노</small><em>2,500 → 1,000원</em></span><span><small>그 외 음료</small><em>1,000원 할인</em></span></div><p>벤티 사이즈 기준 · 루모라가 잔당 500원 지급</p></div>
+    <div class="msearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="mq" type="search" placeholder="메뉴 검색 (예: 라떼, ㅋㄹ)" autocomplete="off"><button type="button" id="mqx" aria-label="지우기" hidden>×</button></div>
+    <div class="mchips" id="mbcats"></div>
+    <div class="mempty" id="mempty" hidden>찾는 메뉴가 없어요</div>
+    <div id="mboard"></div>
+    <p class="note">모든 음료는 벤티(VENTI) 사이즈만 할인돼요. 1L·사이즈업은 할인 대상이 아니에요.<br>와플·핫도그 등 음식은 할인 대상이 아니에요. 메뉴판에 없는 음료는 커피 제공 화면의 '직접 입력'으로 등록해 주세요.<br>커피브라더 본점 메뉴판 기준 (2026년 12월)</p>
+  </section>
+</div>
+
+<nav class="tabs" id="tabs" hidden><div>
+  <button type="button" class="on" data-p="give"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>커피 제공</button>
+  <button type="button" data-p="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>오늘 내역</button>
+  <button type="button" data-p="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>정산</button>
+  <button type="button" data-p="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>메뉴</button>
+</div></nav>
+
+<div class="dim" id="dim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div id="sbody"></div>
+  <div class="row2"><button type="button" class="sec" id="sno">취소</button><button type="button" class="cta" id="syes">등록</button></div>
+</div>
+<div class="done" id="done"><div class="ring"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3 id="dtit"></h3><p id="dsub"></p></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
+const KEEP='lm_coffee_keep';
+let R=[],SH='',L=[],TODAY='',digits='',mode='num',busy=false;
+const $=id=>document.getElementById(id);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Number(n||0).toLocaleString('ko-KR');
+const hm=t=>t?new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
+const md=d=>{const p=d.split('-');return (+p[1])+'/'+(+p[2]);};
+const addDay=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10);};
+/* 정산 주: 금요일 ~ 다음 주 목요일, 금요일에 정산 */
+const wkOf=d=>{const t=new Date(d+'T00:00:00Z');return addDay(d,-((t.getUTCDay()-5+7)%7));};
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+async function sha(s){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function call(o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({sh:SH},o))});return r.json();}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600);}
+
+/* 빠른 시작 (12/19): 암호화된 명단은 기기에 저장본을 두고 먼저 씀, 풀이 열쇠는 기기 IndexedDB(꺼낼 수 없는 형태)에 보관 → 다시 열 때 내려받기·계산 없이 바로 시작, 새 명단은 뒤에서 받아 바꿈 */
+const RKEY='lm_coffee_roster';
+let RPRE=fetch('/coffee/roster.enc.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
+function idb(){return new Promise((ok,no)=>{try{const q=indexedDB.open('lm_coffee',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);}catch(e){no(e);}});}
+async function kGet(id){try{const d=await idb();return await new Promise(ok=>{const r=d.transaction('k').objectStore('k').get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null);});}catch(e){return null;}}
+async function kPut(id,k){try{const d=await idb();d.transaction('k','readwrite').objectStore('k').put(k,id);}catch(e){}}
+async function rKey(pw,j){const id=(await sha('k|'+pw))+'|'+j.s+'|'+j.iter;let k=await kGet(id);if(k)return k;
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(j.s),iterations:j.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);kPut(id,k);return k;}
+async function rOpen(pw,j){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},await rKey(pw,j),ub(j.c))));}
+async function decRoster(pw){
+  let c=null;try{c=JSON.parse(localStorage.getItem(RKEY)||'null');}catch(e){}
+  if(c){try{const r=await rOpen(pw,c);rFresh(pw,c);return r;}catch(e){}}
+  const j=(await RPRE)||await (await fetch('/coffee/roster.enc.json?t='+Date.now(),{cache:'no-store'})).json();RPRE=null;
+  const r=await rOpen(pw,j);try{localStorage.setItem(RKEY,JSON.stringify(j));}catch(e){}return r;
+}
+/* 뒤에서 새 명단 확인 → 바뀌었으면 바꿔 끼움 */
+async function rFresh(pw,old){try{const j=(await RPRE)||await (await fetch('/coffee/roster.enc.json?t='+Date.now(),{cache:'no-store'})).json();RPRE=null;
+  if(!j||j.c===old.c)return;const r=await rOpen(pw,j);R=r;try{localStorage.setItem(RKEY,JSON.stringify(j));}catch(e){}if(digits)search();}catch(e){}}
+async function login(pw,keep){
+  $('lmsg').textContent='';$('lbtn').disabled=true;$('lbtn').textContent='확인 중…';
+  try{R=await decRoster(pw);}catch(e){document.documentElement.classList.remove('auto');$('lmsg').textContent='비밀번호가 맞지 않아요';$('lbtn').disabled=false;$('lbtn').textContent='시작하기';try{localStorage.removeItem(KEEP)}catch(x){}return;}
+  SH=await sha(pw);
+  try{if(keep)localStorage.setItem(KEEP,pw);else localStorage.removeItem(KEEP);}catch(e){}
+  document.documentElement.classList.remove('auto');$('login').hidden=true;$('tabs').hidden=false;$('out').hidden=false;$('help').hidden=false;show('give');try{const c=JSON.parse(localStorage.getItem(LKEY)||'null');if(c&&c.TODAY){L=c.L;TODAY=c.TODAY;render();}}catch(e){}load();codesTick();instShow();chatLoad();try{if(Notification.permission==='granted')pushSub().catch(()=>{});}catch(e){}if(location.hash==='#chat')setTimeout(helpOpen,600);
+}
+$('lf').onsubmit=e=>{e.preventDefault();const v=$('pw').value.trim();if(v)login(v,$('keep').checked);};
+$('out').onclick=()=>{try{localStorage.removeItem(KEEP)}catch(e){}location.reload();};
+
+function show(p){if(p==='menu')menuBoard();for(const id of ['give','today','week','menu'])$('p-'+id).hidden=id!==p;
+  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));window.scrollTo(0,0);}
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{show(b.dataset.p);if(b.dataset.p==='today'||b.dataset.p==='week')load();});
+
+document.querySelectorAll('.mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;
+  document.querySelectorAll('.mode button').forEach(x=>x.classList.toggle('on',x===b));
+  $('m-num').hidden=mode!=='num';$('m-name').hidden=mode!=='name';$('pad').style.display=mode==='num'?'':'none';
+  if(mode==='name')setTimeout(()=>$('nq').focus(),50);search();});
+$('pad').querySelectorAll('button').forEach(b=>b.onclick=()=>{vib(8);const k=b.dataset.k;
+  if(k==='del')digits=digits.slice(0,-1);else if(k==='clr')digits='';else if(digits.length<4)digits+=b.textContent;
+  drawPins();search();});
+$('nq').addEventListener('input',search);
+function drawPins(){[...$('pins').children].forEach((p,i)=>{p.textContent=digits[i]||'';p.classList.toggle('cur',i===Math.min(digits.length,3));});}
+function resetInput(){digits='';$('nq').value='';drawPins();search();}
+
+const live=()=>L.filter(x=>x.st!=='취소');
+const todayN=r=>live().filter(x=>x.day===TODAY&&r.ids.includes(x.id));
+function search(){
+  const el=$('res');let hit=[];
+  if(mode==='num'){
+    if(!digits){el.innerHTML='<div class="empty2"><div class="e-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a3 3 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a3 3 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v14" stroke-dasharray="2 2.5"/></svg></div><b>기사님께 번호 4자리를 받아 주세요</b><ol><li><span>1</span><p>기사님 앱 <em>커피 쿠폰</em> 화면의 번호</p></li><li><span>2</span><p>또는 <em>휴대폰 뒷자리</em> 4자리</p></li></ol></div>';return;}
+    if(digits.length<4){el.innerHTML='<div class="hint">숫자 4개를 모두 눌러 주세요</div>';return;}
+    hit=R.filter(r=>r.p.includes(digits));
+    if(!CFM||CFM.code!==digits){const lm=codesMatch(digits);if(lm){CFM={code:digits,list:lm};}else{cfFind(digits);if(!hit.length){el.innerHTML='<div class="hint"><span class="spin"></span>쿠폰 번호 확인 중…</div>';return;}}}
+  }else{
+    const t=$('nq').value.replace(/\s/g,'');
+    if(!t){el.innerHTML='<div class="hint">이름을 입력하세요</div>';return;}
+    hit=R.filter(r=>r.n.includes(t));
+  }
+  hit=hit.slice(0,8);
+  /* 쿠폰 번호로 찾은 기사 (기사 한 사람마다 번호가 다름 → 동명이인도 구분) */
+  const cps=(mode==='num'&&CFM&&CFM.code===digits)?CFM.list.map(c=>({c,r:R.find(r=>r.ids.some(i=>c.ids.includes(i)))||{n:c.name,p:c.ids.map(i=>i.slice(-4)),ids:c.ids}})):[];
+  if(cps.length){hit=hit.filter(r=>!cps.some(x=>x.r.ids.some(i=>r.ids.includes(i))));}
+  if(!hit.length&&!cps.length){el.innerHTML='<div class="none">찾는 기사님이 없어요<br><span style="font-weight:500">쿠폰 번호는 1분마다 바뀌어요. 기사님 앱의 최신 번호를 확인해 주세요</span></div>';return;}
+  el.innerHTML=cps.map((x,i)=>{const r=x.r,u=todayN(r);return `<div class="rider" style="outline:2px solid var(--ok)"><div class="av" style="background:var(--okL,#e8f7ef);color:var(--ok)">✓</div><div class="who"><b>${E(r.n)}</b>${r.p.map(p=>`<span class="tag">${E(p)}</span>`).join('')}<small style="color:var(--ok);font-weight:700">쿠폰 확인됨 · 본인${u.length?` · 오늘 ${u.length}잔`:''}</small></div><button class="give" type="button" data-cp="${i}">1잔 제공</button></div>`;}).join('')+(hit.length&&cps.length?'<div class="hint" style="padding:6px 0;text-align:left">휴대폰 뒷자리가 같은 기사</div>':'');
+  el.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>give(cps[+b.dataset.cp].r,digits));
+  if(!hit.length)return;
+  el.insertAdjacentHTML('beforeend',hit.map(r=>{const u=todayN(r);return `<div class="rider"><div class="av">${E(r.n[0])}</div><div class="who"><b>${E(r.n)}</b>${r.p.map(p=>`<span class="tag">${E(p)}</span>`).join('')}<small>${u.length?`오늘 ${u.length}잔 · 마지막 ${hm(u[0].t)}`:'오늘 첫 잔'}</small></div><button class="give" type="button" data-i="${R.indexOf(r)}">1잔 제공</button></div>`;}).join(''));
+  el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>give(R[+b.dataset.i]));
+}
+
+function sheet(html,yes,after){return new Promise(res=>{$('sbody').innerHTML=html;$('syes').textContent=yes;if(after)after();
+  $('dim').classList.add('show');$('sheet').classList.add('show');
+  const close=v=>{$('dim').classList.remove('show');$('sheet').classList.remove('show');res(v);};
+  $('syes').onclick=()=>close(true);$('sno').onclick=()=>close(false);$('dim').onclick=()=>close(false);});}
+function done(t,s){$('dtit').textContent=t;$('dsub').textContent=s;$('done').classList.add('show');vib([20,40,20]);
+  setTimeout(()=>$('done').classList.remove('show'),1500);}
+
+/* 관리자 문의: 채팅으로 대표에게 바로 전달 (답변은 여기와 알림으로) */
+const ADMIN_TEL='01080755811',ADMIN_SHOW='010-8075-5811',SHOP_PUSH='c0ffee5b0c0ffee1',SEEN='lm_coffee_seen';
+let CQ=[],REF='',chatOpen=false;
+async function chatLoad(){try{const j=await call({act:'cfqlist'});if(j.ok){CQ=j.list;helpDot();if(chatOpen)chatDraw();}}catch(e){}}
+function lastAns(){return CQ.filter(x=>x.ans).map(x=>x.at).sort().pop()||'';}
+function helpDot(){let seen='';try{seen=localStorage.getItem(SEEN)||''}catch(e){}const n=lastAns()>seen;
+  document.querySelectorAll('#help,[data-help]').forEach(b=>{const d=b.querySelector('.dot');if(n&&!d)b.insertAdjacentHTML('beforeend','<i class="dot"></i>');if(!n&&d)d.remove();});}
+function chatDraw(){const el=$('chatbox');if(!el)return;
+  const L=[...CQ].reverse();
+  el.innerHTML=L.length?L.map(x=>`<div class="bub me">${x.ref?`<span class="rf">📌 ${E(x.ref)}</span>`:''}${E(x.msg)}<small>${hmd(x.t)}</small></div>${x.ans?`<div class="who2">루모라 관리자</div><div class="bub ad">${E(x.ans)}<small>${hmd(x.at)}</small></div>`:'<div class="wait">답변 기다리는 중</div>'}`).join(''):'<div class="empty" style="padding:20px 0">잘못 찍은 건이나 궁금한 점을 보내 주세요.<br>루모라 관리자에게 바로 알림이 가요.</div>';
+  el.scrollTop=el.scrollHeight;
+  try{localStorage.setItem(SEEN,lastAns())}catch(e){}helpDot();}
+const hmd=t=>t?new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'';
+function helpOpen(){
+  chatOpen=true;REF='';
+  const recent=L.filter(x=>x.st!=='취소').slice(0,8);
+  $('sbody').innerHTML=`<h3 style="margin-bottom:2px">관리자 문의</h3><p class="desc" style="margin-bottom:10px">잘못 찍은 건, 다른 기사로 등록한 건, 정산 금액 수정을 요청하세요.</p>
+   <div class="chat" id="chatbox"></div>
+   ${recent.length?`<div class="chips" id="chips"><span class="chip on" data-r="">관련 기록 없음</span>${recent.map(x=>`<span class="chip" data-r="${E(md(x.day)+' '+hm(x.t)+' '+x.name+'('+x.id.slice(-4)+')')}">${md(x.day)} ${hm(x.t)} ${E(x.name)}</span>`).join('')}</div>`:''}
+   <div class="send"><textarea id="cmsg" rows="1" maxlength="1000" placeholder="수정할 내용을 적어 주세요"></textarea><button type="button" id="csend">보내기</button></div>
+   <div class="mini"><a href="tel:${ADMIN_TEL}">📞 급하면 전화 ${ADMIN_SHOW}</a><button type="button" id="cnoti" hidden>🔔 답변 알림 받기</button></div>`;
+  $('syes').hidden=true;$('sno').textContent='닫기';
+  $('dim').classList.add('show');$('sheet').classList.add('show');
+  const close=()=>{chatOpen=false;$('dim').classList.remove('show');$('sheet').classList.remove('show');$('syes').hidden=false;$('sno').textContent='취소';};
+  $('sno').onclick=close;$('dim').onclick=close;
+  $('sbody').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{REF=c.dataset.r;$('sbody').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));});
+  const ta=$('cmsg');ta.oninput=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,120)+'px';};
+  $('csend').onclick=async()=>{const v=ta.value.trim();if(v.length<2){toast('내용을 입력해 주세요');return;}
+    $('csend').disabled=true;try{const j=await call({act:'cfqask',msg:v,ref:REF});if(j.ok){ta.value='';ta.style.height='';toast('보냈어요. 답변이 오면 여기에 보여요');await chatLoad();}else toast(j.err||'보내지 못했어요');}catch(e){toast('인터넷 연결을 확인해 주세요');}
+    $('csend').disabled=false;};
+  notiBtn();chatDraw();chatLoad();}
+async function notiBtn(){const b=$('cnoti');if(!b||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
+  if(Notification.permission==='granted'){try{await pushSub();}catch(e){}return;}
+  if(Notification.permission==='denied')return;
+  b.hidden=false;b.onclick=async()=>{try{if(await Notification.requestPermission()!=='granted'){toast('알림이 꺼져 있어요');return;}await pushSub();b.hidden=true;toast('답변 알림을 켰어요');}catch(e){toast('알림을 켜지 못했어요')}};}
+async function pushSub(){const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
+  if(!s){const k=(await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'vapid'})})).json()).key;
+    const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));
+    s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});}
+  await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'sub',sub:s.toJSON(),hs:[SHOP_PUSH],grp:'coffee'})});}
+$('help').onclick=helpOpen;document.querySelectorAll('[data-help]').forEach(b=>b.onclick=helpOpen);
+
+let CFM=null,CODES=null;
+/* 쿠폰 번호 목록을 1분마다 미리 받아 둠 → 4자리 누르면 서버를 기다리지 않고 바로 찾음 (2026-12-18) */
+async function codesLoad(){try{const j=await call({act:'cfcodes'});if(j&&j.ok){CODES={at:Date.now(),list:j.list||[]};if(digits.length===4&&mode==='num'){CFM=null;search();}}}catch(e){}}
+function codesTick(){codesLoad();clearTimeout(codesTick.t);codesTick.t=setTimeout(codesTick,60000-(Date.now()%60000)+1500);}
+function codesMatch(code){if(!CODES||Date.now()-CODES.at>150000)return null;return CODES.list.filter(p=>p.c.includes(code)).map(p=>({name:p.name,ids:p.ids}));}
+const MENU=[["커피",[["아메리카노",2500],["헤이즐넛 아메리카노",3000],["카페라떼",4000],["바닐라 라떼",4500],["카페모카",4500],["헤이즐넛 라떼",4500],["카라멜 라떼",4500],["카라멜 마끼아또",4800],["연유라떼",4800]]],
+ ["콜드브루·더블샷",[["콜드브루",4500],["콜드브루 라떼",5000],["콜드브루 바닐라 라떼",5300],["브라더 바닐라 더블샷",4700],["브라더 카라멜 더블샷",4700],["브라더 헤이즐넛 더블샷",4700]]],
+ ["라떼",[["딸기듬뿍라떼",5500],["대만흑당라떼",5500],["초코라떼",4900],["그린티라떼",4900],["밀크티라떼",5300],["찐한오곡라떼",4900]]],
+ ["티",[["복숭아 아이스티",3000],["레몬 아이스티",3000],["자몽티",3900],["레몬티",3900],["오렌지티",3900],["얼그레이티",3000],["페퍼민트티",3000],["자스민플라워티",3000],["캐모마일티",3000],["잉글리쉬브렉퍼스트티",3000]]],
+ ["쉐이크·에이드·스무디",[["죠리퐁 프라페",5300],["바닐라 밀크쉐이크",4800],["딸기 밀크쉐이크",5300],["초코 밀크쉐이크",5300],["자몽 에이드",5200],["청포도 에이드",5200],["오렌지 에이드",5200],["레몬 에이드",5200],["바나나 스무디",4800],["블루베리 바나나 스무디",5300],["딸기 바나나 스무디",5300],["키위 바나나 스무디",5300],["플레인 요거트 스무디",5200],["딸기 요거트 스무디",5500],["블루베리 요거트 스무디",5500],["망고 요거트 스무디",5500],["자몽 요거트 스무디",5900]]]];
+/* 할인 (2026-12-17): 아메리카노 1,500원(루모라 500 + 매장 1,000), 나머지 1,000원(루모라 500 + 매장 500). 벤티 사이즈만, 1L·사이즈업 없음 */
+const discOf=n=>n==='아메리카노'?1500:1000;let SEL={menu:'아메리카노',base:2500,cat:0,custom:false};
+function cho(t){const C='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';let o='';for(const ch of t){const c=ch.charCodeAt(0)-44032;o+=c>=0&&c<11172?C[Math.floor(c/588)]:(ch===' '?'':ch);}return o;}
+function mFilter(){const q=$('mq').value.replace(/\s/g,'').toLowerCase();$('mqx').hidden=!q;let any=0;
+  document.querySelectorAll('#mboard .mbsec').forEach(sec=>{let n=0;sec.querySelectorAll('.mbi').forEach(it=>{const k=it.dataset.k.toLowerCase(),[a,b]=k.split('|');const on=!q||a.includes(q)||b.includes(q);it.hidden=!on;if(on)n++;});sec.hidden=!n;any+=n;});
+  $('mempty').hidden=!!any;$('mbcats').hidden=!!q;}
+function menuBoard(){if(menuBoard.done)return;menuBoard.done=1;const w=n=>n.toLocaleString('ko-KR');
+  $('mbcats').innerHTML=MENU.map((c,i)=>`<button type="button" data-i="${i}">${c[0]}</button>`).join('');
+  $('mboard').innerHTML=MENU.map((c,i)=>`<section class="mbsec" id="mbs${i}"><h4>${c[0]}<small>${c[1].length}</small></h4><div class="mbgrid">${c[1].map(([n,pr])=>`<div class="mbi" data-k="${n.replace(/\s/g,'')}|${cho(n)}"><div class="mbn">${n}</div><div class="mbp"><s>${w(pr)}</s><b>${w(pr-discOf(n))}<em>원</em></b></div></div>`).join('')}</div></section>`).join('');
+  $('mq').oninput=mFilter;$('mqx').onclick=()=>{$('mq').value='';mFilter();$('mq').focus();};
+  $('mbcats').querySelectorAll('button').forEach(b=>b.onclick=()=>{const el=$('mbs'+b.dataset.i);scrollTo({top:el.getBoundingClientRect().top+scrollY-(innerWidth>=1100?20:84),behavior:'smooth'});});}
+const selPrice=()=>SEL.base,selName=()=>SEL.menu,DISC_=()=>discOf(SEL.custom?'':SEL.menu);
+function mItems(){const q=(SEL.q||'').replace(/\s/g,'').toLowerCase();if(!q)return MENU[SEL.cat][1];const o=[];MENU.forEach(c=>c[1].forEach(it=>{const n=it[0].replace(/\s/g,'').toLowerCase();if(n.includes(q)||cho(it[0]).includes(q))o.push(it);}));return o;}
+function mListHtml(){const L=mItems();return L.length?L.map(([n,pr])=>`<button type="button" class="mi${SEL.menu===n?' on':''}" data-m="${E(n)}" data-p="${pr}"><span>${E(n)}</span><b>${pr.toLocaleString('ko-KR')}</b></button>`).join(''):'<div class="mnone">찾는 메뉴가 없어요</div>';}
+function menuHtml(){return `<div class="mp">${SEL.custom?'':`<div class="msq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="msq" type="search" placeholder="메뉴 검색 (예: 라떼, ㅋㄹ)" autocomplete="off" value="${E(SEL.q||'')}"></div>`}<div class="mcats">${MENU.map((c,i)=>`<button type="button" class="mcat${i===SEL.cat&&!SEL.custom&&!SEL.q?' on':''}" data-cat="${i}">${E(c[0])}</button>`).join('')}<button type="button" class="mcat${SEL.custom?' on':''}" data-cat="x">직접 입력</button></div>
+ ${SEL.custom?`<div class="mcust"><input id="mname" class="field" placeholder="메뉴 이름" value="${E(SEL.menu==='아메리카노'?'':SEL.menu)}"><input id="mprice" class="field" inputmode="numeric" placeholder="가격(원)" value="${SEL.base>2500||SEL.menu!=='아메리카노'?SEL.base:''}"></div>`:`<div class="mlist">${mListHtml()}</div>`}
+ <div class="mvn">모든 음료 벤티(VENTI) 사이즈</div></div>
+ <div class="pay" id="paybox"><span><em class="pn">${E(selName())}</em><small>${won(selPrice())}원 − 할인 ${won(DISC_())}원</small></span><b>${won(Math.max(0,selPrice()-DISC_()))}원</b></div>`;}
+function menuBind(box){const re=()=>{const y=box.querySelector('.mlist')?box.querySelector('.mlist').scrollTop:0;box.innerHTML=menuHtml();menuBind(box);const l=box.querySelector('.mlist');if(l)l.scrollTop=y;};
+ box.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{SEL.q='';if(b.dataset.cat==='x'){SEL.custom=true;}else{SEL.custom=false;SEL.cat=+b.dataset.cat;}re();});
+ const bindM=()=>box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{SEL.menu=b.dataset.m;SEL.base=+b.dataset.p;re();});bindM();
+ const sq=box.querySelector('#msq');if(sq)sq.oninput=()=>{SEL.q=sq.value;const l=box.querySelector('.mlist');if(l){l.innerHTML=mListHtml();l.scrollTop=0;}box.querySelectorAll('.mcat').forEach(c=>c.classList.toggle('on',!SEL.q&&c.dataset.cat===String(SEL.cat)));bindM();};
+ const mn=box.querySelector('#mname'),mpi=box.querySelector('#mprice');
+ if(mn)mn.oninput=()=>{SEL.menu=mn.value.trim()||'기타';};
+ if(mpi)mpi.oninput=()=>{mpi.value=mpi.value.replace(/\D/g,'');SEL.base=Math.max(0,+mpi.value||0);const pb=box.querySelector('#paybox');if(pb)pb.innerHTML=`<span><em class="pn">${E(selName())}</em><small>${won(selPrice())}원 − 할인 ${won(DISC_())}원</small></span><b>${won(Math.max(0,selPrice()-DISC_()))}원</b>`;};}
+function selOk(){if(SEL.custom){if(!SEL.menu||SEL.menu==='아메리카노'&&!document.getElementById('mname'))SEL.menu='기타';if(selPrice()<2500){toast('가격은 2,500원 이상이어야 해요');return false;}}return true;}
+const selQ=()=>({menu:selName(),price:selPrice()});
+
+async function cfFind(code){const my=code;try{const j=await call({act:'cffind',code});if(digits===my){CFM={code:my,list:(j&&j.ok&&j.list)||[]};search();}}catch(e){if(digits===my){CFM={code:my,list:[]};search();}}}
+async function give(r,cpn){
+  if(busy)return;
+  const u=todayN(r);
+  const ok=await sheet(`<div class="av">${E(r.n[0])}</div><h3>${E(r.n)} 기사님</h3>${cpn?'<p class="desc" style="color:var(--ok);font-weight:700;margin-bottom:4px">✓ 쿠폰 확인됨 · 본인</p>':''}<p class="desc">휴대폰 뒷자리 ${r.p.map(E).join(', ')}${u.length?` · 오늘 ${u.length}잔 받음`:''}</p><div id="menubox"></div>`,'등록',()=>{const b=$('menubox');SEL={menu:'아메리카노',base:2500,cat:0,custom:false,q:''};b.innerHTML=menuHtml();menuBind(b);});
+  if(!ok)return;
+  if(!selOk())return;
+  /* 바로 완료 화면 → 서버 저장은 뒤에서. 실패하면 경고 창 (2026-12-18) */
+  const q=Object.assign({act:'cfadd',id:r.ids[0],name:r.n},selQ(),cpn?{code:cpn}:{}),pay=won(Math.max(0,selPrice()-DISC_())),tmp={no:-Date.now(),t:new Date().toISOString(),day:TODAY,name:r.n,id:r.ids[0],menu:selName(),pay:Math.max(0,selPrice()-DISC_()),st:'제공',pending:1};
+  done('등록 완료',`${r.n} 기사님 · ${selName()} · 받을 금액 ${pay}원`);resetInput();
+  if(TODAY){L=[tmp,...L];render();}
+  let j=null;try{j=await call(q);}catch(e){}
+  L=L.filter(x=>x!==tmp);
+  if(j&&j.ok){await load();return;}
+  render();
+  if(j&&j.need==='code'){await codeFlow(r);return;}
+  await sheet(`<div class="av" style="background:#fdecec;color:#c62828">!</div><h3>등록이 안 됐어요</h3><p class="desc">${E(r.n)} 기사님 · ${E(q.menu)}<br>${E(j&&j.err||'인터넷 연결이 끊겼어요')}</p>`,'다시 등록',()=>{}).then(async y=>{if(!y)return;try{const k=await call(q);if(k.ok){done('등록 완료',`${r.n} 기사님 · ${q.menu} · 받을 금액 ${pay}원`);}else toast(k.err||'등록하지 못했어요');}catch(e){toast('인터넷 연결을 확인해 주세요');}await load();});
+}
+/* 쿠폰 번호 확인: 기사 앱 쿠폰 화면의 1분마다 바뀌는 4자리 (서버가 대상 기사에게만 요구) */
+function codeFlow(r){return new Promise(res=>{
+  $('sbody').innerHTML=`<div class="av">${E(r.n[0])}</div><h3>쿠폰 번호 확인</h3><p class="desc">${E(r.n)} 기사님 앱의 <b>커피 쿠폰</b> 화면에 나온 숫자 4개를 입력하세요.</p>
+   <input id="ccode" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="field" style="text-align:center;font-size:34px;font-weight:800;letter-spacing:18px;padding:14px" placeholder="····">
+   <div id="cerr" class="none" style="display:none;margin-top:10px"></div>
+   <div class="pay" style="margin-top:14px"><span><em class="pn">${E(selName())}</em><small>${won(selPrice())}원 − 할인 ${won(DISC_())}원</small></span><b>${won(Math.max(0,selPrice()-DISC_()))}원</b></div>`;
+  $('syes').textContent='1잔 등록';$('syes').disabled=true;
+  $('dim').classList.add('show');$('sheet').classList.add('show');
+  const inp=$('ccode');setTimeout(()=>inp.focus(),250);
+  inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);$('syes').disabled=inp.value.length!==4;$('cerr').style.display='none';};
+  const close=v=>{$('dim').classList.remove('show');$('sheet').classList.remove('show');$('syes').disabled=false;res(v);};
+  $('sno').onclick=()=>close(false);$('dim').onclick=()=>close(false);
+  $('syes').onclick=async()=>{if(busy||inp.value.length!==4)return;busy=true;$('syes').disabled=true;$('syes').textContent='확인 중…';
+    try{const j=await call(Object.assign({act:'cfadd',id:r.ids[0],name:r.n,code:inp.value},selQ()));
+      if(j.ok){close(true);done('등록 완료',`${r.n} 기사님 · ${selName()} · 받을 금액 ${won(Math.max(0,selPrice()-DISC_()))}원`);resetInput();}
+      else{$('cerr').innerHTML=`✕ ${E(j.err||'등록하지 못했어요')}${j.bad?'<br><span style="font-weight:500">기사님 앱 화면의 최신 번호를 확인해 주세요 (1분마다 바뀜)</span>':''}`;$('cerr').style.display='block';inp.value='';inp.focus();}
+    }catch(e){$('cerr').textContent='인터넷 연결을 확인하고 다시 눌러 주세요';$('cerr').style.display='block';}
+    busy=false;$('syes').textContent='1잔 등록';$('syes').disabled=inp.value.length!==4;await load();};
+});}
+async function cancel(no,name){
+  const ok=await sheet(`<h3>등록을 취소할까요?</h3><p class="desc">${E(name)} 기사님 커피 1잔 등록을 취소해요.<br>받은 금액은 기사님께 돌려주세요.</p>`,'등록 취소');
+  if(!ok)return;
+  try{const j=await call({act:'cfcancel',no});if(j.ok)toast('취소했어요');else toast(j.err||'취소하지 못했어요');}catch(e){toast('인터넷 연결을 확인해 주세요');}
+  await load();
+}
+
+const LKEY='lm_coffee_list';
+async function load(){
+  try{const j=await call({act:'cflist'});if(!j.ok){toast(j.err||'불러오지 못했어요');return;}L=j.list;TODAY=j.today;try{localStorage.setItem(LKEY,JSON.stringify({L,TODAY}))}catch(e){}}
+  catch(e){toast('불러오지 못했어요. 인터넷 연결을 확인해 주세요');return;}
+  render();
+}
+function render(){
+  if(!TODAY)return;
+  const W=wkOf(TODAY),prev=addDay(W,-7);
+  const wk=w=>live().filter(x=>wkOf(x.day)===w).length;
+  const T=L.filter(x=>x.day===TODAY),nT=live().filter(x=>x.day===TODAY).length,n1=wk(W),n0=wk(prev);
+  $('s-today').innerHTML=`${nT}<em>잔</em>`;$('s-week').innerHTML=`${won(n1*500)}<em>원</em>`;
+  $('t-cnt').textContent=nT?nT+'잔':'';
+  $('today').innerHTML=T.length?T.map(x=>`<div class="li ${x.st==='취소'?'x':''}"><span class="t">${hm(x.t)}</span><span class="n">${E(x.name)} <span class="tag">${E(x.id.slice(-4))}</span><small style="display:block;font-size:12px;color:var(--sub);font-weight:500">${E(x.menu||'아메리카노')}${x.pay?` · 받은 금액 ${won(x.pay)}원`:''}</small></span>${x.pending?'<span class="t" style="color:var(--faint)">저장 중</span>':x.st==='취소'?'<span class="t" style="width:auto;text-decoration:none">취소됨</span>':`<button class="sm" type="button" data-c="${x.no}" data-n="${E(x.name)}">취소</button>`}</div>`).join(''):'<div class="empty">아직 제공한 커피가 없어요</div>';
+  $('today').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>cancel(+b.dataset.c,b.dataset.n));
+  $('wbig').innerHTML=`<small>${md(prev)}(금) ~ ${md(addDay(prev,6))}(목) · ${md(W)}(금) 정산</small><div class="amt">${won(n0*500)}원</div><div class="cups">루모라 지급 · ${n0}잔</div>`;
+  $('wcur').innerHTML=`<div><small>이번 주 ${md(W)}(금) ~ ${md(addDay(W,6))}(목)</small><b>${won(n1*500)}원</b> <span style="color:var(--sub);font-size:14px">· ${n1}잔</span></div><span class="pill">${md(addDay(W,7))}(금) 정산</span>`;
+  const weeks=[...new Set(live().map(x=>wkOf(x.day)))].filter(w=>w<prev).sort().reverse().slice(0,6);
+  $('weeks').innerHTML=weeks.length?weeks.map(w=>`<div class="wk"><div><b>${md(w)} ~ ${md(addDay(w,6))}</b><br><span>${md(addDay(w,7))}(금) 정산 · ${wk(w)}잔</span></div><b>${won(wk(w)*500)}원</b></div>`).join(''):'<div class="empty">지난 정산이 없어요</div>';
+  search();
+}
+setInterval(()=>{if(SH&&!document.hidden){load();chatLoad();}},60000);
+document.addEventListener('visibilitychange',()=>{if(SH&&!document.hidden)load();});
+document.addEventListener('keydown',e=>{if(!SH||mode!=='num'||$('sheet').classList.contains('show')||!$('p-give').offsetParent)return;
+  if(/^\d$/.test(e.key)&&digits.length<4){digits+=e.key;drawPins();search();}else if(e.key==='Backspace'){digits=digits.slice(0,-1);drawPins();search();}});
+try{const s=localStorage.getItem(KEEP);if(s){try{const c=JSON.parse(localStorage.getItem(LKEY)||'null');if(c&&c.TODAY){L=c.L;TODAY=c.TODAY;render();}}catch(e){}login(s,true);}}catch(e){}
+/* 앱 설치 */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/coffee/sw.js',{scope:'/coffee/'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.chat&&SH)helpOpen();});
+let DEFER=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function instShow(){return;/* 12/19 시안: 설치 띠 대신 위쪽 '앱 설치' 버튼만 */try{if(standalone||localStorage.getItem('lm_coffee_inst_x'))return;}catch(e){}
+  if(DEFER){$('instTx').textContent='홈 화면에 설치하면 앱처럼 바로 열려요';$('instBtn').hidden=false;$('inst').hidden=false;}
+  else{$('instTx').textContent='홈 화면에 앱으로 설치해 두면 더 빨라요';$('instBtn').textContent='설치 방법';$('instBtn').hidden=false;$('inst').hidden=false;}}
+const UA=navigator.userAgent,andr=/android/i.test(UA),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(UA),sams=/SamsungBrowser/i.test(UA);
+function ibtnShow(){$('ibtn').hidden=standalone;}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;ibtnShow();if(SH)instShow();});
+addEventListener('appinstalled',()=>{$('inst').hidden=true;$('ibtn').hidden=true;DEFER=null;toast('설치 완료! 홈 화면에서 열어 주세요');});
+async function doInstall(){
+  if(DEFER){DEFER.prompt();let ok=false;try{ok=(await DEFER.userChoice).outcome==='accepted';}catch(e){}DEFER=null;if(ok){$('inst').hidden=true;$('ibtn').hidden=true;}return;}
+  const url='https://lumora.ai.kr/coffee/';let html,yes='알겠어요';
+  const head='<div class="ihead"><img src="/coffee/icon-192.png" alt=""><div><h3>커피브라더 앱 설치</h3><p class="desc">홈 화면에 아이콘이 생겨 앱처럼 바로 열려요</p></div></div>';
+  if(inapp){html=head+'<ol class="steps"><li><span>카카오톡·네이버 같은 앱 안의 창에서는 설치가 안 돼요.</span></li><li><span>아래 <b>'+(andr?'Chrome으로 열기':'주소 복사')+'</b>를 누른 뒤 '+(ios?'<b>Safari</b>에 붙여 넣어 주세요.':'설치 버튼을 다시 눌러 주세요.')+'</span></li></ol>';yes=andr?'Chrome으로 열기':'주소 복사';}
+  else if(ios){html=head+'<ol class="steps"><li><span><b>Safari</b>로 열어 주세요 (다른 브라우저면 주소를 복사해 Safari에서 열기)</span></li><li><span>아래쪽 공유 버튼 <span class="kbd">⬆︎</span> 누르기</span></li><li><span><b>홈 화면에 추가</b> → 오른쪽 위 <b>추가</b></span></li></ol>';}
+  else if(sams){html=head+'<ol class="steps"><li><span>아래쪽 메뉴 <span class="kbd">≡</span> 누르기</span></li><li><span><b>현재 페이지 추가</b> → <b>홈 화면</b></span></li><li><span>홈 화면의 <b>커피브라더</b> 아이콘으로 열기</span></li></ol>';}
+  else if(andr){html=head+'<ol class="steps"><li><span>오른쪽 위 메뉴 <span class="kbd">⋮</span> 누르기</span></li><li><span><b>앱 설치</b> 또는 <b>홈 화면에 추가</b> → <b>설치</b></span></li><li><span>홈 화면의 <b>커피브라더</b> 아이콘으로 열기</span></li></ol>';}
+  else{html=head+'<ol class="steps"><li><span>PC는 <b>Chrome</b> 또는 <b>Edge</b>로 열어 주세요</span></li><li><span>주소창 오른쪽 설치 아이콘 <span class="kbd">⊕</span> 또는 메뉴 <span class="kbd">⋮</span> → <b>앱 설치</b></span></li><li><span>바탕화면·작업표시줄에서 바로 열 수 있어요</span></li></ol>';}
+  const ok=await sheet(html,yes);
+  if(ok&&inapp){if(andr)location.href='intent://lumora.ai.kr/coffee/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+    else{try{await navigator.clipboard.writeText(url);toast('주소를 복사했어요');}catch(e){toast(url);}}}}
+$('ibtn').onclick=doInstall;
+$('instBtn').onclick=doInstall;
+$('instX').onclick=()=>{$('inst').hidden=true;try{localStorage.setItem('lm_coffee_inst_x','1')}catch(e){}};
+ibtnShow();
+</script>
+</body>
+</html>

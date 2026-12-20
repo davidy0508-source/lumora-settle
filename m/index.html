@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17191B">
+<title>루모라 바이크노트</title>
+<link rel="manifest" href="/m/manifest.webmanifest">
+<link rel="icon" href="/m/bn-192.png">
+<link rel="apple-touch-icon" href="/m/bn-192.png">
+<style>
+[hidden]{display:none!important}
+:root{--acc:#1C1C1C;--acc2:#127F57;--ink:#17191B;--bg:#F3F1EE;--card:#fff;--mute:#5E656B;--line:#E6E3DF;--soft:#F3F1EE;--accbg:#EAF6F0}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard','Noto Sans KR',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:84px}
+.hd{background:var(--ink);color:#fff;padding:20px 20px 26px}.hd .row{display:flex;align-items:center;justify-content:space-between}
+.hd .brand{font-weight:900;font-size:19px;letter-spacing:2px;display:inline-flex;align-items:center}.hd .brand .lg{width:30px;height:30px;border-radius:8px;margin-right:10px}.hd .brand small{font-weight:400;font-size:12px;color:#B9BDC1;margin-left:8px;letter-spacing:0}
+.hd h1{margin:12px 0 0;font-size:22px;font-weight:700;line-height:1.35}
+.sub{background:#fff;padding:12px 8px;display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.sub h1{margin:0;font-size:18px}.back{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:none}
+.ib{width:44px;height:44px;border-radius:22px;background:#2A2D30;display:flex;align-items:center;justify-content:center;border:0}
+main{padding:16px;display:flex;flex-direction:column;gap:12px}.hd+main{margin-top:-12px}
+.card{background:var(--card);border-radius:18px;padding:16px}.h{font-weight:700;font-size:16px}.mute{color:var(--mute);font-size:13px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bigb{background:#fff;border-radius:18px;padding:18px 16px;min-height:112px;display:flex;flex-direction:column;gap:10px;border:0;text-align:left;font-weight:700;font-size:16px;line-height:1.35;cursor:pointer}
+.bigb.o{background:#169C6B;color:#fff}
+.banner{background:var(--acc);color:#fff;border-radius:18px;padding:16px;display:flex;gap:12px;align-items:center}
+.banner .ck{width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.km{font-size:26px;font-weight:900;letter-spacing:-.5px}.km small{font-size:14px;font-weight:500}
+.btn{height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.btn.acc{background:var(--acc)}.hd .btn.acc{background:#169C6B}.btn.line{background:#fff;color:var(--ink);border:1px solid #D6D2CC}.btn.full{width:100%;height:52px;font-size:16px}
+.btn:disabled{opacity:.5}
+.bar{height:8px;background:#ECEBE8;border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ink);border-radius:4px}.bar.hot{background:#E3F1EA}.bar.hot i{background:var(--acc)}
+.it{padding:10px 0;border-top:1px solid #EEECE9}.it:first-child{border-top:0}.it .r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.tag{font-size:12px;border-radius:6px;padding:2px 8px;background:var(--soft);color:var(--mute);white-space:nowrap}.tag.hot{background:var(--acc2);color:#fff;font-weight:700}.tag.ok{background:#E6F4EA;color:#1E6B34}.tag.wait{background:#EAF6F0;color:#8A5A00}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{height:40px;padding:0 14px;border-radius:20px;border:1px solid #D6D2CC;background:#fff;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.day{height:60px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:12px;color:var(--mute);cursor:pointer}.day b{display:block;font-size:18px;color:var(--ink)}
+.day[aria-pressed=true]{background:var(--ink);color:#C9CDD1;border-color:var(--ink)}.day[aria-pressed=true] b{color:#fff}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tm{height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:14px;cursor:pointer}.tm[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.pics{display:flex;gap:8px;flex-wrap:wrap}.pic{width:88px;height:88px;border-radius:14px;background:#D9D5CF center/cover;position:relative}.pic button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:13px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px}
+.add{width:88px;height:88px;border-radius:14px;background:#fff;border:2px dashed #C9C4BD;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;cursor:pointer}#camov{position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column}#camov video{flex:1;width:100%;object-fit:cover;min-height:0}#camov .cbar{display:flex;align-items:center;justify-content:space-around;padding:18px 0 calc(22px + env(safe-area-inset-bottom))}#camov .cbar button{background:none;border:0;color:#fff;font-size:26px;width:56px;height:56px;cursor:pointer}#camov .cs{width:74px!important;height:74px!important;border-radius:50%;background:#fff!important;box-shadow:0 0 0 5px rgba(255,255,255,.35)}#camov .cmsg{position:absolute;top:40%;left:20px;right:20px;color:#fff;text-align:center;font-size:15px;line-height:1.5}.addt{font-size:13px;font-weight:600;color:#5E656B}
+label.f{display:block;font-weight:700;font-size:15px;margin:0 0 8px}
+.mh{padding:12px 14px}.mh .r{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mh .its{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mh .its span{font-size:12.5px;background:var(--soft);border-radius:6px;padding:3px 8px}mark{background:#D6EFE3;color:inherit;border-radius:3px}
+input.in,select.in,textarea.in{width:100%;border:0;border-radius:12px;background:var(--soft);padding:12px;font-size:16px}textarea.in{min-height:72px;resize:vertical}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#2A2D30;border-radius:12px;padding:4px}.seg button{height:40px;border:0;border-radius:9px;background:transparent;color:#C9CDD1;font-size:14px;cursor:pointer}.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700}
+.ans{background:var(--accbg);border:1px solid #BFE3D1;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.55}
+nav.bot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:9}
+nav.bot div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 0 calc(10px + env(safe-area-inset-bottom))}
+nav.bot a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;font-size:11.5px;color:var(--mute)}nav.bot a.on{color:var(--acc2);font-weight:700}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;z-index:30;max-width:90vw;font-size:14px}
+.login{min-height:100vh;display:flex;flex-direction:column}.login .hd{padding:40px 24px 36px}
+.note{font-size:12.5px;color:var(--mute);background:var(--soft);border-radius:10px;padding:10px 12px;line-height:1.55}
+.err{color:#B42318;font-size:14px;min-height:20px}
+
+/* 정비소 고르기 (12/18) */
+.shopb{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:11px 12px;font:inherit;color:var(--ink);text-align:left;margin-top:6px;cursor:pointer}
+.shopb.bnc{border-color:var(--acc2);background:var(--accbg)}.shopb .lg{width:40px;height:40px;border-radius:11px;background:#111;color:#fff;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}.shopb .lg.o{background:var(--soft);font-size:18px}
+.shopb .c{flex:1;min-width:0}.shopb .c b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shopb .c small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.shopb em,.spit em{font-style:normal;font-size:11px;font-weight:800;color:var(--acc2);background:#dff3ea;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+.shopb .ch{flex:none;font-size:12.5px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:#fff}
+.spk{position:fixed;inset:0;z-index:300;background:var(--bg);overflow-y:auto;padding:0 16px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.sphd{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 0 8px;background:var(--bg)}.sphd b{font-size:19px}
+.spx{width:40px;height:40px;border:0;background:none;font-size:30px;line-height:1;border-radius:12px;color:var(--ink);cursor:pointer}
+.spsr{position:sticky;top:58px;z-index:3;background:var(--bg);padding:0 0 6px}.spsr .in{margin:0}
+.spidx{display:flex;flex-wrap:wrap;gap:5px;padding:8px 0}.spidx button{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.spgh{font-size:12px;font-weight:800;color:var(--mute);margin:14px 4px 6px}
+.spit{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:15px;color:var(--ink);padding:0 6px;text-align:left;cursor:pointer}
+.spit i{font-style:normal;font-size:12.5px;color:var(--mute);flex:none;margin-left:8px}.spit.on{background:var(--accbg);border-radius:12px}.spit.on span{font-weight:700;color:var(--acc2)}.spit mark{background:none;color:var(--acc2);font-weight:800}
+.spit.bnc{border:1px solid #cfeede;border-radius:14px;background:var(--accbg);padding:0 12px}.spit.add span{color:var(--acc2);font-weight:700}.spnote{font-size:12px;color:var(--mute);text-align:center;margin:16px 0 0}
+
+/* 정비소 위치·전화 (12/18) */
+.bncc{border-radius:20px;background:linear-gradient(160deg,#0f5e45,#169C6B 75%);color:#fff;padding:16px;margin:0 0 12px}
+.bncc .tg{display:inline-block;font-size:11px;font-weight:800;background:#ffffff2e;border-radius:6px;padding:2px 7px;margin-bottom:8px}
+.bncc .tp{display:flex;gap:12px;align-items:center}.bncc .lg{width:40px;height:40px;border-radius:11px;background:#fff;color:#111;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.bncc b{font-size:16px}.bncc small{display:block;font-size:12.5px;opacity:.9;margin-top:2px}
+.bncc .ac{display:flex;gap:8px;margin-top:12px}.bncc .ac>*{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border:0;border-radius:12px;background:#fff;color:#0f5e45;font:inherit;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer}
+.sacts{display:flex;gap:6px;margin-top:8px}.sab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:42px;border-radius:12px;background:#fff;border:1px solid #cfeede;color:var(--acc2);font:inherit;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer}
+.sprw{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}.sprw .spit{flex:1;min-width:0;border-bottom:0}
+.sprw.bnc{border:1px solid #cfeede;border-radius:14px;background:var(--accbg);padding-right:6px}.sprw.bnc .spit{border:0;background:none}
+.sppn{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #cfeede;color:var(--acc2);padding:0;cursor:pointer}
+.msh{position:fixed;inset:0;z-index:400}.msh .bk{position:absolute;inset:0;background:#0007}
+.msh .sh{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
+.msh .gr{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}.msh b{font-size:18px}.msh p{margin:4px 0 12px;font-size:13px;color:var(--mute)}
+.msh .mo{display:flex;align-items:center;gap:12px;width:100%;height:52px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-decoration:none;padding:0 14px;margin:0 0 8px;cursor:pointer}
+.msh .ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex:none;background:var(--soft)}
+.msh .nv .ic{background:#03C75A;color:#fff}.msh .kk .ic{background:#FEE500;color:#191919}.msh .tl .ic{background:var(--accbg);color:var(--acc2)}
+.msh .cl{width:100%;height:46px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="inst" hidden style="background:#17191B;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.4"><span style="flex:1" id="instT">📲 홈 화면에 앱으로 추가하면 다음부터 바로 열려요</span><button id="instB" style="min-height:40px;border:0;border-radius:10px;background:#169C6B;color:#fff;font:inherit;font-weight:700;padding:0 14px;cursor:pointer">앱 추가</button><button id="instX" aria-label="닫기" style="min-width:40px;min-height:40px;border:0;background:none;color:#fff;font-size:20px;cursor:pointer">×</button></div>
+<script>
+// QR로 들어온 손님: 홈 화면에 추가 안내 (설치된 앱·홈 화면 실행이면 안 보임)
+(()=>{const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone||document.referrer.startsWith('android-app://');let off=0;try{off=+localStorage.getItem('inst_off')||0}catch(e){}
+ if(st||Date.now()-off<7*864e5)return;const el=document.getElementById('inst'),B=document.getElementById('instB'),T=document.getElementById('instT');let ev=null;
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(ios){T.innerHTML='📲 아래 <b>공유</b> 버튼 → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요';B.hidden=true;el.hidden=false}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;el.hidden=false});
+ B.onclick=async()=>{if(!ev)return;ev.prompt();const r=await ev.userChoice;if(r.outcome==='accepted')el.hidden=true;ev=null};
+ document.getElementById('instX').onclick=()=>{el.hidden=true;try{localStorage.setItem('inst_off',Date.now())}catch(e){}};
+ addEventListener('appinstalled',()=>el.hidden=true);})();
+</script>
+<div class="app" id="app"></div>
+<nav class="bot" id="nav" hidden><div>
+ <a href="#home" data-v="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>홈</a>
+ <a href="#req" data-v="req"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="nreq">견적·예약</span></a>
+ <a href="#mnt" data-v="mnt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>정비</a>
+ <a href="#bike" data-v="bike"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg>내 오토바이</a>
+ <a href="#rent" data-v="rent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3"/></svg>렌탈</a>
+</div></nav>
+<div class="toast" id="toast" hidden></div>
+<script>
+const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
+const SHOP={id:'bnc',name:'비앤씨모터스',area:'수원 세류동',tel:'010-9453-8975'};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get:k=>{try{return localStorage.getItem('bm_'+k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem('bm_'+k,v)}catch(e){}}};
+// Play 앱(FCM): 앱이 주소에 붙여 준 ?fcm=토큰을 저장하고 로그인한 손님에 연결 (2026-12-16)
+try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){ls.set('fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
+async function fcmReg(){try{const t=ls.get('fcm');if(!t||!ME||!ME.hs||!ME.tok)return;const key=t.slice(-16)+'|'+ME.hs;if(ls.get('fcmreg')===key)return;
+ const r=await fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'sub',sub:{endpoint:'fcm:'+t},hs:[ME.hs],grp:'cust'})});const j=await r.json();if(j&&j.ok)ls.set('fcmreg',key);}catch(e){}}
+const won=n=>Number(n||0).toLocaleString('ko-KR');
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2600)}
+async function api(o,keep){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
+ try{const r=await fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,phone:ME.phone,cname:ME.name,tok:ME.tok}),signal:ac.signal,keepalive:!!keep});const j=await r.json();
+  if(j&&j.relogin){logout();throw new Error('다시 로그인해 주세요')}return j}finally{clearTimeout(tm)}}
+let ME={name:ls.get('name'),phone:ls.get('phone'),tok:ls.get('tok'),hs:ls.get('hs')};
+let BIKE={};try{BIKE=JSON.parse(ls.get('bike')||'{}')}catch(e){}
+/* 기사 앱 정비 탭과 같은 기록: 열 때 서버가 더 최신이면 받아 옴 (12/18) */
+async function bikeSync(){if(!ME.tok||!ME.phone||bikeSync.on)return;bikeSync.on=true;try{await bikeSync0()}finally{bikeSync.on=false}}
+async function bikeSync0(){if(!ME.tok||!ME.phone)return;if(ls.get('pend')==='1'){bnPush();return;}try{const r=await api({act:'cu_login'});if(r&&r.ok&&r.bike){let s={};try{s=JSON.parse(r.bike)||{}}catch(e){return}if(ls.get('pend')!=='1')ls.set('seen',JSON.stringify((s.hist||[]).map(h=>h.id)));if(ls.get('pend')!=='1'&&(+s.upd||0)>(+BIKE.upd||0)){BIKE=s;ls.set('bike',r.bike);if(typeof render==='function')render();}}}catch(e){}}
+// 쿠팡 기사 주행거리 자동 추정: 마지막으로 입력한 km + 그 다음 날부터 배달 건수 × 2.54km (kmd.json, 이름+전화로만 열림)
+let KMD=null;try{KMD=JSON.parse(ls.get('kmd')||'null')}catch(e){}
+const kday=t=>new Date(new Date(t).getTime()+9*3600e3).toISOString().slice(0,10);
+function kmEst(){const K=(KMD&&KMD.k)||2.54;if(!Number(BIKE.km)||!BIKE.kmAt)return {km:0,n:0};const b=kday(BIKE.kmAt),day={};
+ if(KMD&&KMD.c){const d0=new Date(KMD.d+'T00:00:00Z');KMD.c.forEach((x,i)=>{day[new Date(d0.getTime()+i*864e5).toISOString().slice(0,10)]=x})}
+ const L=BIKE.dlog||{};let man=0;Object.keys(L).forEach(d=>{const o=L[d];if(o&&(d>b||(d===b&&o.at>BIKE.kmAt))){day[d]=o.km!=null?(Number(o.km)||0)/K:(Number(o.n)||0);man++}else if(d===b)delete day[d]});
+ let n=0,to='';Object.keys(day).forEach(d=>{if(d>b||(d===b&&L[d]&&L[d].at>BIKE.kmAt)){n+=day[d];if(day[d]>0&&d>to)to=d}});return {km:Math.round(n*K),n:Math.round(n),to,man}}
+// 오늘 배달 건수 직접 입력 (기사·손님 누구나): BIKE.dlog[날짜]={n,at} — 같은 날 쿠팡 기록보다 우선, km는 건수×2.54 자동 (대표 12/18)
+function dmode(){return ls.get('dmode')||'n'}
+function dlogBox(id){const t=kday(new Date()),o=(BIKE.dlog||{})[t],K=(KMD&&KMD.k)||2.54,M=dmode();if(!Number(BIKE.km))return `<p class="note" style="margin:8px 0 0">계기판 km를 한 번 넣으면, 그 뒤로는 하루 배달 건수나 km만 넣어도 자동으로 늘어나요.</p>`;
+ const dk=id==='bdl',pill=(v,l)=>`<button data-m="${v}" class="dm_${id}" style="border:0;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;${M===v?(dk?'background:#fff;color:#111':'background:#111;color:#fff'):(dk?'background:#2A2D30;color:#C9CDD1':'background:#ECE9E4;color:#666')}">${l}</button>`;
+ const val=o?(M==='k'?(o.km!=null?o.km:Math.round((o.n||0)*K)):(o.n!=null?o.n:'')):'';
+ const hint=M==='k'?'그대로 더해요':(o&&o.n?'≈ '+won(Math.round(o.n*K))+'km':'≈ 0km');
+ return `<div style="margin-top:12px"><div style="display:flex;gap:6px;margin-bottom:8px">${pill('n','배달 건수')}${pill('k','주행 km')}</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="${id}" style="font-size:14px;font-weight:600">오늘</label><input class="in" id="${id}" inputmode="numeric" maxlength="4" value="${val}" placeholder="0" style="width:84px;height:42px;text-align:right;font-weight:800;color:#111;background:#F1EFEC"><span style="font-size:14px">${M==='k'?'km':'건'}</span><span class="mute" id="${id}k" style="font-size:13px;flex:1">${hint}</span><button class="btn line" id="${id}s" style="height:42px">저장</button></div></div>`}
+function dlogBind(id,re){const i=$('#'+id);document.querySelectorAll('.dm_'+id).forEach(b=>b.onclick=()=>{ls.set('dmode',b.dataset.m);re()});if(!i)return;const K=(KMD&&KMD.k)||2.54,M=dmode();
+ i.oninput=()=>{if(M==='k')return;const n=Number(i.value.replace(/\D/g,''))||0;$('#'+id+'k').textContent='≈ '+won(Math.round(n*K))+'km'};
+ $('#'+id+'s').onclick=()=>{const n=Number(i.value.replace(/\D/g,''));if(!(n>=0)||n>(M==='k'?1000:400)){toast(M==='k'?'km를 확인해 주세요':'건수를 확인해 주세요');return}BIKE.dlog=BIKE.dlog||{};const t=kday(new Date()),at=new Date().toISOString();
+  if(!n)delete BIKE.dlog[t];else BIKE.dlog[t]=M==='k'?{km:n,at}:{n,at};
+  const ks=Object.keys(BIKE.dlog).sort();while(ks.length>120)delete BIKE.dlog[ks.shift()];saveBike();toast(!n?'오늘 기록을 지웠어요':M==='k'?'오늘 '+n+'km 더했어요':'오늘 '+n+'건 · 약 '+won(Math.round(n*K))+'km 더했어요');re()}}
+function kmNow(){return Number(BIKE.km||0)+kmEst().km}
+async function loadKmd(){try{if(!ME||!ME.name||!ME.phone||!crypto.subtle)return;const m=String(ME.name).trim()+'|'+String(ME.phone).replace(/\D/g,'');
+ const lf=String(ls.get('kmdf')||'').split('#');if(lf[0]===m&&Date.now()-Number(lf[1]||0)<6*3600e3)return;
+ const j=await (await fetch('/m/kmd.json',{cache:'no-cache'})).json();const enc=new TextEncoder(),bk=await crypto.subtle.importKey('raw',enc.encode(m),'PBKDF2',false,['deriveBits']);
+ const dv=async salt=>new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:j.it},bk,256));
+ const id=[...(await dv('lumora-kmd-id')).slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join('');const row=j.r&&j.r[id];
+ if(!row){ls.set('kmdf',m+'#'+Date.now());if(KMD){KMD=null;ls.set('kmd','null')}return}
+ const [iv,ct]=row.split('.').map(x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)));const key=await crypto.subtle.importKey('raw',await dv('lumora-kmd-key'),'AES-GCM',false,['decrypt']);
+ const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct)));
+ let last=o.d;o.c.forEach((x,i)=>{if(x>0)last=new Date(new Date(o.d+'T00:00:00Z').getTime()+i*864e5).toISOString().slice(0,10)});
+ KMD={d:o.d,c:o.c,k:j.k,to:last,up:j.updated};ls.set('kmd',JSON.stringify(KMD));ls.set('kmdf',m+'#'+Date.now());if(['home','bike'].includes(view()))render()}catch(e){}}
+function kmNote(){const e=kmEst();if(!KMD&&!e.man)return '';if(!Number(BIKE.km))return '쿠팡 배달 기록이 연결돼 있어요. 계기판 km를 한 번 넣으면 그 뒤로는 배달 건수로 자동으로 늘어나요.';
+ const md=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8,10)):'';return e.km?`약 ${won(kmNow())}km — ${md(kday(BIKE.kmAt))}에 넣은 ${won(BIKE.km)}km + 그 뒤 배달 ${won(e.n)}건(${md(e.to)}까지). 다르면 계기판 숫자로 맞춰 주세요.`:`배달 건수로 자동 추정 중이에요. ${md(kday(BIKE.kmAt))}에 넣은 ${won(BIKE.km)}km 이후 배달 기록이 들어오면 늘어나요.`}
+let REQ=[];try{REQ=JSON.parse(ls.get('req')||'[]')}catch(e){}
+const I={cam:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ cal:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+ back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
+ tel:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+ ok:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+ warn:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>'};
+
+// ── 차종·교체 주기 (배달용 = 2026-12-16 대표 확정·실사용 취합 / 출퇴근용 = 제조사 매뉴얼, 일반 조건)
+const MODELS=[['PCX125','125'],['NMAX125','125'],['존테스 125','125'],['포르자 350','350'],['ADV350','350'],['XMAX 300','350'],['존테스 350','350'],['포르자 750','750'],['기타','125']];
+const D125=[['oil','엔진오일',1000,'1,000~1,500km (합성유)'],['air','에어필터',4500,'월 1회 정도'],['tf','앞 타이어',10000],['tr','뒤 타이어',10000],['pf','앞 브레이크 패드',6000],['pr','뒤 브레이크 패드',6000],['drv','구동계 세트 (벨트 포함)',20000,'20,000~30,000km'],['mis','미션오일',10000],['cool','냉각수',10000],['plug','점화플러그',10000],['bf','브레이크액',10000],['ss','사이드 스탠드',25000]];
+const D350=[['oil','엔진오일',1000,'1,000~1,500km'],['of','오일필터',4500,'오일 3번에 1번'],['air','에어필터',4500,'오일 3번에 1번 ~ 7,000km'],['tf','앞 타이어',8000,'8,000~12,000km'],['tr','뒤 타이어',8000,'8,000~12,000km'],['pf','앞 브레이크 패드',6000,'6,000~11,000km'],['pr','뒤 브레이크 패드',6000,'6,000~11,000km'],['drv','구동계 세트 (벨트 포함)',25000,'25,000~30,000km'],['mis','미션오일',10000],['plug','점화플러그',30000],['cool','냉각수',10000],['bf','브레이크액',10000]];
+const D750=[['oil','엔진오일',1000,'1,000~1,500km'],['of','오일필터',4500,'오일 3번에 1번'],['chain','체인 윤활·장력 점검',1000],['tf','앞 타이어',8000],['tr','뒤 타이어',8000],['pf','앞 브레이크 패드',6000],['pr','뒤 브레이크 패드',6000],['dct','DCT 오일',20000],['cool','냉각수',10000],['bf','브레이크액',10000]];
+const COMMUTE={'PCX125':[['oil','엔진오일',6400,'제조사: 첫 1,000km 후 6,400km마다 또는 1년'],['drv','구동벨트',12000,'제조사: 12,000km 알림'],['note','브레이크액 2년 · 미션오일 2년 · 냉각수 3년',0]],
+ 'NMAX125':[['oil','엔진오일',4000,'제조사(1세대): 4,000km'],['mis','미션오일',12000],['drv','V벨트 교체',25000],['note','브레이크액 2년',0]],
+ '포르자 350':[['oil','엔진오일',12000,'제조사: 12,000km 또는 1년'],['of','오일필터',24000],['air','에어필터',24000],['plug','점화플러그',12000],['drv','구동벨트 교체',24000,'12,000km 점검'],['note','미션오일·브레이크액 2년 · 냉각수 3년',0]],
+ 'ADV350':[['oil','엔진오일',12000,'제조사: 12,000km'],['note','미션오일·브레이크액 2년 · 냉각수 3년',0]],
+ 'XMAX 300':[['oil','엔진오일',5000,'제조사: 5,000km'],['mis','미션오일',10000],['drv','V벨트 교체',20000],['note','냉각수 3년',0]]};
+function cls(m){const x=MODELS.find(a=>a[0]===m);if(x)return x[1];const n=Math.max(0,...(String(m||'').match(/\d{3,4}/g)||[]).map(Number));return n>=600?'750':n>=250?'350':'125'}
+function plan(){const m=BIKE.model||'PCX125',use=BIKE.use||'d';
+ if(use==='c'&&COMMUTE[m])return {rows:COMMUTE[m],src:'제조사 사용설명서 기준 (일반 주행, km·기간 중 먼저 오는 것)'};
+ const c=cls(m);const rows=c==='750'?D750:c==='350'?D350:D125;
+ const pending=/존테스|750|기타/.test(m)||!MODELS.some(x=>x[0]===m);
+ return {rows,src:(use==='c'?'이 차종은 제조사 기준을 아직 확인 중이라 배달 기준을 보여드려요':'배달 기준 주기')+(pending?' · 이 차종은 기준 확인 중':'')+' · 정비소에서 차량에 맞게 조정할 수 있어요'};}
+function status(){const km=kmNow(),last=BIKE.last||{};const P=plan();
+ return P.rows.filter(r=>r[2]>0).map(([k,n,iv,hint])=>{const known=last[k]!=null&&last[k]!=='';const from=Number(last[k]||0);const left=from+iv-km;const pct=known?Math.max(0,Math.min(100,(km-from)/iv*100)):0;
+  return {k,n,iv,hint,left,pct,from,known,hot:known&&left<=Math.max(300,iv*.1)}}).sort((a,b)=>(b.known-a.known)||(a.left-b.left));}
+function saveBike(){BIKE.upd=Date.now();ls.set('bike',JSON.stringify(BIKE));ls.set('pend','1');bnPush();}
+// 바로 보냄(기다리지 않음) · 보내는 중에 또 저장하면 끝나고 한 번 더 · 실패하면 다시 (12/18)
+const BNQ={busy:false,again:false};
+function bkMerge(L,S,seen){L=L||{};S=S||{};const del=[...new Set([...(L.del||[]),...(S.del||[])])].slice(-300),dz=new Set(del),M=new Map(),sv=new Set((S.hist||[]).map(h=>h&&h.id)),sn=new Set(seen||[]);   // 두 앱이 따로 고쳐도 기록이 사라지지 않게 합치기 (12/18)
+  (L.hist||[]).forEach(h=>{if(!h||!h.id)return;if(!sv.has(h.id)&&sn.has(h.id))return;M.set(h.id,h);});   // 서버에 있던 기록이 서버에서 없어졌으면 = 다른 앱(예전 버전 포함)에서 지운 것
+  (S.hist||[]).forEach(h=>{if(!h||!h.id)return;const o=M.get(h.id);if(!o||(+h.u||0)>=(+o.u||0))M.set(h.id,h);});   // 같으면 서버 쪽(다른 앱에서 고친 것) 우선, 이 폰에서 고친 건 u(고친 시각)가 더 커서 이김
+  const base=(+L.upd||0)>=(+S.upd||0)?Object.assign({},S,L):Object.assign({},L,S);const last=Object.assign({},S.last||{});Object.entries(L.last||{}).forEach(([k,v])=>{if(!(+last[k]>=+v))last[k]=v;});
+  const km=Math.max(+L.km||0,+S.km||0);return Object.assign(base,{hist:[...M.values()].filter(h=>!dz.has(h.id)),del,last,km,kmAt:(+L.km||0)>=(+S.km||0)?L.kmAt:S.kmAt,upd:Math.max(+L.upd||0,+S.upd||0)});}
+
+async function bnPush(keep){if(!ME.tok||ls.get('pend')!=='1')return;if(BNQ.busy){BNQ.again=true;return;}BNQ.busy=true;
+ for(let i=0;i<3;i++){let b;try{b=JSON.parse(ls.get('bike')||'null')}catch(e){b=null}if(!b)break;try{if(!keep){const g=await api({act:'cu_login'});if(g&&g.ok){let sv={};try{sv=JSON.parse(g.bike||'{}')||{}}catch(e){}let cur=b;try{cur=JSON.parse(ls.get('bike')||'null')||b}catch(e){}let seen=[];try{seen=JSON.parse(ls.get('seen')||'[]')}catch(e){}b=bkMerge(cur,sv,seen);ls.set('bike',JSON.stringify(b));BIKE=b;}}const r=await api({act:'cu_bike',bike:b},keep);if(r&&r.ok){ls.set('seen',JSON.stringify((b.hist||[]).map(h=>h.id)));let c={};try{c=JSON.parse(ls.get('bike')||'{}')}catch(e){}if((+c.upd||0)===(+b.upd||0))ls.set('pend','');break;}}catch(e){if(String(e.message).includes('로그인'))break;}if(keep)break;await new Promise(r=>setTimeout(r,1500*(i+1)));}
+ BNQ.busy=false;if(BNQ.again&&ls.get('pend')==='1'){BNQ.again=false;return bnPush();}BNQ.again=false;}
+
+
+// 정비소 목록·초성 검색 (12/18, 기사앱 정비 탭과 같은 목록)
+const SHOP_BNC='비앤씨모터스';
+const SHOPS='권선구|날개바이크|덕영대로 973,권선구|엔바이크|동수원로146번길 125,권선구|아이올 바이크|경수대로 349,권선구|아띠모 수원|매송고색로793번길 4,권선구|오토바이가게|상탑로 36,권선구|광운오토바이|정조로 356-1,권선구|에이치엠모터스|금호로 190-1,권선구|티티바이크|세권로 143,권선구|와이에스팩토리|세지로 110,권선구|와리가리바이크|매실로53번길 11,권선구|경기모터스|정조로 593,권선구|리바이크|권광로109번길 8,권선구|바이크루|곡반정로85번길 8,권선구|바이크놀자&차놀자 호매실점|매실로7번길 9,권선구|탑동오토바이샵|금호로 190-1,권선구|퓨전바이크|권광로109번길 46,권선구|시우|일월천로10번길 29,권선구|바이크뱅크 수원점|일월천로10번길 29,권선구|올드바이크|장다리로 98,권선구|EZN바이크 수원점|경수대로309번길 14-30,권선구|영동오토바이|서둔로 200,권선구|SYM 수원점 에스모터스|권선로 762-1,권선구|광명모터샵|곡반정로 109,권선구|미래모터스|권광로 81-1,권선구|권선바이크|경수대로 334,권선구|진흥모터샵|매송고색로 646,권선구|중앙모터샵|정조로 546,권선구|진바이크 곡반정동점|동수원로146번길 192-4,권선구|바이크파크|매송고색로 646,권선구|한강바이크모터스|일월천로10번길 33,권선구|BZIT|매송고색로 875,권선구|투스타일|호매실로90번길 24,권선구|세류모터스|세지로4번길 3,권선구|히어로모터바이크|구운로73번길 26-9,권선구|퓨전라이더|권광로109번길 46,권선구|바이탈모토|권선로 490,권선구|미케닉|세권로 218,권선구|오바이크|세권로 105,권선구|바이크박스|권광로 87,권선구|한국중고이륜차수리조합|고색동 533-7,권선구|혼다모터사이클 권선점|고색동,권선구|프리라이더 수원점|세류동,영통구|용쓰모터게러지|신원로283번길 36,영통구|바이크놀자&차놀자|동수원로 498,영통구|제이제이모터스|청명로 47-1,영통구|동수원모터스|인계로 287,영통구|라이더피크|대학로 6,영통구|진바이크 원천점|신원로 276,영통구|수원 오토샵 매탄점|매봉로35번길 38-22,영통구|미래바이크|매영로 219-27,영통구|디엔에이모터스 백산대리점|권선로 806,영통구|디앤티이바이크|매여울로57번길 37,영통구|OK오토바이상사|중부대로256번길 17,영통구|리바이크 매탄점|매여울로 31-1,영통구|동수원 오토바이|인계로 287,영통구|한성오토바이|산남로 101-1,영통구|곽오토바이|영일로 29,영통구|삼성바이크샵|권선로 800-1,영통구|OK오토바이총판|매여울로57번길 2,영통구|KR모터스 수원대리점|동수원로 510,영통구|레어어스|신원로250번길 53,영통구|녹스아머|신원로250번길 13,영통구|에이치에스코리아|신원로250번길 13,영통구|오토샵진바이크 수원매탄점|매봉로35번길 38-22,장안구|금탑오토바이|월드컵로 425-1,장안구|바이크픽스|정조로 988,장안구|스타모터스|장안로7번길 18,장안구|북문오토바이|수성로364번길 2,장안구|프로바이크|정자로 138,장안구|동문모토월드|경수대로 777,장안구|어반게러지|경수대로 820,장안구|아사모터스|장안로 88-1,장안구|행운오토바이|파장로 62,장안구|에이스오토바이 (진바이크)|송정로 30,장안구|이알(ER)모터스|대평로142번길 23-14,장안구|중앙모터스|광교산로 46,장안구|오더바이크|장안로30번길 5,장안구|스즈키 수원전문점|경수대로 854,장안구|강화오토바이|팔달로 289,장안구|지에스케이|정조로 918,장안구|가족오토바이|경수대로 843-1,장안구|SF게러지|조원로24번길 17,장안구|DS모터스|장안로 78,팔달구|바이크마켓|세지로 352,팔달구|서울오토바이총판|중부대로 53-1,팔달구|제이크루|장다리로 167,팔달구|에이치투모토|정조로709번길 69,팔달구|동문모터스|수원천로 303,팔달구|디앤에이모터스|효원로193번길 12,팔달구|어반모터스|팔달로 158,팔달구|유오토바이|팔달로 145,팔달구|디앤에이모터스 수원대리점|정조로 737,팔달구|월드바이크 우만점|세지로 440,팔달구|오거리오토바이|동말로37번길 2,팔달구|역전오토바이상사|매산로 64,팔달구|제이투피테크|월드컵로345번길 2,팔달구|대림판매서비스 리더점|팔달로 78,팔달구|수원종합오토바이|팔달로 78,팔달구|이지바이크|동말로 57,팔달구|디엔에이모터스 수원직영점|매산로 74,팔달구|에이렌탈앤서비스 수원직영점|매산로 74,팔달구|RPM모터스|화양로 62,팔달구|홍진오토바이 부속상사|매산로116번길 33,팔달구|DNA모터스 수원대림대리점|정조로 737,팔달구|에스케이와이|행궁로 53-4,팔달구|대림|효원로193번길 12,팔달구|창조오토바이|경수대로704번길 32-1,팔달구|라웰바이크|장다리로271번길 5,팔달구|올드바이크|세지로234번길 22,팔달구|MMX 수원점|창룡대로 26,팔달구|명작오토바이|권광로364번길 7-1,팔달구|대림오토바이센터|고등동 139-22'.split(',').map(x=>x.split('|')).sort((a,b)=>a[1].localeCompare(b[1],'ko'));
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const choOf=s=>[...s].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c.toLowerCase()}).join('');
+function sHit(n,q){q=(q||'').replace(/\s/g,'').toLowerCase();if(!q)return null;const ix=[],ch=[];[...n].forEach((c,i)=>{if(c!==' '){ix.push(i);ch.push(c.toLowerCase())}});
+  const Q=[...q];for(let i=0;i+Q.length<=ch.length;i++){let ok=true;for(let j=0;j<Q.length;j++){const c=ch[i+j],x=Q[j];if(c!==x&&!(CHO.includes(x)&&choOf(c)===x)){ok=false;break}}if(ok)return [ix[i],ix[i+Q.length-1]-ix[i]+1];}return null;}   // 글자마다 그대로 또는 초성으로 맞춰 봄 (섞어 쳐도 됨, 12/18)
+function sMark(n,h){return h?esc(n.slice(0,h[0]))+'<mark>'+esc(n.slice(h[0],h[0]+h[1]))+'</mark>'+esc(n.slice(h[0]+h[1])):esc(n)}
+const sIni=n=>{const c=choOf(n[0]);const d='ㄲㄸㅃㅆㅉ'.indexOf(c);return d>=0?'ㄱㄷㅂㅅㅈ'[d]:(CHO.includes(c)?c:'A')};
+// 정비소 고르기 창 — 휴대폰 뒤로가기로 닫힘
+function shopPick(cur,done){let q='';const o=document.createElement('div');o.id='spk';o.className='spk';document.body.appendChild(o);document.body.style.overflow='hidden';
+ const close=v=>{if(!o.isConnected)return;o.remove();document.body.style.overflow='';removeEventListener('popstate',pop);if(v!=null)done(v);};
+ const pop=()=>{if(document.querySelector('.msh'))return;close(null)};try{history.pushState({spk:1},'')}catch(e){}addEventListener('popstate',pop);
+ const pick=v=>{close(v);try{history.back()}catch(e){}};
+ const draw=()=>{const Q=q.trim();let b='';const bh=Q?sHit(SHOP_BNC,Q):1;
+  if(bh)b+=`<div class="spgh">제휴</div><div class="sprw bnc"><button type="button" class="spit bnc${cur===SHOP_BNC?' on':''}" data-s="${SHOP_BNC}"><span>${Q?sMark(SHOP_BNC,bh):SHOP_BNC}<em>제휴</em></span><i>세류동</i></button><button type="button" class="sppn" data-pm="${SHOP_BNC}" aria-label="위치">${PINI}</button><a class="sppn" href="tel:${SHOP.tel}" aria-label="전화">${TELI}</a></div>`;
+  if(Q){const H=SHOPS.map(s=>[s,sHit(s[1],Q)]).filter(x=>x[1]);if(H.length)b+=`<div class="spgh">검색 결과 ${H.length}곳</div>`+H.map(([s,h])=>`<div class="sprw"><button type="button" class="spit${cur===s[1]?' on':''}" data-s="${esc(s[1])}"><span>${sMark(s[1],h)}</span><i>${s[0]}</i></button>${s[2]?`<button type="button" class="sppn" data-pm="${esc(s[1])}" aria-label="위치">${PINI}</button>`:''}</div>`).join('');
+   else if(!bh)b+=`<p class="spnote">'${esc(Q)}' 검색 결과가 없어요</p>`;
+   if(!/^[ㄱ-ㅎ]+$/.test(Q))b+=`<button type="button" class="spit add" data-s="${esc(Q.slice(0,40))}"><span>'${esc(Q.slice(0,40))}' 직접 입력</span><i>＋</i></button>`;}
+  else{const ks=[...new Set(SHOPS.map(s=>sIni(s[1])))];b+=`<div class="spidx">${ks.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`;let last='';
+   SHOPS.forEach(s=>{const k=sIni(s[1]);if(k!==last){b+=`<div class="spgh" id="spk_${k}">${k}</div>`;last=k}b+=`<div class="sprw"><button type="button" class="spit${cur===s[1]?' on':''}" data-s="${esc(s[1])}"><span>${esc(s[1])}</span><i>${s[0]}</i></button>${s[2]?`<button type="button" class="sppn" data-pm="${esc(s[1])}" aria-label="위치">${PINI}</button>`:''}</div>`;});
+   b+=`<p class="spnote">수원 정비소 ${SHOPS.length}곳 · 목록에 없으면 위에 이름을 쳐서 직접 입력하세요</p>`;}
+  o.querySelector('#spl').innerHTML=b;};
+ o.innerHTML=`<div class="sphd"><button type="button" class="spx" aria-label="뒤로">‹</button><b>정비소 고르기</b></div><div class="spsr"><input id="spq" class="in" type="search" placeholder="정비소 이름 · 초성 (예: ㄴㄱ)" autocomplete="off" enterkeyhint="search"></div><div class="spl" id="spl"></div>`;
+ o.querySelector('.spx').onclick=()=>history.back();
+ o.querySelector('#spq').oninput=e=>{q=e.target.value;draw();};
+ o.querySelector('#spl').onclick=e=>{const pm=e.target.closest('[data-pm]');if(pm){mapSheet(pm.dataset.pm);return;}const k=e.target.closest('[data-k]');if(k){const t=document.getElementById('spk_'+k.dataset.k);if(t)t.scrollIntoView({block:'start',behavior:'smooth'});return;}const s=e.target.closest('[data-s]');if(s)pick(s.dataset.s);};
+ draw();}
+
+// 정비소 위치·전화 (12/18) — 길찾기는 네이버/카카오 선택, 휴대폰 뒤로가기로 닫힘
+const BNC_LOC={gu:'권선구',addr:'세류동 1111-8'};
+const PINI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',TELI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+function shopInfo(n){if(n===SHOP_BNC)return {name:n,gu:BNC_LOC.gu,addr:BNC_LOC.addr,tel:SHOP.tel};const s=SHOPS.find(x=>x[1]===n);return s&&s[2]?{name:s[1],gu:s[0],addr:s[2],tel:s[3]||''}:null;}
+function mapSheet(n){const I=shopInfo(n);if(!I)return;const full='수원시 '+I.gu+' '+I.addr,q=encodeURIComponent(full);
+ const o=document.createElement('div');o.className='msh';o.innerHTML=`<div class="bk"></div><div class="sh"><div class="gr"></div><b>${esc(I.name)}</b><p>${esc(full)}</p>
+<a class="mo nv" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener"><span class="ic">N</span>네이버 지도로 보기</a>
+<a class="mo kk" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener"><span class="ic">K</span>카카오맵으로 보기</a>
+${I.tel?`<a class="mo tl" href="tel:${I.tel}"><span class="ic">${TELI}</span>전화 걸기</a>`:''}
+<button type="button" class="mo cp"><span class="ic">⧉</span>주소 복사</button><button type="button" class="cl">닫기</button></div>`;
+ document.body.appendChild(o);const close=()=>{if(!o.isConnected)return;o.remove();removeEventListener('popstate',pop);};const pop=()=>close();
+ try{history.pushState({msh:1},'')}catch(e){}addEventListener('popstate',pop);const back=()=>{if(o.isConnected){close();try{history.back()}catch(e){}}};
+ o.querySelector('.bk').onclick=back;o.querySelector('.cl').onclick=back;
+ o.querySelector('.cp').onclick=async()=>{try{await navigator.clipboard.writeText(full);toast('주소를 복사했어요')}catch(e){toast(full)}};}
+function shopActs(n){const I=shopInfo(n);if(!I)return '';return `<div class="sacts"><button type="button" class="sab" data-map="${esc(n)}">${PINI}위치 보기</button>${I.tel?`<a class="sab" href="tel:${I.tel}">${TELI}전화</a>`:''}</div>`;}
+function bncCard(){return `<section class="bncc"><span class="tg">제휴 정비소</span><div class="tp"><span class="lg">B&amp;C</span><div><b>${SHOP_BNC}</b><small>수원시 ${BNC_LOC.gu} ${BNC_LOC.addr}</small></div></div><div class="ac"><button type="button" data-map="${SHOP_BNC}">${PINI}길찾기</button><a href="tel:${SHOP.tel}">${TELI}전화하기</a></div></section>`;}
+document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#app [data-map]');if(m){e.preventDefault();mapSheet(m.dataset.map);}});
+// ── 정비 이력
+const MX=['엔진오일','오일필터','에어필터','미션오일','기어오일','DCT 오일','앞 타이어','뒤 타이어','펑크 수리','앞 브레이크 패드','뒤 브레이크 패드','브레이크액','구동계 세트 (벨트 포함)','구동벨트','웨이트 롤러','클러치','냉각수','점화플러그','배터리','체인 윤활·장력 점검','체인·스프라켓','사이드 스탠드','앞 쇼바','전구·램프','미러','종합 점검'];
+const MAP={'엔진오일':'oil','오일필터':'of','에어필터':'air','미션오일':'mis','기어오일':'mis','DCT 오일':'dct','앞 타이어':'tf','뒤 타이어':'tr','앞 브레이크 패드':'pf','뒤 브레이크 패드':'pr','브레이크액':'bf','구동계 세트 (벨트 포함)':'drv','구동벨트':'drv','냉각수':'cool','점화플러그':'plug','체인 윤활·장력 점검':'chain','사이드 스탠드':'ss'};
+const nq=x=>String(x||'').replace(/\s/g,'').toLowerCase();
+function hl(t,q){t=esc(t);if(!q)return t;const k=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return t.replace(new RegExp(k,'gi'),m=>'<mark>'+m+'</mark>')}
+function rMnt(){const H=(BIKE.hist||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.km||0)-(a.km||0));
+ $('#app').innerHTML=`${sub('정비 이력')}<main>
+ <a class="btn acc full" href="#madd" style="display:flex;align-items:center;justify-content:center;height:52px">+ 정비 이력 등록</a>
+ <input class="in" id="mq" type="search" placeholder="검색 (예: 오일, 타이어, 정비소 이름)" aria-label="정비 이력 검색" value="${esc(rMnt.q||'')}">
+ <div id="mlist"></div>
+ <p class="note">다른 정비소에서 한 정비도 남겨 두면, 교체 주기를 계산해서 알려 드려요.</p></main>`;
+ const draw=()=>{const q=$('#mq').value.trim();rMnt.q=q;const Q=nq(q);
+  const L=Q?H.filter(h=>nq([h.shop,h.memo,(h.items||[]).join(' ')].join(' ')).includes(Q)):H;
+  const tot=L.reduce((n,h)=>n+(Number(h.cost)||0),0);
+  $('#mlist').innerHTML=!H.length?'<p class="note">아직 등록된 정비 이력이 없어요.</p>':!L.length?`<p class="note">'${esc(q)}' 검색 결과가 없어요.</p>`:
+  `<p class="mute" style="margin:0 2px">${Q?`'${esc(q)}' `:''}${L.length}건${tot?' · 합계 '+won(tot)+'원':''}</p>`+L.map(h=>`<div class="card mh"><div class="r"><b style="font-size:15px">${esc(String(h.d||'').replace(/-/g,'.'))}</b><span class="mute" style="font-size:12.5px">${h.km?won(h.km)+'km':''}</span></div>
+   <div style="font-size:13.5px;margin-top:4px">${hl(h.shop||'정비소 미입력',q)}${h.cost?` · <b>${won(h.cost)}원</b>`:''}</div>
+   <div class="its">${(h.items||[]).map(i=>`<span>${hl(i,q)}</span>`).join('')}</div>
+   ${h.memo?`<div class="mute" style="font-size:12.5px;margin-top:6px">${hl(h.memo,q)}</div>`:''}
+   <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px"><a class="btn line" href="#madd/${esc(h.id)}" style="height:32px;font-size:12px;padding:0 12px;display:inline-flex;align-items:center">수정</a><button class="btn line" data-mdel="${esc(h.id)}" style="height:32px;font-size:12px;padding:0 10px">삭제</button></div></div>`).join('');
+  document.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(!confirm('이 정비 이력을 지울까요?'))return;BIKE.hist=(BIKE.hist||[]).filter(h=>h.id!==b.dataset.mdel);BIKE.del=[...(BIKE.del||[]),b.dataset.mdel];saveBike();rMnt()})};
+ $('#mq').oninput=draw;draw()}
+function rMadd(){const sel=new Set(),today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+ /* 수정 (12/18): #madd/<id> 로 열면 그 이력을 불러와 고침 */const eid=decodeURIComponent((location.hash.split('/')[1]||'')),E=eid?(BIKE.hist||[]).find(h=>h.id===eid):null;if(E)(E.items||[]).forEach(x=>sel.add(x));
+ $('#app').innerHTML=`${sub(E?'정비 이력 수정':'정비 이력 등록','#mnt')}<main><section class="card" style="display:flex;flex-direction:column;gap:14px">
+ <div><label class="mute" for="md">정비한 날</label><input class="in" id="md" type="date" value="${E?esc(E.d||''):today}" max="${today}"></div>
+ <div><label class="mute" for="mk">그때 주행거리 (km)</label><input class="in" id="mk" inputmode="numeric" placeholder="예) 12400" value="${E?(E.km||''):(BIKE.km||'')}"></div>
+ <div><label class="mute">정비소</label><button type="button" class="shopb" id="ms"></button><div id="msacts"></div></div>
+ <div><label class="mute" for="mi">정비 항목 <span style="font-weight:400">(여러 개 고를 수 있어요)</span></label><input class="in" id="mi" type="search" placeholder="항목 검색 (예: 오일)" autocomplete="off"><div id="msel" class="its" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div><div class="chips" id="mic" style="margin-top:10px"></div></div>
+ <div><label class="mute" for="mc">비용 (원, 선택)</label><input class="in" id="mc" inputmode="numeric" placeholder="예) 35000" value="${E&&E.cost?E.cost:''}"></div>
+ <div><label class="mute" for="mm">메모 (선택)</label><textarea class="in" id="mm" placeholder="예) 합성유로 교체">${E?esc(E.memo||''):''}</textarea></div>
+ <button class="btn acc full" id="msv" style="height:52px">${E?'수정하기':'등록하기'}</button></section></main>`;
+ const drawSel=()=>{$('#msel').innerHTML=[...sel].map(x=>`<button type="button" class="chip" aria-pressed="true" data-x="${esc(x)}" style="height:34px">${esc(x)} ✕</button>`).join('');document.querySelectorAll('#msel [data-x]').forEach(b=>b.onclick=()=>{sel.delete(b.dataset.x);drawSel();drawC()})};
+ const drawC=()=>{const q=$('#mi').value.trim(),Q=nq(q);let L=MX.filter(x=>!Q||nq(x).includes(Q)||sHit(x,q));
+  $('#mic').innerHTML=L.map(x=>`<button type="button" class="chip" aria-pressed="${sel.has(x)}" data-c="${esc(x)}">${nq(x).includes(Q)?hl(x,q):sMark(x,sHit(x,q))}</button>`).join('')+(q&&!/^[ㄱ-ㅎ\s]+$/.test(q)&&!MX.some(x=>nq(x)===Q)?`<button type="button" class="chip" data-add="1">+ '${esc(q)}' 직접 추가</button>`:'');
+  document.querySelectorAll('#mic [data-c]').forEach(b=>b.onclick=()=>{const x=b.dataset.c;sel.has(x)?sel.delete(x):sel.add(x);drawSel();drawC()});
+  const a=$('#mic [data-add]');if(a)a.onclick=()=>{sel.add(q.slice(0,30));$('#mi').value='';drawSel();drawC()}};
+ let shop=E?(E.shop||''):SHOP_BNC;const drawShop=()=>{const b=shop===SHOP_BNC,sh=SHOPS.find(x=>x[1]===shop);$('#ms').className='shopb'+(b?' bnc':'');$('#ms').innerHTML=`${b?'<span class="lg">B&amp;C</span>':'<span class="lg o">🔧</span>'}<span class="c"><b>${esc(shop||'정비소 고르기')}${b?'<em>제휴</em>':''}</b><small>${b?'세류동 · 바이크노트 제휴 정비소':sh?esc(sh[0]):shop?'직접 입력한 정비소':'목록에서 찾거나 직접 입력'}</small></span><span class="ch">${shop?'바꾸기':'고르기'}</span>`;const ac=document.getElementById('msacts');if(ac)ac.innerHTML=shopActs(shop);};
+ $('#ms').onclick=()=>shopPick(shop,v=>{shop=v;drawShop();});drawShop();
+ $('#mi').oninput=drawC;drawC();drawSel();
+ $('#msv').onclick=()=>{const d=$('#md').value,km=Number($('#mk').value.replace(/\D/g,''))||0,cost=Number($('#mc').value.replace(/\D/g,''))||0;
+  if(!d){toast('정비한 날을 골라 주세요');return}if(!sel.size){toast('정비 항목을 하나 이상 골라 주세요');return}
+  const h={id:E?E.id:Date.now().toString(36),d,km,shop:String(shop||'').trim().slice(0,40),items:[...sel],cost,memo:$('#mm').value.trim().slice(0,200),u:Date.now()};
+  BIKE.hist=E?(BIKE.hist||[]).map(x=>x.id===E.id?Object.assign({},x,h):x):[...(BIKE.hist||[]),h];
+  if(km){BIKE.last=BIKE.last||{};[...sel].forEach(x=>{const k=MAP[x];if(k&&!(Number(BIKE.last[k])>km))BIKE.last[k]=km});if(km>Number(BIKE.km||0)){BIKE.km=km;BIKE.kmAt=new Date().toISOString()}}
+  saveBike();toast(E?'정비 이력을 고쳤어요':'정비 이력을 등록했어요');rMnt.q='';location.hash='#mnt'}}
+
+// ── 화면
+// 사진 견적·정비 예약·고장 접수: 비앤씨 쪽 서비스 준비 전까지 끔 → 전화 문의로 대신 (대표 12/17). 켤 때 true.
+const REQ_ON=false;
+function CALL(t){return `<a class="bigb o" href="tel:${SHOP.tel}" style="min-height:96px;flex-direction:row;align-items:center;gap:14px"><span style="flex-shrink:0">${I.tel}</span><span style="flex:1"><span style="font-size:18px">전화로 정비 문의</span><br><span style="font-size:13px;font-weight:500;opacity:.92">${esc(t||'제휴 정비소로 바로 연결돼요')}</span></span></a><p class="mute" style="text-align:center;margin:0;font-size:12.5px">사진 견적·정비 예약은 준비 중이에요</p>`}
+function BIG(){return REQ_ON?`<div class="big"><a class="bigb o" href="#quote">${I.cam}<span>사진으로<br>견적 문의</span></a><a class="bigb" href="#book"><span style="color:var(--acc)">${I.cal}</span><span>정비<br>예약하기</span></a></div>`:CALL()}
+function view(){let v=(location.hash||'#home').slice(1).split('/')[0];if(!REQ_ON&&['quote','book','sos'].includes(v))v='req';return ['home','req','quote','book','mnt','madd','bike','rent','sos'].includes(v)?v:'home'}
+function render(){if(!ME.tok){renderLogin();return}
+ const nq=document.querySelector('.nreq');if(nq)nq.textContent=REQ_ON?'견적·예약':'정비 문의';
+ const v=view();$('#nav').hidden=false;document.querySelectorAll('nav.bot a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='quote'||v==='book')&&a.dataset.v==='req'||v==='sos'&&a.dataset.v==='rent'||v==='madd'&&a.dataset.v==='mnt'));
+ ({home:rHome,req:rReq,quote:rQuote,book:rBook,mnt:rMnt,madd:rMadd,bike:rBike,rent:rRent,sos:rSos})[v]();window.scrollTo(0,0)}
+function sub(title,back='#home'){return `<div class="sub"><a class="back" href="${back}" aria-label="뒤로">${I.back}</a><h1>${esc(title)}</h1></div>`}
+
+function renderLogin(){$('#nav').hidden=true;$('#app').innerHTML=`<div class="login"><div class="hd"><div><span class="brand"><img src="/m/bn-192.png" alt="" class="lg" width="30" height="30" decoding="async">LUMORA<small>바이크노트</small></span></div><h1>${REQ_ON?'오토바이 정비,<br>사진 한 장으로 견적 받으세요':'오토바이 정비,<br>교체 시기부터 챙기세요'}</h1></div>
+ <main><form class="card" id="lf" style="display:flex;flex-direction:column;gap:12px">
+ <div><label class="f" for="lnm">이름</label><input class="in" id="lnm" autocomplete="name" placeholder="홍길동" value="${esc(ME.name)}"></div>
+ <div><label class="f" for="lph">전화번호</label><input class="in" id="lph" inputmode="numeric" autocomplete="tel" placeholder="01012345678" value="${esc(ME.phone)}"></div>
+ <p class="err" id="lerr"></p><button class="btn acc full" type="submit">시작하기</button>
+ <p class="note">${REQ_ON?'견적 답변과 정비 완료 알림을 받을 번호예요.':'정비 완료 알림을 받을 번호예요.'} 렌탈 이용 중인 기사님은 실명으로 입력해 주세요.</p></form></main></div>`;
+ $('#lf').onsubmit=async e=>{e.preventDefault();const nm=$('#lnm').value.trim(),ph=$('#lph').value.replace(/\D/g,'');
+  if(nm.length<2){$('#lerr').textContent='이름을 입력해 주세요';return}if(!/^01\d{8,9}$/.test(ph)){$('#lerr').textContent='전화번호를 확인해 주세요';return}
+  const b=e.submitter||$('#lf button');b.disabled=true;$('#lerr').textContent='';
+  try{ME={name:nm,phone:ph,tok:''};const r=await api({act:'cu_login'});if(!r.ok)throw new Error(r.err||'로그인하지 못했습니다');
+   ME.tok=r.tok;ME.hs=r.hs;['name','phone','tok','hs'].forEach(k=>ls.set(k,ME[k]));loadKmd();
+   if(r.bike){try{BIKE=JSON.parse(r.bike)||{};ls.set('bike',r.bike)}catch(x){}}
+   location.hash='#home';render();loadReq()}catch(x){$('#lerr').textContent=x.message||'연결하지 못했습니다';b.disabled=false}}}
+function logout(){['tok','hs'].forEach(k=>ls.set(k,''));KMD=null;ls.set('kmd','null');ls.set('kmdf','');ME.tok='';render()}
+
+function stTag(r){const s=r.st;return s==='완료'?'<span class="tag ok">완료</span>':s==='접수'?'<span class="tag wait">답변 대기</span>':s==='취소'?'<span class="tag">취소</span>':`<span class="tag hot">${esc(s)}</span>`}
+const TN={quote:'사진 견적',book:'정비 예약',sos:'고장·사고'};
+function reqCard(r){return `<div class="it"><div class="r"><span><b>${esc(TN[r.type]||r.type)}</b> <span class="mute">${esc(String(r.t).slice(5,10).replace('-','/'))}${r.type==='book'&&r.date?' · 희망 '+esc(r.date.slice(5).replace('-','/'))+' '+esc(r.time):''}</span></span>${stTag(r)}</div>
+ <div class="mute" style="margin-top:4px">${esc([r.items,r.memo].filter(Boolean).join(' · '))}</div>
+ ${r.ans||r.price?`<div class="ans"><b>${esc(r.shopName||SHOP.name)} 답변</b><br>${esc(r.ans)}${r.price?`<br>예상 <b>${won(r.price)}원</b>`:''}</div>`:''}</div>`}
+
+function rHome(){const S=status(),top=S.filter(x=>x.known).slice(0,2),km=kmNow(),est=kmEst().km>0;setTimeout(()=>dlogBind('hdl',rHome),0);
+ const done=REQ.find(r=>r.st==='완료'&&r.done&&Date.now()-new Date(r.done)<3*864e5);
+ $('#app').innerHTML=`<div class="hd"><div class="row"><span class="brand"><img src="/m/bn-192.png" alt="" class="lg" width="30" height="30" decoding="async">LUMORA<small>바이크노트</small></span><a class="ib" href="tel:${SHOP.tel}" aria-label="정비 문의 전화">${I.tel}</a></div><h1>${esc(ME.name)}님, 안전 운행하세요</h1></div>
+ <main>
+ ${done?`<a class="banner" href="#req"><span class="ck">${I.ok}</span><span style="flex:1"><b style="font-size:16px">정비가 끝났어요</b><br><span style="font-size:13px;opacity:.92">${esc(TN[done.type]||'')} · 지금 찾으러 오세요</span></span></a>`:''}
+ ${BIG()}
+ ${bncCard()}
+ <section class="card" style="display:flex;flex-direction:column;gap:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="h">내 오토바이</div><div class="mute">${esc(BIKE.model||'차종을 선택해 주세요')}${BIKE.plate?' · '+esc(BIKE.plate):''}</div></div><a href="#bike" class="mute" style="padding:10px 0 10px 10px">전체 보기</a></div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="mute">현재 주행거리${est?(dmode()==='k'?' (입력한 km 반영)':' (배달 건수로 계산)'):''}</div><div class="km">${km?(est?'약 ':'')+won(km):'—'}<small> km</small></div></div><a class="btn" href="#bike" style="display:flex;align-items:center">km 입력</a></div>${dlogBox('hdl')}
+  ${km&&top.length?`<div style="border-top:1px solid #EEECE9;padding-top:4px">${top.map(x=>`<div class="it"><div class="r"><span style="font-weight:500">${esc(x.n)}</span><span style="${x.hot?'color:var(--acc2);font-weight:700':'color:var(--mute)'}">${x.left>0?won(x.left)+'km 남음':'교체 시기'}</span></div><div class="bar ${x.hot?'hot':''}"><i style="width:${x.pct}%"></i></div></div>`).join('')}</div>`:`<p class="note" style="margin:0">${km?'내 오토바이에서 마지막 교체 기록을 남기면 남은 거리를 알려드려요.':'주행거리를 입력하면 엔진오일·타이어 교체 시기를 알려드려요.'}</p>`}
+ </section>
+ <section class="card"><div class="h" style="margin-bottom:4px">최근 요청</div>${REQ.length?REQ.slice(0,3).map(reqCard).join(''):'<p class="mute" style="margin:6px 0 0">아직 요청이 없어요.</p>'}</section>
+ <button class="btn line full" id="pushb" style="height:48px">🔔 답변·완료 알림 받기</button>
+ <p class="mute" style="text-align:center;margin:0"><button class="btn line" id="lo" style="height:36px;font-size:13px;font-weight:500">로그아웃</button></p>
+ </main>`;
+ $('#lo').onclick=()=>{if(confirm('로그아웃할까요?'))logout()};pushBtn()}
+
+function rReq(){$('#app').innerHTML=`${sub(REQ_ON?'견적·예약':'정비 문의')}<main>
+ ${BIG()}
+ <section class="card"><div class="h" style="margin-bottom:4px">내 요청</div>${REQ.length?REQ.map(reqCard).join(''):'<p class="mute" style="margin:6px 0 0">아직 요청이 없어요.</p>'}</section></main>`;loadReq(true)}
+
+let PICS=[];
+function picUI(){return `<div class="pics" id="pics">${PICS.map((p,i)=>`<div class="pic" style="background-image:url(${p})"><button type="button" data-rm="${i}" aria-label="사진 ${i+1} 빼기">✕</button></div>`).join('')}${PICS.length<5?`<label class="add" aria-label="카메라로 촬영" id="pcamb"><input type="file" accept="image/*" capture="environment" hidden id="pcam"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5E656B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="addt">촬영</span></label><label class="add" aria-label="앨범에서 첨부"><input type="file" accept="image/*" multiple hidden id="pin"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5E656B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg><span class="addt">앨범</span></label>`:''}</div>`}
+function bindPics(){const re=()=>{$('#picw').innerHTML=picUI();bindPics()};
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{PICS.splice(+b.dataset.rm,1);re()});
+ {const cb=$('#pcamb');if(cb&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)cb.onclick=e=>{e.preventDefault();camOpen(async d=>{PICS.push(d);re()})}}
+ for(const id of ['#pin','#pcam']){const inp=$(id);if(inp)inp.onchange=async()=>{for(const f of [...inp.files].slice(0,5-PICS.length)){try{PICS.push(await shrink(f))}catch(e){toast('사진을 읽지 못했습니다')}}re()}}}
+
+// 앱 안 카메라 (2026-12-16): 바깥 카메라 앱을 열면 폰이 앱을 정리해 "메모리 부족"이 뜨는 문제 → 화면 안에서 바로 촬영
+let CAM=null;
+async function camOpen(done){
+ const ov=document.createElement('div');ov.id='camov';ov.innerHTML='<video playsinline autoplay muted></video><div class="cbar"><button type="button" class="cx" aria-label="닫기">✕</button><button type="button" class="cs" aria-label="촬영"></button><button type="button" class="cf" aria-label="카메라 전환">⟲</button></div><div class="cmsg"></div>';
+ document.body.appendChild(ov);const v=ov.querySelector('video');let face='environment';
+ const stop=()=>{if(CAM){CAM.getTracks().forEach(t=>t.stop());CAM=null}};
+ const start=async()=>{stop();try{CAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:face},width:{ideal:1920},height:{ideal:1080}},audio:false});v.srcObject=CAM;ov.querySelector('.cmsg').textContent=''}catch(e){ov.querySelector('.cmsg').textContent='카메라를 쓸 수 없어요. 폰 설정에서 카메라 권한을 허용하거나 [앨범]으로 올려 주세요.'}};
+ const close=()=>{stop();ov.remove()};
+ ov.querySelector('.cx').onclick=close;
+ ov.querySelector('.cf').onclick=()=>{face=face==='environment'?'user':'environment';start()};
+ ov.querySelector('.cs').onclick=()=>{if(!v.videoWidth)return;const m=1024,k=Math.min(1,m/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.68);close();done(d)};
+ await start();}
+function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=1024,s=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.68))};im.onerror=no;im.src=u})}
+function chipsUI(id,list,multi){return `<div class="chips" id="${id}">${list.map(x=>`<button type="button" class="chip" aria-pressed="false" data-c="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
+function bindChips(id,multi){document.querySelectorAll('#'+id+' .chip').forEach(b=>b.onclick=()=>{if(!multi)document.querySelectorAll('#'+id+' .chip').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')})}
+const picked=id=>[...document.querySelectorAll('#'+id+' .chip[aria-pressed=true]')].map(b=>b.dataset.c);
+async function send(o,btn){btn.disabled=true;const t=btn.textContent;btn.textContent='보내는 중…';
+ try{const r=await api({act:'cu_req',shop:SHOP.id,bikeName:BIKE.model?(BIKE.model+(BIKE.year?' ('+BIKE.year+')':'')+(BIKE.plate?' '+BIKE.plate:'')):'',pics:PICS,...o});if(!r.ok)throw new Error(r.err||'보내지 못했습니다');
+  PICS=[];toast('보냈어요. 답변이 오면 알려드릴게요');await loadReq();location.hash='#req'}catch(e){toast(e.message||'연결하지 못했습니다');btn.disabled=false;btn.textContent=t}}
+
+function rQuote(){PICS=[];$('#app').innerHTML=`${sub('사진으로 견적 문의','#req')}<main><section class="card" style="display:flex;flex-direction:column;gap:16px">
+ <div><div class="f" style="font-weight:700;margin-bottom:10px">문제 부위 사진 <span class="mute" style="font-weight:400">최대 5장</span></div><div id="picw">${picUI()}</div></div>
+ <div><div style="font-weight:700;margin-bottom:10px">어디가 문제인가요?</div>${chipsUI('qc',['시동','브레이크','타이어','엔진오일','구동계','소음','사고 수리','기타'])}</div>
+ <div><label class="f" for="qm">증상</label><textarea class="in" id="qm" placeholder="예) 브레이크 잡을 때 끼익 소리가 나요"></textarea></div>
+ <button class="btn acc full" id="qs">견적 요청 보내기</button><p class="mute" style="margin:0">${esc(SHOP.name)}가 사진을 보고 예상 금액을 답변해 드려요.</p></section></main>`;
+ bindPics();bindChips('qc',true);$('#qs').onclick=()=>{const items=picked('qc').join(', '),memo=$('#qm').value.trim();if(!items&&!memo&&!PICS.length){toast('사진이나 증상을 입력해 주세요');return}send({type:'quote',items,memo:memo||'(사진 참고)'},$('#qs'))}}
+
+function rBook(){const ds=[];const d=new Date();for(let i=0;ds.length<5;i++){const x=new Date(d.getTime()+i*864e5);ds.push(x)}
+ const W='일월화수목금토';const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+ $('#app').innerHTML=`${sub('정비 예약','#req')}<main><section class="card" style="display:flex;flex-direction:column;gap:12px">
+ <div style="font-weight:700">무엇을 하실 건가요?</div>${chipsUI('bc',['엔진오일','타이어','브레이크','구동계','정기 점검','기타'])}
+ </section><section class="card" style="display:flex;flex-direction:column;gap:12px"><div style="font-weight:700">날짜</div>
+ <div class="days" id="bd">${ds.map((x,i)=>`<button type="button" class="day" aria-pressed="${i===1}" data-d="${f(x)}">${i===0?'오늘':W[x.getDay()]}<b>${x.getDate()}</b></button>`).join('')}</div>
+ <div style="font-weight:700;margin-top:4px">시간</div><div class="times" id="bt">${['10:00','11:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'].map(t=>`<button type="button" class="tm" aria-pressed="false" data-t="${t}">${t}</button>`).join('')}</div>
+ <label class="f" for="bm" style="margin-top:4px">요청 사항</label><input class="in" id="bm" placeholder="예) 합성유로 해주세요"></section>
+ <p class="note">예약 요청을 보내면 ${esc(SHOP.name)}가 확인하고 확정 알림을 보내드려요. 정비가 끝나면 "찾으러 오세요" 알림이 가요.</p>
+ <button class="btn acc full" id="bs">예약 요청 보내기</button></main>`;
+ bindChips('bc',true);const one=(sel,attr)=>document.querySelectorAll(sel).forEach(b=>b.onclick=()=>{document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});one('#bd .day');one('#bt .tm');
+ $('#bs').onclick=()=>{const items=picked('bc').join(', '),dd=$('#bd [aria-pressed=true]'),tt=$('#bt [aria-pressed=true]');if(!items){toast('정비 항목을 골라 주세요');return}if(!tt){toast('시간을 골라 주세요');return}
+  send({type:'book',items,date:dd.dataset.d,time:tt.dataset.t,memo:$('#bm').value.trim()},$('#bs'))}}
+
+function rBike(){const P=plan(),S=status(),km=kmNow(),kn=kmNote();setTimeout(()=>dlogBind('bdl',rBike),0);
+ $('#app').innerHTML=`<div class="hd" style="padding-top:14px"><div class="row"><span class="brand" style="font-size:18px">내 오토바이</span></div>
+ <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:14px"><input class="in" id="bmd" list="bmdl" placeholder="기종 (예: PCX125)" value="${esc(BIKE.model||'')}" aria-label="기종" autocomplete="off" style="background:#2A2D30;color:#fff"><datalist id="bmdl">${MODELS.filter(m=>m[0]!=='기타').map(m=>`<option value="${esc(m[0])}">`).join('')}</datalist><input class="in" id="byr" inputmode="numeric" maxlength="4" placeholder="연식 (예: 2023)" value="${esc(BIKE.year||'')}" aria-label="연식" style="background:#2A2D30;color:#fff"></div><input class="in" id="bpl" placeholder="번호판 (선택)" value="${esc(BIKE.plate||'')}" aria-label="번호판" style="background:#2A2D30;color:#fff;margin-top:8px;width:100%">
+ <div style="display:flex;gap:8px;align-items:flex-end;margin-top:12px"><div style="flex:1"><label class="mute" for="bkm" style="color:#B9BDC1">현재 주행거리 (km)</label><input class="in" id="bkm" inputmode="numeric" value="${km||''}" placeholder="예) 12400" style="background:#2A2D30;color:#fff;font-size:22px;font-weight:900"></div><button class="btn acc" id="bks" style="height:52px">저장</button></div><div style="color:#fff">${dlogBox('bdl')}</div>${kn?`<p style="margin:8px 2px 0;font-size:12.5px;line-height:1.5;color:#D7DADD">${esc(kn)}</p>`:''}
+ <div class="seg" role="group" aria-label="용도" style="margin-top:12px"><button aria-pressed="${(BIKE.use||'d')==='d'}" data-u="d">배달용</button><button aria-pressed="${BIKE.use==='c'}" data-u="c">출퇴근용</button></div></div>
+ <main><p class="mute" style="margin:0 2px">${esc(P.src)}</p>
+ ${km?S.map(x=>`<div class="card" style="padding:12px 14px"><div class="r" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15px">${esc(x.n)}</b>${!x.known?'<span class="tag">기록 없음</span>':x.left<=0?'<span class="tag hot">교체 시기</span>':x.hot?'<span class="tag hot">곧 교체</span>':'<span class="tag">여유</span>'}</div>
+  <div class="bar ${x.hot?'hot':''}"><i style="width:${x.pct}%"></i></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mute);margin-top:6px;gap:8px"><span>${esc(x.hint||won(x.iv)+'km마다')}${x.known?' · 마지막 '+won(x.from)+'km':''}</span><span style="display:flex;gap:6px;flex-shrink:0"><button class="btn line" data-at="${x.k}" style="height:34px;font-size:12.5px;padding:0 10px">km 입력</button><button class="btn line" data-did="${x.k}" style="height:34px;font-size:12.5px;padding:0 10px">방금 교체함</button></span></div>
+  <div style="text-align:right;font-size:13px;margin-top:2px">${!x.known?'<span class="mute">마지막으로 교체한 km를 넣어 주세요</span>':x.left>0?`<b style="${x.hot?'color:var(--acc2)':''}">${won(x.left)}km</b> 남음`:'<b style="color:var(--acc2)">지금 교체하세요</b>'}</div></div>`).join(''):'<p class="note">위에 현재 주행거리를 입력하고 저장해 주세요.</p>'}
+ ${P.rows.filter(r=>!r[2]).map(r=>`<p class="note">${esc(r[1])}</p>`).join('')}
+ <p class="note">타이어 공기압은 주 1회 직접 확인해 주세요.<br>앞 쇼바 오일·씰, 휠 베어링, 스로틀 케이블은 정해진 교체 주기가 없어요. 정비 받을 때 같이 점검해 달라고 말씀하세요.</p>
+ ${REQ_ON?'<a class="btn full" href="#book" style="display:flex;align-items:center;justify-content:center">정비 예약하기</a>':`<a class="btn full" href="tel:${SHOP.tel}" style="display:flex;align-items:center;justify-content:center">전화로 정비 문의</a>`}</main>`;
+ $('#bmd').onchange=e=>{BIKE.model=e.target.value.trim().slice(0,30);saveBike();rBike()};$('#byr').onchange=e=>{const y=e.target.value.replace(/\D/g,'').slice(0,4);if(y&&(+y<1980||+y>new Date().getFullYear()+1)){toast('연식을 확인해 주세요');return}BIKE.year=y;saveBike()};$('#bpl').onchange=e=>{BIKE.plate=e.target.value.trim().slice(0,15);saveBike()};
+ $('#bks').onclick=()=>{const v=Number($('#bkm').value.replace(/\D/g,''));if(!v){toast('주행거리를 숫자로 입력해 주세요');return}if(Number(BIKE.km)&&v<Number(BIKE.km)&&!confirm('전에 넣은 숫자보다 작아요. 그래도 저장할까요?'))return;BIKE.km=v;BIKE.kmAt=new Date().toISOString();if(!BIKE.model)BIKE.model=$('#bmd').value.trim();saveBike();toast('저장했어요');rBike()};
+ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{BIKE.use=b.dataset.u;saveBike();rBike()});
+ document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{const v=prompt('마지막으로 교체했을 때 주행거리(km)를 입력해 주세요');if(v==null)return;const n=Number(String(v).replace(/\D/g,''));if(!n||(km&&n>km)){toast('숫자를 확인해 주세요');return}BIKE.last=BIKE.last||{};BIKE.last[b.dataset.at]=n;saveBike();rBike()});
+ document.querySelectorAll('[data-did]').forEach(b=>b.onclick=()=>{if(!km){toast('주행거리를 먼저 입력해 주세요');return}BIKE.last=BIKE.last||{};BIKE.last[b.dataset.did]=km;saveBike();toast('교체 기록을 남겼어요');rBike()})}
+
+function rRent(){$('#app').innerHTML=`<div class="hd"><div style="font-size:12.5px;color:#7FD1AE;font-weight:700">렌탈 이용자</div><h1 style="margin-top:6px">내 렌탈</h1><div class="mute" style="color:#B9BDC1;margin-top:4px">${esc(SHOP.name)} 렌탈 이용 중인 기사님</div></div>
+ <main><section class="card" id="myRent" style="display:flex;flex-direction:column;gap:10px"><div class="h">내 렌탈 차량</div><p class="mute" style="margin:0">불러오는 중…</p></section><section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="h">렌탈료</div><p class="mute" style="margin:0;line-height:1.6">렌탈료와 납부 내역은 루모라 기사 앱의 정산 화면에서 확인할 수 있어요.</p><a class="btn full" href="https://lumora.ai.kr/" style="display:flex;align-items:center;justify-content:center">루모라 기사 앱에서 보기</a></section>
+ ${REQ_ON?`<div class="big"><a class="bigb o" href="#sos">${I.warn}<span>고장·사고<br>접수</span></a><a class="bigb" href="#quote"><span style="color:var(--acc)">${I.cam}</span><span>정비<br>요청</span></a></div>`:CALL('고장·사고·정비 요청은 전화로 해 주세요')}
+ <p class="mute" style="text-align:center;margin:0">렌탈 중 정비비는 렌탈료에 포함돼요</p></main>`;loadRent()}
+async function loadRent(){const el=document.getElementById('myRent');if(!el)return;const fd=d=>d?String(d).slice(0,10).replace(/^(\d{4})-(\d\d)-(\d\d)$/,'$1.$2.$3'):'-';
+ const dd=d=>{if(!d)return '';const n=Math.ceil((new Date(String(d).slice(0,10)+'T00:00:00+09:00')-Date.now())/864e5);return n<0?' · 지남':n<=30?' · '+n+'일 남음':''};
+ try{const r=await api({act:'cu_rent'});if(!document.getElementById('myRent'))return;
+  if(!r.ok){el.innerHTML='<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0">'+esc(r.err||'불러오지 못했어요')+'</p>';return}
+  if(!r.list||!r.list.length){el.innerHTML='<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0;line-height:1.6">이 이름·전화번호로 등록된 렌탈 차량이 없어요. 렌탈 계약 때 쓴 <b>실명과 전화번호</b>로 로그인했는지 확인해 주세요. 맞는데도 안 보이면 위 전화 버튼으로 문의해 주세요.</p>';return}
+  el.innerHTML='<div class="h">내 렌탈 차량</div>'+r.list.map(v=>`<div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px">
+   <div style="font-size:20px;font-weight:800">${esc(v.plate)}</div><div class="mute">${esc(v.model)}${v.year?' · '+esc(v.year):''}</div>
+   <div style="display:flex;justify-content:space-between"><span class="mute">사용 시작</span><b>${fd(v.start)}</b></div>
+   <div style="display:flex;justify-content:space-between"><span class="mute">정기검사 만기</span><b>${fd(v.inspDue)}${dd(v.inspDue)}</b></div>
+   ${v.inspBook?`<div style="display:flex;justify-content:space-between"><span class="mute">검사 예약</span><b>${fd(v.inspBook)}${v.inspTime?' '+esc(v.inspTime):''}</b></div>`:''}
+   <div class="mute" style="margin-top:6px">정비 이력</div>${(v.jobs||[]).length?v.jobs.map(j=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${fd(j.d)}</span><span style="text-align:right">${esc((j.it||[]).join(', ')||'정비')}${j.km?' <span class="mute">· '+Number(j.km).toLocaleString()+'km</span>':''}</span></div>`).join(''):'<div class="mute">아직 없어요</div>'}</div>`).join('')}
+ catch(e){if(el.isConnected)el.innerHTML='<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0">연결하지 못했어요. 잠시 후 다시 열어 주세요.</p>'}}
+
+function rSos(){PICS=[];$('#app').innerHTML=`${sub('고장·사고 접수','#rent')}<main><section class="card" style="display:flex;flex-direction:column;gap:16px">
+ <div style="font-weight:700">어떤 상황인가요?</div>${chipsUI('sc',['시동 안 걸림','펑크','사고','이상한 소리','기타'])}
+ <div><div style="font-weight:700;margin-bottom:10px">사진 <span class="mute" style="font-weight:400">선택</span></div><div id="picw">${picUI()}</div></div>
+ <div><label class="f" for="sl">지금 위치</label><input class="in" id="sl" placeholder="예) 권선동 OO편의점 앞"></div>
+ <div><label class="f" for="sm">상황</label><textarea class="in" id="sm" placeholder="무슨 일이 있었는지 짧게 적어 주세요"></textarea></div>
+ <button class="btn acc full" id="ss">접수하기</button><a class="btn line full" href="tel:${SHOP.tel}" style="display:flex;align-items:center;justify-content:center">급하면 바로 전화하기</a></section></main>`;
+ bindPics();bindChips('sc',false);$('#ss').onclick=()=>{const items=picked('sc').join(', '),loc=$('#sl').value.trim(),memo=$('#sm').value.trim();if(!items&&!memo){toast('상황을 골라 주세요');return}send({type:'sos',items,memo:(loc?'위치: '+loc+' / ':'')+memo},$('#ss'))}}
+
+async function loadReq(re){try{const r=await api({act:'cu_mine'});if(r.ok){REQ=r.list||[];ls.set('req',JSON.stringify(REQ));if(re||['home','req'].includes(view()))render()}}catch(e){}}
+
+// ── 알림 (웹 푸시: 답변·완료)
+async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hidden=true;fcmReg();return}if(!('serviceWorker' in navigator)||!('PushManager' in window)){b.hidden=true;return}
+ try{const r=await navigator.serviceWorker.getRegistration('/m/');const s=r&&await r.pushManager.getSubscription();if(s&&Notification.permission==='granted'){b.hidden=true;return}}catch(e){}
+ if(Notification.permission==='denied'){b.textContent='🔕 알림이 차단돼 있어요 (폰 설정에서 허용)';b.disabled=true;return}
+ b.onclick=async()=>{b.disabled=true;try{const r=await navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'});await navigator.serviceWorker.ready;
+  const p=await Notification.requestPermission();if(p!=='granted')throw new Error('알림이 허용되지 않았어요');
+  const k=(await (await fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'vapid'})})).json()).key;
+  const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));
+  const s=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});
+  await fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'sub',sub:s.toJSON(),hs:[ME.hs],grp:'cust'})});
+  const c=await caches.open('bnc-m-me');await c.put('/__me',new Response(JSON.stringify({hs:[ME.hs]})));toast('알림을 켰어요');b.hidden=true}catch(e){toast(e.message||'알림을 켜지 못했어요');b.disabled=false}}}
+
+addEventListener('hashchange',render);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
+render();if(ME.tok){loadReq();loadKmd();bikeSync()}
+const BNV='bnc-m-v21';   // sw.js 캐시 이름과 같게 유지
+async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
+  if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
+    try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
+bnVer();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')bnVer();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ME.tok)bnPush(true);else if(ME.tok)bnBurst();});
+// 같은 폰·같은 브라우저면 기사앱이 폰에 저장한 정비 기록을 서버 거치지 않고 바로 가져옴 (12/18)
+function bnPeek(){try{if(!ME.tok)return false;let me=null;try{me=JSON.parse(localStorage.getItem('lm_bn')||'null')}catch(e){}
+  if(!me||String(me.phone||'').replace(/\D/g,'')!==String(ME.phone||'').replace(/\D/g,''))return false;const o=JSON.parse(localStorage.getItem('lm_bnbike')||'null');if(!o||(+o.upd||0)<=(+BIKE.upd||0))return false;
+  let seen=[];try{seen=JSON.parse(ls.get('seen')||'[]')}catch(e){}const nb=ls.get('pend')==='1'?bkMerge(BIKE,o,seen):o;BIKE=nb;ls.set('bike',JSON.stringify(nb));if(!location.hash.startsWith('#madd')&&typeof render==='function')render();return true;}catch(e){return false}}
+addEventListener('storage',e=>{if(e.key==='lm_bnbike')bnPeek();});
+function bnBurst(){clearTimeout(bnBurst._t);let n=0;const go=()=>{if(document.visibilityState!=='visible'||!ME.tok)return;bnPeek();if(!BNQ.busy&&!bikeSync.on&&!location.hash.startsWith('#madd'))bikeSync();if(++n<5)bnBurst._t=setTimeout(go,3000);};go();}   // 돌아오면 바로 + 3초마다 4번 더
+setInterval(()=>{if(document.visibilityState==='visible'&&ME.tok&&!BNQ.busy&&!bikeSync.on&&!location.hash.startsWith('#madd'))bikeSync();},15000);   // 열어 둔 동안 15초마다 기사앱 기록 확인
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME.tok)bikeSync()});
+</script>
+</body>
+</html>

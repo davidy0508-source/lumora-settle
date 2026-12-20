@@ -1,0 +1,6 @@
+<resources>
+  <string name="app_name">루모라 라이더</string>
+  <string name="asset_statements">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://lumora.ai.kr\" } }]</string>
+  <string name="ch_name">루모라 알림</string>
+  <string name="ch_desc">정산·공지·문의 답변·오배달 알림</string>
+</resources>

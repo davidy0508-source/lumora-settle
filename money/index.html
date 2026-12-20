@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#1f2937">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="수입지출">
+<link rel="manifest" href="/money/manifest.webmanifest">
+<link rel="icon" href="/money/icon-192.png">
+<link rel="apple-touch-icon" href="/money/icon-192.png">
+<link rel="stylesheet" href="/money/app.css?v=39">
+<title>수입·지출</title>
+</head>
+<body>
+<section id="lock" class="lock">
+  <div class="lockbox">
+    <div class="logo">₩</div>
+    <h1>수입·지출</h1>
+    <p class="muted">비밀번호를 입력하세요</p>
+    <form id="lf" autocomplete="off">
+      <input id="pw" type="password" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호">
+      <button id="go" type="submit">열기</button>
+    </form>
+    <div class="instbox" data-inst hidden><button type="button" class="ghost instbtn">휴대폰에 앱으로 설치</button><p class="muted small insthelp"></p></div>
+    <p id="err" class="err" role="alert"></p>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div><b class="ttl">수입·지출</b><span class="muted small" id="asof"></span></div>
+    <button id="lockbtn" class="ghost sm" type="button">로그아웃</button>
+  </header>
+
+  <nav class="nav" id="nav">
+    <button type="button" data-t="home" class="on"><i>⌂</i>홈</button>
+    <button type="button" data-t="flow"><i>⇄</i>흐름</button>
+    <button type="button" data-t="debt"><i>≡</i>빚·카드</button>
+    <button type="button" data-t="rent"><i>◎</i>렌탈</button>
+    <button type="button" data-t="sms"><i>✉</i>문자</button>
+  </nav>
+
+  <main>
+    <div data-tab="home">
+      <section class="card hero" id="hHero"></section>
+      <section class="card" id="hDays"></section>
+      <section class="card" id="hSum"></section>
+    </div>
+
+    <div data-tab="flow" hidden>
+      <div class="seg full" id="fMode"><button type="button" data-m="week" class="on">주별 (토~금)</button><button type="button" data-m="month">달력</button></div>
+      <section class="card hero" id="fTop"></section>
+      <section class="card" id="fList"></section>
+      <section class="card" id="fMore"></section>
+    </div>
+
+    <div data-tab="debt" hidden>
+      <section class="card hero" id="dTop"></section>
+      <section class="card" id="dList"></section>
+      <section class="card" id="dCard"></section>
+      <section class="card" id="dKim"></section>
+    </div>
+
+    <div data-tab="rent" hidden>
+      <div class="seg full" id="rMode"><button type="button" data-r="w0" class="on">이번 주</button><button type="button" data-r="w1">지난 주</button><button type="button" data-r="m0">이번 달</button><button type="button" data-r="m1">지난 달</button></div>
+      <section class="card hero" id="rTop"></section>
+      <section class="card" id="rList"></section>
+    </div>
+
+  <div data-tab="sms" hidden>
+    <section class="card">
+      <div class="smsh"><b>문자</b><span class="muted small" id="smsTot"></span></div>
+      <div class="sr"><input id="smsQ" type="search" autocomplete="off" aria-label="문자 검색" placeholder="번호·내용 검색"><select id="smsYm" aria-label="달 고르기"><option value="">전체 기간</option></select></div>
+      <div class="chips" id="smsChips"><button type="button" data-m="imp" class="on">중요만</button><button type="button" data-m="all">전체</button><button type="button" data-m="legal">법률</button><button type="button" data-m="fin">돈·연체</button><button type="button" data-m="rent">렌탈</button><button type="button" data-m="coupang">쿠팡</button><button type="button" data-m="baemin">배민</button></div>
+      <div class="mini stat3"><div class="tile"><span>선택 기간</span><b id="smsS1">—</b></div><div class="tile"><span>중요</span><b id="smsS2">—</b></div><div class="tile"><span>지금 목록</span><b id="smsS3">—</b></div></div>
+      <div id="smsList"></div>
+      <button type="button" id="smsMore" class="ghost more" hidden>더 보기 ›</button>
+      <p class="muted small" id="smsNote"></p>
+    </section>
+  </div>
+
+    <div class="instbox" data-inst hidden><button type="button" class="ghost instbtn">휴대폰에 앱으로 설치</button><p class="muted small insthelp"></p></div>
+    <p class="muted small foot">이 기기에서는 로그인이 유지됩니다. 데이터는 암호화되어 있어 비밀번호 없이는 볼 수 없습니다.</p>
+  </main>
+</div>
+<script src="/money/app.js?v=41"></script>
+</body>
+</html>
