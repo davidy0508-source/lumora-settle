@@ -440,7 +440,7 @@ async function dec(rec,key){
 }
 const idx=async k=>hex(await crypto.subtle.digest('SHA-256',te.encode('lumora|'+k))).slice(0,24);
 (async()=>{try{const s=JSON.parse(localStorage.getItem('lm_keep')||'null');if(!s||!s.u||!s.b)return;await ready;if(!D)return;$('uid').value=s.u;$('birth').value=s.b;$('fm').requestSubmit?$('fm').requestSubmit():$('fm').dispatchEvent(new Event('submit',{cancelable:true}));}catch(e){}})();
-(()=>{let u='';try{u=localStorage.getItem('lm_uid')||'';}catch(x){}if(!['윤창식'].includes(u))return;   // 새 로그인 화면(칸 하나) 윤창식 폰 먼저 (12/18)
+(()=>{let u='';try{u=localStorage.getItem('lm_uid')||'';}catch(x){}   // 새 로그인 화면(칸 하나) 전체 적용 12/21
   window.PWMODE=true;window.PW1=true;const bi=$('birth');bi.setAttribute('inputmode','text');bi.placeholder='비밀번호';$('blab').textContent='비밀번호';$('pwmode').hidden=true;
   $('bhtxt').innerHTML='<b>처음 로그인</b>이면 쿠팡 명의자 생년월일 6자리를 넣으세요.<br>들어가면 바로 내 비밀번호를 정하고, 그다음부터는 그 비밀번호로 들어와요.';
   $('note').firstChild.textContent='정산서는 본인 이름과 비밀번호로만 열립니다. 금액 문의는 관리자에게 연락해 주세요.';})();
@@ -468,7 +468,7 @@ $('fm').addEventListener('submit',async e=>{
     if(!P){$('err').textContent=window.PWPEND?'비밀번호 초기화를 처리하고 있어요. 잠시 후 다시 시도하거나 관리자에게 문의해 주세요.':(window.PW1?'이름이나 비밀번호가 맞지 않아요. 비밀번호를 정했다면 내 비밀번호를, 처음이면 생년월일 6자리를 넣어 주세요.':'이름이나 생년월일(또는 바꾼 비밀번호)이 맞지 않습니다. 다시 확인해 주세요.');window.PWPEND=0;return;}
     try{localStorage.setItem('lm_uid',$('uid').value.trim());}catch(x){}
     try{if($('keep').checked)localStorage.setItem('lm_keep',JSON.stringify({u:$('uid').value.trim(),b}));else localStorage.removeItem('lm_keep');}catch(x){}
-    P.W=weeks(P);QL=null;tab=P.W.length?'w':'d';cur=0;LK=k;LB=P.b||b;LM='today';seenPing();show();if(P._kv&&!P._pw&&['윤창식'].includes(k)){window.PWFORCE=1;$('pwchg').click();}{const me=P;Promise.all([liveLoad(),acctFetch()]).then(()=>{if(P===me)show();});}   // 12/18 속도: 정산서 먼저 보여주고 실시간·계좌는 뒤에서
+    P.W=weeks(P);QL=null;tab=P.W.length?'w':'d';cur=0;LK=k;LB=P.b||b;LM='today';seenPing();show();if(P._kv&&!P._pw){window.PWFORCE=1;$('pwchg').click();}{const me=P;Promise.all([liveLoad(),acctFetch()]).then(()=>{if(P===me)show();});}   // 12/18 속도: 정산서 먼저 보여주고 실시간·계좌는 뒤에서
   }catch(x){$('err').textContent='조회 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요. ('+(x&&x.message||x)+')';}
   finally{$('go').disabled=false;$('go').textContent='로그인';$('birth').value='';}
 });
@@ -1692,7 +1692,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612210030';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612210902';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
