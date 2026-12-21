@@ -269,6 +269,7 @@ input,textarea,select,[contenteditable],[contenteditable] *,.num,.sel{-webkit-us
 #wxsh .md img,#wxsh .md video{width:100%;height:100%;object-fit:cover;display:block}
 #wxsh .md i{position:absolute;left:6px;bottom:5px;font-style:normal;font-size:11px;color:#fff;background:#0009;border-radius:6px;padding:1px 5px}
 #wxsh .md .rm{position:absolute;right:4px;top:4px;border:0;width:24px;height:24px;border-radius:50%;background:#0009;color:#fff;font-size:13px;line-height:24px;padding:0}
+#wxcam{position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column}#wxcam video{flex:1;width:100%;object-fit:cover;min-height:0}#wxcam .tp{position:absolute;top:calc(14px + env(safe-area-inset-top));left:0;right:0;text-align:center;color:#fff;font-size:15px;font-weight:700;text-shadow:0 1px 3px #000}#wxcam .cb{display:flex;align-items:center;justify-content:space-around;padding:18px 0 calc(22px + env(safe-area-inset-bottom))}#wxcam .cb button{background:none;border:0;color:#fff;font-size:26px;width:56px;height:56px}#wxcam .cs{width:74px!important;height:74px!important;border-radius:50%;background:#fff!important;box-shadow:0 0 0 5px #ffffff59}#wxcam .cs.rv{background:#ef4444!important}#wxcam .cs.rv.on{border-radius:16px;transform:scale(.7)}#wxcam .cm{position:absolute;top:40%;left:20px;right:20px;color:#fff;text-align:center;font-size:15px;line-height:1.5}
 #wxsh .pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}#wxsh .pk label{border:1.5px solid var(--line);border-radius:12px;padding:12px 4px;text-align:center;font-size:22px;cursor:pointer;background:var(--paper)}#wxsh .pk label:active{background:var(--line)}#wxsh .pk b{display:block;font-size:13px;margin-top:4px;color:var(--ink)}
 #wxsh .md label{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:12px;display:grid;place-items:center;text-align:center;font-size:12.5px;color:var(--sub);cursor:pointer}
 #wxsh textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;min-height:64px;background:var(--paper);color:var(--ink);resize:vertical}
@@ -1431,7 +1432,7 @@ function v2Load(){try{const c=JSON.parse(localStorage.getItem(v2Key())||'null');
 // ===== 날씨·도로 제보 (12/21) — 사진·영상은 저장창구를 거쳐 드라이브 '루모라 날씨제보'로, 대표가 쿠팡 폼에 제출 =====
 let WX=null;const WXCAT=['폭설','폭우·침수','도로결빙','교통 통제','사고','기타'],WXCH=4*1024*1024;
 function wxOpen(){let sh=$('wxsh');if(!sh){sh=document.createElement('div');sh.id='wxsh';document.body.appendChild(sh);
-  sh.addEventListener('click',e=>{const t=e.target;if(t.closest('.bg')||t.closest('.x')){wxClose();return;}const cb=t.closest('.ch button');if(cb&&WX&&!WX.busy){WX.cat=cb.dataset.c;sh.querySelectorAll('.ch button').forEach(b=>b.classList.toggle('on',b===cb));return;}
+  sh.addEventListener('click',e=>{const t=e.target;if(t.closest('.bg')||t.closest('.x')){wxClose();return;}const cl=t.closest('.pk label[data-cam]');if(cl&&WX&&!WX.busy&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!(cl.dataset.cam==='v'&&!window.MediaRecorder)){e.preventDefault();wxCam(cl.dataset.cam);return;}const cb=t.closest('.ch button');if(cb&&WX&&!WX.busy){WX.cat=cb.dataset.c;sh.querySelectorAll('.ch button').forEach(b=>b.classList.toggle('on',b===cb));return;}
     const rm=t.closest('.rm');if(rm&&WX&&!WX.busy){const i=+rm.dataset.i;const f=WX.files.splice(i,1)[0];if(f&&f.url)URL.revokeObjectURL(f.url);wxThumbs();return;}
     if(t.closest('.go'))wxSend();});
   sh.addEventListener('change',e=>{if(e.target.classList.contains('wxf'))wxAdd(e.target);});}
@@ -1440,7 +1441,7 @@ function wxOpen(){let sh=$('wxsh');if(!sh){sh=document.createElement('div');sh.i
 <div style="font-size:13.5px;color:var(--sub)">찍어서 올리면 대표님이 쿠팡에 바로 전달해요. 거절률 조정에 쓰여요.</div>
 <div class="lb">무슨 상황인가요?</div><div class="ch">${WXCAT.map(c=>`<button type="button" data-c="${c}" class="${c===WX.cat?'on':''}">${c}</button>`).join('')}</div>
 <div class="lb">어디인가요?</div><div class="loc">📍<input id="wxloc" placeholder="예) 권선구 권선동" maxlength="60" autocomplete="off"></div>
-<div class="lb">사진·영상 <em>(최대 3개, 영상은 30초 이내)</em></div><div class="md" id="wxmd"></div><div class="pk" id="wxpk"><label>📷<b>사진 찍기</b><input class="wxf" type="file" accept="image/*" capture="environment" hidden></label><label>🎥<b>영상 찍기</b><input class="wxf" type="file" accept="video/*" capture="environment" hidden></label><label>🖼️<b>앨범에서</b><input class="wxf" id="wxf" type="file" accept="image/*,video/*" multiple hidden></label></div>
+<div class="lb">사진·영상 <em>(최대 3개, 영상은 30초 이내)</em></div><div class="md" id="wxmd"></div><div class="pk" id="wxpk"><label data-cam="p">📷<b>사진 찍기</b><input class="wxf" type="file" accept="image/*" capture="environment" hidden></label><label data-cam="v">🎥<b>영상 찍기</b><input class="wxf" type="file" accept="video/*" capture="environment" hidden></label><label>🖼️<b>앨범에서</b><input class="wxf" id="wxf" type="file" accept="image/*,video/*" multiple hidden></label></div>
 <div class="lb">한 줄 설명 <em>(선택)</em></div><textarea id="wxmemo" maxlength="300" placeholder="예) 권선동 언덕길 눈 쌓여 오토바이 진입 어려움"></textarea>
 <p class="er" id="wxer"></p><div class="pg" id="wxpg"><i></i></div><button type="button" class="go">제보 보내기</button>
 <div class="nt">안전한 곳에 멈춘 뒤 찍어 주세요. 운행 중 촬영은 안 돼요. 얼굴·차량번호가 나오지 않게 찍어 주세요. 시간은 자동으로 들어가요.</div></div>`;
@@ -1448,6 +1449,29 @@ function wxOpen(){let sh=$('wxsh');if(!sh){sh=document.createElement('div');sh.i
 function wxClose(){if(WX&&WX.busy&&!confirm('보내는 중이에요. 그만둘까요?'))return;const sh=$('wxsh');if(sh)sh.classList.remove('on');if(WX){WX.stop=true;WX.files.forEach(f=>f.url&&URL.revokeObjectURL(f.url));}WX=null;}
 function wxThumbs(){const el=$('wxmd');if(!el||!WX)return;const hm=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   el.innerHTML=WX.files.map((f,i)=>`<div>${f.v?`<video src="${f.url}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${f.url}" alt="">`}<i>${f.v?'▶ 영상':'사진'} ${hm(new Date(f.t))}</i><button type="button" class="rm" data-i="${i}" aria-label="빼기">✕</button></div>`).join('');const pk=$('wxpk');if(pk)pk.style.display=WX.files.length<3?'grid':'none';el.style.display=WX.files.length?'grid':'none';}
+// 앱 안 카메라 (12/21): 바깥 카메라 앱을 열면 폰이 앱을 정리해 "메모리가 부족하여 이전 작업을 완료할 수 없습니다"가 뜸 → 화면 안에서 바로 촬영 (바이크노트 12/16과 같은 방식)
+async function wxCam(mode){if(!WX)return;let st=null,rec=null,chunks=[],t0=0,tm=null,face='environment';
+  const ov=document.createElement('div');ov.id='wxcam';ov.innerHTML=`<video playsinline autoplay muted></video><div class="tp"></div><div class="cb"><button type="button" class="cx" aria-label="닫기">✕</button><button type="button" class="cs ${mode==='v'?'rv':''}" aria-label="${mode==='v'?'녹화':'촬영'}"></button><button type="button" class="cf" aria-label="카메라 전환">⟲</button></div><div class="cm"></div>`;
+  document.body.appendChild(ov);const v=ov.querySelector('video'),tp=ov.querySelector('.tp'),cs=ov.querySelector('.cs'),cm=ov.querySelector('.cm');
+  const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;};
+  tp.textContent=mode==='v'?'영상 · 최대 30초':'사진';
+  const stop=()=>{if(st){st.getTracks().forEach(x=>x.stop());st=null;}};
+  const close=()=>{clearInterval(tm);if(rec&&rec.state==='recording'){rec.onstop=null;rec.stop();}stop();ov.remove();};
+  const start=async()=>{stop();try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:face},width:{ideal:1920},height:{ideal:1080}},audio:false});v.srcObject=st;cm.textContent='';}catch(e){cm.textContent='카메라를 쓸 수 없어요. 폰 설정에서 카메라 권한을 허용하거나 [앨범에서]로 올려 주세요.';}};
+  const add=f=>{if(!WX)return;WX.files.push({f,v:mode==='v',url:URL.createObjectURL(f),t:Date.now()});wxThumbs();};
+  const fin=()=>{clearInterval(tm);const ty=(rec&&rec.mimeType)||'video/webm';const b=new Blob(chunks,{type:ty.split(';')[0]});close();if(b.size>100*1024*1024){$('wxer').textContent='영상이 너무 커요. 더 짧게 찍어 주세요.';return;}add(new File([b],'video.'+(/mp4/.test(ty)?'mp4':'webm'),{type:ty.split(';')[0]}));};
+  ov.querySelector('.cx').onclick=close;
+  ov.querySelector('.cf').onclick=()=>{if(rec&&rec.state==='recording')return;face=face==='environment'?'user':'environment';start();};
+  cs.onclick=()=>{if(!st||!v.videoWidth)return;
+    if(mode==='p'){const M=1920,k=Math.min(1,M/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);const g=c.getContext('2d');g.drawImage(v,0,0,c.width,c.height);
+      const fs=Math.max(18,Math.round(c.width/28)),tx=stamp();g.font=`700 ${fs}px sans-serif`;const w=g.measureText(tx).width;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(c.width-w-fs*1.2,c.height-fs*2,w+fs*.8,fs*1.5);g.fillStyle='#fff';g.fillText(tx,c.width-w-fs*.8,c.height-fs*.85);
+      c.toBlob(b=>{close();if(b)add(new File([b],'photo.jpg',{type:'image/jpeg'}));},'image/jpeg',.86);return;}
+    if(rec&&rec.state==='recording'){rec.stop();return;}
+    const ty=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp8','video/webm'].find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||'';
+    try{rec=new MediaRecorder(st,ty?{mimeType:ty,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000});}catch(e){cm.textContent='이 폰은 앱 안 녹화가 안 돼요. [앨범에서]로 올려 주세요.';return;}
+    chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};rec.onstop=fin;rec.start(1000);t0=Date.now();cs.classList.add('on');
+    tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);tp.textContent=`● 녹화 중 0:${String(s).padStart(2,'0')} / 0:30`;if(s>=30&&rec.state==='recording')rec.stop();},250);};
+  await start();}
 async function wxImg(f){const u=URL.createObjectURL(f);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;});const M=1920,k=Math.min(1,M/Math.max(im.width,im.height));
   if(k===1&&f.size<2.5e6&&/jpe?g/.test(f.type))return f;const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   return await new Promise(ok=>c.toBlob(b=>ok(b?new File([b],'photo.jpg',{type:'image/jpeg',lastModified:f.lastModified}):f),'image/jpeg',.86));}catch(e){return f;}finally{URL.revokeObjectURL(u);}}
@@ -1770,7 +1794,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612211930';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612211940';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
