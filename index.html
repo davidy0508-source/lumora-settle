@@ -446,7 +446,7 @@ const idx=async k=>hex(await crypto.subtle.digest('SHA-256',te.encode('lumora|'+
   $('note').firstChild.textContent='정산서는 본인 이름과 비밀번호로만 열립니다. 금액 문의는 관리자에게 연락해 주세요.';})();
 $('birth').addEventListener('input',e=>{if(!window.PWMODE)e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);$('err').textContent='';});
 $('pwmode').addEventListener('click',e=>{e.preventDefault();window.PWMODE=!window.PWMODE;const b=$('birth');b.value='';b.setAttribute('inputmode',window.PWMODE?'text':'numeric');b.placeholder=window.PWMODE?'비밀번호':'900101';$('blab').textContent=window.PWMODE?'비밀번호':'생년월일 6자리';$('pwmode').textContent=window.PWMODE?'생년월일로 로그인':'비밀번호를 바꿨어요';$('bhtxt').textContent=window.PWMODE?'내가 바꾼 비밀번호를 입력하세요.':'쿠팡 계정 명의자의 생년월일입니다.';b.focus();});
-let PWS={};fetch('rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{PWS=j||{};}).catch(()=>{});
+let PWS={};const pwsGet=()=>fetch('rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{PWS=j||{};return true;}).catch(()=>false);let PWSP=pwsGet();   // 12/21 자동로그인 오류: 비밀번호 목록을 다 받은 뒤에 확인
 const b64u=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
 async function pkey(secret,salt,use){const base=await crypto.subtle.importKey('raw',te.encode(secret),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,[use]);}
 async function unwrapK(w,secret){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(w.i)},await pkey(secret,ub(w.s),'decrypt'),ub(w.c)));}
@@ -462,6 +462,7 @@ $('fm').addEventListener('submit',async e=>{
   $('go').disabled=true;$('go').textContent='확인 중…';
   try{
     await ready; if(!D) return;
+    if(!(await PWSP)){PWSP=pwsGet();if(!(await PWSP)){$('err').textContent='인터넷 연결이 불안정해요. 잠시 후 다시 시도해 주세요.';return;}}
     const k=raw.replace(/\d+$/,'');
     P=null;
     for(const r of (D.p[await idx(k)]||[])){try{if(r.v===2){const w=PWS[r.kv]||r.k;if(!w){window.PWPEND=1;continue;}const K=await unwrapK(w,k+'|'+b);P=await openV2(r,K);P._K=K;P._kv=r.kv;P._pw=!!PWS[r.kv];}else P=await dec(r,k+'|'+b);break;}catch(x){P=null;}}
@@ -1692,7 +1693,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612211335';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612211435';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
