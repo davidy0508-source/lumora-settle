@@ -48,10 +48,11 @@ function render(){
   <label class="f">운전면허번호<input id="lno" inputmode="numeric" placeholder="11-23-123456-78" autocomplete="off"></label>
   <label class="f">운전경력증명서 PDF<input id="f" type="file" accept="application/pdf,.pdf"></label>
   <label class="f" id="pwl" hidden>PDF 비밀번호 (생년월일이 아니면 입력)<input id="pw" type="password" autocomplete="off"></label>
-  <p class="sm">면허증을 잃어버렸어도 증명서만 있으면 돼요. 서류는 비앤씨모터스만 볼 수 있게 비공개로 보관해요.</p>
+  ${BIG()?`<div class="card" style="margin:12px 0 0;border-color:#f0c36d;background:light-dark(#fff8e6,#2b2414)"><b>125cc 넘는 오토바이라 면허증도 필요해요</b><p class="sm" style="margin:4px 0 0">이 오토바이(${esc(C.model||'125cc 초과')})는 <b>2종 소형</b> 면허가 있어야 탈 수 있어요. 운전면허증 앞면을 글자가 잘 보이게 찍어서 같이 올려 주세요.</p><label class="f">운전면허증 앞면 사진<input id="f2" type="file" accept="image/*"></label></div>`:''}
+  <p class="sm">${BIG()?'서류는':'면허증을 잃어버렸어도 증명서만 있으면 돼요. 서류는'} 비앤씨모터스만 볼 수 있게 비공개로 보관해요.</p>
   <p class="err" id="err"></p><button class="btn" id="go">확인 요청 보내기</button>
   <button class="btn ghost" id="lm" type="button">증명서 발급이 어려우면 → 운전면허증 사진으로 올리기</button>`;
-  ['bd','lno','f','pw'].forEach(i=>$(i).addEventListener('input',()=>{$('err').textContent='';}));$('go').onclick=lic;$('lm').onclick=()=>{LM='card';render();scrollTo(0,0);};return;}
+  ['bd','lno','f','pw','f2'].forEach(i=>$(i)&&$(i).addEventListener('input',()=>{$('err').textContent='';}));$('go').onclick=lic;$('lm').onclick=()=>{LM='card';render();scrollTo(0,0);};return;}
  $('step').textContent='2/2 서명';
  M.innerHTML=`<div class="doc">${C.html}</div><label class="f">주소 (계약서에 들어가요)<input id="addr" placeholder="경기도 수원시 권선구 ○○로 00" autocomplete="street-address"></label>
  <div class="ag">${[['pi','개인정보 수집·이용 (이름·연락처·생년월일·주소)'],['lic','운전면허번호 수집 (면허 확인·과태료)'],['gps','차량 위치정보 수집·이용']].concat(C.kind==='외부'||/입금/.test(C.pay||'')?[]:[['ded','루모라 정산금에서 대여료 공제']]).concat([['es','전자서명으로 계약 체결']]).map(([k,t])=>`<label><input type="checkbox" class="c" data-k="${k}"> ${t} <em>(필수)</em></label>`).join('')}<label class="all"><input type="checkbox" id="all"> 모두 동의</label></div>
@@ -81,10 +82,12 @@ async function parse(buf,name,birth,pw){const r={};let lib;try{lib=await pdfjs()
   const n=t.replace(/\s/g,'');if(n.includes(name))r.name=name;
   const Bs=[...n.matchAll(/(\d{2})(\d{2})(\d{2})-[\d*]/g)].map(m=>m[1]+m[2]+m[3]).concat([...n.matchAll(/(19|20)(\d{2})[.년-](\d{1,2})[.월-](\d{1,2})/g)].map(m=>m[2]+m[3].padStart(2,'0')+m[4].padStart(2,'0')));
   if(Bs.includes(birth))r.birth=birth;
-  const k=n.match(/1종대형|1종보통|2종보통|2종소형|원동기장치자전거|원동기/);if(k)r.kind=k[0];
+  r.kind=/\d{2}-\d{2}-\d{6}-\d{2}/.test(n)?'면허번호 있음(원동기 이상)':'';   // 12/21 대표: 증명서는 면허 유무·정지취소 확인용. 종류 칸은 '최근 1년' 발급이면 비어서 못 믿음 → 125cc 초과만 면허증 사진으로 2종 소형 확인
   r.susp=/면허(정지|취소)|정지중|취소결정|효력정지/.test(n);
   const D=[...n.matchAll(/(20\d{2})[.년-](\d{1,2})[.월-](\d{1,2})/g)].map(m=>new Date(+m[1],+m[2]-1,+m[3]).getTime()).filter(x=>x<=Date.now()+864e5);
   if(D.length)r.recent=Date.now()-Math.max(...D)<30*864e5;r.len=n.length;}catch(e){r.fail=1;}return r;}
+const BIG=()=>{const m=String(C&&C.model||'');return /포르자|forza|xmax|티맥스|tmax/i.test(m)||(m.match(/\d{3,4}/g)||[]).some(x=>+x>125&&+x<2000);};
+const shrink=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.85));URL.revokeObjectURL(im.src);};im.onerror=no;im.src=URL.createObjectURL(f);});
 let LM='pdf';   // 면허증 사진 방식 (대표 12/19 송성현: 본인 명의 폰이 없어 증명서 발급 어려움)
 async function licCard(){const err=t=>{$('err').textContent=t;};const bd=$('bd').value.replace(/\D/g,''),lno=$('lno').value.trim(),f=$('f').files[0];
  if(bd.length!==6){err('생년월일 6자리를 입력해 주세요');$('bd').focus();return;}
@@ -92,7 +95,7 @@ async function licCard(){const err=t=>{$('err').textContent=t;};const bd=$('bd')
  if(!f){err('운전면허증 사진을 골라 주세요');return;}
  if(!/^image\//.test(f.type)){err('사진 파일만 올릴 수 있어요');return;}
  const b=$('go');b.disabled=true;b.textContent='올리는 중…';
- try{const url=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.85));URL.revokeObjectURL(im.src);};im.onerror=no;im.src=URL.createObjectURL(f);});
+ try{const url=await shrink(f);
   const j=await call('lic',{birth:bd,lno,mime:'image/jpeg',kind:'card',file:url.split(',')[1]});
   if(!j||!j.ok){err(j&&j.err||'올리지 못했어요. 다시 시도해 주세요');return;}
   C.st=j.st;render();scrollTo(0,0);
@@ -103,12 +106,17 @@ async function lic(){const err=t=>{$('err').textContent=t;};const bd=$('bd').val
  if(!f){err('운전경력증명서 PDF를 골라 주세요');return;}
  if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){err('PDF 파일만 올릴 수 있어요');return;}
  if(f.size>8e6){err('8MB 이하 파일만 올릴 수 있어요');return;}
+ const big=BIG(),f2=big&&$('f2')?$('f2').files[0]:null;
+ if(big&&!f2){err('운전면허증 앞면 사진도 골라 주세요');return;}
+ if(big&&!/^image\//.test(f2.type)){err('면허증은 사진 파일로 올려 주세요');return;}
  const b=$('go');b.disabled=true;b.textContent='확인하는 중…';
- try{const buf=await f.arrayBuffer();const p=await parse(buf.slice(0),C.name,bd,pw);
+ try{const buf=await f.arrayBuffer();const p=await parse(buf.slice(0),C.name,bd,pw);if(big)p.kind='';   // 125cc 초과: 자동 통과 안 함 → 면허증 사진으로 2종 소형 확인
   if(p.pw){$('pwl').hidden=false;err(pw?'PDF 비밀번호가 맞지 않아요':'PDF 비밀번호가 생년월일이 아니에요. 비밀번호를 입력해 주세요');$('pw').focus();return;}
   let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
   const j=await call('lic',{birth:bd,lno,mime:'application/pdf',file:btoa(s),parse:p});
   if(!j||!j.ok){err(j&&j.err||'올리지 못했어요. 다시 시도해 주세요');return;}
+  if(big){b.textContent='면허증 사진 올리는 중…';let url;try{url=await shrink(f2);}catch(x){err('면허증 사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요');return;}
+   const j2=await call('lic',{birth:bd,lno,mime:'image/jpeg',kind:'card',file:url.split(',')[1]});if(!j2||!j2.ok){err(j2&&j2.err||'면허증 사진을 올리지 못했어요. 다시 시도해 주세요');return;}j.st=j2.st;}
   C.st=j.st;if(j.st==='면허 확인됨'){const o=await call('open');if(o&&o.ok)C=o.c;}render();scrollTo(0,0);
  }catch(x){err('연결이 불안정해요. 다시 시도해 주세요');}finally{if(document.body.contains(b)){b.disabled=false;b.textContent='확인 요청 보내기';}}}
 async function pdf(){try{const j=await call('pdf');if(!j||!j.ok)throw 0;const u=Uint8Array.from(atob(j.b64),x=>x.charCodeAt(0));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));a.download=j.fn||'렌탈계약서.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}catch(e){M.insertAdjacentHTML('beforeend','<p class="err">계약서를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>');}}

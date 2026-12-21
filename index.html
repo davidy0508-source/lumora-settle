@@ -1577,7 +1577,7 @@ async function ctParse(buf,pw,NM,BD){NM=NM||LK;BD=String(BD||LB||'');const r={};
  if(n.includes(NM))r.name=NM;
  const B=[...n.matchAll(/(\d{2})(\d{2})(\d{2})-[\d*]/g)].map(m=>m[1]+m[2]+m[3]).concat([...n.matchAll(/(19|20)(\d{2})[.년-](\d{1,2})[.월-](\d{1,2})/g)].map(m=>m[2]+m[3].padStart(2,'0')+m[4].padStart(2,'0')));
  if(B.includes(BD))r.birth=BD;
- const k=n.match(/1종대형|1종보통|2종보통|2종소형|원동기장치자전거|원동기/);if(k)r.kind=k[0];
+ r.kind=/\d{2}-\d{2}-\d{6}-\d{2}/.test(n)?'면허번호 있음(원동기 이상)':'';   // 12/21 대표: 종류 칸은 못 믿음 → 면허번호 유무만
  r.susp=/면허(정지|취소)|정지중|취소결정|효력정지/.test(n);
  const D=[...n.matchAll(/(20\d{2})[.년-](\d{1,2})[.월-](\d{1,2})/g)].map(m=>new Date(+m[1],+m[2]-1,+m[3]).getTime()).filter(x=>x<=Date.now()+864e5);
  if(D.length){const mx=Math.max(...D);r.recent=Date.now()-mx<30*864e5;}
@@ -1692,7 +1692,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612210902';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612211335';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
