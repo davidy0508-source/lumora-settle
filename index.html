@@ -269,6 +269,7 @@ input,textarea,select,[contenteditable],[contenteditable] *,.num,.sel{-webkit-us
 #wxsh .md img,#wxsh .md video{width:100%;height:100%;object-fit:cover;display:block}
 #wxsh .md i{position:absolute;left:6px;bottom:5px;font-style:normal;font-size:11px;color:#fff;background:#0009;border-radius:6px;padding:1px 5px}
 #wxsh .md .rm{position:absolute;right:4px;top:4px;border:0;width:24px;height:24px;border-radius:50%;background:#0009;color:#fff;font-size:13px;line-height:24px;padding:0}
+#wxsh .pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}#wxsh .pk label{border:1.5px solid var(--line);border-radius:12px;padding:12px 4px;text-align:center;font-size:22px;cursor:pointer;background:var(--paper)}#wxsh .pk label:active{background:var(--line)}#wxsh .pk b{display:block;font-size:13px;margin-top:4px;color:var(--ink)}
 #wxsh .md label{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:12px;display:grid;place-items:center;text-align:center;font-size:12.5px;color:var(--sub);cursor:pointer}
 #wxsh textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;min-height:64px;background:var(--paper);color:var(--ink);resize:vertical}
 #wxsh .nt{font-size:12.5px;color:var(--sub);margin:10px 0 0;line-height:1.5}
@@ -1433,20 +1434,20 @@ function wxOpen(){let sh=$('wxsh');if(!sh){sh=document.createElement('div');sh.i
   sh.addEventListener('click',e=>{const t=e.target;if(t.closest('.bg')||t.closest('.x')){wxClose();return;}const cb=t.closest('.ch button');if(cb&&WX&&!WX.busy){WX.cat=cb.dataset.c;sh.querySelectorAll('.ch button').forEach(b=>b.classList.toggle('on',b===cb));return;}
     const rm=t.closest('.rm');if(rm&&WX&&!WX.busy){const i=+rm.dataset.i;const f=WX.files.splice(i,1)[0];if(f&&f.url)URL.revokeObjectURL(f.url);wxThumbs();return;}
     if(t.closest('.go'))wxSend();});
-  sh.addEventListener('change',e=>{if(e.target.id==='wxf')wxAdd(e.target);});}
+  sh.addEventListener('change',e=>{if(e.target.classList.contains('wxf'))wxAdd(e.target);});}
   WX={cat:'폭설',files:[],busy:false};
   sh.innerHTML=`<div class="bg"></div><div class="pn"><div class="gr"></div><div class="hd"><b>❄️ 날씨·도로 제보</b><button type="button" class="x" aria-label="닫기">✕</button></div>
 <div style="font-size:13.5px;color:var(--sub)">찍어서 올리면 대표님이 쿠팡에 바로 전달해요. 거절률 조정에 쓰여요.</div>
 <div class="lb">무슨 상황인가요?</div><div class="ch">${WXCAT.map(c=>`<button type="button" data-c="${c}" class="${c===WX.cat?'on':''}">${c}</button>`).join('')}</div>
 <div class="lb">어디인가요?</div><div class="loc">📍<input id="wxloc" placeholder="예) 권선구 권선동" maxlength="60" autocomplete="off"></div>
-<div class="lb">사진·영상 <em>(최대 3개, 영상은 30초 이내)</em></div><div class="md" id="wxmd"></div>
+<div class="lb">사진·영상 <em>(최대 3개, 영상은 30초 이내)</em></div><div class="md" id="wxmd"></div><div class="pk" id="wxpk"><label>📷<b>사진 찍기</b><input class="wxf" type="file" accept="image/*" capture="environment" hidden></label><label>🎥<b>영상 찍기</b><input class="wxf" type="file" accept="video/*" capture="environment" hidden></label><label>🖼️<b>앨범에서</b><input class="wxf" id="wxf" type="file" accept="image/*,video/*" multiple hidden></label></div>
 <div class="lb">한 줄 설명 <em>(선택)</em></div><textarea id="wxmemo" maxlength="300" placeholder="예) 권선동 언덕길 눈 쌓여 오토바이 진입 어려움"></textarea>
 <p class="er" id="wxer"></p><div class="pg" id="wxpg"><i></i></div><button type="button" class="go">제보 보내기</button>
 <div class="nt">안전한 곳에 멈춘 뒤 찍어 주세요. 운행 중 촬영은 안 돼요. 얼굴·차량번호가 나오지 않게 찍어 주세요. 시간은 자동으로 들어가요.</div></div>`;
   sh.classList.add('on');wxThumbs();wxLoc();}
 function wxClose(){if(WX&&WX.busy&&!confirm('보내는 중이에요. 그만둘까요?'))return;const sh=$('wxsh');if(sh)sh.classList.remove('on');if(WX){WX.stop=true;WX.files.forEach(f=>f.url&&URL.revokeObjectURL(f.url));}WX=null;}
 function wxThumbs(){const el=$('wxmd');if(!el||!WX)return;const hm=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-  el.innerHTML=WX.files.map((f,i)=>`<div>${f.v?`<video src="${f.url}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${f.url}" alt="">`}<i>${f.v?'▶ 영상':'사진'} ${hm(new Date(f.t))}</i><button type="button" class="rm" data-i="${i}" aria-label="빼기">✕</button></div>`).join('')+(WX.files.length<3?`<label>＋<br>찍기 / 고르기<input id="wxf" type="file" accept="image/*,video/*" multiple hidden></label>`:'');}
+  el.innerHTML=WX.files.map((f,i)=>`<div>${f.v?`<video src="${f.url}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${f.url}" alt="">`}<i>${f.v?'▶ 영상':'사진'} ${hm(new Date(f.t))}</i><button type="button" class="rm" data-i="${i}" aria-label="빼기">✕</button></div>`).join('');const pk=$('wxpk');if(pk)pk.style.display=WX.files.length<3?'grid':'none';el.style.display=WX.files.length?'grid':'none';}
 async function wxImg(f){const u=URL.createObjectURL(f);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;});const M=1920,k=Math.min(1,M/Math.max(im.width,im.height));
   if(k===1&&f.size<2.5e6&&/jpe?g/.test(f.type))return f;const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   return await new Promise(ok=>c.toBlob(b=>ok(b?new File([b],'photo.jpg',{type:'image/jpeg',lastModified:f.lastModified}):f),'image/jpeg',.86));}catch(e){return f;}finally{URL.revokeObjectURL(u);}}
@@ -1769,7 +1770,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612211925';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612211930';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
