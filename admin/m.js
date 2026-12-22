@@ -237,7 +237,7 @@ function label(tb){
   for(const t of document.querySelectorAll('#app table')){
     const hr=t.tHead&&t.tHead.rows.length?t.tHead.rows[t.tHead.rows.length-1]:null;
     const H=[];if(hr){for(const th of hr.cells){const n=th.colSpan||1;for(let i=0;i<n;i++)H.push(th.textContent.replace(/[▲▼↕⇅]/g,'').trim());}}
-    if(H.length<4){t.classList.remove('mc');continue;}t.classList.add('mc');const sig=H.join('|');const rows=[...(t.tBodies[0]?t.tBodies[0].rows:[]),...(t.tFoot?t.tFoot.rows:[])];if(t.__ms===sig&&rows.every(r=>!r.cells[0]||r.cells[0].dataset.l!==undefined))continue;t.__ms=sig;
+    if(H.length<4||t.classList.contains('nomc')){t.classList.remove('mc');continue;}t.classList.add('mc');const sig=H.join('|');const rows=[...(t.tBodies[0]?t.tBodies[0].rows:[]),...(t.tFoot?t.tFoot.rows:[])];if(t.__ms===sig&&rows.every(r=>!r.cells[0]||r.cells[0].dataset.l!==undefined))continue;t.__ms=sig;
     for(const sec of [t.tBodies[0],t.tFoot]){if(!sec)continue;
       for(const tr of sec.rows){let k=0,first=true;
         for(const td of tr.cells){const l=H[k]||'';k+=td.colSpan||1;
