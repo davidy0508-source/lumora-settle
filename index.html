@@ -1722,6 +1722,9 @@ async function ctLic(c){const err=t=>{$('cterr').textContent=t;};const lno=$('ct
  }catch(x){err('연결이 불안정해요. 다시 시도해 주세요');}finally{if(document.body.contains(b)){b.disabled=false;b.textContent='확인 요청 보내기';}}}
 async function ctPdf(c){const bb=ctB6(c);if(!bb)return;try{const j=await ctCall({...bb,act:'ctpdf',id:c.id});if(j&&j.needB6)c.b6='';if(!j||!j.ok)throw 0;const u=Uint8Array.from(atob(j.b64),x=>x.charCodeAt(0));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));a.download=j.fn||'렌탈계약서.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}catch(e){alert('계약서를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');}}
 
+/* 과태료 안내 (12/22): 로그인 뒤 fn.js 를 따로 불러옴 (첫 화면 속도 영향 없음) */
+window.__fnc={P:()=>P,call:acctCall,ph:pushHashes,rs:qResize,esc,qGo:s=>{if(!P)return;if(V2()){v2Go('q');window.scrollTo(0,0);return;}tab='q';QSUB=s;show();}};
+{const t=setInterval(()=>{if(!P||!P.atok)return;clearInterval(t);const s=document.createElement('script');s.src='fn.js?v=20261222a';s.async=true;document.head.appendChild(s);},1500);}
 }
 </script><script>
 (()=>{const el=document.getElementById('instbox');if(!el)return;
@@ -1818,7 +1821,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612221545';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612221620';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
