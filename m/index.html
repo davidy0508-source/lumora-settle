@@ -70,11 +70,6 @@ nav.bot a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:
 .spit.bnc{border:1px solid #cfeede;border-radius:14px;background:var(--accbg);padding:0 12px}.spit.add span{color:var(--acc2);font-weight:700}.spnote{font-size:12px;color:var(--mute);text-align:center;margin:16px 0 0}
 
 /* 정비소 위치·전화 (12/18) */
-.bncc{border-radius:20px;background:linear-gradient(160deg,#0f5e45,#169C6B 75%);color:#fff;padding:16px;margin:0 0 12px}
-.bncc .tg{display:inline-block;font-size:11px;font-weight:800;background:#ffffff2e;border-radius:6px;padding:2px 7px;margin-bottom:8px}
-.bncc .tp{display:flex;gap:12px;align-items:center}.bncc .lg{width:40px;height:40px;border-radius:11px;background:#fff;color:#111;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
-.bncc b{font-size:16px}.bncc small{display:block;font-size:12.5px;opacity:.9;margin-top:2px}
-.bncc .ac{display:flex;gap:8px;margin-top:12px}.bncc .ac>*{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border:0;border-radius:12px;background:#fff;color:#0f5e45;font:inherit;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer}
 .sacts{display:flex;gap:6px;margin-top:8px}.sab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:42px;border-radius:12px;background:#fff;border:1px solid #cfeede;color:var(--acc2);font:inherit;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer}
 .sprw{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}.sprw .spit{flex:1;min-width:0;border-bottom:0}
 .sprw.bnc{border:1px solid #cfeede;border-radius:14px;background:var(--accbg);padding-right:6px}.sprw.bnc .spit{border:0;background:none}
@@ -86,6 +81,30 @@ nav.bot a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:
 .msh .ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex:none;background:var(--soft)}
 .msh .nv .ic{background:#03C75A;color:#fff}.msh .kk .ic{background:#FEE500;color:#191919}.msh .tl .ic{background:var(--accbg);color:var(--acc2)}
 .msh .cl{width:100%;height:46px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}
+
+/* 정비 개편 (12/22): 꾹 눌러도 글자 선택·검색 안 뜨게, 두 번 눌러 확대 안 되게 */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+input,textarea,[contenteditable],.sel{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none}
+.hsr{display:flex;align-items:center;gap:10px;margin-top:14px;background:#2A2D30;border-radius:14px;height:52px;padding:0 16px;color:#B9BDC1;font-size:15.5px;width:100%;border:0;text-align:left;cursor:pointer}
+.hcd{background:var(--card);border-radius:18px;padding:16px}.hcd .t{display:flex;justify-content:space-between;align-items:center;gap:8px}.hcd .t b{font-size:16px}.hcd .t a{font-size:13.5px;color:var(--mute);padding:8px 0 8px 12px}
+.kmr{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px}.kmr .v{font-size:30px;font-weight:900;letter-spacing:-.6px}.kmr .v small{font-size:14px;font-weight:500;color:var(--mute);margin-left:3px}
+.due{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #EEECE9;font-size:15px}.due:first-of-type{margin-top:8px}.due b{white-space:nowrap}.due b.w{color:#B35C00}.due b.o{color:var(--acc2)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:104px;border:0;text-align:left;cursor:pointer}.tile .e{font-size:22px}.tile b{font-size:16px}.tile small{font-size:12.5px;color:var(--mute);line-height:1.4}
+.bnr{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px}.bnr .l{display:flex;align-items:center;gap:10px;min-width:0}.bnr .lg{width:36px;height:36px;border-radius:10px;background:#111;color:#fff;font-size:10.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}.bnr b{font-size:15px}.bnr small{display:block;font-size:12px;color:var(--mute)}.bnr .tgp{font-size:11px;font-weight:800;color:var(--acc2);background:var(--accbg);border-radius:6px;padding:2px 6px;margin-left:6px}
+.bnr button{height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;padding:0 14px;flex:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.callb{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:16px;background:#169C6B;color:#fff;font-weight:800;font-size:17px}
+.pc2{background:var(--card);border-radius:18px;padding:16px}.pc2 .r{display:flex;justify-content:space-between;align-items:center;gap:8px}.pc2 .r b{font-size:16.5px}
+.pill{font-size:12.5px;font-weight:800;border-radius:99px;padding:4px 10px;white-space:nowrap;background:var(--soft);color:var(--mute)}.pill.wn{background:#FFF1E2;color:#B35C00}.pill.ok{background:var(--accbg);color:var(--acc2)}.pill.dn{background:#B35C00;color:#fff}
+.pc2 .bar{height:8px;margin-top:10px}.pc2 .bar.wn i{background:#E07B00}.pc2 .bar.ok i{background:var(--acc2)}
+.pc2 .ln{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute);margin-top:8px}.pc2 .ln b{color:var(--ink);white-space:nowrap}.pc2 .ln b.w{color:#B35C00}
+.pc2 details{margin-top:8px;border-top:1px solid #EEECE9}.pc2 summary{list-style:none;cursor:pointer;font-size:14px;color:var(--mute);padding:12px 0 4px;text-align:center}.pc2 summary::-webkit-details-marker{display:none}.pc2 details[open] summary .ar{transform:rotate(180deg);display:inline-block}
+.hxr{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-top:1px solid #F1EFEC;font-size:14px}.hxr:first-of-type{border-top:0}.hxr small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.hxr span:last-child{text-align:right;color:var(--mute);font-size:13px;white-space:nowrap}
+.pc2 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pc2 .acts button{height:44px;border-radius:12px;border:1px solid #D6D2CC;background:#fff;font-weight:700;font-size:14.5px;cursor:pointer}.pc2 .acts button.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.psh{position:fixed;inset:0;z-index:40}.psh .bk{position:absolute;inset:0;background:#0007}.psh .bd{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}.psh .gr{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}.psh h2{margin:0;font-size:18px}.psh .bt{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.ways{display:flex;flex-direction:column}.way{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid #EEECE9;font-size:15px}.way:first-child{border-top:0}.way small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.rnc .pl{font-size:26px;font-weight:900;letter-spacing:-.4px}.kv2{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #EEECE9;font-size:15px}.kv2 span{color:var(--mute)}.kv2 b{text-align:right}
+#msx{--msbg:var(--bg)}#msx .ms .sr{top:68px;background:var(--bg);padding-top:6px;margin-top:-6px}
 </style>
 </head>
 <body>
@@ -197,7 +216,7 @@ function bkMerge(L,S,seen){L=L||{};S=S||{};const del=[...new Set([...(L.del||[])
   (L.hist||[]).forEach(h=>{if(!h||!h.id)return;if(!sv.has(h.id)&&sn.has(h.id))return;M.set(h.id,h);});   // 서버에 있던 기록이 서버에서 없어졌으면 = 다른 앱(예전 버전 포함)에서 지운 것
   (S.hist||[]).forEach(h=>{if(!h||!h.id)return;const o=M.get(h.id);if(!o||(+h.u||0)>=(+o.u||0))M.set(h.id,h);});   // 같으면 서버 쪽(다른 앱에서 고친 것) 우선, 이 폰에서 고친 건 u(고친 시각)가 더 커서 이김
   const base=(+L.upd||0)>=(+S.upd||0)?Object.assign({},S,L):Object.assign({},L,S);const last=Object.assign({},S.last||{});Object.entries(L.last||{}).forEach(([k,v])=>{if(!(+last[k]>=+v))last[k]=v;});
-  const km=Math.max(+L.km||0,+S.km||0),o=Object.assign(base,{hist:[...M.values()].filter(h=>!dz.has(h.id)),del,last,km,kmAt:(+L.km||0)>=(+S.km||0)?L.kmAt:S.kmAt,upd:Math.max(+L.upd||0,+S.upd||0)});
+  const km=Math.max(+L.km||0,+S.km||0),o=Object.assign(base,{hist:[...M.values()].filter(h=>!dz.has(h.id)),plog:[...new Map([...(L.plog||[]),...(S.plog||[])].filter(p=>p&&p.id&&!dz.has(p.id)).map(p=>[p.id,p])).values()].slice(-300),del,last,km,kmAt:(+L.km||0)>=(+S.km||0)?L.kmAt:S.kmAt,upd:Math.max(+L.upd||0,+S.upd||0)});
   if((L.rp||'')!==(S.rp||'')){const W=(+L.upd||0)>=(+S.upd||0)?L:S;Object.assign(o,{rp:W.rp||'',model:W.model||'',year:W.year||'',plate:W.plate||'',km:+W.km||0,kmAt:W.kmAt||'',last:W.last||{},cars:W.cars||{}});}   // 렌탈 차가 바뀐 쪽은 차량 정보를 통째로 (12/22)
   return o;}
 // 관리자 렌탈 배정 → 내 오토바이 자동 연동 (12/22 대표). 차량마다 km·교체기록을 cars에 따로 보관, 정비 이력은 h.pl(번호판, 없으면 내 차)로 구분. 반납하면 잠금 풀림
@@ -265,30 +284,25 @@ ${I.tel?`<a class="mo tl" href="tel:${I.tel}"><span class="ic">${TELI}</span>전
  o.querySelector('.bk').onclick=back;o.querySelector('.cl').onclick=back;
  o.querySelector('.cp').onclick=async()=>{try{await navigator.clipboard.writeText(full);toast('주소를 복사했어요')}catch(e){toast(full)}};}
 function shopActs(n){const I=shopInfo(n);if(!I)return '';return `<div class="sacts"><button type="button" class="sab" data-map="${esc(n)}">${PINI}위치 보기</button>${I.tel?`<a class="sab" href="tel:${I.tel}">${TELI}전화</a>`:''}</div>`;}
-function bncCard(){return `<section class="bncc"><span class="tg">제휴 정비소</span><div class="tp"><span class="lg">B&amp;C</span><div><b>${SHOP_BNC}</b><small>수원시 ${BNC_LOC.gu} ${BNC_LOC.addr}</small></div></div><div class="ac"><button type="button" data-map="${SHOP_BNC}">${PINI}길찾기</button><a href="tel:${SHOP.tel}">${TELI}전화하기</a></div></section>`;}
+
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#app [data-map]');if(m){e.preventDefault();mapSheet(m.dataset.map);}});
 // ── 정비 이력
 const MX=['엔진오일','오일필터','에어필터','미션오일','기어오일','DCT 오일','앞 타이어','뒤 타이어','펑크 수리','앞 브레이크 패드','뒤 브레이크 패드','브레이크액','구동계 세트 (벨트 포함)','구동벨트','웨이트 롤러','클러치','냉각수','점화플러그','배터리','체인 윤활·장력 점검','체인·스프라켓','사이드 스탠드','앞 쇼바','전구·램프','미러','종합 점검'];
 const MAP={'엔진오일':'oil','오일필터':'of','에어필터':'air','미션오일':'mis','기어오일':'mis','DCT 오일':'dct','앞 타이어':'tf','뒤 타이어':'tr','앞 브레이크 패드':'pf','뒤 브레이크 패드':'pr','브레이크액':'bf','구동계 세트 (벨트 포함)':'drv','구동벨트':'drv','냉각수':'cool','점화플러그':'plug','체인 윤활·장력 점검':'chain','사이드 스탠드':'ss'};
 const nq=x=>String(x||'').replace(/\s/g,'').toLowerCase();
 function hl(t,q){t=esc(t);if(!q)return t;const k=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return t.replace(new RegExp(k,'gi'),m=>'<mark>'+m+'</mark>')}
-function rMnt(){const H=(BIKE.hist||[]).filter(h=>rpOn(BIKE,h)).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.km||0)-(a.km||0));
- $('#app').innerHTML=`${sub('정비 이력')}<main>
- <a class="btn acc full" href="#madd" style="display:flex;align-items:center;justify-content:center;height:52px">+ 정비 이력 등록</a>
- <input class="in" id="mq" type="search" placeholder="검색 (예: 오일, 타이어, 정비소 이름)" aria-label="정비 이력 검색" value="${esc(rMnt.q||'')}">
- <div id="mlist"></div>
- <p class="note">다른 정비소에서 한 정비도 남겨 두면, 교체 주기를 계산해서 알려 드려요.</p></main>`;
- const draw=()=>{const q=$('#mq').value.trim();rMnt.q=q;const Q=nq(q);
-  const L=Q?H.filter(h=>nq([h.shop,h.memo,(h.items||[]).join(' ')].join(' ')).includes(Q)):H;
-  const tot=L.reduce((n,h)=>n+(Number(h.cost)||0),0);
-  $('#mlist').innerHTML=!H.length?'<p class="note">아직 등록된 정비 이력이 없어요.</p>':!L.length?`<p class="note">'${esc(q)}' 검색 결과가 없어요.</p>`:
-  `<p class="mute" style="margin:0 2px">${Q?`'${esc(q)}' `:''}${L.length}건${tot?' · 합계 '+won(tot)+'원':''}</p>`+L.map(h=>`<div class="card mh"><div class="r"><b style="font-size:15px">${esc(String(h.d||'').replace(/-/g,'.'))}</b><span class="mute" style="font-size:12.5px">${h.km?won(h.km)+'km':''}</span></div>
-   <div style="font-size:13.5px;margin-top:4px">${hl(h.shop||'정비소 미입력',q)}${h.cost?` · <b>${won(h.cost)}원</b>`:''}</div>
-   <div class="its">${(h.items||[]).map(i=>`<span>${hl(i,q)}</span>`).join('')}</div>
-   ${h.memo?`<div class="mute" style="font-size:12.5px;margin-top:6px">${hl(h.memo,q)}</div>`:''}
-   <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px"><a class="btn line" href="#madd/${esc(h.id)}" style="height:32px;font-size:12px;padding:0 12px;display:inline-flex;align-items:center">수정</a><button class="btn line" data-mdel="${esc(h.id)}" style="height:32px;font-size:12px;padding:0 10px">삭제</button></div></div>`).join('');
-  document.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(!confirm('이 정비 이력을 지울까요?'))return;BIKE.hist=(BIKE.hist||[]).filter(h=>h.id!==b.dataset.mdel);BIKE.del=[...(BIKE.del||[]),b.dataset.mdel];saveBike();rMnt()})};
- $('#mq').oninput=draw;draw()}
+
+function rMnt(){const seg=rMnt.seg||'all',foc=rMnt.focus;rMnt.focus=0;
+ $('#app').innerHTML=`${sub('정비')}<main><div id="msx"><p class="mute" style="text-align:center;padding:30px 0">불러오는 중…</p></div></main>`;
+ msLoad().then(()=>{const el=$('#msx');if(!el)return;
+  const recs=()=>(BIKE.hist||[]).filter(h=>rpOn(BIKE,h));
+  const m=MS.mount(el,{model:BIKE.model||'PCX125',seg,recs,plan:x=>planFor(x),last:()=>BIKE.last||{},km:kmNow,hist:k=>phist(k),
+   shops:SHOPS,bnc:{name:SHOP_BNC,addr:'수원시 '+BNC_LOC.gu+' '+BNC_LOC.addr,tel:SHOP.tel},onMap:mapSheet,addLabel:'정비 기록 남기기',
+   onAdd:()=>{location.hash='#madd'},onEdit:id=>{location.hash='#madd/'+encodeURIComponent(id)},
+   onDel:(id,re)=>{if(!confirm('이 정비 기록을 지울까요?'))return;BIKE.hist=(BIKE.hist||[]).filter(h=>h.id!==id);BIKE.del=[...(BIKE.del||[]),id];saveBike();toast('지웠어요');re()},
+   onSeg:x=>{rMnt.seg=x}});
+  if(foc)setTimeout(()=>m.input.focus(),60);
+ }).catch(()=>{const el=$('#msx');if(el)el.innerHTML='<p class="note">정비 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>'})}
 function rMadd(){const sel=new Set(),today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
  /* 수정 (12/18): #madd/<id> 로 열면 그 이력을 불러와 고침 */const eid=decodeURIComponent((location.hash.split('/')[1]||'')),E=eid?(BIKE.hist||[]).find(h=>h.id===eid):null;if(E)(E.items||[]).forEach(x=>sel.add(x));
  $('#app').innerHTML=`${sub(E?'정비 이력 수정':'정비 이력 등록','#mnt')}<main><section class="card" style="display:flex;flex-direction:column;gap:14px">
@@ -317,6 +331,7 @@ function rMadd(){const sel=new Set(),today=new Date(Date.now()+9*36e5).toISOStri
 // ── 화면
 // 사진 견적·정비 예약·고장 접수: 비앤씨 쪽 서비스 준비 전까지 끔 → 전화 문의로 대신 (대표 12/17). 켤 때 true.
 const REQ_ON=false;
+
 function CALL(t){return `<a class="bigb o" href="tel:${SHOP.tel}" style="min-height:96px;flex-direction:row;align-items:center;gap:14px"><span style="flex-shrink:0">${I.tel}</span><span style="flex:1"><span style="font-size:18px">전화로 정비 문의</span><br><span style="font-size:13px;font-weight:500;opacity:.92">${esc(t||'제휴 정비소로 바로 연결돼요')}</span></span></a><p class="mute" style="text-align:center;margin:0;font-size:12.5px">사진 견적·정비 예약은 준비 중이에요</p>`}
 function BIG(){return REQ_ON?`<div class="big"><a class="bigb o" href="#quote">${I.cam}<span>사진으로<br>견적 문의</span></a><a class="bigb" href="#book"><span style="color:var(--acc)">${I.cal}</span><span>정비<br>예약하기</span></a></div>`:CALL()}
 function view(){let v=(location.hash||'#home').slice(1).split('/')[0];if(!REQ_ON&&['quote','book','sos'].includes(v))v='req';return ['home','req','quote','book','mnt','madd','bike','rent','sos'].includes(v)?v:'home'}
@@ -347,27 +362,50 @@ function reqCard(r){return `<div class="it"><div class="r"><span><b>${esc(TN[r.t
  <div class="mute" style="margin-top:4px">${esc([r.items,r.memo].filter(Boolean).join(' · '))}</div>
  ${r.ans||r.price?`<div class="ans"><b>${esc(r.shopName||SHOP.name)} 답변</b><br>${esc(r.ans)}${r.price?`<br>예상 <b>${won(r.price)}원</b>`:''}</div>`:''}</div>`}
 
-function rHome(){const S=status(),top=S.filter(x=>x.known).slice(0,2),km=kmNow(),est=kmEst().km>0;setTimeout(()=>dlogBind('hdl',rHome),0);
+// 부품별 교체 기록 (12/22): 정비 이력 + '방금 교체함/km 입력' 기록을 합쳐 날짜·km 순으로
+const DT=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+const mdd=d=>d?String(d).slice(5,10).replace('-','.'):'';
+const ymd=d=>d?String(d).slice(0,10).replace(/-/g,'.'):'';
+function phist(k,B){B=B||BIKE;const out=[];(B.hist||[]).filter(h=>rpOn(B,h)).forEach(h=>{const its=h.items||[];if(its.some(i=>MAP[i]===k))out.push({d:h.d||'',km:+h.km||0,shop:h.shop||'',cost:its.length===1?(+h.cost||0):0,id:h.id})});
+ (B.plog||[]).filter(p=>p.k===k&&rpOn(B,p)).forEach(p=>{if(!out.some(o=>o.km&&o.km===+p.km))out.push({d:p.d||'',km:+p.km||0,shop:'',cost:0,p:1})});
+ return out.sort((a,b)=>(b.km-a.km)||String(b.d).localeCompare(String(a.d)));}
+function plogAdd(k,km,d){BIKE.plog=[...(BIKE.plog||[]),Object.assign({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),k,km,d:d||'',u:Date.now()},BIKE.rp?{pl:BIKE.rp}:{})].slice(-300);}
+function planFor(m){const c=cls(m);return c==='750'?D750:c==='350'?D350:D125}
+let MSP=null;function msLoad(){return MSP||(MSP=new Promise((ok,no)=>{if(window.MS)return ok();const s=document.createElement('script');s.src='/m/mnt.js?v=23';s.onload=ok;s.onerror=()=>{MSP=null;no()};document.head.appendChild(s)}))}
+function pkSheet(x,done){const o=document.createElement('div');o.className='psh';const km=kmNow();
+ o.innerHTML=`<div class="bk"></div><div class="bd" role="dialog" aria-label="${esc(x.n)} 교체 기록"><div class="gr"></div><h2>${esc(x.n)} 교체 기록</h2>
+ <div><label class="mute" for="pkd">교체한 날 (모르면 비워 두세요)</label><input class="in" id="pkd" type="date" max="${DT()}"></div>
+ <div><label class="mute" for="pkk">그때 주행거리 (km)</label><input class="in" id="pkk" inputmode="numeric" placeholder="예) 12400" value="${x.from||''}"></div>
+ <div class="bt"><button type="button" class="btn line" id="pkc" style="height:50px">취소</button><button type="button" class="btn acc" id="pks" style="height:50px">저장</button></div></div>`;
+ document.body.appendChild(o);const close=()=>o.remove();o.querySelector('.bk').onclick=close;o.querySelector('#pkc').onclick=close;
+ o.querySelector('#pks').onclick=()=>{const n=Number(String(o.querySelector('#pkk').value).replace(/\D/g,''));if(!n||(km&&n>km)){toast('주행거리를 확인해 주세요');return}close();done(n,o.querySelector('#pkd').value||'')};
+ setTimeout(()=>o.querySelector('#pkk').focus(),50);}
+function rHome(){const S=status(),top=S.filter(x=>x.known).slice(0,3),km=kmNow(),est=kmEst().km>0;setTimeout(()=>dlogBind('hdl',rHome),0);
  const done=REQ.find(r=>r.st==='완료'&&r.done&&Date.now()-new Date(r.done)<3*864e5);
- $('#app').innerHTML=`<div class="hd"><div class="row"><span class="brand"><img src="/m/bn-192.png" alt="" class="lg" width="30" height="30" decoding="async">LUMORA<small>바이크노트</small></span><a class="ib" href="tel:${SHOP.tel}" aria-label="정비 문의 전화">${I.tel}</a></div><h1>${esc(ME.name)}님, 안전 운행하세요</h1></div>
+ const H=(BIKE.hist||[]).filter(h=>rpOn(BIKE,h)).slice().sort((a,b)=>String(b.d||'').localeCompare(String(a.d||''))),lh=H[0];
+ $('#app').innerHTML=`<div class="hd"><div class="row"><span class="brand"><img src="/m/bn-192.png" alt="" class="lg" width="30" height="30" decoding="async">LUMORA<small>바이크노트</small></span><a class="ib" href="tel:${SHOP.tel}" aria-label="정비 문의 전화">${I.tel}</a></div><h1>${esc(ME.name)}님, 안전 운행하세요</h1>
+ <button type="button" class="hsr" id="hsr"><span aria-hidden="true">🔍</span>정비 검색 (예: PCX 구동계, 엔맥스 오일)</button></div>
  <main>
  ${done?`<a class="banner" href="#req"><span class="ck">${I.ok}</span><span style="flex:1"><b style="font-size:16px">정비가 끝났어요</b><br><span style="font-size:13px;opacity:.92">${esc(TN[done.type]||'')} · 지금 찾으러 오세요</span></span></a>`:''}
- ${BIG()}
- ${bncCard()}
- <section class="card" style="display:flex;flex-direction:column;gap:12px">
-  <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="h">내 오토바이</div><div class="mute">${esc(BIKE.model||'차종을 선택해 주세요')}${BIKE.plate?' · '+esc(BIKE.plate):''}</div></div><a href="#bike" class="mute" style="padding:10px 0 10px 10px">전체 보기</a></div>
-  <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="mute">현재 주행거리${est?(dmode()==='k'?' (입력한 km 반영)':' (배달 건수로 계산)'):''}</div><div class="km">${km?(est?'약 ':'')+won(km):'—'}<small> km</small></div></div><a class="btn" href="#bike" style="display:flex;align-items:center">km 입력</a></div>${dlogBox('hdl')}
-  ${km&&top.length?`<div style="border-top:1px solid #EEECE9;padding-top:4px">${top.map(x=>`<div class="it"><div class="r"><span style="font-weight:500">${esc(x.n)}</span><span style="${x.hot?'color:var(--acc2);font-weight:700':'color:var(--mute)'}">${x.left>0?won(x.left)+'km 남음':'교체 시기'}</span></div><div class="bar ${x.hot?'hot':''}"><i style="width:${x.pct}%"></i></div></div>`).join('')}</div>`:`<p class="note" style="margin:0">${km?'내 오토바이에서 마지막 교체 기록을 남기면 남은 거리를 알려드려요.':'주행거리를 입력하면 엔진오일·타이어 교체 시기를 알려드려요.'}</p>`}
+ <section class="hcd"><div class="t"><span><b>내 오토바이</b><span class="mute" style="margin-left:6px">${esc([BIKE.model||'차종 선택 전',BIKE.plate].filter(Boolean).join(' · '))}</span></span><a href="#bike">전체 ›</a></div>
+  <div class="kmr"><div><div class="mute">현재 주행거리${est?(dmode()==='k'?' (입력한 km 반영)':' (배달 건수로 계산)'):''}</div><div class="v">${km?(est?'약 ':'')+won(km):'—'}<small>km</small></div></div><a class="btn" href="#bike" style="display:flex;align-items:center;height:44px">km 입력</a></div>${dlogBox('hdl')}
+  ${km&&top.length?top.map(x=>`<div class="due"><span>${esc(x.n)}</span><b class="${x.left<=0||x.hot?'w':'o'}">${x.left>0?won(x.left)+'km 남음':'지금 교체'}</b></div>`).join(''):`<p class="note" style="margin:10px 0 0">${km?'내 오토바이에서 마지막 교체 기록을 넣으면 남은 거리를 알려 드려요.':'주행거리를 넣으면 엔진오일·타이어 교체 시기를 알려 드려요.'}</p>`}
  </section>
- <section class="card"><div class="h" style="margin-bottom:4px">최근 요청</div>${REQ.length?REQ.slice(0,3).map(reqCard).join(''):'<p class="mute" style="margin:6px 0 0">아직 요청이 없어요.</p>'}</section>
+ <div class="tiles"><button type="button" class="tile" data-seg="rec"><span class="e" aria-hidden="true">📝</span><b>정비 기록</b><small>${lh?esc(mdd(lh.d)+' '+((lh.items||[])[0]||'정비')+((lh.items||[]).length>1?' 외':'')):'아직 기록 없음'}</small></button><button type="button" class="tile" data-seg="price"><span class="e" aria-hidden="true">🔧</span><b>정비 정보</b><small>부품값·교체 주기</small></button></div>
+ <div class="bnr"><div class="l"><span class="lg">B&amp;C</span><div><b>${SHOP_BNC}</b><span class="tgp">제휴</span><small>수원시 ${BNC_LOC.gu} ${BNC_LOC.addr}</small></div></div><button type="button" data-map="${SHOP_BNC}">${PINI}길찾기</button></div>
+ ${REQ_ON?BIG():`<a class="callb" href="tel:${SHOP.tel}">${TELI}전화로 정비 문의</a>`}
+ ${REQ.length?`<section class="card"><div class="h" style="margin-bottom:4px">최근 요청</div>${REQ.slice(0,3).map(reqCard).join('')}</section>`:''}
  <button class="btn line full" id="pushb" style="height:48px">🔔 답변·완료 알림 받기</button>
  <p class="mute" style="text-align:center;margin:0"><button class="btn line" id="lo" style="height:36px;font-size:13px;font-weight:500">로그아웃</button></p>
  </main>`;
+ $('#hsr').onclick=()=>{rMnt.seg='all';rMnt.focus=1;location.hash='#mnt'};
+ document.querySelectorAll('.tile[data-seg]').forEach(b=>b.onclick=()=>{rMnt.seg=b.dataset.seg;location.hash='#mnt'});
  $('#lo').onclick=()=>{if(confirm('로그아웃할까요?'))logout()};pushBtn()}
 
 function rReq(){$('#app').innerHTML=`${sub(REQ_ON?'견적·예약':'정비 문의')}<main>
- ${BIG()}
- <section class="card"><div class="h" style="margin-bottom:4px">내 요청</div>${REQ.length?REQ.map(reqCard).join(''):'<p class="mute" style="margin:6px 0 0">아직 요청이 없어요.</p>'}</section></main>`;loadReq(true)}
+ ${REQ_ON?BIG():`<a class="callb" href="tel:${SHOP.tel}">${TELI}전화로 정비 문의</a>`}
+ ${REQ_ON?'':`<section class="card"><div class="h">문의 방법</div><div class="ways" style="margin-top:4px"><div class="way"><span><b>전화</b><small>${esc(SHOP.name||SHOP_BNC)} · 바로 연결</small></span><span class="pill ok">바로 가능</span></div><div class="way"><span><b>사진으로 견적</b><small>사진을 보내면 예상 비용 답변</small></span><span class="pill">준비 중</span></div><div class="way"><span><b>정비 예약</b><small>원하는 날짜·시간 예약</small></span><span class="pill">준비 중</span></div></div></section>`}
+ <section class="card"><div class="h" style="margin-bottom:4px">내 요청 <span class="mute">${REQ.length?REQ.length+'건':''}</span></div>${REQ.length?REQ.map(reqCard).join(''):'<p class="mute" style="margin:6px 0 0">아직 요청이 없어요.</p>'}</section></main>`;loadReq(true)}
 
 let PICS=[];
 function picUI(){return `<div class="pics" id="pics">${PICS.map((p,i)=>`<div class="pic" style="background-image:url(${p})"><button type="button" data-rm="${i}" aria-label="사진 ${i+1} 빼기">✕</button></div>`).join('')}${PICS.length<5?`<label class="add" aria-label="카메라로 촬영" id="pcamb"><input type="file" accept="image/*" capture="environment" hidden id="pcam"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5E656B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="addt">촬영</span></label><label class="add" aria-label="앨범에서 첨부"><input type="file" accept="image/*" multiple hidden id="pin"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5E656B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg><span class="addt">앨범</span></label>`:''}</div>`}
@@ -423,34 +461,37 @@ function rBike(){const P=plan(),S=status(),km=kmNow(),kn=kmNote();setTimeout(()=
  <div style="display:flex;gap:8px;align-items:flex-end;margin-top:12px"><div style="flex:1"><label class="mute" for="bkm" style="color:#B9BDC1">현재 주행거리 (km)</label><input class="in" id="bkm" inputmode="numeric" value="${km||''}" placeholder="예) 12400" style="background:#2A2D30;color:#fff;font-size:22px;font-weight:900"></div><button class="btn acc" id="bks" style="height:52px">저장</button></div><div style="color:#fff">${dlogBox('bdl')}</div>${kn?`<p style="margin:8px 2px 0;font-size:12.5px;line-height:1.5;color:#D7DADD">${esc(kn)}</p>`:''}
  <div class="seg" role="group" aria-label="용도" style="margin-top:12px"><button aria-pressed="${(BIKE.use||'d')==='d'}" data-u="d">배달용</button><button aria-pressed="${BIKE.use==='c'}" data-u="c">출퇴근용</button></div></div>
  <main><p class="mute" style="margin:0 2px">${esc(P.src)}</p>
- ${km?S.map(x=>`<div class="card" style="padding:12px 14px"><div class="r" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15px">${esc(x.n)}</b>${!x.known?'<span class="tag">기록 없음</span>':x.left<=0?'<span class="tag hot">교체 시기</span>':x.hot?'<span class="tag hot">곧 교체</span>':'<span class="tag">여유</span>'}</div>
-  <div class="bar ${x.hot?'hot':''}"><i style="width:${x.pct}%"></i></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mute);margin-top:6px;gap:8px"><span>${esc(x.hint||won(x.iv)+'km마다')}${x.known?' · 마지막 '+won(x.from)+'km':''}</span><span style="display:flex;gap:6px;flex-shrink:0"><button class="btn line" data-at="${x.k}" style="height:34px;font-size:12.5px;padding:0 10px">km 입력</button><button class="btn line" data-did="${x.k}" style="height:34px;font-size:12.5px;padding:0 10px">방금 교체함</button></span></div>
-  <div style="text-align:right;font-size:13px;margin-top:2px">${!x.known?'<span class="mute">마지막으로 교체한 km를 넣어 주세요</span>':x.left>0?`<b style="${x.hot?'color:var(--acc2)':''}">${won(x.left)}km</b> 남음`:'<b style="color:var(--acc2)">지금 교체하세요</b>'}</div></div>`).join(''):'<p class="note">위에 현재 주행거리를 입력하고 저장해 주세요.</p>'}
+ ${km?S.map(x=>{const H=phist(x.k),st=!x.known?'':x.left<=0?'dn':x.hot?'wn':'ok',h0=H[0];
+  return `<div class="pc2"><div class="r"><b>${esc(x.n)}</b><span class="pill ${st}">${!x.known?'기록 없음':x.left<=0?'교체 시기':x.hot?'곧 교체':'여유'}</span></div>
+  <div class="bar ${st}"><i style="width:${x.known?Math.max(3,x.pct):0}%"></i></div>
+  <div class="ln"><span>${x.known?'마지막 '+(h0&&h0.d&&h0.km===x.from?mdd(h0.d)+' · ':'')+won(x.from)+'km':esc(x.hint||won(x.iv)+'km마다')}</span><b class="${st==='ok'?'':'w'}">${!x.known?'':x.left>0?won(x.left)+'km 남음':'지금 교체하세요'}</b></div>
+  ${!x.known?'<div class="mute" style="font-size:13px;margin-top:4px">마지막으로 교체한 km를 넣으면 남은 거리를 알려 드려요</div>':''}
+  ${H.length?`<details><summary>교체 기록 ${H.length}건 <span class="ar">⌄</span></summary>${H.map((h,n)=>{const nx=H[n+1];return `<div class="hxr"><span><b>${h.d?ymd(h.d):'날짜 없음'}</b> · ${won(h.km)}km<small>${esc(h.shop||(h.p?'직접 기록':'정비소 미입력'))}${h.cost?' · '+won(h.cost)+'원':''}</small></span><span>${nx&&nx.km&&h.km>nx.km?won(h.km-nx.km)+'km 사용':n===H.length-1?'첫 기록':''}</span></div>`}).join('')}</details>`:''}
+  <div class="acts"><button type="button" data-at="${x.k}">km 입력</button><button type="button" class="p" data-did="${x.k}">방금 교체함</button></div></div>`}).join(''):'<p class="note">위에 현재 주행거리를 입력하고 저장해 주세요.</p>'}
  ${P.rows.filter(r=>!r[2]).map(r=>`<p class="note">${esc(r[1])}</p>`).join('')}
  <p class="note">타이어 공기압은 주 1회 직접 확인해 주세요.<br>앞 쇼바 오일·씰, 휠 베어링, 스로틀 케이블은 정해진 교체 주기가 없어요. 정비 받을 때 같이 점검해 달라고 말씀하세요.</p>
  ${REQ_ON?'<a class="btn full" href="#book" style="display:flex;align-items:center;justify-content:center">정비 예약하기</a>':`<a class="btn full" href="tel:${SHOP.tel}" style="display:flex;align-items:center;justify-content:center">전화로 정비 문의</a>`}</main>`;
  if($('#bmd'))$('#bmd').onchange=e=>{BIKE.model=e.target.value.trim().slice(0,30);saveBike();rBike()};if($('#byr'))$('#byr').onchange=e=>{const y=e.target.value.replace(/\D/g,'').slice(0,4);if(y&&(+y<1980||+y>new Date().getFullYear()+1)){toast('연식을 확인해 주세요');return}BIKE.year=y;saveBike()};if($('#bpl'))$('#bpl').onchange=e=>{BIKE.plate=e.target.value.trim().slice(0,15);saveBike()};
  $('#bks').onclick=()=>{const v=Number($('#bkm').value.replace(/\D/g,''));if(!v){toast('주행거리를 숫자로 입력해 주세요');return}if(Number(BIKE.km)&&v<Number(BIKE.km)&&!confirm('전에 넣은 숫자보다 작아요. 그래도 저장할까요?'))return;BIKE.km=v;BIKE.kmAt=new Date().toISOString();if(!BIKE.model&&$('#bmd'))BIKE.model=$('#bmd').value.trim();saveBike();toast('저장했어요');rBike()};
  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{BIKE.use=b.dataset.u;saveBike();rBike()});
- document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{const v=prompt('마지막으로 교체했을 때 주행거리(km)를 입력해 주세요');if(v==null)return;const n=Number(String(v).replace(/\D/g,''));if(!n||(km&&n>km)){toast('숫자를 확인해 주세요');return}BIKE.last=BIKE.last||{};BIKE.last[b.dataset.at]=n;saveBike();rBike()});
- document.querySelectorAll('[data-did]').forEach(b=>b.onclick=()=>{if(!km){toast('주행거리를 먼저 입력해 주세요');return}BIKE.last=BIKE.last||{};BIKE.last[b.dataset.did]=km;saveBike();toast('교체 기록을 남겼어요');rBike()})}
+ document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{const x=S.find(y=>y.k===b.dataset.at)||{n:'',from:0};pkSheet(x,(n,d)=>{BIKE.last=BIKE.last||{};if(!(+BIKE.last[x.k]>n))BIKE.last[x.k]=n;plogAdd(x.k,n,d);saveBike();toast('교체 기록을 남겼어요');rBike()})});
+ document.querySelectorAll('[data-did]').forEach(b=>b.onclick=()=>{if(!km){toast('주행거리를 먼저 입력해 주세요');return}BIKE.last=BIKE.last||{};BIKE.last[b.dataset.did]=km;plogAdd(b.dataset.did,km,DT());saveBike();toast('오늘 '+won(km)+'km 교체로 남겼어요');rBike()})}
 
 function rRent(){$('#app').innerHTML=`<div class="hd"><div style="font-size:12.5px;color:#7FD1AE;font-weight:700">렌탈 이용자</div><h1 style="margin-top:6px">내 렌탈</h1><div class="mute" style="color:#B9BDC1;margin-top:4px">${esc(SHOP.name)} 렌탈 이용 중인 기사님</div></div>
- <main><section class="card" id="myRent" style="display:flex;flex-direction:column;gap:10px"><div class="h">내 렌탈 차량</div><p class="mute" style="margin:0">불러오는 중…</p></section><section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="h">렌탈료</div><p class="mute" style="margin:0;line-height:1.6">렌탈료와 납부 내역은 루모라 기사 앱의 정산 화면에서 확인할 수 있어요.</p><a class="btn full" href="https://lumora.ai.kr/" style="display:flex;align-items:center;justify-content:center">루모라 기사 앱에서 보기</a></section>
- ${REQ_ON?`<div class="big"><a class="bigb o" href="#sos">${I.warn}<span>고장·사고<br>접수</span></a><a class="bigb" href="#quote"><span style="color:var(--acc)">${I.cam}</span><span>정비<br>요청</span></a></div>`:CALL('고장·사고·정비 요청은 전화로 해 주세요')}
+ <main><section class="card" id="myRent" style="display:flex;flex-direction:column;gap:10px"><div class="h">내 렌탈 차량</div><p class="mute" style="margin:0">불러오는 중…</p></section>${REQ_ON?'':`<a class="callb" href="tel:${SHOP.tel}">${TELI}고장·사고·정비 전화</a>`}<section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="h">렌탈료</div><p class="mute" style="margin:0;line-height:1.6">렌탈료와 납부 내역은 루모라 기사 앱의 정산 화면에서 확인할 수 있어요.</p><a class="btn full" href="https://lumora.ai.kr/" style="display:flex;align-items:center;justify-content:center">루모라 기사 앱에서 보기</a></section>
+ ${REQ_ON?`<div class="big"><a class="bigb o" href="#sos">${I.warn}<span>고장·사고<br>접수</span></a><a class="bigb" href="#quote"><span style="color:var(--acc)">${I.cam}</span><span>정비<br>요청</span></a></div>`:''}
  <p class="mute" style="text-align:center;margin:0">렌탈 중 정비비는 렌탈료에 포함돼요</p></main>`;loadRent()}
 async function loadRent(){const el=document.getElementById('myRent');if(!el)return;const fd=d=>d?String(d).slice(0,10).replace(/^(\d{4})-(\d\d)-(\d\d)$/,'$1.$2.$3'):'-';
  const dd=d=>{if(!d)return '';const n=Math.ceil((new Date(String(d).slice(0,10)+'T00:00:00+09:00')-Date.now())/864e5);return n<0?' · 지남':n<=30?' · '+n+'일 남음':''};
  try{const r=await api({act:'cu_rent'});if(!document.getElementById('myRent'))return;
   if(!r.ok){el.innerHTML='<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0">'+esc(r.err||'불러오지 못했어요')+'</p>';return}
   if(!r.list||!r.list.length){el.innerHTML='<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0;line-height:1.6">이 이름·전화번호로 등록된 렌탈 차량이 없어요. 렌탈 계약 때 쓴 <b>실명과 전화번호</b>로 로그인했는지 확인해 주세요. 맞는데도 안 보이면 위 전화 버튼으로 문의해 주세요.</p>';return}
-  el.innerHTML='<div class="h">내 렌탈 차량</div>'+r.list.map(v=>`<div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px">
-   <div style="font-size:20px;font-weight:800">${esc(v.plate)}</div><div class="mute">${esc(v.model)}${v.year?' · '+esc(v.year):''}</div>
-   <div style="display:flex;justify-content:space-between"><span class="mute">사용 시작</span><b>${fd(v.start)}</b></div>
-   <div style="display:flex;justify-content:space-between"><span class="mute">정기검사 만기</span><b>${fd(v.inspDue)}${dd(v.inspDue)}</b></div>
-   ${v.inspBook?`<div style="display:flex;justify-content:space-between"><span class="mute">검사 예약</span><b>${fd(v.inspBook)}${v.inspTime?' '+esc(v.inspTime):''}</b></div>`:''}
-   <div class="mute" style="margin-top:6px">정비 이력</div>${(v.jobs||[]).length?v.jobs.map(j=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${fd(j.d)}</span><span style="text-align:right">${esc((j.it||[]).join(', ')||'정비')}${j.km?' <span class="mute">· '+Number(j.km).toLocaleString()+'km</span>':''}</span></div>`).join(''):'<div class="mute">아직 없어요</div>'}</div>`).join('')}
+  el.className='card rnc';el.innerHTML=r.list.map((v,n)=>`<div style="${n?'border-top:1px solid var(--line);margin-top:12px;padding-top:12px':''}">
+   <div class="mute">내 렌탈 차량</div><div class="pl sel">${esc(v.plate)}</div><div class="mute" style="font-size:14px;margin-bottom:6px">${esc(v.model)}${v.year?' · '+esc(v.year)+'년식':''}</div>
+   <div class="kv2"><span>렌탈 시작</span><b>${fd(v.start)}</b></div>
+   <div class="kv2"><span>정기검사 만기</span><b>${fd(v.inspDue)}${dd(v.inspDue)}</b></div>
+   ${v.inspBook?`<div class="kv2"><span>검사 예약</span><b>${fd(v.inspBook)}${v.inspTime?' '+esc(v.inspTime):''}</b></div>`:''}
+   <div class="kv2" style="flex-direction:column;gap:6px"><span>회사 정비 이력</span>${(v.jobs||[]).length?v.jobs.map(j=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${fd(j.d)}</span><span style="text-align:right">${esc((j.it||[]).join(', ')||'정비')}${j.km?' <span class="mute">· '+Number(j.km).toLocaleString()+'km</span>':''}</span></div>`).join(''):'<div class="mute">아직 없어요</div>'}</div></div>`).join('')}
  catch(e){if(el.isConnected)el.innerHTML='<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0">연결하지 못했어요. 잠시 후 다시 열어 주세요.</p>'}}
 
 function rSos(){PICS=[];$('#app').innerHTML=`${sub('고장·사고 접수','#rent')}<main><section class="card" style="display:flex;flex-direction:column;gap:16px">
@@ -478,7 +519,7 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
 render();if(ME.tok){rtSync();loadReq();loadKmd();bikeSync()}
-const BNV='bnc-m-v22';   // sw.js 캐시 이름과 같게 유지
+const BNV='bnc-m-v23';   // sw.js 캐시 이름과 같게 유지
 async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
   if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
     try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
