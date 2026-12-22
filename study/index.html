@@ -39,7 +39,7 @@ a{text-decoration:none}
 .btn.dark{background:var(--ink);color:var(--bg)}.btn.ghost{background:var(--soft);color:var(--ink)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .big{font-size:21px;font-weight:700;margin:0}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 0 calc(14px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:8px 0 calc(14px + env(safe-area-inset-bottom));z-index:5}
 nav.tabs[hidden]{display:none}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute);text-decoration:none;min-height:48px;justify-content:center}
 nav.tabs a[aria-current=page]{color:var(--ink);font-weight:700}
@@ -193,6 +193,7 @@ body[data-r=cards] .app{max-width:880px}
 <a href="#prog" data-t="prog"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>진도</a>
 <a href="#review" data-t="review"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6"/><path d="M4 4v4h4"/></svg>복습</a>
 <a href="#exams" data-t="exams"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>기출</a>
+<a href="#panre" data-t="panre"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></svg>판례</a>
 <a href="#record" data-t="record"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>기록</a>
 </nav>
 <script>
@@ -235,7 +236,7 @@ async function fetchRemote(){
   try{const tk=LS.get('lm_gh');const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+DPATH+'?ref=main&t='+Date.now(),{cache:'no-store',headers:tk?{Authorization:'Bearer '+tk}:{}});if(r.ok){const j=await r.json();return {sha:j.sha,file:JSON.parse(atob(j.content.replace(/\n/g,'')))}}}catch(e){}
   const r=await fetch('/'+DPATH+'?t='+Date.now(),{cache:'no-store'});return {sha:null,file:await r.json()};
 }
-function merge(a,b){const o={cards:{},memo:{},days:{},lessons:{},lprog:{},xres:{},meta:null};for(const k of ['cards','memo','days','lessons','lprog','xres']){const x=a[k]||{},y=b[k]||{};for(const id of new Set([...Object.keys(x),...Object.keys(y)])){const p=x[id],q=y[id];o[k][id]=!p?q:!q?p:((q.u||0)>(p.u||0)?q:p)}}const ma=a.meta||{},mb=b.meta||{};o.meta=(mb.u||0)>(ma.u||0)?mb:ma;return o}
+function merge(a,b){const o={cards:{},memo:{},days:{},lessons:{},lprog:{},xres:{},pstar:{},meta:null};for(const k of ['cards','memo','days','lessons','lprog','xres','pstar']){const x=a[k]||{},y=b[k]||{};for(const id of new Set([...Object.keys(x),...Object.keys(y)])){const p=x[id],q=y[id];o[k][id]=!p?q:!q?p:((q.u||0)>(p.u||0)?q:p)}}const ma=a.meta||{},mb=b.meta||{};o.meta=(mb.u||0)>(ma.u||0)?mb:ma;return o}
 let dirty=false,pushing=false,pushT=null;
 function put(kind,id,obj){obj.u=Date.now();if(kind==='meta')S.D.meta=obj;else S.D[kind][id]=obj;dirty=true;LS.set('lm_study_cache',JSON.stringify(S.D));render();clearTimeout(pushT);pushT=setTimeout(pushNow,1200)}
 async function pushNow(){
@@ -691,14 +692,18 @@ function jdBox(q){const j=q.jd,ans=q.o[q.a[0]];const hl=t=>{const e=esc(t),a=esc
 function xmc(n,ch){const X=S.ex,xk=X.k+'|'+X.r+'|'+X.s,v=JSON.parse(JSON.stringify(XR()[xk]||{}));const TK=X.k==='toeic',MK=X.k==='mk',BM=X.k==='bm',DD=BM?BMD:TK?TOD:MK?MKD:SMD;const q=((DD[X.r]||{})[X.s]||[]).find(x=>x.n===n);if(!q)return;
   v.p=v.p||{};v.c=v.c||{};v.p[n]=ch;const ok=(q.a||[]).includes(ch);v.c[n]=ok?1:0;put('xres',xk,v);
   if(!ok){const id=(BM?'B':TK?'T':MK?'M':'S')+X.r+'-'+X.s+'-'+n;if(!C()[id])put('cards',id,{id,exam:BM?'bm':TK?'toeic':MK?'mk':'semusa',subj:BM?'법무사 1차 '+X.s:TK?'토익 '+X.s:MK?(X.r==='쪽지'?'매경 쪽지시험':'매경 모의고사'):'세무사 1차 '+X.s,sec:BM?X.r+'회 '+n+'번':TK?'TEST '+X.r+' '+n+'번':MK?(X.r==='쪽지'?X.s+' '+n+'번':'제'+X.r+'회 '+n+'번'):X.r+'년 '+n+'번',q:(TK&&q.set&&(DD[X.r].P7sets||{})[q.set]?(DD[X.r].P7sets[q.set].texts.map(t=>'['+t.h+']\n'+t.p).join('\n\n')+'\n\n──────\n'):'')+q.q,a:TK?'정답: ('+'ABCD'[q.a[0]]+') '+q.o[q.a[0]]+(q.set?'\n\n왜: '+(q.why||'')+'\n(지문 '+q.set+'번은 기출 모음에서 다시 볼 수 있어요)':q.jd?'\n\n'+q.jd.ch.map(c=>c[0]+' / '+c[1]).join('\n')+'\n\n해석: '+q.jd.tr+'\n왜: '+q.jd.why+'\n\n외울 표현\n'+q.jd.key.map(k=>'· '+k[0]+' — '+k[1]).join('\n'):(q.tr?'\n번역: '+q.tr:'')):'정답: '+q.a.map(x=>CIRC[x]).join('·')+(MK&&q.why?'\n\n'+q.why:''),...(TK&&q.exp?{exp:q.exp}:{}),...(MK&&q.img?{img:q.img}:{}),mc:q.o,ans:q.a[0],mcl:TK?null:'num',streak:0,next:addDays(today(),1),done:false,hist:[{d:today(),r:0}],no:Date.now()})}}
-const VIEWS={lec:vLec,lesson:vLesson,rv:vRv,prog:vProg,review:vReview,home:vHome,cards:vCards,memo:vReview,plan:vPlan,record:vRecord,timer:vTimer,exams:vExams};
+/* ---------- 판례 (법제처 국가법령정보 OPEN API, 원문은 법제처 제공) ---------- */
+let prJS=null,PR,prSearch,prOpen,prPaint,prStar,vPanre,vPrd;function prSet(o){({PR,prSearch,prOpen,prPaint,prStar,vPanre,vPrd}=o)}function prNeed(){if(window.prReady)return true;if(!prJS){prJS=fetch('/study/panre/pr.js?v=26').then(r=>r.ok?r.text():Promise.reject()).then(t=>{prSet(eval(t));window.prReady=1;if(/^(panre|prd)$/.test(route()))render()}).catch(()=>{prJS=null;const m=$('main');if(m&&/^(panre|prd)$/.test(route()))m.innerHTML='<p class="empty">판례 화면을 못 불러왔어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p>'})}return false}
+const PRWAIT='<p class="empty">판례 불러오는 중…</p>';
+
+const VIEWS={lec:vLec,lesson:vLesson,rv:vRv,prog:vProg,review:vReview,home:vHome,cards:vCards,memo:vReview,plan:vPlan,record:vRecord,timer:vTimer,exams:vExams,panre:()=>prNeed()?vPanre():PRWAIT,prd:()=>prNeed()?vPrd():PRWAIT};
 const route=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'home'};
 function render(){
   const el=$('#view'),nav=$('nav.tabs');
   if(!S.D){nav.hidden=true;el.innerHTML=LS.get('lm_study_pw')&&!S.err?'<p class="empty">불러오는 중…</p>':vLogin();return}
   nav.hidden=false;const r=route();document.body.dataset.r=r;const ta=$('#wr');if(ta)S.write=ta.value;const la=$('#la');if(la)S.la=la.value;
   el.innerHTML=VIEWS[r]();sync();
-  const TM={lec:'prog',lesson:'prog',rv:'prog',cards:'review',memo:'review',timer:'home',plan:'record'};document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.t===(TM[r]||r)?'page':'false'));
+  const TM={lec:'prog',lesson:'prog',rv:'prog',cards:'review',memo:'review',timer:'home',plan:'record',prd:'panre'};document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.t===(TM[r]||r)?'page':'false'));
 }
 document.addEventListener('keydown',e=>{if(route()!=='lec'||/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;
  if(e.key==='ArrowRight'){const b=document.querySelector('[data-readnext]');if(b){e.preventDefault();b.click()}}
@@ -707,13 +712,23 @@ let TX=null;document.addEventListener('touchstart',e=>{if(route()!=='lec')return
 document.addEventListener('touchend',e=>{if(route()!=='lec'||!TX)return;const t=e.changedTouches[0],dx=t.clientX-TX[0],dy=t.clientY-TX[1];TX=null;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6)return;
  const b=dx<0?document.querySelector('[data-readnext]'):document.querySelector('[data-secgo="-1"]');if(b&&!b.disabled)b.click()},{passive:true});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('more'))LS.set('lm_lec_more',e.target.open?'1':'0')},true);
-window.addEventListener('hashchange',()=>{try{speechSynthesis.cancel()}catch(e){}if(route()==='exams'&&!S.ex.r&&!S.xNav){S.ex.k=S.exam==='semusa'?'sem':S.exam}S.xNav=false;S.step=2;S.show=false;S.sent=null;S.cres=null;S.mcRes=null;S.lshow=false;render();scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{try{speechSynthesis.cancel()}catch(e){}if(route()==='exams'&&!S.ex.r&&!S.xNav){S.ex.k=S.exam==='semusa'?'sem':S.exam}S.xNav=false;S.step=2;S.show=false;S.sent=null;S.cres=null;S.mcRes=null;S.lshow=false;render();scrollTo(0,0);if(route()==='panre'&&window.prReady&&PR.sy){const y=PR.sy;PR.sy=0;requestAnimationFrame(()=>scrollTo(0,y))}});
 document.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='lf'){const pw=$('#pw').value;$('#view').querySelector('.err').textContent='확인 중…';login(pw,$('#keep').checked)}
+  if(e.target.id==='prf'){PR.q=$('#prq').value;PR.lim=20;if(/저장|설명/.test(PR.cat)){PR.cat='전체';document.querySelectorAll('[data-prcat]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.prcat==='전체'))}prSearch();const a=document.activeElement;if(a&&a.blur)a.blur()}
   if(e.target.id==='tf'){const t=$('#tok').value.trim();if(t){LS.set('lm_gh',t);S.tokForm=false;toast('저장 열쇠를 넣었어요');dirty=true;pushNow();render()}}
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!S.D)return;const d=b.dataset;
+  if(d.prcat){PR.cat=d.prcat;PR.lim=20;document.querySelectorAll('[data-prcat]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.prcat===PR.cat));if(PR.last===null&&!/저장|설명/.test(PR.cat))prSearch();else prPaint();return}
+  if(d.prsup){PR.sup=!PR.sup;b.textContent=(PR.sup?'대법원만':'모든 법원')+' ⇄';b.setAttribute('aria-pressed',String(!PR.sup));prSearch();return}
+  if(d.prid){PR.sy=route()==='panre'?scrollY:0;PR.fromL=route()==='panre';if(PR.dErr&&PR.id===String(d.prid)){delete PR.det[PR.id];PR.dErr=''}prOpen(d.prid);if(route()==='prd')prPaint();return}
+  if(d.prmore){prSearch(true);return}
+  if(d.prlim){PR.lim+=20;prPaint();return}
+  if(d.prgo){prSearch();return}
+  if(d.prback){if(PR.fromL){PR.fromL=false;history.back()}else location.hash='#panre';return}
+  if(d.prstar){prStar(d.prstar,'s');return}
+  if(d.prreq){prStar(d.prreq,'q');return}
   if(d.ex){S.exam=d.ex;S.idx=0;S.lid=null;LS.set('lm_study_exam',d.ex);render();return}
   if(d.go!==undefined){openL(d.go,'go');return}
   if(d.open!==undefined){openL(d.open);return}
@@ -795,7 +810,7 @@ document.addEventListener('click',async e=>{
     case 'tStop':{const t=S.timer,min=Math.round((Date.now()-t.start)/60000),day=ymd(new Date(t.start));S.timer=null;LS.del('lm_study_timer');saveDay(day,x=>{x.mins[t.ex]=(x.mins[t.ex]||0)+min});toast(fmtMin(min)+' 저장했어요');break}
   }
 });
-document.addEventListener('input',e=>{if(e.target.id==='rq'){S.rq=e.target.value;clearTimeout(S.rqT);S.rqT=setTimeout(()=>{const x=$('#rlist');if(x)x.innerHTML=reviewList()},120);return}if(e.target.id==='xa'){S.xa=e.target.value;S.xaK=S.ex.k+'|'+S.ex.r+'|'+S.ex.s+((S.ex.i||0)+1)}if(e.target.id==='wr')S.write=e.target.value;if(e.target.id==='la')S.la=e.target.value;if(['olN','olS','olT','ocQ','ocA'].includes(e.target.id)){S.fx=S.fx||{};S.fx[e.target.id]=e.target.value}});
+document.addEventListener('input',e=>{if(e.target.id==='prq'){PR.q=e.target.value;if(/설명/.test(PR.cat)){clearTimeout(PR.t);PR.t=setTimeout(prPaint,150)}return}if(e.target.id==='rq'){S.rq=e.target.value;clearTimeout(S.rqT);S.rqT=setTimeout(()=>{const x=$('#rlist');if(x)x.innerHTML=reviewList()},120);return}if(e.target.id==='xa'){S.xa=e.target.value;S.xaK=S.ex.k+'|'+S.ex.r+'|'+S.ex.s+((S.ex.i||0)+1)}if(e.target.id==='wr')S.write=e.target.value;if(e.target.id==='la')S.la=e.target.value;if(['olN','olS','olT','ocQ','ocA'].includes(e.target.id)){S.fx=S.fx||{};S.fx[e.target.id]=e.target.value}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.D&&!dirty)pull()});
 setInterval(()=>{if(S.timer&&route()==='timer'){const el=$('#clock');if(el){const s=Math.floor((Date.now()-S.timer.start)/1000);el.textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)}}},1000);
 render();
