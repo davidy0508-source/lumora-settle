@@ -202,7 +202,7 @@ html.ios-sa body.v2 #bnav{padding-bottom:22px}html.ios-sa body.v2 #view{padding-
 .v2days i.ok{background:#dcfce7;color:#15803d}.v2days i.lo{background:#fef3c7;color:#b45309}.v2days i.now{box-shadow:inset 0 0 0 2px #2563eb}.v2days i.est{font-style:italic}
 .v2pr{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub);padding:3px 0}.v2pr b{color:var(--ink);text-align:right}.v2pr b.pos{color:#15803d}.v2pr b.neg{color:#b42318}
 .v2bar{height:8px;background:#eef0f3;border-radius:6px;overflow:hidden;margin:6px 0 6px}.v2bar i{display:block;height:100%;background:#22c55e;border-radius:6px}
-.v2nt{font-size:11.5px;color:#9aa0a9;margin:6px 0 0;line-height:1.5}
+.v2nt{font-size:11.5px;color:light-dark(#5b6270,#9aa0a9);margin:6px 0 0;line-height:1.5}
 body.v2 #home #hub{display:flex!important;flex-direction:column}body.v2 #home #hub[style*="none"]{display:none!important}body.v2 #home #hub>div.hx{display:block!important}body.v2 #home #hubmore{display:none!important}
 body.v2 #stmt .who+.lcard,body.v2 #stmt .lcard.earn{display:none}
 body.v2 #v2sh.on{display:block}#v2sh .bg{position:fixed;inset:0;background:#0f121873;z-index:70}
@@ -1620,7 +1620,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612222230';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612222300';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
