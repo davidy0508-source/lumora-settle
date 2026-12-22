@@ -249,7 +249,7 @@ async function pushNow(){
     const j=await g.json();const remote=await dec(JSON.parse(atob(j.content.replace(/\n/g,''))),S.pw);
     dirty=false;const m=merge(remote,S.D);S.D=m;
     const body=JSON.stringify(await enc(m,S.pw));
-    const p=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+DPATH,{method:'PUT',headers:H,body:JSON.stringify({message:'공부 기록 저장',content:btoa(body),sha:j.sha})});
+    const p=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+DPATH,{method:'PUT',headers:H,body:JSON.stringify({message:'갱신',content:btoa(body),sha:j.sha})});
     if(p.status===409||p.status===422){dirty=true;pushing=false;setTimeout(pushNow,800);return}
     if(!p.ok)throw new Error('저장 실패 ('+p.status+')');
     LS.set('lm_study_cache',JSON.stringify(S.D));S.sync='저장됨 '+new Date().toTimeString().slice(0,5);
