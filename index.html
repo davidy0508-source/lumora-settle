@@ -202,7 +202,7 @@ html.ios-sa body.v2 #bnav{padding-bottom:22px}html.ios-sa body.v2 #view{padding-
 .v2days i.ok{background:#dcfce7;color:#15803d}.v2days i.lo{background:#fef3c7;color:#b45309}.v2days i.now{box-shadow:inset 0 0 0 2px #2563eb}.v2days i.est{font-style:italic}
 .v2pr{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub);padding:3px 0}.v2pr b{color:var(--ink);text-align:right}.v2pr b.pos{color:#15803d}.v2pr b.neg{color:#b42318}
 .v2bar{height:8px;background:#eef0f3;border-radius:6px;overflow:hidden;margin:6px 0 6px}.v2bar i{display:block;height:100%;background:#22c55e;border-radius:6px}
-.v2nt{font-size:11.5px;color:#9aa0a9;margin:6px 0 0;line-height:1.5}
+.v2nt{font-size:11.5px;color:light-dark(#5b6270,#9aa0a9);margin:6px 0 0;line-height:1.5}
 body.v2 #home #hub{display:flex!important;flex-direction:column}body.v2 #home #hub[style*="none"]{display:none!important}body.v2 #home #hub>div.hx{display:block!important}body.v2 #home #hubmore{display:none!important}
 body.v2 #stmt .who+.lcard,body.v2 #stmt .lcard.earn{display:none}
 body.v2 #v2sh.on{display:block}#v2sh .bg{position:fixed;inset:0;background:#0f121873;z-index:70}
@@ -625,8 +625,8 @@ function volHtml2(VOL){   // 물량 탭 새 디자인 (대표 12/18 '물량 탭 
   let h=`<div class="vx"><div class="vxh"><div class="l"><span>${esc(VOL.store||'권선중앙2')} · 오늘 물량</span><span>${esc(ut)} 기준</span></div>
 ${L.length?`<div class="big">${okn}<small>/${L.length} 구간 달성</small></div><div class="s">${nx?`다음 구간 <b>${esc(NM[nx.k]||nx.k)}</b> · 목표 ${f(nx.p.goal)}건`:'오늘 구간 모두 달성 ✓'}</div>`:`<div class="big" style="font-size:22px">아직 오늘 구간 자료가 없어요</div><div class="s">자료가 들어오면 바로 보여 드려요</div>`}
 <div class="g"><div><b>${esc(VOL.reject||'-')}</b><span>지점 거절률</span></div><div><b>${esc(VOL.online||'-')}</b><span>지금 온라인</span></div></div></div>`;
-  h+=`<div class="vxc">${L.length?'<div class="vxt"><b>구간별 목표</b><span>완료 / 목표</span></div>':''}${L.map(x=>`<div class="vxp${x===nx?' vnext':''}"><div class="a"><span class="n">${esc(NM[x.k]||x.k)}</span>${x.ok?'<em class="vok">달성</em>':x===nx?'<em class="vgo">다음</em>':''}<span class="c">${f(x.p.done)}<small>/${f(x.p.goal)}</small></span><b class="${x.ok?'ok':''}">${Math.round(x.v)}%</b></div><div class="bar"><i class="${x.ok?'ok':''}" style="width:${Math.min(100,x.v)}%"></i></div></div>`).join('')}
-${P&&P.pr?'':'<p class="vxn">지점 목표를 채워야 프로모션 50건 기준이 유지돼요. 못 채운 주는 150건부터 적용돼요.</p>'}</div>`;
+  h+=L.length?`<div class="vxc">${L.length?'<div class="vxt"><b>구간별 목표</b><span>완료 / 목표</span></div>':''}${L.map(x=>`<div class="vxp${x===nx?' vnext':''}"><div class="a"><span class="n">${esc(NM[x.k]||x.k)}</span>${x.ok?'<em class="vok">달성</em>':x===nx?'<em class="vgo">다음</em>':''}<span class="c">${f(x.p.done)}<small>/${f(x.p.goal)}</small></span><b class="${x.ok?'ok':''}">${Math.round(x.v)}%</b></div><div class="bar"><i class="${x.ok?'ok':''}" style="width:${Math.min(100,x.v)}%"></i></div></div>`).join('')}
+</div>`:'';
   const MD=['🥇','🥈','🥉','4','5'];
   if(VOL.top&&VOL.top.length)h+=`<div class="vxc"><div class="vxt"><b>오늘 완료 1~5등</b><span>${esc(VOL.store||'')}</span></div>${VOL.top.slice(0,5).map((r,i)=>`<div class="vxr"><span class="m">${MD[i]}</span><span class="n">${esc(r.name)}</span><b>${f(r.done)}건</b></div>`).join('')}</div>`;
   const ms=VOL.missions;if(ms&&((ms.active||[]).length||(ms.closed||[]).length)){const mp=m=>{const g=pc(m.goal);return g?Math.round(pc(m.achieve)/g*100):0;};
@@ -646,7 +646,7 @@ function volHtml(){
   const MD=['🥇','🥈','🥉','4','5'];const tp=VOL.top&&VOL.top.length?`<div class="vc"><div class="vh"><b>오늘 완료 1~5등</b><span class="vt">${esc(VOL.store||'권선중앙2')}</span></div><div style="margin-top:4px">${VOL.top.map((r,i)=>`<div class="pr" style="padding:9px 0;border-bottom:1px solid var(--line)"><span><span style="display:inline-block;width:28px;text-align:center;font-weight:600;color:var(--sub)">${MD[i]}</span>${esc(r.name)}</span><b>${esc(r.done)}건</b></div>`).join('')}</div></div>`:'';
   const w=VOL.weekly;const SH={'월요일':'월','화요일':'화','수요일':'수','목요일':'목','금요일':'금','토요일':'토','일요일':'일'};
   const wh=w&&w.days&&w.days.length?`<div class="vc"><div class="vh"><b>이번 주 실적 (수~화)</b><span class="vt">주간 거절률 <b style="font-size:14px;color:var(--ink)">${esc(w.reject)}</b></span></div><div style="margin-top:6px">${w.days.map(d=>`<div class="dy"><b>${esc(SH[d.day]||d.day)}요일</b><div class="ch">${Object.entries(d.peaks).map(([k,v])=>`<span>${esc(k)} <b style="min-width:0;color:var(--ink)">${esc(v)}</b></span>`).join('')}</div></div>`).join('')}</div></div>`:'';
-  return `<div class="vol"><div class="vc"><div class="vh"><b>${esc(VOL.store||'권선중앙2')} 오늘 물량</b><span class="vt">${t} 기준</span></div><div class="st"><div><span>지점 거절률</span><b>${esc(VOL.reject)}</b></div><div><span>지금 온라인</span><b>${esc(VOL.online)}</b></div></div>${pk}${P&&P.pr?'':'<p class="sm" style="margin:8px 0 0">지점 목표를 채워야 프로모션 50건 기준이 유지돼요. 못 채운 주는 150건부터 적용됩니다.</p>'}</div>${tp}${mh}${wh}<p class="sm" style="text-align:center">1분마다 업데이트</p></div>`;
+  return `<div class="vol"><div class="vc"><div class="vh"><b>${esc(VOL.store||'권선중앙2')} 오늘 물량</b><span class="vt">${t} 기준</span></div><div class="st"><div><span>지점 거절률</span><b>${esc(VOL.reject)}</b></div><div><span>지금 온라인</span><b>${esc(VOL.online)}</b></div></div>${pk}</div>${tp}${mh}${wh}<p class="sm" style="text-align:center">1분마다 업데이트</p></div>`;
 }
 // 오늘 예상 수익: 완료 건수 × 내 최근 정산의 건당 평균(기본료+할증+쿠팡 프로모션) (2026-12-18)
 const EARN_K=1.21;   // 정산 건수 ≈ 벤더 완료 × 1.21 (오더별 내역 64,212건 실측, 12/18). 멀티배달을 벤더가 적게 셈
@@ -1044,7 +1044,7 @@ const MTV={on:false,v:'main',bk:null,me:null,busy:false,sel:null,eid:''};
 const mtOn=()=>!!P&&mtOk(P);
 // 정비 탭 화면 코드는 /mt.js 로 분리 (첫 화면 속도, 12/22). 탭을 누를 때 불러옴
 let MTLP=null;const mtEv=c=>eval(c);function mtJsLoad(){return MTLP||(MTLP=fetch('/mt.js?v='+VER_MT).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{mtEv(t)}).catch(e=>{MTLP=null;throw e}))}
-const VER_MT='202612222200';
+const VER_MT='202612222330';
 function mtShow(on){if(window.mtShowR)return mtShowR(on);if(!on){MTV.on=false;document.body.classList.remove('v2mt');return}
   MTV.on=true;document.body.classList.add('v2mt');let pg=$('mtpg');if(!pg){pg=document.createElement('div');pg.id='mtpg';$('view').appendChild(pg);}pg.innerHTML='<p class="small" style="text-align:center;padding:40px 0">불러오는 중…</p>';
   mtJsLoad().then(()=>{if(MTV.on)mtShowR(true)}).catch(()=>{if(MTV.on)pg.innerHTML='<p class="small" style="text-align:center;padding:40px 0">정비 화면을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p>'});
@@ -1359,13 +1359,13 @@ ${(()=>{const w=r.week&&+r.week.done>0?r.week:t,wr=((+w.rej||0)+(+w.can||0))/w.d
       if(n==null&&k>=TODAY&&k===TODAY){est=true;}   // 오늘 칸 = '진행 중'(숫자 없음), 정산서 나오면 실제 건수로 (대표 12/18 20:37)
       if(n==null&&k<TODAY)n=0;if(n!=null){sum+=n;if(n>=30)d30++;}
       cells+=`<div><i class="${n==null?'':n>=30?'ok':n>0?'lo':''}${k===TODAY?' now':''}${est?' est':''}">${est?'<span style="font-size:11px;font-weight:600;font-style:normal;letter-spacing:-.5px;white-space:nowrap">진행중</span>':n==null?'·':v2f1(n)}</i>${'일월화수목금토'[d.getDay()]}</div>`;}
-    const w=r&&r.week,rt=w&&w.done?(w.rej+w.can)/w.done*100:null;
+    const w=r&&r.week,rt=w&&w.done?(w.rej+w.can)/w.done*100:null;const NP=v2ymd(cw)>='2026-12-23',NPB={200:20000,250:30000,300:40000,350:50000,400:60000},npAmt=n=>Math.max(0,Math.round((n-100)*1000))+[200,250,300,350,400].reduce((a,x)=>a+(n>=x?NPB[x]:0),0);
     h+=`<div class="v2card"><div class="v2h">이번 주 자체 프로모션<span>${md(v2ymd(cw))}~${md(v2ymd(new Date(cw.getFullYear(),cw.getMonth(),cw.getDate()+6)))}</span></div>
 <div class="v2days">${cells}</div>
-<div class="v2pr"><span>30건 이상 근무일</span><b>${d30} / 5일</b></div><div class="v2bar"><i style="width:${Math.min(100,d30/5*100)}%"></i></div>
+${NP?(()=>{const nx=[200,250,300,350,400].find(x=>sum<x);return nx?`<div class="v2pr"><span>다음 보너스 (${nx}건 +${won(NPB[nx])}원)</span><b>${v2f1(nx-sum)}건 남음</b></div><div class="v2bar"><i style="width:${Math.min(100,sum/nx*100)}%"></i></div>`:`<div class="v2pr"><span>누적 보너스</span><b class="pos">400건 달성 ✓</b></div>`;})():`<div class="v2pr"><span>30건 이상 근무일</span><b>${d30} / 5일</b></div><div class="v2bar"><i style="width:${Math.min(100,d30/5*100)}%"></i></div>`}
 <div class="v2pr"><span>거절률 (10% 미만)</span><b class="${rt==null?'':rt<10?'pos':'neg'}">${rt==null?'-':rt.toFixed(1)+'% '+(rt<10?'✓':'✗')}</b></div>
-<div class="v2pr"><span>이번 주 건수 <small style="color:var(--sub)">(정산서 기준)</small></span><b>${v2f1(sum)}건${(P&&P.pr?sum>100:sum>50)?` · 조건 채우면 약 ${won(P&&P.pr?Math.round((sum-100)*1000)+(sum>=300?50000:0):(sum-50)*1500)}원`:''}</b></div>
-<p class="v2nt">하루 30건 이상 주 5일 · 거절률 10% 미만 · ${P&&P.pr?'(주간 건수 − 100) × 1,000원 + 주 300건 달성 5만원':'(주간 건수 − 50) × 1,500원'}. 오늘 건수는 쿠팡 앱에서 확인해 주세요. 다음 날 정산서가 나오면 쿠팡 앱과 같은 실제 건수로 표시되고, 프로모션도 그 건수로 판정해요.</p></div>`;}
+<div class="v2pr"><span>이번 주 건수 <small style="color:var(--sub)">(정산서 기준)</small></span><b>${v2f1(sum)}건${NP?(sum>100?` · 약 ${won(npAmt(sum))}원`:''):(P&&P.pr?sum>100:sum>50)?` · 조건 채우면 약 ${won(P&&P.pr?Math.round((sum-100)*1000)+(sum>=300?50000:0):(sum-50)*1500)}원`:''}</b></div>
+<p class="v2nt">${NP?`받는 조건은 거절률 10% 미만 하나예요. 100건 넘는 배달은 건당 1,000원, 200건 2만·250건 3만·300건 4만·350건 5만·400건 6만 보너스가 차례로 더해져요. 다음 날 정산서가 나오면 실제 건수로 판정해요.`:`하루 30건 이상 주 5일 · 거절률 10% 미만 · ${P&&P.pr?'(주간 건수 − 100) × 1,000원 + 주 300건 달성 5만원':'(주간 건수 − 50) × 1,500원'}. 오늘 건수는 쿠팡 앱에서 확인해 주세요. 다음 날 정산서가 나오면 쿠팡 앱과 같은 실제 건수로 표시되고, 프로모션도 그 건수로 판정해요.`}</p></div>`;}
   return h;
 }
 
@@ -1620,7 +1620,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612222200';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612222330';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
