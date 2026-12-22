@@ -4,7 +4,7 @@ const PR={API:'https://www.law.go.kr/DRF/',OC:'lumorastudy',easy:null,ez:false,q
 const PRCAT=['전체','민사','형사','행정','세금','가사','특허','설명 있는 것','★ 저장'];
 const prCat=k=>/세무/.test(k)?'세금':/행정/.test(k)?'행정':/특허/.test(k)?'특허':/가사/.test(k)?'가사':/형사/.test(k)?'형사':/민사/.test(k)?'민사':(k||'기타');
 const prNo=s=>{s=String(s||'').trim();const m=s.match(/^(.+?)-(\d{4})-([가-힣]+)-(\d+)$/);return m?m[2]+m[3]+m[4]:s};
-const prDate=s=>String(s||'').replace(/\.0?/g,'.').replace(/^(\d{4})\.(\d+)\.(\d+)$/,(a,y,m,d)=>y+'.'+(+m)+'.'+(+d)+'.');
+const prDate=s=>String(s||'').trim().replace(/^(\d{4})(\d{2})(\d{2})$/,'$1.$2.$3').replace(/\.0?/g,'.').replace(/^(\d{4})\.(\d+)\.(\d+)$/,(a,y,m,d)=>y+'.'+(+m)+'.'+(+d)+'.');
 const PST=()=>{if(!S.D.pstar)S.D.pstar={};return S.D.pstar};
 async function prLoadEasy(){if(PR.easy||PR.ez)return;PR.ez=true;try{const r=await fetch('/study/panre/easy.json?t='+Math.floor(Date.now()/600000));PR.easy=r.ok?await r.json():{items:[]}}catch(e){PR.easy={items:[]}}PR.ez=false;if(/^(panre|prd)$/.test(route()))prPaint()}
 const prEasyBy=id=>((PR.easy||{}).items||[]).find(x=>String(x.id)===String(id));
