@@ -101,6 +101,55 @@ nav.tabs::before{content:"루모라 공부";font-weight:800;font-size:19px;paddi
 .qtext{font-size:26px}
 .toast{bottom:32px}
 }
+.one{background:var(--blueS);border-radius:16px;padding:14px 18px;font-size:18px;line-height:1.6;font-weight:700;color:var(--ink)}
+.one small{display:block;font-size:12px;font-weight:700;color:var(--blueT);margin-bottom:2px}
+.story{background:var(--grnS);border-radius:16px;padding:14px 18px;font-size:17px;line-height:1.8;white-space:pre-line}
+.story small,.lsec small{display:block;font-size:12px;font-weight:700;color:var(--grn);margin-bottom:4px}
+.lsec{font-size:16.5px;line-height:1.85;white-space:pre-line}
+.lsec small{color:var(--sub)}
+.words{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:16px;line-height:1.6}
+.words b{white-space:nowrap}
+.board{display:flex;flex-direction:column;gap:8px}
+.board .st{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;font-size:16.5px;line-height:1.7}
+.board .st i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:800;margin-top:1px}
+.board .tx{white-space:pre-line;font-size:16.5px;line-height:1.7}
+.warn{background:var(--redS);color:var(--ink);border-radius:14px;padding:12px 16px;font-size:16px;line-height:1.7}
+.memk{background:var(--orS);border-radius:14px;padding:12px 16px;font-size:16px;line-height:1.7;font-weight:700}
+.more{border-top:1px dashed var(--line);padding-top:10px}
+.more>summary{list-style:none;cursor:pointer;font-weight:700;color:var(--blueT);min-height:44px;display:flex;align-items:center;justify-content:center;background:var(--soft);border-radius:12px}
+.more>summary::-webkit-details-marker{display:none}
+.more[open]>summary{margin-bottom:12px}
+.more .in{display:flex;flex-direction:column;gap:14px}
+.lecgrid{display:flex;flex-direction:column;gap:14px}.lecside{display:none}
+.keyM{display:flex;flex-direction:column;gap:10px}
+.toc button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 10px;border-radius:10px;font-size:15px;color:var(--sub);min-height:40px}
+.toc button[aria-current=true]{background:var(--blueS);color:var(--blueT);font-weight:700}
+.toc .ck{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:11px}
+.toc .ck.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.kbd{font-size:12px;color:var(--mute);text-align:center}
+.lesbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lesbtns .btn{font-size:16px;padding:13px 6px;white-space:nowrap}
+.xgrid{display:flex;flex-direction:column;gap:14px}
+@media(max-width:899px){
+body[data-r=lec] nav.tabs{display:none}
+body[data-r=lec] .app{padding-bottom:120px}
+body[data-r=lec] .dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+body[data-r=lec] .dock button{min-height:58px;padding:10px 8px}
+body[data-r=lec] .dock span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(min-width:900px){
+.instcard{display:none!important}
+.lecgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+.lecside{display:flex;flex-direction:column;gap:14px;position:sticky;top:24px}
+.lecmain .keyM{display:none}
+.lecmain .lsvg{max-width:520px;margin:0 auto}
+.lecside .tip,.lecside .gl{font-size:15px;line-height:1.7}
+.lecdots{display:none!important}
+.one{font-size:20px}.story,.lsec,.board .st,.board .tx{font-size:17.5px}
+.xgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.xgrid>.xq{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
+.xgrid textarea{min-height:52vh}
+}
 .status{font-size:12px;color:var(--mute);text-align:center}
 .login{max-width:420px;margin:12vh auto 0;padding:0 18px;display:flex;flex-direction:column;gap:14px}
 .login input,.tok input{width:100%;font-size:17px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
@@ -249,7 +298,7 @@ function nextSpot(ex){const m=META(),n=m.next||{},r=['의학 상해','책임근�
 function lessonBox(ex){const l=curLesson(ex);if(!l&&(!PKR||PKD<PKN))return `<div class="card"><span class="tag g">2 · 오늘 진도</span><p class="sub">진도 불러오는 중…</p></div>`;if(!l)return true?`<div class="card"><div class="row"><span class="tag g">오늘 진도</span></div><p class="sub">다음 진도를 준비하고 있어요.</p><p class="big">${esc(nextSpot(ex))}</p></div>`:'';
   const lp=LP()[l.id]||{pos:0},n=l.items.length,qn=l.items.filter(i=>i.t==='q').length;
   const hasQ=n>0,go=l.lec&&!hasQ?'#lec':'#lesson';
-  return `<a class="card" href="${go}" style="text-decoration:none;color:inherit"><div class="row"><span class="tag g">2 · 다음 진도</span><span class="small">${esc(l.pages||'')}${qn?' · 문제 '+qn+'개':''}</span></div><p class="big">${esc(l.title)}</p><div class="prog"><i style="width:${Math.min(lp.pos,n)/n*100}%"></i></div>${hasQ&&!l.lec?`<span class="btn">${lp.pos?'이어서 하기 ('+Math.min(lp.pos,n)+'/'+n+')':'진도 시작하기'}</span>`:''}</a>${(l.lec&&Object.keys(lp.read||{}).length>=l.lec.length)||lp.pos>=n?`<button class="btn" id="lFinish" style="background:var(--grn)">진도 완료 → 다음으로</button>`:''}${l.lec?`<div class="grade" style="margin-top:-6px"><a class="btn dark" href="#lec">설명으로 공부 (${Object.keys(lp.read||{}).length}/${l.lec.length})</a>${hasQ?`<a class="btn" href="#lesson">문제로 공부${lp.pos?' ('+Math.min(lp.pos,n)+'/'+n+')':''}</a>`:QX(ex)?`<button class="btn" data-xopen="${ex}">기출 풀기</button>`:''}</div>`:''}`}
+  return `<div style="display:flex;flex-direction:column;gap:10px"><a class="card" href="${go}" style="text-decoration:none;color:inherit"><div class="row"><span class="tag g">2 · 다음 진도</span><span class="small">${esc(l.pages||'')}${qn?' · 문제 '+qn+'개':''}</span></div><p class="big">${esc(l.title)}</p><div class="prog"><i style="width:${Math.min(lp.pos,n)/n*100}%"></i></div>${hasQ&&!l.lec?`<span class="btn">${lp.pos?'이어서 하기 ('+Math.min(lp.pos,n)+'/'+n+')':'진도 시작하기'}</span>`:''}</a>${(l.lec&&Object.keys(lp.read||{}).length>=l.lec.length)||lp.pos>=n?`<button class="btn" id="lFinish" style="background:var(--grn)">진도 완료 → 다음으로</button>`:''}${l.lec?`<div class="lesbtns" style="margin-top:-4px"><a class="btn dark" href="#lec">설명 ${Object.keys(lp.read||{}).length}/${l.lec.length}</a>${hasQ?`<a class="btn" href="#lesson">문제${lp.pos?' '+Math.min(lp.pos,n)+'/'+n:' 풀기'}</a>`:QX(ex)?`<button class="btn" data-xopen="${ex}">기출 풀기</button>`:''}</div>`:''}</div>`}
 let DIP=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;render()});
 function installBox(){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone||LS.get('lm_inst_hide'))return '';const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),sam=/SamsungBrowser/i.test(ua),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
   const how=DIP?'<button class="btn" id="inst" style="margin-top:6px">📲 앱 설치하기</button>'
@@ -257,7 +306,7 @@ function installBox(){if(matchMedia('(display-mode: standalone)').matches||navig
    :ios?'<ol class="sub" style="margin:6px 0 0 18px;line-height:1.7"><li>사파리로 이 페이지 열기</li><li>아래쪽 <b>공유 버튼(□↑)</b> 누르기</li><li><b>홈 화면에 추가</b> → 추가</li></ol>'
    :sam?'<ol class="sub" style="margin:6px 0 0 18px;line-height:1.7"><li>아래쪽 <b>메뉴(≡)</b> 누르기</li><li><b>현재 페이지 추가 → 홈 화면</b></li></ol>'
    :'<ol class="sub" style="margin:6px 0 0 18px;line-height:1.7"><li>크롬 오른쪽 위 <b>메뉴(⋮)</b> 누르기</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b> → 설치</li></ol>';
-  return `<div class="card" style="border:2px solid var(--blue)"><div class="row"><h2>📱 휴대폰에 앱으로 설치</h2><button class="small" id="insthide" style="background:none;border:0;color:var(--sub)">닫기</button></div><p class="sub">설치하면 홈 화면 아이콘으로 바로 열리고, 주소창 없이 앱처럼 전체 화면으로 써요. 로그인도 유지돼요.</p>${how}</div>`}
+  return `<div class="card instcard" style="border:2px solid var(--blue)"><div class="row"><h2>📱 휴대폰에 앱으로 설치</h2><button class="small" id="insthide" style="background:none;border:0;color:var(--sub)">닫기</button></div><p class="sub">설치하면 홈 화면 아이콘으로 바로 열리고, 주소창 없이 앱처럼 전체 화면으로 써요. 로그인도 유지돼요.</p>${how}</div>`}
 window.addEventListener('appinstalled',()=>{DIP=null;try{render()}catch(e){}});
 
 function vCards(){
@@ -299,6 +348,24 @@ function submitW(){const list=due(S.exam),c=list[S.idx];const t=($('#wr')||{}).v
 
 const QX=ex=>ex==='toeic'||ex==='mk';
 const modeTabs=m=>`<div class="steps" style="grid-template-columns:repeat(2,minmax(0,1fr))"><a href="#lec" style="text-decoration:none"><button tabindex="-1" aria-pressed="${m==='lec'}" style="width:100%">설명으로 공부</button></a>${QX(S.exam)?`<button data-xopen="${S.exam}" style="width:100%">기출 풀기</button>`:`<a href="#lesson" style="text-decoration:none"><button tabindex="-1" aria-pressed="${m==='q'}" style="width:100%">문제로 공부</button></a>`}</div>`;
+function lecBody(x){
+ const L=(x.body||'').split('\n');let one='',cur=null;const sec=[];
+ for(const ln of L){const t=ln.trim();
+  if(!one&&/^📌/.test(t)){one=t.replace(/^📌\s*/,'').replace(/^한 줄 결론\s*[:：]\s*/,'');continue}
+  const m=t.match(/^【(.+?)】\s*(.*)$/);if(m){cur={h:m[1],l:m[2]?[m[2]]:[]};sec.push(cur);continue}
+  if(/^⚠/.test(t)){sec.push({h:'⚠',l:[t.replace(/^⚠\s*/,'')]});cur=null;continue}
+  if(/^✅/.test(t)){sec.push({h:'✅',l:[t.replace(/^✅\s*/,'')]});cur=null;continue}
+  if(!cur){if(!t)continue;cur={h:'',l:[]};sec.push(cur)}cur.l.push(ln)}
+ const g=h=>sec.filter(z=>z.h===h),tx=z=>z.l.join('\n').trim();
+ const story=sec.filter(z=>/쉽게|비유/.test(z.h)),word=sec.filter(z=>/단어/.test(z.h)),board=sec.filter(z=>/칠판|정리/.test(z.h)),exam=sec.filter(z=>/시험/.test(z.h)),warn=g('⚠'),memk=g('✅');
+ const used=new Set([...story,...word,...board,...exam,...warn,...memk]),rest=sec.filter(z=>!used.has(z));
+ const W=z=>{const r=z.l.map(a=>a.trim()).filter(Boolean);return `<div class="lsec"><small>단어부터</small></div><div class="words">${r.map(a=>{const m=a.replace(/^·\s*/,'').match(/^(.+?)\s*=\s*(.+)$/);return m?`<b>${esc(m[1])}</b><span>${esc(m[2])}</span>`:`<span style="grid-column:1/-1">${esc(a.replace(/^·\s*/,''))}</span>`}).join('')}</div>`};
+ const B=z=>{const r=z.l.filter(a=>a.trim());return `<div class="lsec"><small>칠판 정리</small></div><div class="board">${r.map(a=>{const m=a.trim().match(/^(\d+)\.\s*(.+)$/);return m?`<div class="st"><i>${m[1]}</i><span>${esc(m[2])}</span></div>`:`<div class="tx">${esc(a.trim())}</div>`}).join('')}</div>`};
+ const easy=(one?`<div class="one"><small>한 마디로</small>${esc(one)}</div>`:'')+story.map(z=>`<div class="story"><small>쉽게 말하면</small>${esc(tx(z))}</div>`).join('')+memk.map(z=>`<div class="memk">✅ ${esc(tx(z))}</div>`).join('');
+ const more=word.map(W).join('')+board.map(B).join('')+rest.map(z=>`<div class="lsec">${z.h?`<small>${esc(z.h)}</small>`:''}${esc(tx(z))}</div>`).join('')+exam.map(z=>`<div class="lsec"><small>시험에서는</small>${esc(tx(z))}</div>`).join('')+warn.map(z=>`<div class="warn">⚠ ${esc(tx(z))}</div>`).join('');
+ const open=LS.get('lm_lec_more')==='1';
+ return easy+(more?`<details class="more" ${open?'open':''}><summary>자세히 보기 · 단어 · 칠판 정리 · 시험 포인트</summary><div class="in">${more}</div></details>`:'');
+}
 function vLec(){
   const l=curLesson(S.exam)||Object.values(LS_()).find(x=>x.id===S.lastL);if(!l)return `<h1>설명</h1><div class="card empty">준비된 진도가 없어요</div>`;
   S.lastL=l.id;const lp=LP()[l.id]||{},rd=lp.read||{},sec=l.lec||[];
@@ -307,11 +374,13 @@ function vLec(){
   const all=Object.keys(rd).length>=sec.length;
   let i=S.lsec;if(i===undefined||S.lsecL!==l.id){i=sec.findIndex((_,k)=>!rd[k]);if(i<0)i=0;S.lsecL=l.id}
   i=Math.max(0,Math.min(sec.length-1,i));S.lsec=i;const x=sec[i];
-  const dots=`<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${sec.map((_,k)=>`<button data-sec="${k}" aria-label="${k+1}번째 주제" style="width:${k===i?28:12}px;height:12px;border-radius:6px;padding:0;min-height:12px;background:${k===i?'var(--blue)':rd[k]?'var(--blueS)':'var(--line)'}"></button>`).join('')}</div>`;
+  const dots=`<div class="lecdots" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${sec.map((_,k)=>`<button data-sec="${k}" aria-label="${k+1}번째 주제" style="width:${k===i?28:12}px;height:12px;border-radius:6px;padding:0;min-height:12px;background:${k===i?'var(--blue)':rd[k]?'var(--blueS)':'var(--line)'}"></button>`).join('')}</div>`;
   return `<div class="row"><a href="#home" style="color:inherit;min-height:44px;display:flex;align-items:center">‹ 홈</a><span class="small">${Object.keys(rd).length}/${sec.length} 읽음</span></div>${modeTabs('lec')}
   <div class="row"><div><p class="sub">${esc(l.title)}</p><h1 style="font-size:23px">${i+1} / ${sec.length}</h1></div></div>${dots}
-  <section class="card lecpage"><div class="chips"><span class="lv ${esc(x.lv)}">${x.lv==='필수'?'【필수】':'['+esc(x.lv)+']'}</span><span class="tag">근거 ${esc(x.src)}</span>${rd[i]?'<span class="tag b">읽음</span>':''}</div><h2 class="lech">${esc(x.h)}</h2>${x.svg?`<div class="lsvg">${x.svg}</div>`:''}${x.listen?playBox('s'+i):''}<p class="ans lecb">${esc(x.body)}</p>${x.key&&x.key.length?`<div class="tip lecb"><b>꼭 기억</b>${x.key.map(k=>'· '+esc(k)).join('\n')}</div>`:''}${x.gloss?`<div class="gl"><b class="small">글자 풀이</b>\n${esc(x.gloss)}</div>`:''}</section>
-  <div class="grade"><button class="no" style="background:var(--card);color:var(--ink)" data-secgo="-1" ${i===0?'disabled':''}><b>이전</b><span>${i>0?esc(sec[i-1].h):'첫 주제'}</span></button><button class="yes" data-readnext="${i}"><b>${i<sec.length-1?'읽었어요 → 다음':'읽었어요 · 끝'}</b><span>${i<sec.length-1?esc(sec[i+1].h):'설명 끝'}</span></button></div>
+  ${(()=>{const KEY=x.key&&x.key.length?`<div class="tip lecb"><b>꼭 기억</b>${x.key.map(k=>'· '+esc(k)).join('\n')}</div>`:'',GL=x.gloss?`<div class="gl"><b class="small">글자 풀이</b>\n${esc(x.gloss)}</div>`:'';
+  return `<div class="lecgrid"><section class="card lecpage lecmain"><div class="chips"><span class="lv ${esc(x.lv)}">${x.lv==='필수'?'【필수】':'['+esc(x.lv)+']'}</span><span class="tag">근거 ${esc(x.src)}</span>${rd[i]?'<span class="tag b">읽음</span>':''}</div><h2 class="lech">${esc(x.h)}</h2>${x.svg?`<div class="lsvg">${x.svg}</div>`:''}${x.listen?playBox('s'+i):''}${lecBody(x)}<div class="keyM">${KEY}${GL}</div></section>
+  <aside class="lecside"><div class="card"><h2>오늘 주제 ${Object.keys(rd).length}/${sec.length}</h2><div class="toc">${sec.map((z,k)=>`<button data-sec="${k}" aria-current="${k===i}"><span class="ck ${rd[k]?'on':''}">${rd[k]?'✓':k+1}</span><span>${esc(z.h)}</span></button>`).join('')}</div></div>${KEY?`<div class="card" style="padding:0;background:none">${KEY}</div>`:''}${GL?`<div class="card" style="padding:0;background:none">${GL}</div>`:''}<p class="kbd">키보드 ← → 로 넘겨요</p></aside></div>`})()}
+  <div class="grade dock"><button class="no" style="background:var(--card);color:var(--ink)" data-secgo="-1" ${i===0?'disabled':''}><b>이전</b><span>${i>0?esc(sec[i-1].h):'첫 주제'}</span></button><button class="yes" data-readnext="${i}"><b>${i<sec.length-1?'읽었어요 → 다음':'읽었어요 · 끝'}</b><span>${i<sec.length-1?esc(sec[i+1].h):'설명 끝'}</span></button></div>
   ${QX(S.exam)||!qn(i)?'':`<button class="btn ghost" style="background:var(--card)" data-lq="${x.q}">이 부분 문제 풀기 (${qn(i)}문제)</button>`}
   ${all?`<div class="card" style="border:2px solid var(--blue)"><p class="big">설명을 다 읽었어요!</p><p class="sub">문제로 확인하거나, 바로 다음 과목으로 넘어가요.</p><div class="grade">${QX(S.exam)?`<button class="btn ghost" data-xopen="${S.exam}">기출 풀기</button>`:'<a class="btn ghost" href="#lesson">문제로 확인하기</a>'}<button class="btn" id="lFinish">진도 완료 → 다음 과목</button></div></div>`:''}`;
 }
@@ -438,9 +507,9 @@ function vExams(){
     ${done?`<div class="card" style="border:2px solid ${ok?'var(--blue)':'var(--red)'}"><b style="font-size:19px;color:${ok?'var(--blueT)':'var(--red)'}">${ok?'정답이에요 ✓':'오답이에요 ✗ · 오답 카드에 넣었어요'}</b>${TK&&q.lp?`<p class="small">정답: (${'ABCD'[q.a[0]]}) ${esc(q.o[q.a[0]])}</p></div>${lecBox(q.lec)}${lpAfter(q,(data[X.r]||{}).LCsets)}`:TK&&q.lc?`<p class="small">정답: (${'ABCD'[q.a[0]]}) ${esc(q.o[q.a[0]])}</p></div>${lecBox(q.lec)}${lcAfter(q)}`:TK&&SET?`<p class="small">정답: (${'ABCD'[q.a[0]]}) ${esc(q.o[q.a[0]])}</p></div>${lecBox(q.lec)}${p7After(SET,q)}`:TK&&q.jd?`<p class="small">정답: (${'ABCD'[q.a[0]]}) ${esc(q.o[q.a[0]])}</p></div>${lecBox(q.lec)}${jdBox(q)}`:TK?`<p class="small">정답: (${'ABCD'[q.a[0]]}) ${esc(q.o[q.a[0]])}</p></div>${q.tr?`<div class="card"><p class="sub">번역</p><p class="ans">${esc(q.tr)}</p></div>`:''}${q.exp?`<div class="card"><p class="sub">해설 (책)</p><p class="ans">${esc(q.exp)}</p>${q.voc?`<p class="small">어휘 · ${esc(q.voc)}</p>`:''}<p class="small">스캔본이라 해설 글자가 일부 깨질 수 있어요</p></div>`:''}`:`<p class="small">정답: ${MK&&X.r==='쪽지'?esc(q.o[q.a[0]]):q.a.map(x=>CIRC[x]).join('·')}${q.ch?' (2027년 시험 기준)':''}${q.why?'':` · 해설이 필요하면 Claude에게 "${X.r} ${X.s} ${q.n}번 설명"이라고 물어보세요`}</p></div>${lecBox(q.lec)}${q.why?`<div class="card"><p class="sub">해설 <span class="small">${esc(q.whyBy||'')}</span></p><p class="ans" style="white-space:pre-line">${esc(q.why)}</p></div>`:''}`}`:(TK||MK?'<p class="sub" style="text-align:center">답을 누르면 바로 채점돼요</p>':'<p class="sub" style="text-align:center">답을 누르면 바로 채점돼요 · 표·그림 문제는 원본 PDF(드라이브 \'세무사 시험\' 폴더) 확인</p>')}`+foot}
   const q=qs[i],n=i+1,w=(xr.w||{})[n],g=(xr.g||{})[n],sv=(xr.v||{})[n],MA=(((SAD||{})[X.s]||{})[X.r]||{})[n];
   const maBox=MA?`<details class="card" ${w||sv?'open':''}><summary style="font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center">모범답안 <span class="small" style="margin-left:6px">${esc(MA.src||'시대에듀 12개년 기출해설')} ${MA.p?MA.p+'쪽':''}</span></summary><p class="ans" style="white-space:pre-line;margin-top:8px">${esc(MA.a)}</p><p class="small">스캔본을 글자로 바꾼 거라 숫자·글자가 깨진 곳은 책 ${MA.p?MA.p+'쪽':''}에서 확인하세요. 계산 결과는 법·약관 개정으로 달라졌을 수 있어요.</p></details>`:'';
-  return top+head+`<section class="card lecpage" style="min-height:0"><div class="chips"><span class="tag">${/^\d+$/.test(X.r)?X.r+'회':X.r} ${esc(X.s)} ${n}번</span>${w?'<span class="tag o">답안 제출함</span>':''}</div><p class="ans lecb" style="white-space:pre-line">${esc(q)}</p></section>
+  return top+head+`<div class="xgrid"><div class="xq"><section class="card lecpage" style="min-height:0"><div class="chips"><span class="tag">${/^\d+$/.test(X.r)?X.r+'회':X.r} ${esc(X.s)} ${n}번</span>${w?'<span class="tag o">답안 제출함</span>':''}</div><p class="ans lecb" style="white-space:pre-line">${esc(q)}</p></section></div><div class="xa" style="display:flex;flex-direction:column;gap:14px">
   ${g?`<div class="card" style="border:2px solid ${g.ok?'var(--blue)':'var(--red)'}"><b style="font-size:19px;color:${g.ok?'var(--blueT)':'var(--red)'}">${g.ok?'Claude 채점: 통과 ✓':'Claude 채점: 보완 필요 ✗'}</b><p class="ans">${esc(g.c||'')}</p></div>`:''}
-  <div class="card"><label for="xa" class="sub">내 답안 (시험지에 쓰듯)</label><textarea id="xa" placeholder="1. ">${esc(S.xa!==undefined&&S.xaK===xk+n?S.xa:(w||''))}</textarea><div class="grade"><button class="no" style="background:var(--soft);color:var(--ink)" data-xcard="${n}"><b>오답 카드로 담기</b><span>복습에 넣기</span></button><button class="yes" data-xsub="${n}"><b>${w?'다시 제출':'제출 · 채점 받기'}</b><span>Claude가 채점</span></button></div>${!w&&!sv&&MA?`<button class="btn" style="background:var(--soft);color:var(--ink);margin-top:8px" data-xshow="${n}">모르겠어요 · 모범답안 보기 (오답 카드로)</button>`:''}<p class="small">${MA?'먼저 내 답안을 쓰고 제출하면 모범답안이 열려요. 채점은 Claude가 해요(모범답안을 보고 쓴 답은 정답으로 치지 않아요).':'이 문제는 모범답안이 아직 없어서 Claude가 채점해요.'}</p></div>${w||sv?lecBox((((SLD||{})[X.s]||{})[X.r]||{})[n])+maBox:''}`+foot;
+  <div class="card"><label for="xa" class="sub">내 답안 (시험지에 쓰듯)</label><textarea id="xa" placeholder="1. ">${esc(S.xa!==undefined&&S.xaK===xk+n?S.xa:(w||''))}</textarea><div class="grade"><button class="no" style="background:var(--soft);color:var(--ink)" data-xcard="${n}"><b>오답 카드로 담기</b><span>복습에 넣기</span></button><button class="yes" data-xsub="${n}"><b>${w?'다시 제출':'제출 · 채점 받기'}</b><span>Claude가 채점</span></button></div>${!w&&!sv&&MA?`<button class="btn" style="background:var(--soft);color:var(--ink);margin-top:8px" data-xshow="${n}">모르겠어요 · 모범답안 보기 (오답 카드로)</button>`:''}<p class="small">${MA?'먼저 내 답안을 쓰고 제출하면 모범답안이 열려요. 채점은 Claude가 해요(모범답안을 보고 쓴 답은 정답으로 치지 않아요).':'이 문제는 모범답안이 아직 없어서 Claude가 채점해요.'}</p></div>${w||sv?lecBox((((SLD||{})[X.s]||{})[X.r]||{})[n])+maBox:''}</div></div>`+foot;
 }
 
 function vPanel(){if(!S.vOpen)return '';const accs=Object.keys(ACC).filter(k=>VO.some(v=>v.lang.replace('_','-').toLowerCase()===ACC[k][0].toLowerCase()));
@@ -505,10 +574,17 @@ const route=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'home'};
 function render(){
   const el=$('#view'),nav=$('nav.tabs');
   if(!S.D){nav.hidden=true;el.innerHTML=LS.get('lm_study_pw')&&!S.err?'<p class="empty">불러오는 중…</p>':vLogin();return}
-  nav.hidden=false;const r=route(),ta=$('#wr');if(ta)S.write=ta.value;const la=$('#la');if(la)S.la=la.value;
+  nav.hidden=false;const r=route();document.body.dataset.r=r;const ta=$('#wr');if(ta)S.write=ta.value;const la=$('#la');if(la)S.la=la.value;
   el.innerHTML=VIEWS[r]();sync();
   document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.t===r||((r==='timer'||r==='exams'||r==='lesson'||r==='lec')&&a.dataset.t==='home')?'page':'false'));
 }
+document.addEventListener('keydown',e=>{if(route()!=='lec'||/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;
+ if(e.key==='ArrowRight'){const b=document.querySelector('[data-readnext]');if(b){e.preventDefault();b.click()}}
+ if(e.key==='ArrowLeft'){const b=document.querySelector('[data-secgo="-1"]');if(b&&!b.disabled){e.preventDefault();b.click()}}});
+let TX=null;document.addEventListener('touchstart',e=>{if(route()!=='lec')return;const t=e.touches[0];TX=[t.clientX,t.clientY]},{passive:true});
+document.addEventListener('touchend',e=>{if(route()!=='lec'||!TX)return;const t=e.changedTouches[0],dx=t.clientX-TX[0],dy=t.clientY-TX[1];TX=null;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6)return;
+ const b=dx<0?document.querySelector('[data-readnext]'):document.querySelector('[data-secgo="-1"]');if(b&&!b.disabled)b.click()},{passive:true});
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('more'))LS.set('lm_lec_more',e.target.open?'1':'0')},true);
 window.addEventListener('hashchange',()=>{try{speechSynthesis.cancel()}catch(e){}S.step=2;S.show=false;S.sent=null;S.cres=null;S.mcRes=null;S.lshow=false;render();scrollTo(0,0)});
 document.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='lf'){const pw=$('#pw').value;$('#view').querySelector('.err').textContent='확인 중…';login(pw,$('#keep').checked)}
