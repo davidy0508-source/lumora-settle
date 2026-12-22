@@ -611,6 +611,7 @@ async function liveLoad(){
 async function volLoad(){  // 1분 실시간: 저장창구 먼저, 안 되면 예비 파일
   try{const r=await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'vol'})});const j=await r.json();let v=j&&j.v;if(typeof v==='string')v=JSON.parse(v);if(v&&v.peaks){VOL=v;return;}}catch(x){}
   try{const r=await fetch('coupang/volume.json?v='+Date.now(),{cache:'no-store'});VOL=r.ok?await r.json():VOL;}catch(x){}}
+const ago=m=>m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전';
 function myVol(){ // 기사 소속 권역 물량 (권선중앙2·영통동부) (2026-12-16)
   const G=VOL;if(!G)return null;const br=(LIVE&&LIVE.rec&&LIVE.rec.store)||(P&&P.br)||'';if(!G.stores||!br)return G;   // 벤더 화면에서 읽은 실제 수행 권역 우선
   const k=Object.keys(G.stores).find(x=>String(br).includes(x));const S=k&&G.stores[k];
@@ -622,7 +623,7 @@ function volHtml2(VOL){   // 물량 탭 새 디자인 (대표 12/18 '물량 탭 
   const okn=L.filter(x=>x.ok).length,nx=L.find(x=>!x.ok);
   const f=v=>{const n=pc(v);return Number.isInteger(n)?String(n):n.toFixed(1);};
   let h=`<div class="vx"><div class="vxh"><div class="l"><span>${esc(VOL.store||'권선중앙2')} · 오늘 물량</span><span>${esc(ut)} 기준</span></div>
-${L.length?`<div class="big">${okn}<small>/${L.length} 구간 달성</small></div><div class="s">${nx?`다음 구간 <b>${esc(NM[nx.k]||nx.k)}</b> · 목표 ${f(nx.p.goal)}건`:'오늘 구간 모두 달성 ✓'}</div>`:'<div class="big" style="font-size:22px">아직 물량 자료 없음</div><div class="s">구간 목표가 들어오면 여기에 보여 드려요.</div>'}
+${L.length?`<div class="big">${okn}<small>/${L.length} 구간 달성</small></div><div class="s">${nx?`다음 구간 <b>${esc(NM[nx.k]||nx.k)}</b> · 목표 ${f(nx.p.goal)}건`:'오늘 구간 모두 달성 ✓'}</div>`:`<div class="big" style="font-size:22px">아직 오늘 구간 자료가 없어요</div><div class="s">자료가 들어오면 바로 보여 드려요</div>`}
 <div class="g"><div><b>${esc(VOL.reject||'-')}</b><span>지점 거절률</span></div><div><b>${esc(VOL.online||'-')}</b><span>지금 온라인</span></div></div></div>`;
   h+=`<div class="vxc">${L.length?'<div class="vxt"><b>구간별 목표</b><span>완료 / 목표</span></div>':''}${L.map(x=>`<div class="vxp${x===nx?' vnext':''}"><div class="a"><span class="n">${esc(NM[x.k]||x.k)}</span>${x.ok?'<em class="vok">달성</em>':x===nx?'<em class="vgo">다음</em>':''}<span class="c">${f(x.p.done)}<small>/${f(x.p.goal)}</small></span><b class="${x.ok?'ok':''}">${Math.round(x.v)}%</b></div><div class="bar"><i class="${x.ok?'ok':''}" style="width:${Math.min(100,x.v)}%"></i></div></div>`).join('')}
 ${P&&P.pr?'':'<p class="vxn">지점 목표를 채워야 프로모션 50건 기준이 유지돼요. 못 채운 주는 150건부터 적용돼요.</p>'}</div>`;
@@ -681,7 +682,7 @@ function liveHtml(){
     return `<div class="lcard"><div class="lct"><b>${title}</b><span>${sub}</span></div>
 <div class="lgrid"><div><b class="num">${f1(s.done)}</b><span>완료</span></div><div><b class="num ${s.rej?'wn':''}">${f1(s.rej)}</b><span>거절</span></div><div><b class="num ${s.can?'wn':''}">${f1(s.can)}</b><span>취소</span></div></div>
 <div class="lrate ${cls}">거절률 <b class="num">${rt.toFixed(1)}%</b> <span>(거절+취소 ${f1(s.rej+s.can)} ÷ 완료 ${f1(s.done)})</span></div></div>`;};
-  let h=`<div class="who"><div><b>${esc(r.name)}</b><span>${esc(String((P&&P.br)||'권선중앙2').split(',')[0].replace('(Z)','').trim())}</span></div><div class="dt">${LIVE.asof&&LIVE.asof!==TODAY?esc(md(LIVE.asof))+' 기준':age===null?'':age<=10?'실시간 · '+age+'분 전 갱신':'갱신 지연 · '+age+'분 전'}</div></div>`;
+  let h=`<div class="who"><div><b>${esc(r.name)}</b><span>${esc(String((P&&P.br)||'권선중앙2').split(',')[0].replace('(Z)','').trim())}</span></div><div class="dt">${LIVE.asof&&LIVE.asof!==TODAY?esc(md(LIVE.asof))+' 기준':age===null?'':age<=10?'실시간 · '+age+'분 전 갱신':'갱신 지연 · '+ago(age)}</div></div>`;
   const wst=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());t.setDate(t.getDate()-((t.getDay()+4)%7));return t;};
   const ymd=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
   const now=new Date(),cw=wst(now),cwEnd=new Date(cw);cwEnd.setDate(cw.getDate()+6);
@@ -1316,7 +1317,7 @@ window.v2Paint=v2Paint;window.V2ON=V2;try{if(navigator.standalone||(/iPhone|iPad
 function v2Home(){
   const TODAY=v2ymd(new Date()),r=(LIVE&&LIVE.rec)||null,t=r&&r.today,lab=!LIVE||!LIVE.asof||LIVE.asof===TODAY?'오늘':mdw(LIVE.asof);
   const m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec((LIVE&&LIVE.upd)||'');const age=m?Math.max(0,Math.round((Date.now()-new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).getTime())/60000)):null;
-  const ag=age==null?'':age<=10?`${age<1?'방금':age+'분 전'} 갱신`:`${age}분 전 갱신`;
+  const ag=age==null?'':age<=10?`${age<1?'방금':age+'분 전'} 갱신`:`${ago(age)} 갱신`;
   let h='';
   if(t&&t.done>0){const R=earnRate(),cnt=t.done*EARN_K,est=R?Math.round(cnt*R.per/10)*10:null,net=est!=null?Math.round(est*(1-0.033-0.0168)/10)*10:null,rt=(t.rej+t.can)/t.done*100;
     const WS=(()=>{const a=new Date(2026,8,30),b=new Date(TODAY+'T00:00:00');const k=Math.floor((b-a)/864e5)%7;b.setDate(b.getDate()-k);return v2ymd(b);})();
@@ -1588,7 +1589,8 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  async function pushList(){try{return await (await fetch('/push.json?t='+Date.now(),{cache:'no-store'})).json();}catch(e){return []}}
  function target(id){if(/^q:/.test(id))return {label:ADM?'문의 탭 열기':'문의 답변 보기',go:()=>{if(!ADM)return !!(window.qGo&&window.qGo('a'));const b=document.getElementById('t-q');if(b){b.click();return true}return false}};
   if(!ADM&&/^or?:/.test(id))return {label:'오배달 안내 보기',go:()=>{if(!window.qGo||!window.qGo('o'))return false;const o=document.getElementById('odb');if(o)o.scrollIntoView({behavior:'smooth',block:'start'});return true}};
-  if(ADM&&/^a:/.test(id))return {label:'쿠팡 현황 열기',go:()=>{window.open('/coupang/','_blank');return true}};
+  if(ADM&&/^a:L/.test(id))return {label:'쿠팡 파트너 열기',go:()=>{window.open('https://partner.coupangeats.com/','_blank');return true}};
+  if(ADM&&/^a:/.test(id))return {label:'관리자 페이지 열기',go:()=>{window.open('/admin/','_blank');return true}};
   return null;}
  function route(id){const t=target(id);if(!t)return;let n=0;const iv=setInterval(()=>{if(++n>60){clearInterval(iv);return}if(ready()&&t.go())clearInterval(iv);},500);}
  async function open(id){let L=await inbox();let x=L.find(y=>y.id===id);if(!x&&id){const P=await pushList();const p=P.find(y=>y.id===id);if(p)x={id:p.id,title:p.title,body:p.body};}
@@ -1618,7 +1620,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612222025';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612222040';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
