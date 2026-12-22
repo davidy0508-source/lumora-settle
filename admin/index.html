@@ -1552,7 +1552,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const iv=setInterval(()=>{start().then(ok=>{if(ok)clearInterval(iv);});},500);setTimeout(()=>clearInterval(iv),120000);
 })();
 </script>
-<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612221340';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612221410';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* 기사 앱 비밀번호 초기화 (2026-12-15) */
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
  const load=()=>fetch('../rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{window.RPW=j||{};}).catch(()=>{window.RPW={};});load();
@@ -1628,12 +1628,12 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
   const mon=L.filter(r=>String(r.eff||'').startsWith(ym)).length,miss=L.filter(r=>!r.pp).length,late=L.filter(r=>/늦/.test(r.pp||'')).length;
   const ch=r=>`${E(r.fr)}${r.fr?' ':''}→ ${E(r.to)}`;
   $('ksec').innerHTML=`<div class="kk"><div><small>이번 달 변경</small><b>${mon}</b></div><div class="${miss?'r':''}"><small>파파야 미등록</small><b>${miss}</b></div><div class="${late?'r':''}"><small>파파야 늦게 등록</small><b>${late}</b></div></div>`+(L.length?`<div class="kt"><table><thead><tr><th>신청</th><th>기사</th><th>변경</th><th>적용 근무일</th><th>승인·출처</th><th>파파야</th><th>상태</th></tr></thead><tbody>${L.map(r=>`<tr><td>${E(T(r.at))}</td><td><b>${E(r.n)}</b></td><td>${ch(r)}</td><td>${E(T(r.eff))}부터</td><td class="w">${E(r.src)}</td><td class="w">${E(r.pp||'-')}</td><td>${st(r)}</td></tr>`).join('')}</tbody></table></div><div class="kl">${L.map(r=>`<div><div class="a"><b>${E(r.n)} · ${ch(r)}</b>${st(r)}</div><div class="b">${E(T(r.eff))} 근무분부터 · 신청 ${E(T(r.at))}<br>${E(r.src)}<br>파파야: ${E(r.pp||'-')}</div></div>`).join('')}</div>`:'<div class="ke">변경 내역이 없어요</div>');};
- const off=()=>{document.body.classList.remove('kmode');const b=$('kbtn');if(b)b.setAttribute('aria-pressed','false');};
+ const off=()=>{document.body.classList.remove('kmode');{const k=$('ksec');if(k)k.style.setProperty('display','none','important');}const b=$('kbtn');if(b)b.setAttribute('aria-pressed','false');};
  const mount=()=>{const g=$('segwd');if(!g||!window.KCL)return false;if($('kbtn'))return true;
   const b=document.createElement('button');b.type='button';b.id='kbtn';b.textContent='정산방식 변경';b.setAttribute('aria-pressed','false');g.appendChild(b);
-  const s=document.createElement('section');s.id='ksec';g.after(s);
+  const s=document.createElement('section');s.id='ksec';s.style.setProperty('display','none','important');g.after(s);
   b.addEventListener('click',e=>{e.stopImmediatePropagation();if($('t-w').getAttribute('aria-selected')!=='true'||document.body.className.match(/\b[qcva]mode\b/))$('t-w').click();
-   document.body.classList.add('kmode');g.style.display='flex';g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();});
+   document.body.classList.add('kmode');$('ksec').style.setProperty('display','block','important');g.style.display='flex';g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();});
   document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.tabs button,#segwd button,[data-go]');if(t&&t.id!=='kbtn')off();},true);
   return true;};
  const iv=setInterval(()=>{if(mount())clearInterval(iv);},500);
