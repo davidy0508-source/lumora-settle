@@ -81,6 +81,7 @@ body.v2 #bnav.n6{grid-template-columns:repeat(6,1fr)}#bnav.n6 button span{font-s
 .mthi .d{width:42px;flex:none;text-align:center;font-size:11.5px;color:var(--sub)}.mthi .d b{display:block;font-size:17px;color:var(--ink)}
 .mthi .c{flex:1;min-width:0}.mthi .c b{font-size:14.5px}.mthi .c span{display:block;font-size:12px;color:var(--sub);margin-top:1px}
 .mthi .tg{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:5px;vertical-align:1px;background:light-dark(#e9f6f0,#16301f);color:light-dark(#127F57,#74d3a6)}
+.mthi .tg.mtrg{background:light-dark(#fff1e6,#3a2412);color:light-dark(#b45309,#f6b26b)}.mtlock{margin:10px 2px 0;font-size:12.5px;line-height:1.5;color:light-dark(#6b7280,#9aa3ad)}
 .mthi .m{font-size:14px;font-weight:700;white-space:nowrap}
 .mtsyn{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--sub);background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:11px 14px;margin:0 0 12px}.mtsyn a{color:light-dark(#127F57,#74d3a6);font-weight:700;text-decoration:none;white-space:nowrap}
 .mtfm{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:14px;margin:0 0 12px}
@@ -1069,7 +1070,12 @@ const mtOn=()=>!!P&&mtOk(P);
 function mtLS(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null}}
 function mtMe(){let m=null;try{m=JSON.parse(mtLS('lm_bn')||'null')}catch(e){}
   if(!m&&mtLS('bm_tok')&&mtLS('bm_phone'))m={name:mtLS('bm_name')||P.name,phone:mtLS('bm_phone'),tok:mtLS('bm_tok')};   // 같은 브라우저의 바이크노트 로그인 그대로 사용
-  return m&&m.phone&&m.tok?m:null;}
+  const rp=mtRph();if(rp&&(!m||mtDig(m.phone)!==rp)){m={name:(P.rent&&P.rent.user)||P.name,phone:rp,tok:(mtDig(mtLS('bm_phone'))===rp&&mtLS('bm_tok'))||''};mtLS('lm_bn',JSON.stringify(m));['lm_bnbike','lm_bnpend','lm_bnseen'].forEach(k=>mtLS(k,null));MTV.bk=null;}   // 렌탈 기사는 렌탈 등록 번호로 자동 연결 (12/22 대표: 연결하기 없이)
+  return m&&m.phone&&(m.tok||rp)?m:null;}
+function mtRph(){const r=P&&P.rent,d=r?String(r.ph||'').replace(/\D/g,''):'';return d.length>=10?d:'';}
+function mtRt(){const b=MTV.bk,me=MTV.me;if(!b||!me)return false;const r=P&&P.rent,rp=mtRph();
+  if(r&&r.plate&&!rp)return false;if(rp&&mtDig(me.phone)!==rp)return false;   // 렌탈인데 번호가 없으면 건드리지 않음
+  if(rtApply(b,r&&r.plate?{plate:r.plate,model:r.model,year:r.year}:null)){mtSave();return true;}return false;}
 async function mtApi(o,me,keep){me=me||MTV.me;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
   try{const r=await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,phone:me.phone,cname:me.name,tok:me.tok||''}),signal:ac.signal,keepalive:!!keep});const j=await r.json();
     if(j&&j.relogin){mtLS('lm_bn',null);MTV.me=null;}return j;}finally{clearTimeout(tm)}}
@@ -1079,7 +1085,7 @@ async function mtLoad0(force){const me=MTV.me;if(!me)return;
   const loc=mtBkLocal();if(loc&&!MTV.bk)MTV.bk=loc;if(mtLS('lm_bnpend')==='1')mtPush();
   const before=JSON.stringify(MTV.bk||null),e0=MTV.err;
   try{const r=await mtApi({act:'cu_login'});if(r&&r.ok){MTV.me.tok=r.tok;mtLS('lm_bn',JSON.stringify(MTV.me));let s={};try{s=JSON.parse(r.bike||'{}')||{}}catch(e){}
-    const cur=MTV.bk||{};if(mtLS('lm_bnpend')!=='1'&&(force||!MTV.bk||(+s.upd||0)>=(+cur.upd||0))){MTV.bk=s;mtLS('lm_bnseen',JSON.stringify((s.hist||[]).map(h=>h.id)));}mtLS('lm_bnbike',JSON.stringify(MTV.bk));MTV.err='';}else MTV.err=(r&&r.err)||'연결하지 못했어요';}
+    const cur=MTV.bk||{};if(mtLS('lm_bnpend')!=='1'&&(force||!MTV.bk||(+s.upd||0)>=(+cur.upd||0))){MTV.bk=s;mtLS('lm_bnseen',JSON.stringify((s.hist||[]).map(h=>h.id)));}mtLS('lm_bnbike',JSON.stringify(MTV.bk));MTV.err='';mtRt();}else MTV.err=(r&&r.err)||'연결하지 못했어요';}
   catch(e){MTV.err='인터넷 연결을 확인해 주세요';}
   if(MTV.on&&(force||JSON.stringify(MTV.bk||null)!==before||MTV.err!==e0||MTV.v!=='main'))mtDraw();}
 // 저장은 폰에 먼저 → 바로 화면 넘김, 서버(바이크노트)로는 뒤에서 보냄·실패하면 다시 (12/18 대표: 저장 중이 너무 오래 걸림)
@@ -1088,7 +1094,24 @@ function bkMerge(L,S,seen){L=L||{};S=S||{};const del=[...new Set([...(L.del||[])
   (L.hist||[]).forEach(h=>{if(!h||!h.id)return;if(!sv.has(h.id)&&sn.has(h.id))return;M.set(h.id,h);});   // 서버에 있던 기록이 서버에서 없어졌으면 = 다른 앱(예전 버전 포함)에서 지운 것
   (S.hist||[]).forEach(h=>{if(!h||!h.id)return;const o=M.get(h.id);if(!o||(+h.u||0)>=(+o.u||0))M.set(h.id,h);});   // 같으면 서버 쪽(다른 앱에서 고친 것) 우선, 이 폰에서 고친 건 u(고친 시각)가 더 커서 이김
   const base=(+L.upd||0)>=(+S.upd||0)?Object.assign({},S,L):Object.assign({},L,S);const last=Object.assign({},S.last||{});Object.entries(L.last||{}).forEach(([k,v])=>{if(!(+last[k]>=+v))last[k]=v;});
-  const km=Math.max(+L.km||0,+S.km||0);return Object.assign(base,{hist:[...M.values()].filter(h=>!dz.has(h.id)),del,last,km,kmAt:(+L.km||0)>=(+S.km||0)?L.kmAt:S.kmAt,upd:Math.max(+L.upd||0,+S.upd||0)});}
+  const km=Math.max(+L.km||0,+S.km||0),o=Object.assign(base,{hist:[...M.values()].filter(h=>!dz.has(h.id)),del,last,km,kmAt:(+L.km||0)>=(+S.km||0)?L.kmAt:S.kmAt,upd:Math.max(+L.upd||0,+S.upd||0)});
+  if((L.rp||'')!==(S.rp||'')){const W=(+L.upd||0)>=(+S.upd||0)?L:S;Object.assign(o,{rp:W.rp||'',model:W.model||'',year:W.year||'',plate:W.plate||'',km:+W.km||0,kmAt:W.kmAt||'',last:W.last||{},cars:W.cars||{}});}   // 렌탈 차가 바뀐 쪽은 차량 정보를 통째로 (12/22)
+  return o;}
+// 관리자 렌탈 배정 → 내 오토바이 자동 연동 (12/22 대표). 차량마다 km·교체기록을 cars에 따로 보관, 정비 이력은 h.pl(번호판, 없으면 내 차)로 구분. 반납하면 잠금 풀림
+const rpN=s=>String(s||'').replace(/\s/g,'');
+const rpOn=(B,h)=>(h&&h.pl||'own')===((B&&B.rp)||'own');
+function rtApply(B,rt){if(!B)return false;const tgt=rt&&rt.plate?rpN(rt.plate):'',cur=B.rp||'';
+  const setF=()=>{let ch=false;[['model',rt.model],['year',String(rt.year||'').replace(/\D/g,'').slice(0,4)],['plate',rt.plate]].forEach(([k,v])=>{v=String(v||'').trim();if(v&&B[k]!==v){B[k]=v;ch=true}});return ch;};
+  if(cur===tgt)return tgt?setF():false;
+  B.cars=Object.assign({},B.cars||{});const snap=()=>({model:B.model||'',year:B.year||'',plate:B.plate||'',km:+B.km||0,kmAt:B.kmAt||'',last:B.last||{}});
+  const put=k=>{Object.assign(B,{model:'',year:'',plate:'',km:0,kmAt:'',last:{}},B.cars[k]||{});delete B.cars[k];};
+  const mn=s=>rpN(s).toUpperCase().replace(/[^A-Z0-9가-힣]/g,'');
+  if(!cur){const a=mn(B.model),r=mn(rt.model),same=rpN(B.plate)===tgt||(!rpN(B.plate)&&(!a||(r&&(a.startsWith(r)||r.startsWith(a)))));
+    if(same){const t=Date.now();B.hist=(B.hist||[]).map(h=>h&&!h.pl?Object.assign({},h,{pl:tgt,u:t}):h);}   // 등록해 둔 차가 이 렌탈 차 → 그대로 이어 씀
+    else{B.cars.own=snap();put(tgt);}}
+  else{B.cars[cur]=snap();put(tgt||'own');}
+  B.rp=tgt;if(tgt)setF();return true;}
+
 
 async function mtPush(keep){if(!MTV.me||mtLS('lm_bnpend')!=='1')return;if(MTQ.busy){MTQ.again=true;return;}MTQ.busy=true;
   for(let i=0;i<3;i++){let b=mtBkLocal();if(!b)break;try{if(!keep){const g=await mtApi({act:'cu_login'});if(g&&g.ok){if(g.tok)MTV.me.tok=g.tok;let sv={};try{sv=JSON.parse(g.bike||'{}')||{}}catch(e){}const cur=mtBkLocal()||b;let seen=[];try{seen=JSON.parse(mtLS('lm_bnseen')||'[]')}catch(e){}b=bkMerge(cur,sv,seen);mtLS('lm_bnbike',JSON.stringify(b));MTV.bk=b;}}const r=await mtApi({act:'cu_bike',bike:b},null,keep);
@@ -1115,7 +1138,7 @@ function mtStat(){const b=MTV.bk||{},km=mtKm().km,last=b.last||{};
 const mtWon=n=>Number(n||0).toLocaleString('ko-KR');
 const mtIco='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#14171d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M8.5 16.5h5l3-6h-4l-2-3H8"/><path d="M14.5 7.5h3l1 3"/></svg>';
 function mtDraw(){const pg=$('mtpg');if(!pg)return;if(MTV.v!=='add')document.body.classList.remove('mfon');const me=MTV.me,b=MTV.bk;
-  const tag=me?'<span class="mtlk on">● 바이크노트 연결됨</span>':'<span class="mtlk off">● 연결 전</span>';
+  const rl=!!(me&&b&&b.rp&&mtRph()),tag=rl?'<span class="mtlk on">● 렌탈 차량 자동 연결</span>':me?'<span class="mtlk on">● 바이크노트 연결됨</span>':'<span class="mtlk off">● 연결 전</span>';
   if(!me){const steps=[['테스터 그룹 가입','구글 그룹 \'루모라 바이크노트\' · 1번만',`<a class="mtgo" href="${MTURL.grp}" target="_blank" rel="noopener">가입</a>`],['테스터 참여 누르기','구글 플레이에서 \'테스터 되기\'',`<a class="mtgo" href="${MTURL.test}" target="_blank" rel="noopener">참여하기</a>`],['바이크노트 설치','플레이스토어에서 설치',`<a class="mtgo l" href="${MTURL.inst}">설치</a>`]];
     pg.innerHTML=`<div class="mth"><b>정비</b>${tag}</div>
 <div class="mthero"><div class="lg"><img src="/m/bn-192.png" alt="" width="40" height="40" decoding="async"><div><b>루모라 바이크노트</b><small>내 오토바이 정비 기록 · 교체 알림</small></div></div><h2>바이크노트를 깔면<br>정비 기록이 자동으로 연결돼요</h2><p>어느 앱에 기록해도 두 앱에 똑같이 보여요. 오일·타이어 교체 시기도 알려 드려요.</p></div>
@@ -1129,17 +1152,18 @@ function mtDraw(){const pg=$('mtpg');if(!pg)return;if(MTV.v!=='add')document.bod
       catch(x){MTV.err=x.message||'연결하지 못했어요';}MTV.busy=false;mtDraw();};
     return;}
   if(MTV.v==='add'){if(MTV.f&&MTV.f.eid===(MTV.eid||'')){if(!MTV.pick)mtFormRead();mtFormPaint();}else mtForm();return;}
-  const r=P.rent||{},k=mtKm(),bk=b||{},S=mtStat(),H=(bk.hist||[]).slice().sort((a,c)=>String(c.d).localeCompare(String(a.d)));
+  const r=P.rent||{},k=mtKm(),bk=b||{},S=mtStat(),H=(bk.hist||[]).filter(h=>rpOn(bk,h)).slice().sort((a,c)=>String(c.d).localeCompare(String(a.d)));
   const lab={dn:'교체 필요',wa:'곧 교체',ok:'여유',na:'기록 없음'};
   const cards=S.slice(0,6).map(s=>`<div class="mtcn2 ${s.st}"><div class="h">${esc(s.n)}<em>${lab[s.st]}</em></div><div class="v">${s.known?(s.left<=0?`<b>+${mtWon(-s.left)}km</b> 지남`:`<b>${mtWon(s.left)}km</b> 남음`):'교체 기록을 넣어 주세요'}</div><div class="bar"><i style="width:${s.known?Math.max(4,s.pct):0}%"></i></div></div>`).join('');
   const tot=H.reduce((t,h)=>t+(+h.cost||0),0);
   pg.innerHTML=`<div class="mth"><b>정비</b>${tag}</div>
-<div class="mtbike"><div class="ic">${mtIco}</div><div class="t"><small>내 오토바이${r.plate?' · 렌탈':''}</small><b>${esc(r.plate||bk.name||bk.model||'내 오토바이')}</b><small>${esc([bk.model||r.model||'',bk.year?bk.year+'년식':''].filter(Boolean).join(' · ')||'차종을 바이크노트에서 고를 수 있어요')}</small></div><div class="km">${k.km?`<b>${mtWon(k.km)}</b><small>km${k.est?' · 오늘 추정':''}</small>`:'<small>주행거리<br>입력 전</small>'}</div></div>
+<div class="mtbike"><div class="ic">${mtIco}</div><div class="t"><small>내 오토바이${rl?' · 렌탈 (관리자 연동)':r.plate?' · 렌탈':''}</small><b>${esc((rl&&bk.plate)||r.plate||bk.name||bk.model||'내 오토바이')}</b><small>${esc([bk.model||r.model||'',bk.year?bk.year+'년식':''].filter(Boolean).join(' · ')||'차종을 바이크노트에서 고를 수 있어요')}</small></div><div class="km">${k.km?`<b>${mtWon(k.km)}</b><small>km${k.est?' · 오늘 추정':''}</small>`:'<small>주행거리<br>입력 전</small>'}</div></div>
+${rl?'<div class="mtlock">🔒 번호판·차종·연식은 회사 렌탈 배정에 맞춰 자동으로 바뀌어요. 이름·전화번호 연결은 필요 없어요.</div>':''}
 <div class="mtpr"><span class="tg">제휴 정비소</span><div class="tp"><span class="lg">B&amp;C</span><div><b>${MTBNC.name}</b><small>수원시 ${MTBNC.gu} ${MTBNC.addr}</small></div></div><div class="ac"><button type="button" data-map="${MTBNC.name}">${MTPIN}길찾기</button><a href="tel:${MTBNC.tel}">${MTTEL}전화하기</a></div></div>
 <button type="button" class="mtadd" id="mtadd">＋ 정비 기록 추가</button>
 ${MTV.err?`<div class="mterr2">${esc(MTV.err)}</div>`:''}
 <div class="mtcons">${cards}</div>
-<div class="v2card"><div class="v2h">정비 이력<span>${H.length}건${tot?' · '+mtWon(tot)+'원':''}</span></div>${H.length?H.slice(0,30).map(h=>{const d=String(h.d||'');return `<button type="button" class="mthi" data-mte="${esc(h.id)}"><div class="d">${+d.slice(5,7)||''}월<b>${d.slice(8,10)}</b></div><div class="c"><b>${esc((h.items||[]).join(' · ')||'정비')}${h.src==='rider'?'':'<span class="tg">바이크노트</span>'}</b><span>${[h.km?mtWon(h.km)+'km':'',h.shop||'정비소 미입력'].filter(Boolean).map(esc).join(' · ')}</span></div><div class="m">${h.cost?mtWon(h.cost)+'원':''}</div></button>`}).join(''):'<p class="small" style="margin:6px 0 2px">아직 정비 기록이 없어요. 위 버튼으로 첫 기록을 남겨 보세요.</p>'}</div>
+<div class="v2card"><div class="v2h">정비 이력<span>${rl?'이 차량 · ':''}${H.length}건${tot?' · '+mtWon(tot)+'원':''}</span></div>${H.length?H.slice(0,30).map(h=>{const d=String(h.d||'');return `<button type="button" class="mthi" data-mte="${esc(h.id)}"><div class="d">${+d.slice(5,7)||''}월<b>${d.slice(8,10)}</b></div><div class="c"><b>${esc((h.items||[]).join(' · ')||'정비')}${h.pl&&rl?'<span class="tg mtrg">렌탈 정비</span>':''}${h.src==='rider'?'':'<span class="tg">바이크노트</span>'}</b><span>${[h.km?mtWon(h.km)+'km':'',h.shop||'정비소 미입력'].filter(Boolean).map(esc).join(' · ')}</span></div><div class="m">${h.cost?mtWon(h.cost)+'원':''}</div></button>`}).join(''):'<p class="small" style="margin:6px 0 2px">아직 정비 기록이 없어요. 위 버튼으로 첫 기록을 남겨 보세요.</p>'}</div>
 <div class="mtsyn"><span>바이크노트 앱과 기록이 함께 저장돼요</span><a href="${MTURL.inst}">바이크노트 열기 ›</a></div>`;
   pg.querySelectorAll('[data-map]').forEach(x=>x.onclick=()=>mtMap(x.dataset.map));
   $('mtadd').onclick=()=>{MTV.v='add';MTV.eid='';MTV.sel=new Set();mtDraw();window.scrollTo(0,0);};
@@ -1205,7 +1229,7 @@ ${E?'<button type="button" class="mtdel" id="mfdel">이 기록 지우기</button
   if($('mfdel'))$('mfdel').onclick=async()=>{if(!confirm('이 정비 기록을 지울까요?'))return;const b=MTV.bk;b.hist=(b.hist||[]).filter(h=>h.id!==E.id);b.del=[...(b.del||[]),E.id];MTV.v='main';MTV.f=null;mtDraw();await mtSave();};
   $('mtf').onsubmit=async e=>{e.preventDefault();mtFormRead();const b=MTV.bk||{},d=f.d,km=+String(f.km).replace(/\D/g,'')||0,items=[...MTV.sel];
     if(!d||d>today){$('mfe').textContent='날짜를 확인해 주세요';return}if(!items.length){$('mfe').textContent='정비 항목을 하나 이상 골라 주세요';$('mfq').focus();return}
-    const h={id:E?E.id:Date.now().toString(36),d,km,shop:String(f.shop||'').trim().slice(0,40),items,cost:+String(f.cost).replace(/\D/g,'')||0,memo:String(f.memo).trim().slice(0,200),u:Date.now()};if(!E)h.src='rider';else if(E.src)h.src=E.src;
+    const h={id:E?E.id:Date.now().toString(36),d,km,shop:String(f.shop||'').trim().slice(0,40),items,cost:+String(f.cost).replace(/\D/g,'')||0,memo:String(f.memo).trim().slice(0,200),u:Date.now()};if(!E)h.src='rider';else if(E.src)h.src=E.src;if(!E&&b.rp)h.pl=b.rp;
     b.hist=E?(b.hist||[]).map(x=>x.id===E.id?Object.assign({},x,h):x):[...(b.hist||[]),h];
     if(km){b.last=b.last||{};items.forEach(x=>{const kk=MTMAP[x];if(kk&&!(+b.last[kk]>km))b.last[kk]=km});if(km>(+b.km||0)){b.km=km;b.kmAt=new Date().toISOString()}}
     MTV.bk=b;$('mfsv').disabled=true;$('mfsv').textContent='저장 중…';const ok=await mtSave();MTV.v='main';MTV.f=null;mtDraw();window.scrollTo(0,0);mtToast(ok?(E?'정비 기록을 고쳤어요':'정비 기록을 저장했어요'):'저장하지 못했어요. 다시 시도해 주세요');};}
@@ -1233,7 +1257,7 @@ function mtPickPaint(only){const pg=$('mtpg'),f=MTV.f,isS=MTV.pick==='shop',q=(M
 
 function mtToast(t){let x=$('mttoast');if(!x){x=document.createElement('div');x.id='mttoast';document.body.appendChild(x);}x.textContent=t;x.classList.add('on');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('on'),2400);}
 function mtShow(on){MTV.on=on;if(!on){MTV.f=null;MTV.pick=0;document.body.classList.remove('mfon');}document.body.classList.toggle('v2mt',on);let pg=$('mtpg');
-  if(on){if(!pg){pg=document.createElement('div');pg.id='mtpg';$('view').appendChild(pg);}MTV.me=mtMe();if(!MTV.bk)MTV.bk=mtBkLocal();MTV.v='main';mtDraw();if(MTV.me)mtBurst();}
+  if(on){if(!pg){pg=document.createElement('div');pg.id='mtpg';$('view').appendChild(pg);}MTV.me=mtMe();if(!MTV.bk)MTV.bk=mtBkLocal();mtRt();MTV.v='main';mtDraw();if(MTV.me)mtBurst();}
   const nb=$('bnav');if(nb)for(const b of nb.children)b.setAttribute('aria-current',on?(b.dataset.k==='mt'?'page':'false'):b.getAttribute('aria-current'));}
 
 // 운행 기록(타임라인) 12/18 — 윤창식만 시험. 위치는 이 폰(localStorage)에만 저장, 서버로 보내지 않음(위치정보법 검토 12/18)
@@ -1794,7 +1818,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612220225';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612221223';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
