@@ -296,7 +296,7 @@ function rMnt(){const seg=rMnt.seg||'all',foc=rMnt.focus;rMnt.focus=0;
  $('#app').innerHTML=`${sub('정비')}<main><div id="msx"><p class="mute" style="text-align:center;padding:30px 0">불러오는 중…</p></div></main>`;
  msLoad().then(()=>{const el=$('#msx');if(!el)return;
   const recs=()=>(BIKE.hist||[]).filter(h=>rpOn(BIKE,h));
-  const m=MS.mount(el,{model:BIKE.model||'PCX125',seg,recs,plan:x=>planFor(x),last:()=>BIKE.last||{},km:kmNow,hist:k=>phist(k),
+  const m=MS.mount(el,{model:BIKE.model||'PCX125',year:BIKE.year||'',seg,recs,plan:x=>planFor(x),last:()=>BIKE.last||{},km:kmNow,hist:k=>phist(k),
    shops:SHOPS,bnc:{name:SHOP_BNC,addr:'수원시 '+BNC_LOC.gu+' '+BNC_LOC.addr,tel:SHOP.tel},onMap:mapSheet,addLabel:'정비 기록 남기기',
    onAdd:()=>{location.hash='#madd'},onEdit:id=>{location.hash='#madd/'+encodeURIComponent(id)},
    onDel:(id,re)=>{if(!confirm('이 정비 기록을 지울까요?'))return;BIKE.hist=(BIKE.hist||[]).filter(h=>h.id!==id);BIKE.del=[...(BIKE.del||[]),id];saveBike();toast('지웠어요');re()},
@@ -371,7 +371,7 @@ function phist(k,B){B=B||BIKE;const out=[];(B.hist||[]).filter(h=>rpOn(B,h)).for
  return out.sort((a,b)=>(b.km-a.km)||String(b.d).localeCompare(String(a.d)));}
 function plogAdd(k,km,d){BIKE.plog=[...(BIKE.plog||[]),Object.assign({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),k,km,d:d||'',u:Date.now()},BIKE.rp?{pl:BIKE.rp}:{})].slice(-300);}
 function planFor(m){const c=cls(m);return c==='750'?D750:c==='350'?D350:D125}
-let MSP=null;function msLoad(){return MSP||(MSP=new Promise((ok,no)=>{if(window.MS)return ok();const s=document.createElement('script');s.src='/m/mnt.js?v=23';s.onload=ok;s.onerror=()=>{MSP=null;no()};document.head.appendChild(s)}))}
+let MSP=null;function msLoad(){return MSP||(MSP=new Promise((ok,no)=>{if(window.MS)return ok();const s=document.createElement('script');s.src='/m/mnt.js?v=24';s.onload=ok;s.onerror=()=>{MSP=null;no()};document.head.appendChild(s)}))}
 function pkSheet(x,done){const o=document.createElement('div');o.className='psh';const km=kmNow();
  o.innerHTML=`<div class="bk"></div><div class="bd" role="dialog" aria-label="${esc(x.n)} 교체 기록"><div class="gr"></div><h2>${esc(x.n)} 교체 기록</h2>
  <div><label class="mute" for="pkd">교체한 날 (모르면 비워 두세요)</label><input class="in" id="pkd" type="date" max="${DT()}"></div>

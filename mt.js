@@ -96,7 +96,7 @@ function mtDraw(){const pg=$('mtpg');if(!pg)return;if(MTV.v!=='add')document.bod
   if(MTV.v==='srch'){pg.innerHTML=`<button type="button" class="zbk" id="mtbk">‹ 정비</button><div id="mtms"><p class="small" style="text-align:center;padding:24px 0">불러오는 중…</p></div>`;
     $('mtbk').onclick=()=>{MTV.v='main';mtDraw();window.scrollTo(0,0)};
     mtMsLoad().then(()=>{const el=$('mtms');if(!el||MTV.v!=='srch')return;const bk2=MTV.bk||{};
-      const m=MS.mount(el,{model:bk2.model||(P.rent&&P.rent.model)||'PCX125',seg:MTV.sg||'all',recs:()=>(MTV.bk.hist||[]).filter(h=>rpOn(MTV.bk,h)),plan:x=>mtPlan(x),last:()=>MTV.bk.last||{},km:()=>mtKm().km,hist:k=>mtPh(k),
+      const m=MS.mount(el,{model:bk2.model||(P.rent&&P.rent.model)||'PCX125',year:bk2.year||(P.rent&&P.rent.year)||'',seg:MTV.sg||'all',recs:()=>(MTV.bk.hist||[]).filter(h=>rpOn(MTV.bk,h)),plan:x=>mtPlan(x),last:()=>MTV.bk.last||{},km:()=>mtKm().km,hist:k=>mtPh(k),
         shops:MTSHOPS,bnc:{name:MTBNC.name,addr:'수원시 '+MTBNC.gu+' '+MTBNC.addr,tel:MTBNC.tel},onMap:n=>mtMap(n),addLabel:'정비 기록 추가',
         onAdd:()=>{MTV.v='add';MTV.eid='';MTV.sel=new Set();mtDraw();window.scrollTo(0,0)},
         onEdit:id=>{const h=(MTV.bk.hist||[]).find(y=>y.id===id);if(!h)return;MTV.v='add';MTV.eid=h.id;MTV.sel=new Set(h.items||[]);mtDraw();window.scrollTo(0,0)},onSeg:x=>{MTV.sg=x}});
@@ -130,7 +130,7 @@ function mtPh(k){const B=MTV.bk||{},out=[];(B.hist||[]).filter(h=>rpOn(B,h)).for
   (B.plog||[]).filter(p=>p.k===k&&rpOn(B,p)).forEach(p=>{if(!out.some(o=>o.km&&o.km===+p.km))out.push({d:p.d||'',km:+p.km||0,shop:'',cost:0,p:1})});
   return out.sort((a,c)=>(c.km-a.km)||String(c.d).localeCompare(String(a.d)));}
 function mtPlogAdd(k,km,d){const B=MTV.bk;B.plog=[...(B.plog||[]),Object.assign({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),k,km,d:d||'',u:Date.now()},B.rp?{pl:B.rp}:{})].slice(-300);}
-let MTMSP=null;function mtMsLoad(){return MTMSP||(MTMSP=new Promise((ok,no)=>{if(window.MS)return ok();const x=document.createElement('script');x.src='/m/mnt.js?v=23';x.onload=ok;x.onerror=()=>{MTMSP=null;no()};document.head.appendChild(x)}))}
+let MTMSP=null;function mtMsLoad(){return MTMSP||(MTMSP=new Promise((ok,no)=>{if(window.MS)return ok();const x=document.createElement('script');x.src='/m/mnt.js?v=24';x.onload=ok;x.onerror=()=>{MTMSP=null;no()};document.head.appendChild(x)}))}
 function mtSheet(t,withDate,val,done){const o=document.createElement('div');o.className='zsht';const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10),km=mtKm().km;
   o.innerHTML=`<div class="bk"></div><div class="bd" role="dialog" aria-label="${esc(t)}"><h2>${esc(t)}</h2>${withDate?`<label for="zsd">교체한 날 (모르면 비워 두세요)</label><input id="zsd" type="date" max="${today}">`:''}<label for="zsk">${withDate?'그때 주행거리 (km)':'계기판 주행거리 (km)'}</label><input id="zsk" inputmode="numeric" placeholder="예) 12400" value="${val||''}"><div class="er" id="zse"></div><div class="bt"><button type="button" id="zsc">취소</button><button type="button" class="p" id="zss">저장</button></div></div>`;
   document.body.appendChild(o);const close=()=>o.remove();o.querySelector('.bk').onclick=close;o.querySelector('#zsc').onclick=close;
