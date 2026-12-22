@@ -1321,7 +1321,7 @@ function v2Home(){
   if(t&&t.done>0){const R=earnRate(),cnt=t.done*EARN_K,est=R?Math.round(cnt*R.per/10)*10:null,net=est!=null?Math.round(est*(1-0.033-0.0168)/10)*10:null,rt=(t.rej+t.can)/t.done*100;
     const WS=(()=>{const a=new Date(2026,8,30),b=new Date(TODAY+'T00:00:00');const k=Math.floor((b-a)/864e5)%7;b.setDate(b.getDate()-k);return v2ymd(b);})();
     const CF=lab==='오늘'&&est!=null?(P.daily||[]).filter(o=>o.work>=WS&&o.work<TODAY&&o.pre>0):[];
-    if(CF.length){const cs=CF.reduce((a,o)=>a+o.pre,0),wt=cs+est,wn=Math.round(wt*(1-0.033-0.0168)/10)*10,ly=CF.reduce((a,o)=>o.work>a.work?o:a),man=v=>Math.round(v/1e4),pc=Math.round(cs/wt*100);
+    if(CF.length){const cs=CF.reduce((a,o)=>a+o.pre,0),wt=cs+est,wn=Math.round(wt*(1-0.033-0.0168)/10)*10,ly=(x=>({work:x,pre:CF.filter(o=>o.work===x).reduce((a,o)=>a+o.pre,0)}))(CF.reduce((a,o)=>o.work>a?o.work:a,'')),man=v=>Math.round(v/1e4),pc=Math.round(cs/wt*100);
     h+=`<button type="button" class="v2hero v2w" data-go="l"><div class="l"><span>이번 주 예상 수익 · ${esc(md(WS))}~${esc(md((d=>{d.setDate(d.getDate()+6);return v2ymd(d);})(new Date(WS+'T00:00:00'))))}</span><span>${ag}</span></div><div class="big num">${won(wt)}<small>원</small></div>
 <div class="s">세금·보험 빼면 약 ${won(wn)}원</div>
 <div class="wbar"><i style="width:${pc}%"></i><u></u></div>
@@ -1618,7 +1618,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612221959';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612222010';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
