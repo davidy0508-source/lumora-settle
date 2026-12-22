@@ -60,6 +60,7 @@ const SY={'백미러':'미러','사이드미러':'미러','거울':'미러','전
 const alFind=(mk,q)=>{const D=AL[mk];if(!D)return null;const al=M.flatMap(m=>m[2]).sort((a,b)=>b.length-a.length);
  const W=q.trim().split(/\s+/).map(w=>{w=nq(w);for(const a of al)if(w.includes(a)){w=w.replace(a,'');break;}return w}).filter(Boolean).map(w=>(SY[w]||w).split('|').map(nq));
  if(!W.length)return [];return D.p.filter(r=>r[2]&&W.every(A=>A.some(a=>r[6].includes(a))));};
+const KO=new Intl.Collator('ko'),hk=t=>/^[가-힣]/.test(t)?0:1,kcmp=i=>(x,y)=>hk(x[i])-hk(y[i])||KO.compare(x[i],y[i]);const SHR=['서울','경기','인천','부산','대구','대전','광주·전남','울산','세종','강원','충북','충남','전북','경북','경남','제주'];let SHP=null,SHPP=null;const shLoad=()=>SHPP||(SHPP=fetch('/m/shops.json').then(r=>r.ok?r.json():null).then(d=>{SHP=d?d.s.map(r=>(r[7]=nq(r[0]+r[1]+r[2]+r[3]),r)).sort(kcmp(2)):[];return SHP}).catch(()=>{SHPP=null;SHP=[];return SHP}));
 const vat=(p,h)=>Math.round((p+Math.round((h||0)*45000))*1.1);
 const FAV=['oil','tf','drv','pf','mis','air','bat'];
 const RG=['서울','경기','인천','부산','대구','대전','광주','울산','세종','강원','충북','충남','전북','전남','경북','경남','제주'];
@@ -83,6 +84,7 @@ const css=`.ms input::-webkit-search-cancel-button,.ms input::-webkit-search-dec
 .ms .sg{display:flex;background:var(--s);border-radius:12px;padding:3px;gap:2px}.ms .sg button{flex:1;border:0;background:transparent;height:40px;border-radius:10px;font:inherit;font-weight:700;font-size:14px;color:var(--m);cursor:pointer;white-space:nowrap}.ms .sg button[aria-pressed=true]{background:var(--c);color:var(--k);box-shadow:0 1px 3px #0000001a}
 .ms .lb{font-size:13px;font-weight:800;color:var(--m);margin:2px 2px -4px}
 .ms .yc{display:flex;flex-wrap:wrap;gap:6px;margin:10px -2px 2px;padding:2px;scrollbar-width:none}.ms .yc::-webkit-scrollbar{display:none}.ms .yc button{flex:none;border:1px solid var(--l);background:var(--s);color:var(--k);border-radius:99px;min-height:34px;padding:0 12px;font:inherit;font-size:13px;cursor:pointer}.ms .yc button.on{background:var(--g);border-color:var(--g);color:var(--c);font-weight:700}.ms .ks{display:block;font-size:11.5px;margin-top:1px}.ms .tn{font-size:12.5px;color:var(--m);line-height:1.6;margin:8px 0 0}.ms .ch{display:flex;gap:8px;flex-wrap:wrap}.ms .ch button{border:1px solid var(--l);background:var(--c);color:var(--k);border-radius:99px;min-height:40px;padding:0 15px;font:inherit;font-size:14.5px;cursor:pointer}.ms .ch button.on{background:var(--k);color:var(--c);border-color:var(--k);font-weight:700}
+.ms .rgb{background:var(--c);border:1px solid var(--l);border-radius:18px;padding:12px 0 10px;display:flex;flex-direction:column;gap:8px}.ms .ch.hs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 12px;gap:6px;-webkit-overflow-scrolling:touch}.ms .ch.hs::-webkit-scrollbar{display:none}.ms .ch.hs button{flex:none;min-height:38px;padding:0 14px;font-size:14.5px}.ms .ch.sgc button{min-height:34px;padding:0 12px;font-size:13.5px;background:var(--s);border-color:transparent}.ms .ch.sgc button.on{background:var(--k);border-color:var(--k)}.ms .ch.sgc button i{font-style:normal;font-size:12px;color:var(--m);margin-left:4px}.ms .ch.sgc button.on i{color:inherit;opacity:.7}.ms .lh{display:flex;justify-content:space-between;align-items:baseline;margin:6px 4px -4px}.ms .lh b{font-size:17px}.ms .lh span{font-size:13.5px;color:var(--m);font-weight:700}.ms .lh .lk{border:0;background:none;color:var(--k);font:inherit;font-size:13.5px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 0}.ms .mp.ns{height:48px;font-size:15.5px}.ms .sl{padding:4px 16px}.ms .shr{padding:12px 0}.ms .shr>span:first-child{min-width:0;flex:1}.ms .shr b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ms .shr small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ms .shr .bt a,.ms .shr .bt button{min-height:36px;padding:0 11px;font-size:13px}.ms .shr .bt a.tl{color:var(--g);border-color:var(--g)}.ms .dk{font-style:normal;font-weight:800;color:var(--k);margin-right:6px}
 .ms .cd{background:var(--c);border-radius:18px;padding:16px;border:1px solid var(--l)}.ms .cd.hl{border:1.5px solid var(--g)}
 .ms .tt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ms .tt b{font-size:16.5px}.ms .tt span{font-size:12.5px;color:var(--m)}
 .ms .sm{font-size:13px;color:var(--m)}.ms .bg{font-size:21px;font-weight:800;margin:2px 0 8px;letter-spacing:-.3px}
@@ -167,14 +169,24 @@ ${k[3]&&k[3].length?`<div class="cd"><div class="tt"><b>이럴 때 점검하세�
  const pChips=()=>`<div class="ch">${FAV.map(k=>`<button type="button" data-pk="${k}">${esc(K[k][0])}</button>`).join('')}</div>`;
  const modelList=mk=>`<div class="cd"><div class="tt"><b>${esc(mName(mk))} 정비 한눈에</b><span>누르면 자세히</span></div><div style="margin-top:4px">${Object.keys(K).map(k=>{const R=rows(mk,k),iv=ival(mk,k),rg=range(R)||(R.length?won(Math.min(...R.map(r=>r[5])))+'원~ (부품)':'');if(!iv&&!rg)return '';return `<button type="button" class="pt" data-go="${mk}|${k}"><span>${esc(K[k][0])}<small>${iv||'주기 정보 없음'}</small></span><span>${rg||'—'}</span></button>`}).join('')}</div></div>`;
  const recMatch=(q,pk)=>{const Q=nq(q);return recs().filter(r=>pk?recKeys(r).has(pk):nq([r.shop,r.memo,(r.items||[]).join(' ')].join(' ')).includes(Q))};
- const shopsView=q=>{const Q=nq(q),L=(o.shops||[]).filter(s=>!Q||nq(s[1]+s[0]+(s[2]||'')).includes(Q)).slice(0,Q?40:8);
-  return `<button type="button" class="mp" data-near="1">📍 내 주변 정비소 지도로 보기</button>
-${o.bnc?`<div class="cd"><div class="sh"><span><b>${esc(o.bnc.name)}</b><span class="tg">제휴</span><small>${esc(o.bnc.addr)}</small></span><span class="bt"><button type="button" data-bnc="1">위치</button>${o.bnc.tel?`<a href="tel:${esc(o.bnc.tel)}">전화</a>`:''}</span></div></div>`:''}
-<div class="lb">지역을 누르면 그 지역 정비소를 지도로 찾아요</div><div class="ch">${RG.map(r=>`<button type="button" data-rg="${r}">${r}</button>`).join('')}</div>
-<div class="lb">공식 서비스</div><div class="cd"><div class="sh"><span><b>혼다 모터사이클</b><small>PCX·포르자·ADV 판매점·서비스</small></span><span class="bt"><button type="button" data-of="혼다 모터사이클">지도</button></span></div><div class="sh"><span><b>야마하 모터사이클</b><small>NMAX·XMAX 판매점·서비스</small></span><span class="bt"><button type="button" data-of="야마하 모터사이클">지도</button></span></div></div>
-${(o.shops||[]).length?`<div class="lb">수원 정비소${Q?` · '${esc(q)}' ${L.length}곳`:''}</div><div class="cd">${L.length?L.map(s=>`<div class="sh"><span><b>${esc(s[1])}</b><small>수원 ${esc(s[0])} ${esc(s[2]||'')}</small></span><span class="bt"><button type="button" data-sp="${esc(s[1])}">위치</button></span></div>`).join(''):`<p class="em">목록에 없어요. 지도에서 찾아 보세요.</p>`}${!Q?`<p class="sm" style="margin:8px 0 0;text-align:center">위 검색칸에 이름을 치면 더 찾아요 (${(o.shops||[]).length}곳)</p>`:''}</div>`:''}
-${Q?`<button type="button" class="rc" data-mq="1"><span><b>'${esc(q)}' 지도에서 찾기</b><small>네이버 지도 · 카카오맵</small></span><b>›</b></button>`:''}`};
- const draw=()=>{const q=inp.value.trim();if(q!==st.q)st.alN=0;st.q=q;clr.hidden=!q;const {mk,pk}=parse(q);let h='';
+ const shopsView=q=>{const Q=nq(q);if(!SHP)shLoad().then(()=>draw());
+  const km=d=>d<1?Math.round(d*1000)+'m':d.toFixed(1)+'km';
+  const row=(r,f)=>`<div class="sh shr"><span><b>${esc(r[2])}</b><small>${r.d!=null?`<em class="dk">${km(r.d)}</em>`:''}${f&&r[0]!=='세종'?esc(r[0])+' ':''}${esc(r[1]==='세종시'?'세종':r[1])} ${esc(r[3])}</small></span><span class="bt">${r[4]?`<a class="tl" href="tel:${esc(r[4])}" aria-label="${esc(r[2])} 전화">전화</a>`:''}<button type="button" data-sp2="${esc(r[2]+'|'+r[1])}">위치</button></span></div>`;
+  const bncRow=o.bnc?`<div class="sh shr bn"><span><b>${esc(o.bnc.name)}<span class="tg">제휴</span></b><small>${esc(o.bnc.addr)}</small></span><span class="bt">${o.bnc.tel?`<a class="tl" href="tel:${esc(o.bnc.tel)}">전화</a>`:''}<button type="button" data-bnc="1">위치</button></span></div>`:'';
+  const n=st.shN||30;
+  const list=(L,f,top)=>(L.length||top)?`<div class="cd sl">${top||''}${L.slice(0,n).map(r=>row(r,f)).join('')}</div>${L.length>n?`<button type="button" class="rc" data-shm="1"><span><b>${L.length-n}곳 더 보기</b></span><b>›</b></button>`:''}`:`<p class="em">목록에 없어요. 지도에서 찾아 보세요.</p>`;
+  const near=`<button type="button" class="mp ns" data-near2="1">📍 내 주변 정비소</button>`;
+  if(!SHP)return near+`<p class="em">정비소 목록을 불러오는 중…</p>`;
+  const off=`<div class="lb">공식 서비스센터</div><div class="cd sl"><div class="sh shr"><span><b>혼다 모터사이클</b><small>PCX·포르자·ADV</small></span><span class="bt"><button type="button" data-of="혼다 모터사이클">지도</button></span></div><div class="sh shr"><span><b>야마하 모터사이클</b><small>NMAX·XMAX</small></span><span class="bt"><button type="button" data-of="야마하 모터사이클">지도</button></span></div></div>`;
+  if(Q){const W=q.trim().split(/\s+/).map(nq).filter(Boolean),L=SHP.filter(r=>W.every(w=>r[7].includes(w)));const bm=o.bnc&&W.every(w=>nq(o.bnc.name+o.bnc.addr).includes(w));
+   return `<div class="lh"><b>'${esc(q)}' 정비소</b><span>${L.length+(bm?1:0)}곳</span></div>`+list(L,1,bm?bncRow:'')+`<button type="button" class="rc" data-mq="1"><span><b>'${esc(q)}' 지도에서 찾기</b><small>네이버 지도 · 카카오맵</small></span><b>›</b></button>`;}
+  if(st.near)return `<div class="lh"><b>📍 내 주변 가까운 순</b><button type="button" class="lk" data-nearx="1">지역으로 보기</button></div>`+list(st.near,1);
+  const sd=st.sd||'경기',SG={};SHP.forEach(r=>{if(r[0]===sd)SG[r[1]]=(SG[r[1]]||0)+1});const sgs=Object.keys(SG).sort(KO.compare);const sg=SG[st.sg]?st.sg:(sd==='경기'&&SG['수원시']?'수원시':sgs[0]);
+  const L=SHP.filter(r=>r[0]===sd&&r[1]===sg),isSw=sd==='경기'&&sg==='수원시';
+  return near+`<div class="rgb"><div class="ch hs sdc">${SHR.map(r=>`<button type="button" data-sd="${r}"${r===sd?' class="on"':''}>${r}</button>`).join('')}</div><div class="ch hs sgc">${sgs.map(g=>`<button type="button" data-sgg="${esc(g)}"${g===sg?' class="on"':''}>${esc(g)}<i>${SG[g]}</i></button>`).join('')}</div></div>
+<div class="lh"><b>${esc(sd==='세종'?'세종':sd+' '+sg)}</b><span>${L.length+(isSw&&o.bnc?1:0)}곳</span></div>`+list(L,0,isSw?bncRow:'')+off+`<p class="sm" style="text-align:center;margin:4px 0 0">검색칸에 이름이나 동네를 치면 전국에서 찾아요</p>`};
+ const nearGo=()=>{if(!navigator.geolocation){sheet('내 주변 오토바이 정비소','오토바이 수리');return}inp.blur();navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude,k=Math.cos(la*Math.PI/180);st.near=SHP.filter(r=>r[5]).map(r=>{const x=Object.assign([],r);x.d=Math.hypot(r[5]-la,(r[6]-lo)*k)*111.2;return x}).sort((a,b)=>a.d-b.d).slice(0,100);st.shN=30;draw()},()=>sheet('내 주변 오토바이 정비소','오토바이 수리'),{timeout:8000,maximumAge:300000})};
+ const draw=()=>{const q=inp.value.trim();const ph=st.seg==='shop'?'정비소 이름·동네 (예: 해운대)':'차종 + 부품 (예: 엔맥스 오일)';if(inp.placeholder!==ph)inp.placeholder=ph;if(q!==st.q){st.alN=0;st.shN=30;}st.q=q;clr.hidden=!q;const {mk,pk}=parse(q);let h='';
   if(st.seg==='shop')h=shopsView(q);
   else if(st.seg==='rec'){const L=q?recMatch(q,pk):recs(),tot=L.reduce((n,r)=>n+(+r.cost||0),0);
    h=(o.addLabel?`<button type="button" class="mp" data-add="1">＋ ${esc(o.addLabel)}</button>`:'')+(L.length?`<p class="sm" style="margin:0 2px">${q?`'${esc(q)}' `:''}${L.length}건${tot?' · 합계 '+won(tot)+'원':''}</p>`+L.map(r=>recCard(r,pk?'':q)).join(''):`<p class="em">${q?`'${esc(q)}' 기록이 없어요.`:'아직 정비 기록이 없어요.'}</p>`);}
@@ -184,7 +196,7 @@ ${Q?`<button type="button" class="rc" data-mq="1"><span><b>'${esc(q)}' 지도에
    else if(mk&&!/\D/.test(parse(q).rest))h=modelList(mk);
    else if((()=>{const m=mk||my,v=allView(m,q);if(!v)return false;const R=recMatch(q,'');h=(mk?'':mChips(m).replace('class="ch"','class="ch" style="margin-bottom:10px"'))+v+(R.length?`<div class="lb">내 기록 ${R.length}건</div>`+R.slice(0,5).map(r=>recCard(r,q)).join(''):'');return true})());
    else{const R=recMatch(q,'');h=(R.length?`<div class="lb">내 기록 ${R.length}건</div>`+R.slice(0,10).map(r=>recCard(r,q)).join(''):'')+`<p class="em">'${esc(q)}'에 맞는 정비 정보가 없어요.<br>차종과 부품으로 찾아 보세요 (예: PCX 타이어)</p>`+`<button type="button" class="rc" data-mq="1"><span><b>'${esc(q)}' 정비소 지도에서 찾기</b><small>네이버 지도 · 카카오맵</small></span><b>›</b></button>`;}}
-  rs.innerHTML=h;const yo=rs.querySelector('.yc .on');if(yo)yo.parentNode.scrollLeft=yo.offsetLeft-yo.parentNode.offsetLeft-40;};
+  rs.innerHTML=h;const yo=rs.querySelector('.yc .on');if(yo)yo.parentNode.scrollLeft=yo.offsetLeft-yo.parentNode.offsetLeft-40;rs.querySelectorAll('.hs .on').forEach(b=>{const p=b.parentNode;p.scrollLeft+=b.getBoundingClientRect().left-p.getBoundingClientRect().left-(p.clientWidth-b.offsetWidth)/2});};
  let tm=0;inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(draw,120)});
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(tm);draw();inp.blur()}});
  clr.onclick=()=>{inp.value='';draw();inp.focus()};
@@ -202,6 +214,12 @@ ${Q?`<button type="button" class="rc" data-mq="1"><span><b>'${esc(q)}' 지도에
   else if(d.ed){o.onEdit&&o.onEdit(d.ed);}
   else if(d.dl){o.onDel&&o.onDel(d.dl,draw);}
   else if(d.near)sheet('내 주변 오토바이 정비소','오토바이 수리');
+  else if(d.near2){if(SHP)nearGo();}
+  else if(d.nearx){st.near=null;st.shN=30;draw();}
+  else if(d.sd){st.sd=d.sd;st.sg='';st.near=null;st.shN=30;draw();}
+  else if(d.sgg){st.sg=d.sgg;st.shN=30;draw();}
+  else if(d.shm){st.shN=(st.shN||30)+50;draw();}
+  else if(d.sp2){const [nm,ad]=d.sp2.split('|');sheet(nm,ad+' '+nm);}
   else if(d.rg)sheet(d.rg+' 오토바이 정비소',d.rg+' 오토바이 수리');
   else if(d.of)sheet(d.of,d.of+' 서비스센터');
   else if(d.mq)sheet('정비소 찾기',inp.value.trim()+(st.seg==='shop'?'':' 오토바이'));

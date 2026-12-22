@@ -1,5 +1,5 @@
 // 루모라 바이크노트(고객 정비 앱) 서비스워커: 네트워크 우선 + 답변·완료 알림
-const C='bnc-m-v24';
+const C='bnc-m-v25';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['/m/','/m/index.html','/m/bn-192.png','/m/manifest.webmanifest'])).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('bnc-m-v')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // 빠른 실행: 화면 파일은 저장본을 바로 보여주고 뒤에서 새 버전을 받아 둠(다음 실행에 반영). 배달 기록(kmd.json)만 네트워크 우선
