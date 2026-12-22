@@ -30,7 +30,7 @@ const P=[
  ['nmax','air',T,'에어필터 수입품 (16~20년식)','part',8500,0,'온라인','11번가','https://www.11st.co.kr/products/1692093588'],
  ['nmax','plug',T,'순정 점화플러그','part',3900,0,'온라인','11번가','https://www.11st.co.kr/products/2494976376'],
  ['forza','of',T,'오일필터 (포르자 300·350 공용)','part',9400,0,'온라인','쿠팡','https://www.coupang.com/vp/products/8829929772']];
-const M=[['pcx','PCX125',['pcx','피씨엑스','피시엑스','pcx125'],'125'],['nmax','NMAX125',['nmax','엔맥스','n맥스','nmax125'],'125'],['forza','포르자 350',['포르자','forza','포르자350','포르자300'],'350'],['xmax','XMAX 300',['xmax','엑스맥스','x맥스','xmax300'],'350'],['adv','ADV350',['adv','adv350'],'350'],['zontes','존테스',['존테스','zontes'],'125']];
+const M=[['pcx','PCX125',['pcx','피씨엑스','피시엑스','pcx125'],'125'],['nmax','NMAX125',['nmax','엔맥스','n맥스','nmax125'],'125'],['forza','포르자 350',['포르자','forza','포르자350','포르자300'],'350'],['xmax','XMAX 300',['xmax','엑스맥스','x맥스','xmax300'],'350'],['adv','ADV350',['adv','adv350'],'350']];M.forEach(m=>{m[4]=m[0]==='nmax'||m[0]==='xmax'?'야마하':'혼다';m[5]=1});
 // 부품: 이름, 찾는 말, 같이 묶는 칸, 점검할 때
 const K={oil:['엔진오일',['엔진오일','엔오','오일교환','오일'],['oil','of'],['계기판에 오일 교환 표시가 뜰 때','엔진 소리가 거칠어졌을 때','배달용은 1,000~1,500km마다 가는 기사님이 많아요']],
  of:['오일필터',['오일필터','오필'],['of'],['엔진오일 2~3번 갈 때 1번']],
@@ -43,7 +43,9 @@ const K={oil:['엔진오일',['엔진오일','엔오','오일교환','오일'],[
  plug:['점화플러그',['점화플러그','플러그'],['plug'],['시동이 잘 안 걸리거나 떨릴 때']],
  cool:['냉각수',['냉각수','부동액'],['cool'],['온도 경고가 뜨거나 양이 줄었을 때']],
  bat:['배터리',['배터리','밧데리'],[],['시동 걸 때 힘이 없을 때','겨울에 오래 세워 둘 때']]};
-const TBK=['pcx','nmax','forza','xmax','adv'];const TB={},TBP={};const tbLoad=mk=>TBP[mk]||(TBP[mk]=!TBK.includes(mk)?Promise.resolve(TB[mk]=null):fetch('/m/tb/'+mk+'.json').then(r=>r.ok?r.json():null).then(d=>{TB[mk]=d;return d}).catch(()=>{TB[mk]=null;return null}));
+let CAT=null,CATP=null,MSORT=null;const catLoad=()=>CATP||(CATP=fetch('/m/tb/cat.json').then(r=>r.ok?r.json():null).then(d=>{if(d){CAT=d;d.f.forEach(f=>{const x=M.find(m=>m[0]===f[0]);const cc=f[3]>=600?'750':f[3]>=250?'350':'125';if(x){x[2]=[...new Set([...x[2],...f[4]])];x[6]=f[5];x[7]=f[3];}else M.push([f[0],f[1],f[4],cc,f[2],f[6],f[5],f[3]]);});MSORT=null;}return d}).catch(()=>{CATP=null;return null}));
+const mAl=()=>MSORT||(MSORT=M.flatMap(m=>m[2].map(a=>[a,m[0]])).sort((a,b)=>b[0].length-a[0].length));
+const hasD=k=>{const m=M.find(x=>x[0]===k);return !!(m&&m[5])};const TBK={includes:hasD};const TB={},TBP={};const tbLoad=mk=>TBP[mk]||(TBP[mk]=!TBK.includes(mk)?Promise.resolve(TB[mk]=null):fetch('/m/tb/'+mk+'.json').then(r=>r.ok?r.json():null).then(d=>{TB[mk]=d;return d}).catch(()=>{TB[mk]=null;return null}));
 const TM={'110/70-14':[['IRC SCT-006','순정',80000],['신코 SR616','',80000],['팀선 TS660','',86000],['맥시스 S98ST','',95000],['안라스 투어니2','',100000],['피렐리 엔젤스쿠터','',115000],['미쉐린 씨티그립','',125000]],
 '130/70-13':[['엑셀링크 XL-710','',70000],['IRC SCT-007','PCX 순정',85000],['IRC SS-560R','NMAX 순정',85000],['신코 SR616','',90000],['맥시스 S98ST','',96000],['던롭 스쿠트스마트2','',100000],['미쉐린 파일럿스트리트2','',115000],['브릿지스톤 SC','',123000],['피렐리 엔젤스쿠터','',125000],['미쉐린 씨티그립','',135000]],
 '110/70-13':[['엑셀링크 XL-710F','',67000],['팀선 TS660','',70000],['신코 SR615','',75000],['IRC SS570F','순정',85000],['맥시스 S98ST','',90000],['안라스 투어니2','',100000],['미쉐린 파일럿스트리트2','',105000],['피렐리 엔젤스쿠터','',115000],['미쉐린 씨티그립2','',135000]],
@@ -53,11 +55,11 @@ const TM={'110/70-14':[['IRC SCT-006','순정',80000],['신코 SR616','',80000],
 '120/70-14':[['팀선 TS689','',72000],['엑셀링크 GM-FR','',72000],['IRC SCT-007','순정',85000],['신코 SR616','',85000],['맥시스 S98ST','',95000],['미쉐린 파일럿스트리트','',110000],['피렐리 엔젤스쿠터','',115000],['미쉐린 씨티그립','',125000]],
 '90/90-14':[['IRC SS-560F','순정',75000]],
 '100/90-14':[['IRC SST-004','순정',80000],['피렐리 엔젤스쿠터','',110000],['미쉐린 씨티그립2','',115000]]};
-const tOem=(mk,lb)=>{const y=+((lb||'').match(/20(\d\d)/)||[])[1]||99;return mk==='pcx'?(y>=19?'IRC':''):mk==='forza'?(y<=18?'피렐리':'IRC'):mk==='adv'?'메첼러':'';};
-const tSize=(mk,lb)=>{const y=+((lb||'').match(/20(\d\d)/)||[])[1]||99;if(mk==='pcx')return y<=17?['90/90-14','100/90-14']:y<=20?['100/80-14','120/70-14']:['110/70-14','130/70-13'];if(mk==='nmax')return ['110/70-13','130/70-13'];return ['120/70-15','140/70-14'];};
+const tOem=(mk,lb,Y)=>{if(Y&&Y[4]!==undefined&&!['pcx','forza','adv'].includes(mk))return Y[4]||'';const y=+((lb||'').match(/20(\d\d)/)||[])[1]||99;return mk==='pcx'?(y>=19?'IRC':''):mk==='forza'?(y<=18?'피렐리':'IRC'):mk==='adv'?'메첼러':'';};
+const tSize=(mk,lb,Y)=>{if(Y&&Y[3]&&Y[3][0]&&!['pcx','nmax','forza','xmax','adv'].includes(mk))return Y[3];const y=+((lb||'').match(/20(\d\d)/)||[])[1]||99;if(mk==='pcx')return y<=17?['90/90-14','100/90-14']:y<=20?['100/80-14','120/70-14']:['110/70-14','130/70-13'];if(mk==='nmax')return ['110/70-13','130/70-13'];return ['120/70-15','140/70-14'];};
 const AL={},ALP={};const alLoad=mk=>ALP[mk]||(ALP[mk]=!TBK.includes(mk)?Promise.resolve(AL[mk]=null):fetch('/m/tb/all/'+mk+'.json').then(r=>r.ok?r.json():null).then(d=>{if(d)d.p.forEach(r=>{r[6]=nq(r[0]+' '+d.g[r[4]])});AL[mk]=d;return d}).catch(()=>{AL[mk]=null;return null}));
 const SY={'백미러':'미러','사이드미러':'미러','거울':'미러','전조등':'헤드라이트|헤드 라이트|프론트 콤비','헤드라이트':'헤드라이트|헤드 라이트|프론트 콤비','헤드램프':'헤드라이트|프론트 콤비','깜빡이':'윙커|플래셔','방향지시등':'윙커|플래셔','윙카':'윙커|플래셔','윙커':'윙커|플래셔','마후라':'머플러','배기구':'머플러','후미등':'테일|리어 콤비','브레이크등':'테일|리어 콤비','테일램프':'테일|리어 콤비','계기판':'메타|미터','속도계':'미터','쇼바':'쿠션|포크|쇽','쇽업쇼바':'쿠션|포크','휀다':'펜더|휀더','흙받이':'펜더|휀더','펜더':'펜더|휀더','발판':'스텝|스탭','스텝':'스텝|스탭','안장':'시트','번호판':'라이선스|넘버','카울':'커버|카울','셀모터':'스타터 모터|스타팅 모터','캘리퍼':'캘리퍼|켈리퍼','바람막이':'스크린|윈드|바이저','윈드스크린':'스크린|윈드','핸들바':'핸들 파이프','클락션':'혼','경적':'혼','트렁크':'레기지|러기지|트렁크','수납함':'레기지|러기지','연료탱크':'퓨얼 탱크|연료 탱크','기름통':'퓨얼 탱크','악셀':'스로틀','엑셀':'스로틀','라이트':'라이트|램프'};
-const alFind=(mk,q)=>{const D=AL[mk];if(!D)return null;const al=M.flatMap(m=>m[2]).sort((a,b)=>b.length-a.length);
+const alFind=(mk,q)=>{const D=AL[mk];if(!D)return null;const al=mAl().map(a=>a[0]);
  const W=q.trim().split(/\s+/).map(w=>{w=nq(w);for(const a of al)if(w.includes(a)){w=w.replace(a,'');break;}return w}).filter(Boolean).map(w=>(SY[w]||w).split('|').map(nq));
  if(!W.length)return [];return D.p.filter(r=>r[2]&&W.every(A=>A.some(a=>r[6].includes(a))));};
 const KO=new Intl.Collator('ko'),hk=t=>/^[가-힣]/.test(t)?0:1,kcmp=i=>(x,y)=>hk(x[i])-hk(y[i])||KO.compare(x[i],y[i]);const SHR=['서울','경기','인천','부산','대구','대전','광주·전남','울산','세종','강원','충북','충남','전북','경북','경남','제주'];let SHP=null,SHPP=null;const shLoad=()=>SHPP||(SHPP=fetch('/m/shops.json').then(r=>r.ok?r.json():null).then(d=>{SHP=d?d.s.map(r=>(r[7]=nq(r[0]+r[1]+r[2]+r[3]),r)).sort(kcmp(2)):[];return SHP}).catch(()=>{SHPP=null;SHP=[];return SHP}));
@@ -70,10 +72,29 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const won=n=>Number(n||0).toLocaleString('ko-KR');
 const md=d=>d?String(d).slice(5,10).replace('-','.'):'';
 const ymd=d=>d?String(d).slice(0,10).replace(/-/g,'.'):'';
-const mKey=s=>{const q=nq(s);const x=M.find(m=>m[2].some(a=>q.includes(a)));return x?x[0]:''};
-const mName=k=>(M.find(m=>m[0]===k)||[])[1]||'';
+const mKey=s=>{const q=nq(s);if(!q)return '';const x=mAl().find(a=>q.includes(a[0]));return x?x[1]:''};
+const mName=k=>(M.find(m=>m[0]===k)||[])[1]||'';const mMk=k=>(M.find(m=>m[0]===k)||[])[4]||'';
+const yrSpan=m=>{const Y=(m[6]||[]).map(l=>+((l.match(/20(\d\d)/)||[])[1]||0)).filter(Boolean);if(!Y.length)return '';const a=Math.min(...Y),b=Math.max(...Y);return a===b?'20'+a+'년식':'20'+a+'~'+b+'년식'};
+function pick(cur,cb,o){o=o||{};if(!document.getElementById('mscss')){const c=document.createElement('style');c.id='mscss';c.textContent=css;document.head.appendChild(c);}catLoad().then(()=>{if(o.name)cur=mKey(o.name)||cur;const w=document.createElement('div');w.className='msq mpk';const st={mk:'',q:''};
+ w.innerHTML=`<div class="bk"></div><div class="bd" role="dialog" aria-label="차종 선택"><div class="gr"></div><div class="mph"><button type="button" class="bkb" style="visibility:hidden" aria-label="뒤로">‹</button><b>차종 선택</b><button type="button" class="x" aria-label="닫기">×</button></div><div class="pbx"><span aria-hidden="true">🔍</span><input type="search" enterkeyhint="search" autocomplete="off" placeholder="차종 이름 (예: 슈퍼커브, 버그만)" aria-label="차종 검색"></div><div class="pl"></div></div>`;
+ document.body.appendChild(w);const pl=w.querySelector('.pl'),inp=w.querySelector('input'),bkb=w.querySelector('.bkb'),hb=w.querySelector('.mph b');
+ const row=(m,mk)=>`<button type="button" class="pr2${m[0]===cur?' on':''}" data-pm="${m[0]}"><span><b>${esc(m[1])}</b><small>${esc([mk?m[4]:'',m[7]>=50?m[7]+'cc':'',yrSpan(m),m[5]?'':'부품 정보 준비 중'].filter(Boolean).join(' · '))}</small></span>${m[0]===cur?'<i>선택됨</i>':'<em>›</em>'}</button>`;
+ const draw=()=>{const q=nq(st.q);bkb.style.visibility=!st.mk||q?'hidden':'';hb.textContent=st.mk&&!q?st.mk:'차종 선택';let h='';
+  if(q){const L=M.filter(m=>m[2].some(a=>a.includes(q))||nq(m[1]+m[4]).includes(q)).sort((a,b)=>(nq(b[1]).startsWith(q)-nq(a[1]).startsWith(q))||(b[5]||0)-(a[5]||0)||KO.compare(a[1],b[1]));
+   h=L.length?`<div class="pc">${L.slice(0,60).map(m=>row(m,1)).join('')}</div>`:`<p class="pe">'${esc(st.q)}' 차종이 없어요.<br>제조사로 찾아 보세요.</p>`;}
+  else if(st.mk){const PO=(CAT&&CAT.pop)||[],po=k=>{const i=PO.indexOf(k);return i<0?99:i};const L=M.filter(m=>m[4]===st.mk).sort((a,b)=>po(a[0])-po(b[0])||(b[5]||0)-(a[5]||0)||hk(a[1])-hk(b[1])||KO.compare(a[1],b[1]));h=`<div class="pc">${L.map(m=>row(m,0)).join('')}</div>`;}
+  else{const pop=[...new Set([cur,...((CAT&&CAT.pop)||[])].filter(k=>k&&M.some(m=>m[0]===k)))].slice(0,8);const C={};M.forEach(m=>C[m[4]]=(C[m[4]]||0)+1);const mks=((CAT&&CAT.mk)||Object.keys(C)).filter(k=>C[k]);
+   h=`<div class="pt2">많이 타는 차종</div><div class="pg">${pop.map(k=>{const m=M.find(x=>x[0]===k);return `<button type="button" data-pm="${k}" class="${k===cur?'on':''}"><b>${esc(m[1])}</b><small>${k===cur?'내 차':esc(m[4])}</small></button>`}).join('')}</div>
+<div class="pt2">제조사 <span>${M.length}개 차종</span></div><div class="pg pm">${mks.map(k=>`<button type="button" data-pmk="${esc(k)}"><b>${esc(k)}</b><small>${C[k]}</small></button>`).join('')}</div>`;}
+  if(o.free)h+=`<button type="button" class="pf2" data-pfree="1">목록에 없어요 · 직접 입력</button>`;
+  pl.innerHTML=h;pl.scrollTop=0;};
+ const x=()=>{w.remove();removeEventListener('keydown',kd);document.documentElement.style.overflow=''};const kd=e=>{if(e.key==='Escape')x()};addEventListener('keydown',kd);document.documentElement.style.overflow='hidden';
+ w.querySelector('.bk').onclick=x;w.querySelector('.x').onclick=x;bkb.onclick=()=>{st.mk='';draw()};
+ let tm=0;inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=inp.value;draw()},100)});inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}});
+ pl.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.pmk){st.mk=d.pmk;inp.value='';st.q='';draw();}else if(d.pm){x();cb(d.pm,mName(d.pm));}else if(d.pfree){x();o.free();}};
+ draw();});}
 const grp=k=>Object.keys(K).find(g=>K[g][2].includes(k))||k;
-function parse(q){let s=nq(q);let mk='';for(const m of M)for(const a of m[2].slice().sort((x,y)=>y.length-x.length))if(s.includes(a)){mk=m[0];s=s.replace(a,'');break;}
+function parse(q){let s=nq(q);let mk='';const x=mAl().find(a=>s.includes(a[0]));if(x){mk=x[1];s=s.replace(x[0],'');}
  let pk='';if(s){let best=0;for(const g in K)for(const a of K[g][1]){if(s.includes(a)&&a.length>best){best=a.length;pk=g}else if(!best&&a.startsWith(s)&&s.length>=1){pk=g}}}
  return {mk,pk,rest:s};}
 const css=`.ms input::-webkit-search-cancel-button,.ms input::-webkit-search-decoration{-webkit-appearance:none;display:none}.ms{--k:light-dark(#17191B,#e9ecf1);--m:light-dark(#5E656B,#9aa3b2);--c:light-dark(#fff,#181c23);--s:light-dark(#F3F1EE,#222833);--l:light-dark(#ECEAE6,#2a303a);--g:light-dark(#127F57,#8fd3a9);--gb:light-dark(#EAF6F0,#16301f);--w:light-dark(#B35C00,#f0b46b);display:flex;flex-direction:column;gap:12px;color:var(--k);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -107,13 +128,31 @@ const css=`.ms input::-webkit-search-cancel-button,.ms input::-webkit-search-dec
 .msq{position:fixed;inset:0;z-index:500}.msq .bk{position:absolute;inset:0;background:#0007}.msq .bd{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:light-dark(#fff,#181c23);color:light-dark(#17191B,#e9ecf1);border-radius:22px 22px 0 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
 .msq .gr{width:40px;height:4px;border-radius:2px;background:light-dark(#E6E3DF,#2a303a);margin:0 auto 12px}.msq b{font-size:18px}.msq p{margin:4px 0 12px;font-size:13px;color:light-dark(#5E656B,#9aa3b2)}
 .msq a,.msq button{display:flex;align-items:center;gap:12px;width:100%;height:52px;border:1px solid light-dark(#E6E3DF,#2a303a);border-radius:14px;background:none;color:inherit;font:inherit;font-size:15px;font-weight:700;text-decoration:none;padding:0 14px;margin:0 0 8px;cursor:pointer}
-.msq .ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex:none}.msq .nv .ic{background:#03C75A;color:#fff}.msq .kk .ic{background:#FEE500;color:#191919}.msq .cl{border:0;justify-content:center;color:light-dark(#5E656B,#9aa3b2);font-weight:500}`;
+.msq .ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex:none}.msq .nv .ic{background:#03C75A;color:#fff}.msq .kk .ic{background:#FEE500;color:#191919}.msq .cl{border:0;justify-content:center;color:light-dark(#5E656B,#9aa3b2);font-weight:500}
+.ms .ch.mch{padding:0 2px;margin:0 -2px 2px}.ms .ch .al{background:var(--c);color:var(--k);border:1.5px solid var(--k);font-weight:800}
+.msq.mpk .bd{display:flex;flex-direction:column;height:min(86vh,760px);padding-bottom:0;--k:light-dark(#17191B,#e9ecf1);--m:light-dark(#5E656B,#9aa3b2);--l:light-dark(#ECEAE6,#2a303a);--s:light-dark(#F3F1EE,#222833);--g:light-dark(#127F57,#8fd3a9);--gb:light-dark(#EAF6F0,#16301f)}
+.msq.mpk button{height:auto;margin:0;border-radius:0;border:0;padding:0;font-weight:inherit;-webkit-tap-highlight-color:transparent}
+.msq.mpk .mph{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;margin-bottom:10px}.msq.mpk .mph b{text-align:center;font-size:17px}
+.msq.mpk .mph button{width:40px;height:40px;justify-content:center;font-size:26px;color:var(--m);border-radius:20px}.msq.mpk .mph .x{grid-column:3}.msq.mpk .mph .bkb{font-size:30px;color:var(--k)}
+.msq.mpk .pbx{display:flex;align-items:center;gap:8px;height:46px;border-radius:14px;background:var(--s);padding:0 14px;flex:none}.msq.mpk .pbx input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;color:inherit;outline:0}.msq.mpk .pbx input::-webkit-search-cancel-button{-webkit-appearance:none}
+.msq.mpk .pl{flex:1;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:4px 16px calc(18px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.msq.mpk .pt2{font-size:13px;font-weight:700;color:var(--m);margin:18px 2px 8px;display:flex;justify-content:space-between}.msq.mpk .pt2 span{font-weight:500}
+.msq.mpk .pg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.msq.mpk .pg.pm{grid-template-columns:repeat(3,1fr)}
+.msq.mpk .pg button{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:62px;padding:10px 14px;border:1px solid var(--l);border-radius:14px;text-align:left;transition:transform .12s}
+.msq.mpk .pg button:active{transform:scale(.97)}.msq.mpk .pg b{font-size:15px;line-height:1.25;word-break:keep-all}.msq.mpk .pg small{font-size:12px;color:var(--m)}
+.msq.mpk .pg.pm button{min-height:54px;padding:8px 12px}.msq.mpk .pg.pm b{font-size:14px}
+.msq.mpk .pg button.on{border-color:var(--g);background:var(--gb)}.msq.mpk .pg button.on small{color:var(--g);font-weight:700}
+.msq.mpk .pc{margin-top:8px}.msq.mpk .pr2{justify-content:space-between;gap:10px;width:100%;min-height:60px;padding:10px 2px;border-top:1px solid var(--l);text-align:left}.msq.mpk .pr2:first-child{border-top:0}
+.msq.mpk .pr2 b{font-size:15.5px;display:block}.msq.mpk .pr2 small{display:block;font-size:12.5px;color:var(--m);margin-top:2px}.msq.mpk .pr2 em{font-style:normal;color:var(--m);font-size:20px}.msq.mpk .pr2 i{font-style:normal;font-size:12px;font-weight:800;color:var(--g);background:var(--gb);border-radius:8px;padding:4px 8px;white-space:nowrap}
+.msq.mpk .pe{text-align:center;color:var(--m);padding:28px 0;font-size:14px;line-height:1.6;margin:0}
+.msq.mpk .pf2{justify-content:center;width:100%;height:48px;margin-top:16px;border:1px dashed var(--l);border-radius:14px;color:var(--m);font-size:14px}
+@media(min-width:700px){.msq.mpk .bd{bottom:auto;top:50%;transform:translateY(-50%);border-radius:22px;height:min(80vh,720px)}.msq.mpk .gr{display:none}.msq.mpk .pg{grid-template-columns:repeat(3,1fr)}.msq.mpk .pg.pm{grid-template-columns:repeat(4,1fr)}}`;
 function sheet(title,q){const o=document.createElement('div');o.className='msq';const e=encodeURIComponent(q);
  o.innerHTML=`<div class="bk"></div><div class="bd" role="dialog" aria-label="${esc(title)}"><div class="gr"></div><b>${esc(title)}</b><p>지도 앱에서 '${esc(q)}'(으)로 찾아요</p><a class="nv" href="https://map.naver.com/p/search/${e}" target="_blank" rel="noopener"><span class="ic">N</span>네이버 지도</a><a class="kk" href="https://map.kakao.com/link/search/${e}" target="_blank" rel="noopener"><span class="ic">K</span>카카오맵</a><button type="button" class="cl">닫기</button></div>`;
  document.body.appendChild(o);const x=()=>{o.remove();removeEventListener('keydown',kd)};const kd=ev=>{if(ev.key==='Escape')x()};addEventListener('keydown',kd);o.querySelector('.bk').onclick=x;o.querySelector('.cl').onclick=x;o.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setTimeout(x,300)));}
 function mount(el,o){
  if(!document.getElementById('mscss')){const s=document.createElement('style');s.id='mscss';s.textContent=css;document.head.appendChild(s);}
- const st={seg:o.seg||'all',q:o.q||'',mk:'',rg:'',yr:{},tw:0};const my=mKey(o.model)||'pcx';st.mk=my;
+ const st={seg:o.seg||'all',q:o.q||'',mk:'',rg:'',yr:{},tw:0};let my=mKey(o.model)||'pcx';st.mk=my;catLoad().then(()=>{const k=mKey(o.model);if(k&&k!==my){if(st.mk===my)st.mk=k;my=k;}draw()});
  el.innerHTML=`<div class="ms"><div class="sr"><div class="bx"><span aria-hidden="true">🔍</span><input type="search" enterkeyhint="search" autocomplete="off" aria-label="정비 검색" placeholder="차종 + 부품 (예: 엔맥스 오일)"><button type="button" aria-label="지우기" hidden>×</button></div>
 <div class="sg" role="group" aria-label="보기">${[['all','전체'],['rec','내 기록'],['price','부품·가격'],['shop','정비소']].map(x=>`<button type="button" data-sg="${x[0]}" aria-pressed="${st.seg===x[0]}">${x[1]}</button>`).join('')}</div></div><div class="rs"></div></div>`;
  const inp=el.querySelector('input'),clr=el.querySelector('.bx button'),rs=el.querySelector('.rs');inp.value=st.q;clr.hidden=!st.q;
@@ -135,15 +174,15 @@ function mount(el,o){
 const tireCard=(mk,D,t)=>{const G=TG[mk],yi=t?t[0]:D.y.length-1;let gi=-1,ri;
  if(G){const yy=+((D.y[yi][0].match(/20(\d\d)/)||[])[1]);gi=yy<=17?0:yy<=20?1:2;ri=G[gi][1];}
  else{ri=D.y.length-1;for(let n=D.y.length-1;n>=0;n--){const f=(D.y[n][2].tf||[])[0];if(f&&f[2]&&f[3]!=null){ri=n;break;}}}
- const Y=D.y[ri],lb=Y[0],z=tSize(mk,lb),ob=tOem(mk,lb),w=st.tw,og=(Y[2][w?'tr':'tf']||[])[0];
+ const Y=D.y[ri],lb=Y[0],z=tSize(mk,lb,Y),ob=tOem(mk,lb,Y),w=st.tw,og=(Y[2][w?'tr':'tf']||[])[0];
  const L=(TM[z[w]]||[]).filter(x=>!x[1]||x[1]==='순정'||x[1].toLowerCase().startsWith(mk));
- const note=G?'':mk==='forza'?'전 연식 같은 사이즈 · 출고 타이어 2018년식 피렐리, 2019년식~ IRC':'전 연식 같은 사이즈'+(ob?' · 출고 타이어 '+ob:'');
+ const same=D.y.every(y=>!y[3]||!y[3][0]||y[3].join()===z.join());const note=G?'':mk==='forza'?'전 연식 같은 사이즈 · 출고 타이어 2018년식 피렐리, 2019년식~ IRC':(same?'전 연식 같은 사이즈':esc(lb)+' 기준 · 연식마다 사이즈가 달라요')+(ob?' · 출고 타이어 '+ob:'');
  return `<div class="cd"><div class="tt"><b>${esc(mName(mk))} 타이어</b><span>부가세·장착 포함</span></div>
 ${G?`<div class="yc">${G.map((g,n)=>`<button type="button" data-yr="${mk}|${g[1]}" class="${n===gi?'on':''}">${g[0]}</button>`).join('')}</div>`:`<p class="tn" style="margin:4px 0 0">${note}</p>`}
-<div class="tw"><button type="button" data-tw="0" class="${w?'':'on'}">앞 <b>${z[0]}</b></button><button type="button" data-tw="1" class="${w?'on':''}">뒤 <b>${z[1]}</b></button></div>
+${z[0]?`<div class="tw"><button type="button" data-tw="0" class="${w?'':'on'}">앞 <b>${z[0]}</b></button><button type="button" data-tw="1" class="${w?'on':''}">뒤 <b>${z[1]}</b></button></div>`:''}
 ${og&&og[2]?`<div class="pr"><span class="d n">정품</span><span>공식 정품${ob?' '+ob:''}<small>부품 ${won(og[2])} · 공임 ${og[3]!=null?og[3]+'시간':'포함'}</small></span><b>${won(vat(og[2],og[3]))}원</b></div>`:''}
-${L.map(x=>{const same=ob&&x[0].includes(ob);return `<div class="pr"><span class="d">${x[1]?'순정':same?'같은 브랜드':'사제'}</span><span>${esc(x[0])}</span><b>${won(x[2])}원</b></div>`}).join('')||'<p class="em">가격 확인 중</p>'}
-<p class="tn">정품은 공식 정비 기준, 나머지는 타이어 전문점 가격(12월 기준)이에요.</p></div>`};
+${L.map(x=>{const same=ob&&x[0].includes(ob);return `<div class="pr"><span class="d">${x[1]?'순정':same?'같은 브랜드':'사제'}</span><span>${esc(x[0])}</span><b>${won(x[2])}원</b></div>`}).join('')||(og&&og[2]?'':'<p class="em">가격 확인 중</p>')}
+<p class="tn">${L.length?'정품은 공식 정비 기준, 나머지는 타이어 전문점 가격(12월 기준)이에요.':'공식 정품 기준이에요. 사제 타이어 가격은 주요 차종부터 넣고 있어요.'}</p></div>`};
  const yrs=(D,m)=>{const I=D.y.map((y,i)=>m>>i&1?i:-1).filter(i=>i>=0);if(I.length===D.y.length)return '전 연식';const f=D.y[I[0]].replace(/년.*$/,''),l=D.y[I[I.length-1]].replace(/년.*$/,'');return I.length===1?D.y[I[0]]:I[I.length-1]===D.y.length-1?f+'년~':f+'~'+l.replace(/^20/,'')+'년'};
  const allView=(mk,q)=>{if(!TBP[mk])tbLoad(mk).then(()=>draw());if(AL[mk]===undefined){alLoad(mk).then(()=>draw());return `<p class="em">${esc(mName(mk))} 정품 부품 찾는 중…</p>`;}
   const D=AL[mk];if(!D)return '';const R=alFind(mk,q)||[];if(!R.length)return '';
@@ -151,7 +190,7 @@ ${L.map(x=>{const same=ob&&x[0].includes(ob);return `<div class="pr"><span class
   const W=q.trim().split(/\s+/).map(w=>nq(w)).filter(w=>w&&!mKey(w)),hit=x=>W.some(w=>(SY[w]||w).split('|').some(a=>nq(x.nm).includes(nq(a))))?1:0,ty=(()=>{const t=TB[mk]&&tbYear(mk);return t?D.y.indexOf(t[1][0]):-1})(),mine=x=>ty>=0&&x.m>>ty&1?1:0;
   const L=[...seen.values()].sort((a,b)=>hit(b)-hit(a)||mine(b)-mine(a)||b.p-a.p),N=L.length,S=L.slice(0,st.alN||30);
   return `<div class="cd"><div class="tt"><b>${esc(mName(mk))} 정품 부품</b><span>${N}개 · 부가세 포함</span></div><div style="margin-top:4px">${S.map(x=>`<div class="pr"><span class="d n">정품</span><span>${esc(x.nm)}<small>${esc([x.g,yrs(D,x.m),x.c.length?x.c.join(', ').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):''].filter(Boolean).join(' · '))}<br>부품 ${won(x.p)}${x.h>0?' · 공임 '+x.h+'시간 '+won(Math.round(x.h*45000)):''}</small></span><b>${won(vat(x.p,x.h>0?x.h:0))}원</b></div>`).join('')}</div>${N>S.length?`<button type="button" class="rc" data-alm="1"><span><b>${N-S.length}개 더 보기</b><small>부품 이름을 더 자세히 쓰면 빨리 찾아요</small></span><b>›</b></button>`:''}<p class="tn">공식 정품 부품가에 마진·표준 공임(시간당 45,000원)·부가세를 더한 값이에요.</p></div>`};
- const partCard=(mk,pk)=>{const R=rows(mk,pk),iv=ival(mk,pk),k=K[pk];
+ const partCard=(mk,pk)=>{const R=rows(mk,pk),iv=ival(mk,pk),k=K[pk];if(!hasD(mk))return noData(mk)+(k[3]&&k[3].length?`<div class="cd"><div class="tt"><b>${esc(k[0])} · 이럴 때 점검하세요</b></div><ul>${k[3].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:'');
   if(TB[mk]===undefined){tbLoad(mk).then(()=>draw());}
   const D=TB[mk],I=tbItems(mk,pk)||[],t=tbYear(mk);
   const w=k[0].split(' ').pop(),J=I.filter(x=>x[0].includes(w)),S=J.length?J:I;const sum=S.length?(S.length<=2?S.map(x=>`${esc(x[0].replace(/ 브레이크| 패드$/g,'').replace(/^(앞|뒤) (.+)$/,'$1'))} ${won(vat(x[2],x[3]))}원`).join('<br>'):(()=>{const v=S.map(x=>vat(x[2],x[3]));return won(Math.min(...v))+'~'+won(Math.max(...v))+'원'})()):'';
@@ -165,9 +204,11 @@ ${L.map(x=>{const same=ob&&x[0].includes(ob);return `<div class="pr"><span class
 ${tbCard}
 ${pk==='tf'&&D?tireCard(mk,D,t):''}
 ${k[3]&&k[3].length?`<div class="cd"><div class="tt"><b>이럴 때 점검하세요</b></div><ul>${k[3].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}`};
- const mChips=sel=>`<div class="ch">${M.map(m=>`<button type="button" data-mk="${m[0]}" class="${m[0]===sel?'on':''}">${esc(m[1])}${m[0]===my?' (내 차)':''}</button>`).join('')}</div>`;
+ const mChips=sel=>{const B=['pcx','nmax','forza','xmax','adv'],L=[...new Set([sel,my,...B].filter(k=>k&&M.some(m=>m[0]===k)))].slice(0,6);return `<div class="ch hs mch"><button type="button" class="al" data-mall="1">전체 차종 ›</button>${L.map(k=>`<button type="button" data-mk="${k}" class="${k===sel?'on':''}">${esc(mName(k))}${k===my?' (내 차)':''}</button>`).join('')}</div>`};
  const pChips=()=>`<div class="ch">${FAV.map(k=>`<button type="button" data-pk="${k}">${esc(K[k][0])}</button>`).join('')}</div>`;
- const modelList=mk=>`<div class="cd"><div class="tt"><b>${esc(mName(mk))} 정비 한눈에</b><span>누르면 자세히</span></div><div style="margin-top:4px">${Object.keys(K).map(k=>{const R=rows(mk,k),iv=ival(mk,k),rg=range(R)||(R.length?won(Math.min(...R.map(r=>r[5])))+'원~ (부품)':'');if(!iv&&!rg)return '';return `<button type="button" class="pt" data-go="${mk}|${k}"><span>${esc(K[k][0])}<small>${iv||'주기 정보 없음'}</small></span><span>${rg||'—'}</span></button>`}).join('')}</div></div>`;
+ const noData=mk=>`<div class="cd"><div class="tt"><b>${esc(mName(mk))}</b><span>${esc(mMk(mk))}</span></div><p class="em" style="padding:12px 6px">이 차종은 정품 부품 자료를 준비 중이에요.<br>교체 주기와 정비소 찾기는 그대로 쓸 수 있어요.</p></div>`;
+ const tbRange=(mk,k)=>{if(k==='oil')return '';const I=tbItems(mk,k)||[];if(!I.length)return '';const v=I.map(x=>vat(x[2],x[3]));const a=Math.min(...v),b=Math.max(...v);return a===b?won(a)+'원':won(a)+'~'+won(b)+'원'};
+ const modelList=mk=>{if(!hasD(mk))return noData(mk);if(TB[mk]===undefined)tbLoad(mk).then(()=>draw());return `<div class="cd"><div class="tt"><b>${esc(mName(mk))} 정비 한눈에</b><span>누르면 자세히</span></div><div style="margin-top:4px">${Object.keys(K).map(k=>{const R=rows(mk,k),iv=ival(mk,k),rg=range(R)||(R.length?won(Math.min(...R.map(r=>r[5])))+'원~ (부품)':'')||tbRange(mk,k);if(!iv&&!rg)return '';return `<button type="button" class="pt" data-go="${mk}|${k}"><span>${esc(K[k][0])}<small>${iv||'주기 정보 없음'}</small></span><span>${rg||'—'}</span></button>`}).join('')}</div></div>`};
  const recMatch=(q,pk)=>{const Q=nq(q);return recs().filter(r=>pk?recKeys(r).has(pk):nq([r.shop,r.memo,(r.items||[]).join(' ')].join(' ')).includes(Q))};
  const shopsView=q=>{const Q=nq(q);if(!SHP)shLoad().then(()=>draw());
   const km=d=>d<1?Math.round(d*1000)+'m':d.toFixed(1)+'km';
@@ -194,7 +235,7 @@ ${k[3]&&k[3].length?`<div class="cd"><div class="tt"><b>이럴 때 점검하세�
   else{ if(!q){const R=recs().slice(0,3);h=`<div class="lb">차종</div>${mChips('')}<div class="lb">자주 찾는 정비</div>${pChips()}<div class="lb">최근 내 기록</div>${R.length?R.map(r=>`<button type="button" class="rc" data-sg2="rec"><span><b>${esc((r.items||[]).join(' · ')||'정비')}</b><small>${[md(r.d),r.km?won(r.km)+'km':'',r.shop].filter(Boolean).map(esc).join(' · ')}</small></span><b>${r.cost?won(r.cost)+'원':''}</b></button>`).join(''):'<p class="em" style="padding:6px">아직 기록이 없어요.</p>'}${o.addLabel?`<button type="button" class="mp" data-add="1">＋ ${esc(o.addLabel)}</button>`:''}`;}
    else if(pk){const m=mk||my,R=recMatch(q,pk);h=partCard(m,pk)+(R.length?`<div class="lb">내 기록 ${R.length}건</div>`+R.slice(0,5).map(r=>`<button type="button" class="rc" data-sg2="rec"><span><b>${ymd(r.d)}</b><small>${[r.km?won(r.km)+'km':'',r.shop].filter(Boolean).map(esc).join(' · ')}</small></span><b>${r.cost?won(r.cost)+'원':''}</b></button>`).join(''):'');}
    else if(mk&&!/\D/.test(parse(q).rest))h=modelList(mk);
-   else if((()=>{const m=mk||my,v=allView(m,q);if(!v)return false;const R=recMatch(q,'');h=(mk?'':mChips(m).replace('class="ch"','class="ch" style="margin-bottom:10px"'))+v+(R.length?`<div class="lb">내 기록 ${R.length}건</div>`+R.slice(0,5).map(r=>recCard(r,q)).join(''):'');return true})());
+   else if((()=>{const m=mk||my,v=allView(m,q);if(!v)return false;const R=recMatch(q,'');h=(mk?'':mChips(m).replace('class="ch hs mch"','class="ch hs mch" style="margin-bottom:10px"'))+v+(R.length?`<div class="lb">내 기록 ${R.length}건</div>`+R.slice(0,5).map(r=>recCard(r,q)).join(''):'');return true})());
    else{const R=recMatch(q,'');h=(R.length?`<div class="lb">내 기록 ${R.length}건</div>`+R.slice(0,10).map(r=>recCard(r,q)).join(''):'')+`<p class="em">'${esc(q)}'에 맞는 정비 정보가 없어요.<br>차종과 부품으로 찾아 보세요 (예: PCX 타이어)</p>`+`<button type="button" class="rc" data-mq="1"><span><b>'${esc(q)}' 정비소 지도에서 찾기</b><small>네이버 지도 · 카카오맵</small></span><b>›</b></button>`;}}
   rs.innerHTML=h;const yo=rs.querySelector('.yc .on');if(yo)yo.parentNode.scrollLeft=yo.offsetLeft-yo.parentNode.offsetLeft-40;rs.querySelectorAll('.hs .on').forEach(b=>{const p=b.parentNode;p.scrollLeft+=b.getBoundingClientRect().left-p.getBoundingClientRect().left-(p.clientWidth-b.offsetWidth)/2});};
  let tm=0;inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(draw,120)});
@@ -206,6 +247,7 @@ ${k[3]&&k[3].length?`<div class="cd"><div class="tt"><b>이럴 때 점검하세�
   if(d.yr){const [m,i]=d.yr.split('|');st.yr[m]=+i;draw();}
   if(d.tw){st.tw=+d.tw;draw();}
   if(d.alm){st.alN=(st.alN||30)+50;draw();}
+  else if(d.mall){pick(st.mk||my,k=>{const cur=parse(inp.value),rest=inp.value.trim().split(/\s+/).filter(w=>w&&!mKey(w)&&!/^\d+$/.test(w)).join(' ');inp.value=mName(k)+(cur.pk?' '+K[cur.pk][0]:rest?' '+rest:'');st.mk=k;if(st.seg==='rec'||st.seg==='shop')setSeg('price');else draw();});}
   else if(d.mk){const cur=parse(inp.value),rest=inp.value.trim().split(/\s+/).filter(w=>w&&!mKey(w)&&!/^\d+$/.test(w)).join(' ');inp.value=mName(d.mk)+(cur.pk?' '+K[cur.pk][0]:rest?' '+rest:'');st.mk=d.mk;draw();}
   else if(d.pk){const cur=parse(inp.value);inp.value=(cur.mk?mName(cur.mk)+' ':'')+K[d.pk][0];draw();}
   else if(d.go){const [m,k]=d.go.split('|');inp.value=mName(m)+' '+K[k][0];if(st.seg!=='price')setSeg('all');else draw();window.scrollTo(0,0);}
@@ -227,5 +269,5 @@ ${k[3]&&k[3].length?`<div class="cd"><div class="tt"><b>이럴 때 점검하세�
   else if(d.sp)o.onMap&&o.onMap(d.sp);};
  draw();
  return {draw,setSeg,input:inp};}
-window.MS={mount,parse,K,P,M,MAPK,grp};
+window.MS={mount,parse,K,P,M,MAPK,grp,pick,catLoad,mKey,mName};
 })();
