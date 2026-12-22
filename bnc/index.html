@@ -238,9 +238,10 @@ const VIA=()=>!TOK()&&PROXY&&ME()&&PIN();const CAN=()=>!window.BNC_DEMO&&!!(TOK(
 async function px(o){const r=await fetch(PROXY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,name:ME(),pin:PIN()})});return r.json()}
 const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)};
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function dkey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+const __DK=new Map();function dkey(pw,salt,iter){const id=pw+'|'+btoa(String.fromCharCode(...salt))+'|'+iter;if(!__DK.has(id))__DK.set(id,(async()=>{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])})().catch(e=>{__DK.delete(id);throw e}));return __DK.get(id)}   // 열쇠 재사용 (12/22 저장 속도)
+let __SALT=null;
 async function dec(j,pw){const k=await dkey(pw||PWD,ub(j.s),j.iter);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))))}
-async function enc(o){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;const k=await dkey(PWD,salt,iter);const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o)));return {iter,s:b64(salt),i:b64(iv),c:b64(c)}}
+async function enc(o){const salt=__SALT||(__SALT=crypto.getRandomValues(new Uint8Array(16))),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;const k=await dkey(PWD,salt,iter);const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o)));return {iter,s:b64(salt),i:b64(iv),c:b64(c)}}
 const GH=()=>({Authorization:'Bearer '+TOK(),Accept:'application/vnd.github+json'});
 async function fetchFile(){if(VIA()){const g=await px({act:'get'});if(!g.ok)throw new Error(g.err||'저장 창구에 연결하지 못했습니다');return {j:JSON.parse(new TextDecoder().decode(ub(g.content.replace(/\s/g,'')))),sha:g.sha}}
  if(TOK()){try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${FPATH}?t=${Date.now()}`,{headers:GH(),cache:'no-store'});if(r.ok){const g=await r.json();return {j:JSON.parse(atob(g.content.replace(/\s/g,''))),sha:g.sha}}}catch(e){}}
@@ -249,7 +250,7 @@ let SYNC=null,SYNCED=false;fetch('sync.json?t='+Date.now(),{cache:'no-store'}).t
 // 정산 관리자에서 바꾼 보험 만기를 반영 (더 늦은 날짜만)
 function applySync(){if(!SYNC||!SYNC.v)return [];const ch=[];for(const v of S.v){if(isC(v))continue;const k=v.key||keyOf(v.plate);const x=SYNC.v.find(y=>y.key===k);if(x&&x.insEnd&&x.insEnd>(v.insEnd||'')){ch.push([v.id,x.insEnd,v.plate]);v.insEnd=x.insEnd}}
  if(ch.length&&!SYNCED&&(ls.get('bnc_admin')==='1'||TOK())&&!busy){SYNCED=true;setTimeout(()=>mutate(st=>{for(const [id,d] of ch)if(st.v[id]&&d>(st.v[id].insEnd||''))st.v[id].insEnd=d},'보험 만기 자동 반영 '+ch.map(c=>c[2]).join(', ')).catch(()=>{SYNCED=false}),500)}return ch}
-function setState(st){const L=o=>Object.entries(o||{}).map(([id,x])=>({id,...x}));S.v=L(st.v);S.j=L(st.j);S.a=L(st.a);S.prices=st.prices||null;S.sync=st.sync||null;S.ready=true;S.err='';render();alSync();rentSync()}
+let __LST=null;function setState(st){try{__LST=JSON.stringify(st)}catch(e){}const L=o=>Object.entries(o||{}).map(([id,x])=>({id,...x}));S.v=L(st.v);S.j=L(st.j);S.a=L(st.a);S.prices=st.prices||null;S.sync=st.sync||null;S.ready=true;S.err='';render();alSync();rentSync()}
 // 보험·정기검사 만기 일정을 창구에 올림 → 대표 관리자 앱 알림 (보험 3일 전, 검사 7일 전) (2026-12-16)
 let _alT=0;function alSync(){if(window.BNC_DEMO||!PROXY)return;clearTimeout(_alT);_alT=setTimeout(()=>{try{const L=[];for(const v of S.v){if(isC(v))continue;if(v.insEnd)L.push({k:'ins',p:v.plate,r:v.rider||'',d:String(v.insEnd).slice(0,10)});if(v.inspDue)L.push({k:'insp',p:v.plate,r:v.rider||'',d:String(v.inspDue).slice(0,10)})}px({act:'bncal',list:L}).catch(()=>{})}catch(e){}},1500)}
 // 손님 앱 '내 렌탈'용: 렌탈 차량을 기사 전화번호별로 창구 시트('렌탈차량')에 올림 (보험 만기는 안 보냄)
@@ -259,14 +260,23 @@ let _rtT=0;function rentSync(){if(window.BNC_DEMO||!PROXY||!PIN())return;clearTi
   L.push({ph:String(v.phone).replace(/\D/g,''),name:String(v.rider).trim(),plate:v.plate||'',model:v.model||'',year:v.year||'',start:v.start||'',inspDue:v.inspDue||'',inspBook:v.inspBook||'',inspTime:v.inspTime||'',status:v.status||'',jobs:J})}
  const h=JSON.stringify(L);let o='';try{o=localStorage.getItem('bnc_rent_h')||''}catch(e){}const k=String(h.length)+':'+[...h].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,0);if(k===o)return;
  px({act:'sh_rent',list:L}).then(r=>{if(r&&r.ok)try{localStorage.setItem('bnc_rent_h',k)}catch(e){}}).catch(()=>{})}catch(e){}},2500)}
-async function mutate(fn,label){if(!CAN()){toast('저장하려면 단가 탭의 이 기기 설정에서 이름과 비밀번호를 넣어 주세요');throw 0}
- if(busy){toast('저장 중입니다. 잠시 후 다시 눌러 주세요');throw 0}busy=true;
+// 저장 바로 반영 (12/22 대표): 화면은 즉시 바꾸고, 실제 저장은 뒤에서 차례로 보냄. 실패하면 되돌리고 알려 줌
+const MQ=[];let mqRun=false;
+function mqBar(){let e=document.getElementById('svbar');if(!e){e=document.createElement('div');e.id='svbar';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:9999;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;background:#14171d;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.18);display:none';document.body.appendChild(e)}e.textContent='저장 중… (화면엔 이미 반영됨)';e.style.display=MQ.length?'block':'none'}
+addEventListener('beforeunload',ev=>{if(MQ.length){ev.preventDefault();ev.returnValue=''}});
+function mqView(st){for(const q of MQ)try{q.fn(st)}catch(e){}return st}
+async function mqPump(){if(mqRun)return;mqRun=true;try{while(MQ.length){const q=MQ[0];try{const st=await mutate0(q.fn,q.label);MQ.shift();mqBar();setState(mqView(st));q.ok()}catch(e){MQ.shift();mqBar();q.no(e);toast((e&&e.message?e.message:'저장하지 못했습니다')+' · 화면을 되돌렸습니다');reload()}}}finally{mqRun=false;mqBar()}}
+function mutate(fn,label){if(!CAN()){toast('저장하려면 단가 탭의 이 기기 설정에서 이름과 비밀번호를 넣어 주세요');return Promise.reject(0)}
+ if(__LST&&!window.BNC_DEMO){let loc;try{loc=JSON.parse(__LST);loc.v=loc.v||{};loc.j=loc.j||{};loc.a=loc.a||{};const PRC=ls.get('bnc_price')==='1',ADM=ls.get('bnc_admin')==='1';const snap=()=>JSON.stringify([PRC?0:(loc.prices||null),loc.a,Object.entries(loc.v).filter(([k,x])=>!isC(x)).map(([k,x])=>[k,{...x,odo:0}])]);const before=VIA()&&!ADM?snap():'';fn(loc);if(VIA()&&!ADM&&snap()!==before){toast(PRC?'렌탈 차량·배정은 대표만 수정할 수 있습니다':'렌탈 차량·배정·단가는 대표만 수정할 수 있습니다');return Promise.reject(0)}}catch(e){loc=null}
+  if(loc){const p=new Promise((ok,no)=>MQ.push({fn,label,ok,no}));p.catch(()=>{});setState(loc);mqBar();mqPump();return Promise.resolve()}}
+ return new Promise((ok,no)=>{MQ.push({fn,label,ok,no});mqBar();mqPump()})}
+async function mutate0(fn,label){busy=true;
  try{for(let n=0;n<3;n++){const {j,sha}=await fetchFile();if(!sha)throw new Error('저장소에 연결하지 못했습니다');const st=await dec(j);st.v=st.v||{};st.j=st.j||{};st.a=st.a||{};const PRC=ls.get('bnc_price')==='1';const snap=()=>JSON.stringify([PRC?0:(st.prices||null),st.a,Object.entries(st.v).filter(([k,x])=>!isC(x)).map(([k,x])=>[k,{...x,odo:0}])]);const ADM=ls.get('bnc_admin')==='1';const before=VIA()&&!ADM?snap():'';
   fn(st);if(VIA()&&!ADM&&snap()!==before)throw new Error(PRC?'렌탈 차량·배정은 대표만 수정할 수 있습니다':'렌탈 차량·배정·단가는 대표만 수정할 수 있습니다');st.updated=Date.now();
   let ok,status;
   if(VIA()){const r=await px({act:'put',label:label||'수정',content:JSON.stringify(await enc(st)),sha});if(r.err&&!r.status)throw new Error(r.err);ok=r.ok;status=r.status}
   else{const p=await fetch(`https://api.github.com/repos/${REPO}/contents/${FPATH}`,{method:'PUT',headers:GH(),body:JSON.stringify({message:'렌탈관리: '+(label||'수정')+(ME()?' ('+ME()+')':''),content:btoa(JSON.stringify(await enc(st))),sha})});ok=p.ok;status=p.status}
-  if(ok){setState(st);return}if(status===409||status===422)continue;throw new Error('저장하지 못했습니다 ('+status+')')}
+  if(ok)return st;if(status===409||status===422)continue;throw new Error('저장하지 못했습니다 ('+status+')')}
   throw new Error('다른 사람이 동시에 저장했습니다. 다시 눌러 주세요')}finally{busy=false}}
 const fail=e=>{if(e)toast(e.message||'저장하지 못했습니다')};
 let cur=null,pWork=null,vF='전체',jF='전체';
@@ -684,7 +694,7 @@ addEventListener('hashchange',render);
 render();
 
 function setInfo(){const w=document.getElementById('who');if(w)w.textContent=VIA()?ME()+' 님':(TOK()?'관리자(토큰)':'');$('#meName').value=ME();$('#tokState').textContent=TOK()?'이 기기는 관리자 토큰으로 입력·저장할 수 있습니다.':VIA()?`${ME()} 님으로 입력·저장할 수 있습니다.`:'보기만 할 수 있습니다. 대표에게 받은 이름과 비밀번호를 넣으면 입력할 수 있습니다.'}
-async function reload(){try{const {j}=await fetchFile();setState(await dec(j))}catch(e){}}
+async function reload(){try{const {j}=await fetchFile();setState(mqView(await dec(j)))}catch(e){}}
 async function login(pw,remember){const {j}=await fetchFile();const st=await dec(j,pw);PWD=pw;if(remember)ls.set('bnc_pw',pw);$('#login').hidden=true;setInfo();setState(st)}
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();let pw=$('#lpw').value;if(!pw)return;$('#lerr').textContent='확인 중…';
  const nm=$('#lnm').value.trim();
@@ -694,7 +704,7 @@ $('#lf').addEventListener('submit',async e=>{e.preventDefault();let pw=$('#lpw')
    ls.set('bnc_price',r.price?'1':'');ls.set('bnc_admin',r.admin?'1':'');ls.set('bnc_key',r.key);pw=r.key}catch(err){ls.set('bnc_pin','');$('#lerr').textContent='연결하지 못했습니다. 잠시 후 다시 시도해 주세요';return}}
  if(!(window.crypto&&crypto.subtle)){$('#lerr').textContent='이 브라우저에서는 열 수 없습니다. 크롬이나 사파리로 열어 주세요';return}
  try{await login(pw,nm?false:$('#lrem').checked);$('#lpw').value=''}catch(err){$('#lerr').textContent=err&&err.name==='OperationError'?'비밀번호가 맞지 않습니다':'불러오지 못했습니다. 잠시 후 다시 시도해 주세요'}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PWD&&!busy)reload()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PWD&&!busy&&!MQ.length)reload()});
 {const saved=ls.get('bnc_pw'),key=ls.get('bnc_key');
  const showLogin=()=>{$('#login').hidden=false;$('#lerr').textContent=''};
  if(PROXY&&ME()&&PIN()){

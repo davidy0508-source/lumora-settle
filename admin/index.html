@@ -159,7 +159,7 @@ let R=null,tab='w',wi=0,di=0,sortK='fin',sortD=-1,WEEKS=[],DAYS=[],ROWS=[];
 let D=null,PWD='',EDITS={r:{},b:{},log:[]},BK=[];
 const REPO='davidy0508-source/lumora-settle',EPATH='admin/edits.json';
 const rkey=r=>r.name+'|'+r.ids.join(',');
-async function dkey(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+const __DK=new Map();function dkey(pw,salt,iter){const id=pw+'|'+btoa(String.fromCharCode(...salt))+'|'+iter;if(!__DK.has(id))__DK.set(id,(async()=>{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);})().catch(e=>{__DK.delete(id);throw e;}));return __DK.get(id);}   // 같은 비밀번호·소금이면 열쇠 다시 만들지 않음 (12/22 저장 속도)
 /* 12/18 속도: 관리자 데이터는 압축 후 암호화(D.z=1) — 받는 양 약 1/6 */
 async function decJ(k,iv,c){const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(iv)},k,ub(c));if(!D||!D.z)return JSON.parse(new TextDecoder().decode(p));return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text());}
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
@@ -274,9 +274,21 @@ async function loadEdits(){if(window.STAFF)return;   // 직원 계정은 관리�
     for(const x of R){const e=EDITS.r[rkey(x)];if(e){x.info=Object.assign({},x.info,e.fields);x.edited=e.at;}}
   }catch(e){console.log('edits load',e);}
 }
-async function saveEdits(){
+// 저장 바로 반영 (12/22 대표: 저장 누르면 바로): 화면은 즉시 바꾸고, 실제 저장은 뒤에서 한 번에 모아 보냄. 실패하면 자동 재시도 → 그래도 안 되면 빨간 띠
+const SV={run:null,again:false,fail:'',salt:null,vsalt:null};
+function svBar(){let e=document.getElementById('svbar');if(!e){e=document.createElement('div');e.id='svbar';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.18);display:none;max-width:92vw';document.body.appendChild(e);e.onclick=()=>{if(SV.fail){SV.fail='';saveEdits();}};}
+  if(SV.fail){e.style.display='block';e.style.background='#d92d20';e.style.color='#fff';e.style.cursor='pointer';e.textContent='저장 안 됨 · 눌러서 다시 저장 ('+SV.fail+')';}
+  else if(SV.run){e.style.display='block';e.style.background='#14171d';e.style.color='#fff';e.style.cursor='default';e.textContent='저장 중… (화면엔 이미 반영됨)';}
+  else e.style.display='none';}
+addEventListener('beforeunload',ev=>{if(SV.run||SV.fail){ev.preventDefault();ev.returnValue='';}});
+function saveEdits(){if(window.ROLE!=='admin')return Promise.reject(new Error('보기 전용 계정은 수정할 수 없습니다.'));
+  if(SV.run){SV.again=true;return SV.run;}
+  SV.fail='';SV.run=(async()=>{let err=null;for(let n=0;n<4;n++){SV.again=false;try{await saveEdits0();err=null;if(SV.again){n=-1;continue;}break;}catch(e){err=e;if(/보기 전용/.test(e.message||''))break;await new Promise(r=>setTimeout(r,1200*(n+1)));}}
+    SV.run=null;if(err){SV.fail=(err.message||'인터넷 확인').slice(0,40);svBar();throw err;}svBar();})();
+  svBar();return SV.run;}
+async function saveEdits0(){
   const tok=(()=>{try{return localStorage.getItem('lm_gh')}catch(e){return null}})();
-  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;
+  if(!SV.salt)SV.salt=crypto.getRandomValues(new Uint8Array(16));const salt=SV.salt,iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;   // 소금은 접속마다 한 번만 (IV는 매번 새로)
   const k=await dkey(PWD,salt,iter);
   if(window.ROLE!=='admin')throw new Error('보기 전용 계정은 수정할 수 없습니다.');
   // 저장 직전 최신 edits와 3-way 병합 (다른 기기·Claude가 그사이 바꾼 내용을 덮어쓰지 않게)
@@ -288,7 +300,7 @@ async function saveEdits(){
         else if(lv===undefined)EDITS[key]=rv;}}}catch(e){console.log('merge',e);}
   window.__E0=JSON.stringify(EDITS);
   const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(EDITS)));
-  let v;if(D.vpw){const vs=crypto.getRandomValues(new Uint8Array(16)),vi=crypto.getRandomValues(new Uint8Array(12));const vk=await dkey(D.vpw,vs,iter);v={s:b64(vs),i:b64(vi),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv:vi},vk,new TextEncoder().encode(JSON.stringify(EDITS,(k,x)=>k==='rrn'?undefined:x).replace(/(?<!\d)\d{6}-[1-4]\d{6}(?!\d)/g,''))))};}   // 보기 전용 사본엔 주민번호 없음 (12/17)
+  let v;if(D.vpw){if(!SV.vsalt)SV.vsalt=crypto.getRandomValues(new Uint8Array(16));const vs=SV.vsalt,vi=crypto.getRandomValues(new Uint8Array(12));const vk=await dkey(D.vpw,vs,iter);v={s:b64(vs),i:b64(vi),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv:vi},vk,new TextEncoder().encode(JSON.stringify(EDITS,(k,x)=>k==='rrn'?undefined:x).replace(/(?<!\d)\d{6}-[1-4]\d{6}(?!\d)/g,''))))};}   // 보기 전용 사본엔 주민번호 없음 (12/17)
   const body=JSON.stringify({iter,s:b64(salt),i:b64(iv),c:b64(c),v});
   if(!tok||window.__proxyFirst!==false){try{await window.saveViaProxy(body);return;}catch(x){if(!tok)throw x;}}
   const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
@@ -318,9 +330,8 @@ function editForm(r){
   $('ef').onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);const t=String(f.get('tok')||'').trim();if(t){try{localStorage.setItem('lm_gh',t)}catch(e){}}
     const fields={};for(const [k] of EF)fields[k]=String(f.get(k)||'').trim();
     const prev=EDITS.r[rkey(r)];const at=nowStr();
-    EDITS.r[rkey(r)]={fields,at};$('emsg').textContent='저장 중…';
-    try{await saveEdits();r.info=Object.assign({},r.info,fields);r.edited=at;$('emsg').textContent='저장됐습니다.';window.__keepModal=1;render();window.__keepModal=0;setTimeout(closeModal,900);}
-    catch(e){if(prev)EDITS.r[rkey(r)]=prev;else delete EDITS.r[rkey(r)];$('emsg').textContent=e.message;$('emsg').style.color='var(--red)';}
+    EDITS.r[rkey(r)]={fields,at};
+    saveEdits().catch(()=>{});r.info=Object.assign({},r.info,fields);r.edited=at;$('emsg').textContent='저장됐습니다.';window.__keepModal=1;render();window.__keepModal=0;setTimeout(closeModal,400);   // 바로 반영, 실제 저장은 뒤에서 (12/22)
   };
 }
 function nowStr(){const n=new Date(),p=x=>String(x).padStart(2,'0');return `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}`;}
@@ -366,14 +377,12 @@ function bikeForm(b){
 <div class="full" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn dark" type="submit">저장</button>${b.user?'<button class="btn" type="button" id="bret">반납 처리</button>':''}<button class="btn" type="button" id="bclose">닫기</button><span id="bmsg" class="mut"></span></div></form>
 <h2 style="margin-top:16px;font-size:15px">배정·반납 기록</h2>${logs.length?`<div class="tw"><table style="min-width:600px"><thead><tr><th style="text-align:left">일시</th><th style="text-align:left">구분</th><th style="text-align:left">사용자</th><th style="text-align:left">내용</th></tr></thead><tbody>${logs.map(x=>`<tr><td class="l num">${esc(x.at)}</td><td class="l">${esc(x.type)}</td><td class="l">${esc(x.user)}</td><td class="l">${esc(x.text||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">기록 없음</p>'}`;
   openModal();
-  $('bclose').onclick=()=>{$('det').style.display='none';};
+  $('bclose').onclick=()=>{$('det').style.display='none';closeModal();};
   const msg=(t,bad)=>{$('bmsg').textContent=t;$('bmsg').style.color=bad?'var(--red)':'';};
   async function commit(fields,log){
     const prev=JSON.stringify(EDITS);const at=nowStr();
     const base=(EDITS.b[b.plate]&&EDITS.b[b.plate].fields)||{};EDITS.b[b.plate]={fields:Object.assign({},base,fields),at};if(log)EDITS.log.push(Object.assign({at,plate:b.plate},log));
-    msg('저장 중…');
-    try{await saveEdits();Object.assign(b,fields);b.edited=at;msg('저장됐습니다.');render();bikeForm(b);}
-    catch(e){EDITS=JSON.parse(prev);msg(e.message,true);}
+    saveEdits().catch(()=>{});Object.assign(b,fields);b.edited=at;render();bikeForm(b);msg('저장됐습니다.');   // 바로 반영, 실제 저장은 뒤에서 (12/22)
   }
   $('bf').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target);const fields={};for(const [k] of BF){let v=String(f.get(k)||'').trim();fields[k]=k==='daily'?(+v.replace(/\D/g,'')||0):v;}
     let log=null;if(fields.user!==b.user){log=fields.user?{type:b.user?'사용자 변경':'배정',user:fields.user,text:`${b.user||'미배정'} → ${fields.user}, 일 ${won(fields.daily)}원, ${fields.start||''} 시작`}:{type:'반납',user:b.user,text:'사용자 삭제'};}
@@ -420,9 +429,9 @@ function detail(r){
 ${drows?`<h2 style="margin-top:16px;font-size:15px">익일정산</h2><div class="tw"><table><thead><tr><th>수행일</th><th>건수</th><th>세전</th><th>보험</th><th>원천세</th><th>렌탈료</th><th>수수료</th><th>입금액</th><th>계좌</th></tr></thead><tbody>${drows}</tbody></table></div>`:''}`;
   $('det').style.display='block';$('det').scrollIntoView({behavior:'smooth',block:'start'});
 }
-$('t-w').addEventListener('click',()=>{tab='w';sortK='fin';sortD=-1;$('det').style.display='none';render();});
-$('t-i').addEventListener('click',()=>{tab='i';sortK='name';sortD=1;$('det').style.display='none';render();});
-$('t-d').addEventListener('click',()=>{tab='d';sortK='pay';sortD=-1;$('det').style.display='none';render();});
+$('t-w').addEventListener('click',()=>{tab='w';sortK='fin';sortD=-1;$('det').style.display='none';closeModal();render();});
+$('t-i').addEventListener('click',()=>{tab='i';sortK='name';sortD=1;$('det').style.display='none';closeModal();render();});
+$('t-d').addEventListener('click',()=>{tab='d';sortK='pay';sortD=-1;$('det').style.display='none';closeModal();render();});
 $('sel').addEventListener('change',e=>{if(tab==='w')wi=+e.target.value;else di=+e.target.value;render();});
 $('prev').addEventListener('click',()=>{if(tab==='w')wi++;else di++;render();});
 $('next').addEventListener('click',()=>{if(tab==='w')wi--;else di--;render();});
@@ -432,7 +441,7 @@ let IFL='';$('cards').addEventListener('click',e=>{const c=e.target.closest('[da
 $('cards').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){const [t,f]=g.dataset.go.split(':');const b=$('t-'+t);if(!b)return;if(t==='i')IFL=f||'';b.click();if(t==='i'&&f)render();window.scrollTo(0,0);return;}const c=e.target.closest('[data-cf]');if(!c)return;const x=c.dataset.cx,f=c.dataset.cf;CF[x]=(f&&CF[x]!==f)?f:'';if(x==='r'&&!f&&$('q').value==='미배정')$('q').value='';render();});   // 카드 눌러서 거르기·이동 (대표 12/19)
 $('th').addEventListener('click',e=>{const t=e.target.closest('th[data-k]');if(!t)return;const k=t.dataset.k;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=['name','id','br','kind','holder','acct'].includes(k)?1:-1;}render();});
 $('tb').addEventListener('click',e=>{const t=e.target.closest('tr[data-j]');if(!t)return;if(tab==='r')return bikeForm(ROWS[+t.dataset.j].b);const r=ROWS[+t.dataset.j].r;if(tab==='i')editForm(r);else detail(r);});
-$('t-r').addEventListener('click',()=>{if(rOwn()&&window.__RTODO){RSUB='todo';LPF='todo';}/* 숫자가 있으면 렌탈 탭은 늘 할 일부터 (12/20) */tab='r';sortK='insend';sortD=1;$('det').style.display='none';render();});
+$('t-r').addEventListener('click',()=>{if(rOwn()&&window.__RTODO){RSUB='todo';LPF='todo';}/* 숫자가 있으면 렌탈 탭은 늘 할 일부터 (12/20) */tab='r';sortK='insend';sortD=1;$('det').style.display='none';closeModal();render();});
 let XL=null;
 function loadXL(){if(XL)return XL;XL=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('엑셀 모듈을 불러오지 못했습니다.'))};document.head.appendChild(s);});return XL;}
 const sp=t=>{const i=Math.round(t/1.1/10)*10;return [i,t-i];};
@@ -487,7 +496,7 @@ const EXW=()=>{const s=new Set([...Object.keys(D.pl||{}),...Object.keys(D.promo|
 function wkStart(wk){const p=(D.pl||{})[wk]||(D.est||{})[wk];if(p)return p.start;const [y,m]=wk.split('_');const [mo,n]=m.split('-').map(Number);const d=new Date(Date.UTC(+y,mo-1,1-6));while(d.getUTCDay()!==3)d.setUTCDate(d.getUTCDate()+1);d.setUTCDate(d.getUTCDate()+7*(n-1));return d.toISOString().slice(0,10);} /* 쿠팡 주차: 수~화, 끝나는 화요일이 속한 달의 n번째 주 (12/16 수정) */
 const xbox=(t,b)=>`<div class="xb"><div class="xh">${t}</div>${b}</div>`;
 const ln=(k,v,cls,sub)=>`<div class="ln ${cls||''}"><span>${k}${sub?`<small>${sub}</small>`:''}</span><b class="num">${v}</b></div>`;
-function exSave(btn,msg){btn.disabled=true;const t=btn.textContent;btn.textContent='저장 중…';saveEdits().then(()=>{btn.textContent='저장됨';setTimeout(()=>{btn.textContent=t;btn.disabled=false;},1500);render();}).catch(e=>{alertBox(e.message);btn.textContent=t;btn.disabled=false;});}
+function exSave(btn,msg){const t=btn.textContent;saveEdits().catch(()=>{});btn.textContent='저장됨';btn.disabled=true;render();setTimeout(()=>{btn.textContent=t;btn.disabled=false;},1200);}   // 바로 반영 (12/22)
 
 (()=>{const tb=document.querySelector('.tabs');tb.style.display='flex';tb.style.maxWidth='100%';tb.style.overflowX='auto';for(const b of tb.children)b.style.flex='0 0 auto';
   tb.insertAdjacentHTML('beforeend','<button type="button" role="tab" id="t-p" aria-selected="false">프로모션</button><button type="button" role="tab" id="t-l" aria-selected="false">손익·수익분배</button><button type="button" role="tab" id="t-x" aria-selected="false">원천세</button>');
@@ -512,10 +521,10 @@ pre.kk{white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:12p
 $('sel').addEventListener('change',e=>{if(tab==='p'||tab==='l'||tab==='s'||tab==='x'){e.stopImmediatePropagation();xi=+e.target.value;render();}},true);
 $('prev').addEventListener('click',e=>{if(tab==='p'||tab==='l'||tab==='s'||tab==='x'){e.stopImmediatePropagation();xi++;render();}},true);
 $('next').addEventListener('click',e=>{if(tab==='p'||tab==='l'||tab==='s'||tab==='x'){e.stopImmediatePropagation();xi--;render();}},true);
-$('t-p').addEventListener('click',()=>{tab='p';$('det').style.display='none';render();});
-$('t-l').addEventListener('click',()=>{tab='l';$('det').style.display='none';render();});
-$('t-o').addEventListener('click',()=>{tab='o';$('det').style.display='none';render();});
-$('t-x').addEventListener('click',()=>{if(tab!=='x')xi=0;tab='x';$('det').style.display='none';render();});
+$('t-p').addEventListener('click',()=>{tab='p';$('det').style.display='none';closeModal();render();});
+$('t-l').addEventListener('click',()=>{tab='l';$('det').style.display='none';closeModal();render();});
+$('t-o').addEventListener('click',()=>{tab='o';$('det').style.display='none';closeModal();render();});
+$('t-x').addEventListener('click',()=>{if(tab!=='x')xi=0;tab='x';$('det').style.display='none';closeModal();render();});
 
 const _init=init;init=function(){_init();for(const [wk,e] of Object.entries(D.est||{}))if(!WEEKS.find(w=>w.wk===wk))WEEKS.push({wk,start:e.start,end:e.end,payday:e.payday,est:true});WEEKS.sort((a,b)=>b.start.localeCompare(a.start));render();};
 const _render=render;
@@ -703,10 +712,10 @@ function renderLpay(){
     const prev=JSON.stringify(EDITS);EDITS.lp=EDITS.lp||[];
     EDITS.lp.push({id:Date.now(),name:f.get('n'),d:f.get('d'),amt,fr:f.get('fr')||'',to:f.get('to')||'',memo:String(f.get('memo')||'').trim(),at:nowStr()});
     EDITS.log.push({at:nowStr(),plate:(R.find(r=>r.n===f.get('n'))||{b:{}}).b.plate||'',type:'입금',user:f.get('n'),text:`${f.get('d')} ${won(amt)}원 입금${f.get('memo')?' · '+f.get('memo'):''}`});
-    lpm('저장 중…');try{await saveEdits();LPOPEN=f.get('n');renderLpay();}catch(e){EDITS=JSON.parse(prev);lpm(e.message||'저장하지 못했습니다');}};
+    saveEdits().catch(()=>{});LPOPEN=f.get('n');renderLpay();};   // 바로 반영 (12/22)
   ex.querySelectorAll('[data-lpdel]').forEach(a=>a.onclick=async e=>{e.preventDefault();e.stopPropagation();const id=+a.dataset.lpdel;const q=(EDITS.lp||[]).find(x=>x.id===id);if(!q||!confirm(`${q.name} ${q.d} ${won(q.amt)}원 입금 기록을 지울까요?`))return;
     const prev=JSON.stringify(EDITS);EDITS.lp=EDITS.lp.filter(x=>x.id!==id);EDITS.log.push({at:nowStr(),plate:'',type:'입금 삭제',user:q.name,text:`${q.d} ${won(q.amt)}원 입금 기록 삭제`});
-    try{await saveEdits();renderLpay();}catch(err){EDITS=JSON.parse(prev);alert(err.message||'삭제하지 못했습니다');}});
+    saveEdits().catch(()=>{});renderLpay();});
   if($('lpall'))$('lpall').onchange=e=>{LPALL=e.target.checked;renderLpay();};
   ex.querySelectorAll('[data-lp]').forEach(t=>t.onclick=()=>{const n=t.dataset.lp;LPOPEN=LPOPEN===n?null:n;renderLpay();});
 }
@@ -1552,7 +1561,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const iv=setInterval(()=>{start().then(ok=>{if(ok)clearInterval(iv);});},500);setTimeout(()=>clearInterval(iv),120000);
 })();
 </script>
-<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612221430';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612221505';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* 기사 앱 비밀번호 초기화 (2026-12-15) */
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
  const load=()=>fetch('../rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{window.RPW=j||{};}).catch(()=>{window.RPW={};});load();
