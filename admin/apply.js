@@ -12,6 +12,7 @@ body.smode #hint,body.smode #app>.bar,body.smode #cards,body.smode #ext,body.smo
 #ssec{display:none}body.smode #ssec{display:block}
 #ssec .sh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}#ssec .sh h2{font-size:17px;margin:0}
 #ssec .sf{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}#ssec .sf button{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:17px;background:var(--card);font:inherit;font-size:13px;font-weight:700;color:var(--sub);cursor:pointer}#ssec .sf button[aria-pressed=true]{background:#111827;color:#fff;border-color:#111827}
+#ssec .lks{display:grid;gap:8px;margin:4px 0 14px}#ssec .lk{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}#ssec .lt{flex:1;min-width:0}#ssec .lt small{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ssec .lt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ssec .lk .btn{flex:0 0 auto;text-decoration:none;display:inline-flex;align-items:center}#ssec .lk .dk{background:#2563eb;color:#fff;border-color:#2563eb}#ssec .lk .btn{padding:0 10px}
 #ssec .sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
 #ssec .sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 #ssec .sc.n{border-color:#fca5a5;box-shadow:0 0 0 1px #fecaca inset}
@@ -39,7 +40,8 @@ function draw(){const el=document.getElementById('ssec');if(!el)return;
   if(L===null){el.innerHTML='<p class="mut">불러오는 중…</p>';return;}
   const c={open:0,all:L.length};ST.forEach(s=>c[s]=0);L.forEach(x=>{c[x.st]=(c[x.st]||0)+1;if(x.st==='새 지원'||x.st==='보류')c.open++;});
   const V=flt==='all'?L:flt==='open'?L.filter(x=>x.st==='새 지원'||x.st==='보류'):L.filter(x=>x.st===flt);
-  el.innerHTML=`<div class="sh"><h2>기사 지원 <span class="mut" style="font-size:13px;font-weight:400">lumora.ai.kr/apply</span></h2><button class="btn" type="button" id="srl">새로고침</button></div>
+  el.innerHTML=`<div class="sh"><h2>기사 지원</h2><button class="btn" type="button" id="srl">새로고침</button></div>
+  <div class="lks"><div class="lk"><div class="lt"><small>기사 지원 양식 링크</small><b>lumora.ai.kr/apply</b></div><a class="btn" href="https://lumora.ai.kr/apply" target="_blank" rel="noopener">열기</a><button class="btn dk" type="button" data-lk="https://lumora.ai.kr/apply">링크 복사</button></div><div class="lk"><div class="lt"><small>근무 등록 (주민번호·계좌)</small><b>lumora.ai.kr/rr</b></div><a class="btn" href="https://lumora.ai.kr/rr" target="_blank" rel="noopener">열기</a><button class="btn dk" type="button" data-lk="https://lumora.ai.kr/rr">링크 복사</button></div></div>
   <div class="sf">${[['open','처리할 것',c.open],['새 지원','새 지원',c['새 지원']],['연락 완료','연락 완료',c['연락 완료']],['채용','채용',c['채용']],['all','전체',c.all]].map(([k,t,n])=>`<button type="button" data-f="${k}" aria-pressed="${flt===k}">${t} ${n}</button>`).join('')}</div>
   <div class="sl">${V.map(x=>`<div class="sc ${x.st==='새 지원'?'n':''}" data-no="${x.no}">
    <div class="st"><b>${E(x.name)}</b>${x.br?`<span class="pl" style="background:#eef3ff;color:#1d4ed8">${E(x.br)}</span>`:''}<span class="pl ${CLS[x.st]||''}">${E(x.st)}</span><span class="tm">${ft(x.t)}</span></div>
@@ -50,7 +52,7 @@ function draw(){const el=document.getElementById('ssec');if(!el)return;
    <div class="ac"><a class="call" href="tel:${E(String(x.phone).replace(/\D/g,''))}">📞 ${E(ph(x.phone))}</a>${x.st==='새 지원'?`<button type="button" class="ok" data-s="연락 완료">연락 완료</button>`:''}<button type="button" data-op>⋯</button></div>
    <div class="more">${ST.filter(s=>s!==x.st).map(s=>`<button type="button" data-s="${s}">${s}</button>`).join('')}<textarea placeholder="관리 메모 (통화 내용 등)" data-nt>${E(x.note)}</textarea><button type="button" data-sv>메모 저장</button></div>
   </div>`).join('')||'<p class="mut">해당 지원서가 없어요.</p>'}</div>`;
-  el.querySelector('#srl').onclick=load;
+  el.querySelector('#srl').onclick=load;el.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{const u=b.dataset.lk,ok=()=>{const t=b.textContent;b.textContent='복사됨 ✓';setTimeout(()=>b.textContent=t,1500);};const fb=()=>{const a=document.createElement('textarea');a.value=u;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){prompt('복사해서 쓰세요',u);}a.remove();};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,fb);else fb();});
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{flt=b.dataset.f;draw();});
   el.querySelectorAll('.sc').forEach(card=>{const no=+card.dataset.no,x=L.find(y=>y.no===no);
     card.querySelector('[data-op]').onclick=()=>card.classList.toggle('op');
