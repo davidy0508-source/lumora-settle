@@ -1,0 +1,24 @@
+name: 알림 목록 정리
+on:
+  push:
+    branches: [main]
+    paths: [push.json]
+permissions:
+  contents: write
+concurrency: { group: pushclean, cancel-in-progress: false }
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 이름·금액 빼기
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          for n in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 .github/scripts/push_clean.py push.json || exit 1
+            git diff --quiet push.json && exit 0
+            git add push.json && git commit -qm "갱신" && git push -q origin HEAD:main && exit 0
+            sleep 3
+          done
+          exit 1
