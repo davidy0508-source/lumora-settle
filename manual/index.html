@@ -33,6 +33,13 @@ button,input{font:inherit;color:inherit}
 @media (prefers-color-scheme:dark){.r .v,.stp .n{color:#8fb8e6}}
 .r mark{background:var(--hl);color:inherit;padding:0 1px}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.kv:first-child{border-top:0}.kv span{color:var(--mute)}.kv b{text-align:right}
+.cats{display:flex;gap:6px;margin:10px 14px 0;overflow-x:auto;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;font-size:13.5px;padding:7px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);cursor:pointer;color:var(--ink)}
+.cats button small{color:var(--mute);font-size:11.5px}.cats button.on{background:#e8eef5;border-color:var(--nv);color:var(--nv);font-weight:700}.cats button.on small{color:var(--nv)}
+@media (prefers-color-scheme:dark){.cats button.on{background:#203247;color:#cfe2f7;border-color:#4d7bab}.cats button.on small{color:#cfe2f7}}
+.sr.ws{margin:10px 14px 0}.sr.ws input{border-width:1.5px;font-size:15px;padding:10px 13px}
+.cg{display:inline-block;font-size:11.5px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px;font-weight:500}
+.r .v.z{color:var(--mute);font-weight:500;font-size:13px}
 .tabs{display:flex;gap:6px;margin:12px 14px 0;overflow-x:auto}
 .tabs button{flex:none;font-size:14px;padding:8px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);cursor:pointer}
 .tabs button.on{background:var(--nv);color:#fff;border-color:var(--nv)}
@@ -78,7 +85,7 @@ const MK=['전체','혼다','야마하','SYM','대림·DnA','존테스'];
 const D={};let mk='전체';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-async function load(id){if(D[id])return D[id];const r=await fetch('/manual/'+id+'.json?v=1');D[id]=await r.json();return D[id]}
+async function load(id){if(D[id])return D[id];const r=await fetch('/manual/'+id+'.json?v='+({pcx21:2}[id]||1));D[id]=await r.json();return D[id]}
 function hdr(t,s,back){$('ht').textContent=t;$('hs').textContent=s||'';$('bk').hidden=!back;$('bk').dataset.to=back||''}
 $('bk').onclick=()=>{location.hash=$('bk').dataset.to||''};
 function home(){
@@ -94,13 +101,34 @@ function sumHtml(M){
  const kv=a=>'<div class="ml">'+a.map(x=>`<div class="kv"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')+'</div>';
  return {cap:kv(M.cap),lim:kv(M.lim),per:kv(M.per)+'<div class="src">제조사 일반 조건 기준입니다. 배달용은 더 일찍 바꿉니다.</div>',tq:M.tq.length?'<div class="ml">'+M.tq.map(x=>`<div class="kv"><span>${esc(x[0])}</span><b>${esc(x[1])} N·m</b></div>`).join('')+'</div>':'<div class="src">공식 토크값을 확인 중입니다. 확인되면 채웁니다.</div>'};
 }
+const CAT=[
+['eng','엔진',[['oil','엔진오일 교환','오일 엔진오일 윤활 드레인'],['strn','오일 스트레이너·필터','오일필터 스크린 거름망 스트레이너'],['air','에어필터','공기 에어 필터 흡기 에어크리너'],['plug','점화플러그','플러그 점화 시동 불꽃'],['valve','밸브 간극 점검·조정','밸브 태핏 간극 소음 딸깍'],['thr','스로틀바디 청소','스로틀 바디 공회전 rpm 시동꺼짐 인젝터'],['brth','브리더 청소','브리더 호스 블로바이']]],
+['drv','구동계',[['drv','벨트·무브볼·슬라이더','벨트 무브볼 롤러 웨이트 슬라이더 풀리 변속 구동'],['clu','클러치 슈·아우터·센터스프링','클러치 슈 라이닝 아우터 센터스프링 떨림 출발'],['gear','기어오일(미션오일)','기어오일 미션오일 미션 파이널']]],
+['chn','체인',[['chain','체인 청소·유격','체인 장력 유격 늘어남 루브'],['sprk','체인·스프라킷 교체','스프라킷 스프로킷 체인셋'],['cluadj','클러치 조정','클러치 레버 유격 케이블']]],
+['brk','브레이크',[['padf','앞 패드','브레이크 패드 앞 제동 끽끽'],['padr','뒤 패드·슈','브레이크 패드 뒤 라이닝 슈 드럼'],['fluid','브레이크액 교환','브레이크액 오일 dot 에어빼기 블리딩'],['disc','디스크 점검·교체','디스크 로터 휨 두께'],['cal','캘리퍼 청소·오버홀','캘리퍼 피스톤 씰 고착'],['hose','브레이크 호스·레버','브레이크 호스 레버 마스터실린더']]],
+['cool','냉각',[['cool','냉각수 교환','냉각수 부동액 쿨런트 과열'],['rad','라디에이터·호스 점검','라디에이터 호스 누수 팬'],['thermo','서모스탯','서모스탯 써모스탯 온도 과열']]],
+['whl','바퀴·서스',[['tire','타이어 교체','타이어 펑크 휠 공기압 바퀴'],['bear','휠 베어링','베어링 휠 소음 바퀴'],['fork','앞 포크 오일·실','포크 쇼바 앞 오일실 누유 서스펜션'],['shock','뒤 쇼바','쇼바 쇼크 뒤 서스펜션 완충']]],
+['elec','전기',[['bat','배터리','배터리 밧데리 방전 시동'],['fuse','퓨즈','퓨즈 전기 안켜짐'],['lamp','전구·LED','전구 라이트 헤드라이트 깜빡이 미등 브레이크등 led'],['chg','충전·스타터 점검','충전 레귤레이터 스타터 셀모터 시동 방전'],['dtc','고장 코드 읽기','고장 코드 경고등 엔진등 진단 mil']]],
+['ctl','조종·차체',[['cover','외장 커버 분해 순서','커버 카울 외장 분해 볼트'],['thc','스로틀 케이블 유격','스로틀 악셀 케이블 유격'],['steer','핸들 베어링','핸들 스티어링 베어링 덜컹']]]];
+const ALIAS={brk:'fluid'};let mcat='all',wq='';
+function wctx(M){const have={};M.tasks.forEach(t=>have[ALIAS[t.id]||t.id]=t);const chain=M.tasks.some(t=>t.id==='chain')||M.drive==='chain';const skip=new Set(M.skip||[]);
+ return {have,G:CAT.filter(([g])=>chain?g!=='drv':g!=='chn').map(([g,n,it])=>[g,n,it.filter(x=>!skip.has(x[0]))])}}
+function wrow(id,have,[k,nm],cat){const t=have[k];const c=cat?`<span class="cg">${esc(cat)}</span>`:'';if(!t)return `<div class="r off">${c}<b>${esc(nm)}</b><span class="v z">준비 중</span></div>`;const n=t.st.filter(s=>s.v).length;return `<button class="r" data-go="#/m/${id}/${t.id}/0">${c}<b>${esc(t.n)}</b><span class="v">${n?'▶ '+n+'장면':'글·숫자만'}</span><div class="m">${t.st.length}단계${t.h?' · 공임 '+t.h.toFixed(1)+'시간':''}${t.yt?' · 영상: '+esc(t.yt.ch):''}</div></button>`}
+function wlist(id,M){const {have,G}=wctx(M);const cnt=it=>it.filter(x=>have[x[0]]).length;const ws=wq.split(/\s+/).map(norm).filter(Boolean);
+ if(ws.length){const L=[];G.forEach(([g,n,it])=>it.forEach(x=>{const t=have[x[0]];const txt=norm(n+x[1]+(x[2]||'')+(t?t.n+t.st.map(s=>s.t+s.d).join(''):''));if(ws.every(w=>txt.includes(w)))L.push([x,n])}));
+  return '<div class="lb">검색 결과 '+L.length+'개</div><div class="ml">'+(L.length?L.map(([x,n])=>wrow(id,have,x,n)).join(''):'<div class="emp">찾는 작업이 없어요. 증상이나 부품 이름으로 검색해 보세요.</div>')+'</div>'}
+ return G.filter(([g])=>mcat==='all'||mcat===g).map(([g,n,it])=>`<div class="lb">${n} · ${cnt(it)}/${it.length}</div><div class="ml">${it.map(x=>wrow(id,have,x)).join('')}</div>`).join('')}
+function workHtml(id,M){const {have,G}=wctx(M);const cnt=it=>it.filter(x=>have[x[0]]).length;
+ const chips='<div class="cats" id="ct"'+(wq.trim()?' hidden':'')+'><button data-c="all" class="'+(mcat==='all'?'on':'')+'">전체</button>'+G.map(([g,n,it])=>`<button data-c="${g}" class="${mcat===g?'on':''}">${n} <small>${cnt(it)}/${it.length}</small></button>`).join('')+'</div>';
+ return '<div class="sr ws"><input id="wq" type="search" placeholder="이 기종 작업 검색 (예: 벨트, 소음, 시동, 라이트)" autocomplete="off"></div>'+chips+'<div id="wl">'+wlist(id,M)+'</div>'}
 let mtab='work';
-async function model(id){
- const M=await load(id);hdr(`${M.mk} ${M.n} ${M.y}`,`작업 ${M.tasks.length}개 · 영상 장면 ${M.tasks.reduce((a,t)=>a+t.st.filter(s=>s.v).length,0)}개`,'#/');
+let lastM='';async function model(id){
+ const M=await load(id);if(lastM!==id){mcat='all';wq='';lastM=id}hdr(`${M.mk} ${M.n} ${M.y}`,`작업 ${M.tasks.length}개 · 영상 장면 ${M.tasks.reduce((a,t)=>a+t.st.filter(s=>s.v).length,0)}개`,'#/');
  $('sw').hidden=true;$('nav').hidden=true;
  const S=sumHtml(M);const T={work:'작업',cap:'용량·규격',lim:'마모 한계',tq:'토크표',per:'교환 주기'};
- const body=mtab==='work'?'<div class="lb">작업 고르기</div><div class="ml">'+M.tasks.map(t=>{const n=t.st.filter(s=>s.v).length;return `<button class="r" data-go="#/m/${id}/${t.id}/0"><b>${esc(t.n)}</b><span class="v">${n?'▶ '+n+'장면':'글·숫자만'}</span><div class="m">${t.st.length}단계${t.h?' · 공임 '+t.h.toFixed(1)+'시간':''}${t.yt?' · 영상: '+esc(t.yt.ch):''}</div></button>`}).join('')+'</div>':'<div style="margin-top:12px"></div>'+S[mtab];
+ const body=mtab==='work'?workHtml(id,M):'<div style="margin-top:12px"></div>'+S[mtab];
  $('v').innerHTML='<div class="tabs" id="tb">'+Object.entries(T).map(([k,v])=>`<button data-k="${k}" class="${k===mtab?'on':''}">${v}</button>`).join('')+'</div>'+body+`<div class="src">출처: ${esc(M.src)}</div>`;
+ const ct=$('ct');if(ct){ct.onclick=e=>{const b=e.target.closest('button');if(!b)return;mcat=b.dataset.c;ct.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('wl').innerHTML=wlist(id,M)};const wi=$('wq');wi.value=wq;const up=()=>{wq=wi.value;ct.hidden=!!wq.trim();$('wl').innerHTML=wlist(id,M)};wi.addEventListener('input',up);wi.addEventListener('compositionend',up)}
  $('tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;mtab=b.dataset.k;model(id)};
 }
 async function step(id,tid,i){
