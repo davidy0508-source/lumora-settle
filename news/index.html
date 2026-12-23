@@ -27,6 +27,12 @@ label input{width:20px;height:20px;accent-color:var(--ac)}
 button{width:100%;height:52px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:18px;font-weight:700;touch-action:manipulation}
 button:disabled{opacity:.6}
 .err{color:light-dark(#B42318,#ff9d90);font-size:15px;min-height:24px;margin-top:10px}
+
+#instx{margin:14px auto 0;width:100%;padding:14px;border-radius:14px;border:2px solid var(--ac,#C43D0A);background:transparent;color:var(--ac,#C43D0A);font:700 16px/1.2 inherit;cursor:pointer}
+#instg{margin:12px 2px 0;font-size:14px;line-height:1.6;color:inherit;opacity:.8;text-align:left}
+.ghost{margin-top:14px;background:transparent;color:var(--ac);border:2px solid var(--ac)}
+#instg{margin:12px 2px 0;font-size:15px;line-height:1.65;color:var(--sub);text-align:left}
+#instg b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -41,6 +47,7 @@ button:disabled{opacity:.6}
     <button id="go" type="submit">열기</button>
     <div class="err" id="err" role="alert"></div>
   </form>
+  <div id="ib" hidden><button id="inst" type="button" class="ghost">📲 앱으로 설치하기</button><p id="instg"></p></div>
 </div>
 <script>
 (()=>{
@@ -52,6 +59,29 @@ async function dec(j,pw){
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(j.s),iterations:j.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))));if(o.z)o.html=await unz(o.z);return o;
 }
+
+const ST=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.__bip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;showInst()});
+addEventListener('appinstalled',()=>{window.__bip=null;showInst()});
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA),INAPP=/KAKAOTALK|NAVER|FBAN|FBAV|Instagram|Line\//i.test(UA);
+function guide(){
+  if(INAPP)return '카카오톡·네이버 안에서는 설치가 안 돼요. 오른쪽 위 메뉴(⋮) → <b>다른 브라우저로 열기</b> 후 다시 눌러 주세요.';
+  if(IOS)return '사파리 아래 <b>공유(□↑)</b> → <b>홈 화면에 추가</b> → 추가';
+  return '크롬 오른쪽 위 <b>메뉴(⋮)</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>';
+}
+window.lmInstall=async function(){
+  if(window.__bip){const e=window.__bip;window.__bip=null;e.prompt();try{await e.userChoice}catch(x){}showInst();return true}
+  return false;
+};
+function showInst(){
+  const ib=document.getElementById('ib');if(!ib)return;
+  if(ST){ib.hidden=true;return}
+  ib.hidden=false;const g=document.getElementById('instg');
+  g.innerHTML=window.__bip?'':guide();
+}
+document.addEventListener('click',async e=>{if(e.target&&e.target.id==='inst'){if(!(await window.lmInstall()))document.getElementById('instg').innerHTML=guide()}});
+showInst();
 const $=s=>document.querySelector(s);
 const P=fetch('/news/news.enc.json?t='+Math.floor(Date.now()/60000)).then(r=>r.json());P.catch(()=>{});
 async function open(pw,keep,auto){
