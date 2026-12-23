@@ -85,7 +85,7 @@ const MK=['전체','혼다','야마하','SYM','대림·DnA','존테스'];
 const D={};let mk='전체';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-async function load(id){if(D[id])return D[id];const r=await fetch('/manual/'+id+'.json?v='+({pcx21:2}[id]||1));D[id]=await r.json();return D[id]}
+async function load(id){if(D[id])return D[id];const r=await fetch('/manual/'+id+'.json?v='+({pcx21:2,pcx18:2,nmax21:2,xmax300:2,forza350:2,adv350:2,forza750:2,supercub:2}[id]||1));D[id]=await r.json();return D[id]}
 function hdr(t,s,back){$('ht').textContent=t;$('hs').textContent=s||'';$('bk').hidden=!back;$('bk').dataset.to=back||''}
 $('bk').onclick=()=>{location.hash=$('bk').dataset.to||''};
 function home(){
@@ -144,7 +144,7 @@ async function step(id,tid,i){
  h+='</div></div>';
  if(i===0&&(T.parts||T.tools)){h+='<div class="lb">부품·특수공구</div><div class="ml">'+(T.parts||[]).map(p=>`<div class="kv"><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`).join('')+(T.tools||[]).map(p=>`<div class="kv"><span>공구 · ${esc(p[0])}</span><b>${esc(p[1])}</b></div>`).join('')+'</div>'}
  if(i===0&&T.st.some(x=>x.v))h+='<div class="lb">영상 장면 (눌러서 바로 가기)</div><div class="ml">'+T.st.map((x,k)=>x.v?`<button class="r" data-go="#/m/${id}/${tid}/${k}">${k+1}. ${esc(x.t)}<span class="v">${tm(x.v[0])}~${tm(x.v[1])}</span></button>`:'').join('')+'</div>';
- h+=`<div class="src">매뉴얼 ${esc(M.src)} ${T.pg?esc(T.pg)+'쪽 ':''}내용을 정리.${T.yt?` 영상 출처: <a href="https://www.youtube.com/watch?v=${T.yt.vid}" target="_blank" rel="noopener">유튜브 ${esc(T.yt.ch)}</a>`:''}</div>`;
+ h+=`<div class="src">${T.gen?'일반 정비 방법. 단계 안 숫자는 '+esc(M.src)+' 또는 영상 기준.':'매뉴얼 '+esc(M.src)+' '+(T.pg?esc(T.pg)+'쪽 ':'')+'내용을 정리.'}${T.yt?` 영상 출처: <a href="https://www.youtube.com/watch?v=${T.yt.vid}" target="_blank" rel="noopener">유튜브 ${esc(T.yt.ch)}</a>`:''}</div>`;
  $('v').innerHTML=h;window.scrollTo(0,0);
  const vd=$('vd');if(vd)vd.onclick=()=>{vd.onclick=null;vd.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${T.yt.vid}?start=${s.v[0]}&end=${s.v[1]}&autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(s.t)}"></iframe>`};
  $('nav').hidden=false;$('pv').disabled=i===0;$('nx').textContent=i===T.st.length-1?'✓ 작업 완료':'다음 단계';
