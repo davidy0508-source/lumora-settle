@@ -1,0 +1,4 @@
+#!/bin/sh
+# 지침 4번: 커밋 메시지는 "갱신"만, Co-Authored-By 금지
+m=$(grep -v '^#' "$1" | sed '/^[[:space:]]*$/d')
+if [ "$m" != "갱신" ]; then echo "⛔ 지침 4번: 커밋 메시지는 '갱신'만 씁니다."; exit 1; fi

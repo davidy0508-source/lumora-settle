@@ -1,0 +1,3 @@
+#!/bin/sh
+# 지침 준수 자동 차단 (2026-12-23). 걸리면 올리지 않음.
+exec python3 "$(git rev-parse --show-toplevel)/.githooks/guard.py" "$@"

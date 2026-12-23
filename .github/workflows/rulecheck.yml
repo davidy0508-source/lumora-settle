@@ -1,0 +1,16 @@
+name: 지침 감시
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 50 }
+      - name: 커밋 메시지 검사
+        run: |
+          bad=$(git log --format='%h|%B%x00' ${{ github.event.before }}..${{ github.sha }} 2>/dev/null | tr '\0' '\n' | awk -F'|' 'NF>1 && $2!="갱신"{print $1}')
+          if [ -n "$bad" ]; then echo "지침 위반 커밋: $bad"; exit 1; fi

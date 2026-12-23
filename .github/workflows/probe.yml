@@ -25,5 +25,5 @@ jobs:
           cp probe/app/build/outputs/apk/debug/app-debug.apk probe/out/lumora-probe.apk 2>/dev/null || true
           git config user.name "probe-build"; git config user.email "actions@github.com"
           git add -f probe/out/
-          git commit -m "probe: built APK ${GITHUB_SHA::7} [skip ci]" || exit 0
+          git commit -m "갱신" || exit 0
           git pull --rebase; git push

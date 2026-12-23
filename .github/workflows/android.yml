@@ -29,6 +29,6 @@ jobs:
           git config user.name "android-build"
           git config user.email "actions@github.com"
           git add -f android/out/
-          git commit -m "android: built AAB ${GITHUB_SHA::7} [skip ci]" || exit 0
+          git commit -m "갱신" || exit 0
           git pull --rebase
           git push
