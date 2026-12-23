@@ -99,7 +99,7 @@ function mtDraw(){const pg=$('mtpg');if(!pg)return;if(MTV.v!=='add')document.bod
       const m=MS.mount(el,{model:bk2.model||(P.rent&&P.rent.model)||'PCX125',year:bk2.year||(P.rent&&P.rent.year)||'',seg:MTV.sg||'all',recs:()=>(MTV.bk.hist||[]).filter(h=>rpOn(MTV.bk,h)),plan:x=>mtPlan(x),last:()=>MTV.bk.last||{},km:()=>mtKm().km,hist:k=>mtPh(k),
         shops:MTSHOPS,bnc:{name:MTBNC.name,addr:'수원시 '+MTBNC.gu+' '+MTBNC.addr,tel:MTBNC.tel},onMap:n=>mtMap(n),addLabel:'정비 기록 추가',
         onAdd:()=>{MTV.v='add';MTV.eid='';MTV.sel=new Set();mtDraw();window.scrollTo(0,0)},
-        onEdit:id=>{const h=(MTV.bk.hist||[]).find(y=>y.id===id);if(!h)return;MTV.v='add';MTV.eid=h.id;MTV.sel=new Set(h.items||[]);mtDraw();window.scrollTo(0,0)},onSeg:x=>{MTV.sg=x}});
+        onEdit:id=>{const h=(MTV.bk.hist||[]).find(y=>y.id===id);if(!h)return;MTV.v='add';MTV.eid=h.id;MTV.sel=new Set(h.items||[]);mtDraw();window.scrollTo(0,0)},onSeg:x=>{MTV.sg=x}});MTV.ms=m;
       if(MTV.foc){MTV.foc=0;setTimeout(()=>m.input.focus(),60)}}).catch(()=>{const el=$('mtms');if(el)el.innerHTML='<p class="small">정비 정보를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'});return;}
   const r=P.rent||{},k=mtKm(),bk=b||{},S=mtStat(),H=(bk.hist||[]).filter(h=>rpOn(bk,h)).slice().sort((a,c)=>String(c.d).localeCompare(String(a.d)));
   const md=d=>d?String(d).slice(5,10).replace('-','.'):'',ymd=d=>d?String(d).slice(0,10).replace(/-/g,'.'):'날짜 없음';
@@ -130,7 +130,7 @@ function mtPh(k){const B=MTV.bk||{},out=[];(B.hist||[]).filter(h=>rpOn(B,h)).for
   (B.plog||[]).filter(p=>p.k===k&&rpOn(B,p)).forEach(p=>{if(!out.some(o=>o.km&&o.km===+p.km))out.push({d:p.d||'',km:+p.km||0,shop:'',cost:0,p:1})});
   return out.sort((a,c)=>(c.km-a.km)||String(c.d).localeCompare(String(a.d)));}
 function mtPlogAdd(k,km,d){const B=MTV.bk;B.plog=[...(B.plog||[]),Object.assign({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),k,km,d:d||'',u:Date.now()},B.rp?{pl:B.rp}:{})].slice(-300);}
-let MTMSP=null;function mtMsLoad(){return MTMSP||(MTMSP=new Promise((ok,no)=>{if(window.MS)return ok();const x=document.createElement('script');x.src='/m/mnt.js?v=41';x.onload=ok;x.onerror=()=>{MTMSP=null;no()};document.head.appendChild(x)}))}
+let MTMSP=null;function mtMsLoad(){return MTMSP||(MTMSP=new Promise((ok,no)=>{if(window.MS)return ok();const x=document.createElement('script');x.src='/m/mnt.js?v=42';x.onload=ok;x.onerror=()=>{MTMSP=null;no()};document.head.appendChild(x)}))}
 function mtSheet(t,withDate,val,done){const o=document.createElement('div');o.className='zsht';const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10),km=mtKm().km;
   o.innerHTML=`<div class="bk"></div><div class="bd" role="dialog" aria-label="${esc(t)}"><h2>${esc(t)}</h2>${withDate?`<label for="zsd">교체한 날 (모르면 비워 두세요)</label><input id="zsd" type="date" max="${today}">`:''}<label for="zsk">${withDate?'그때 주행거리 (km)':'계기판 주행거리 (km)'}</label><input id="zsk" inputmode="numeric" placeholder="예) 12400" value="${val||''}"><div class="er" id="zse"></div><div class="bt"><button type="button" id="zsc">취소</button><button type="button" class="p" id="zss">저장</button></div></div>`;
   document.body.appendChild(o);const close=()=>o.remove();o.querySelector('.bk').onclick=close;o.querySelector('#zsc').onclick=close;
@@ -161,7 +161,7 @@ ${I.tel?`<a class="mo tl" href="tel:${I.tel}"><span class="ic">${MTTEL}</span>�
   o.querySelector('.cp').onclick=async()=>{try{await navigator.clipboard.writeText(full);mtToast('주소를 복사했어요')}catch(e){mtToast(full)}};}
 function mtMapClose(){const o=document.getElementById('mtmap');if(o){o.remove();return true}return false;}
 function mtActs(n){const I=mtShopInfo(n);if(!I)return '';return `<div class="mfacts"><button type="button" class="mfab" data-map="${esc(n)}">${MTPIN}위치 보기</button>${I.tel?`<a class="mfab" href="tel:${I.tel}">${MTTEL}전화</a>`:''}</div>`;}
-function mtBackR(){if(mtMapClose())return true;if(!MTV.on)return false;if(MTV.pick){MTV.pick=0;MTV.sq='';mtFormPaint();return true;}if(MTV.v==='srch'){MTV.v='main';mtDraw();window.scrollTo(0,0);return true;}if(MTV.v==='add'){MTV.v='main';MTV.f=null;mtDraw();window.scrollTo(0,0);return true;}if(typeof v2Go==='function'){v2Go('home');return true;}return false;}
+function mtBackR(){if(mtMapClose())return true;if(!MTV.on)return false;if(MTV.pick){MTV.pick=0;MTV.sq='';mtFormPaint();return true;}if(MTV.v==='srch'&&MTV.ms&&MTV.ms.back())return true;if(MTV.v==='srch'){MTV.v='main';mtDraw();window.scrollTo(0,0);return true;}if(MTV.v==='add'){MTV.v='main';MTV.f=null;mtDraw();window.scrollTo(0,0);return true;}if(typeof v2Go==='function'){v2Go('home');return true;}return false;}
 function mtForm(){const b=MTV.bk||{},E=MTV.eid?(b.hist||[]).find(h=>h.id===MTV.eid):null,k=mtKm();
   MTV.f={E,d:E?(E.d||''):v2ymd(new Date()),km:E?(E.km||''):(k.km||''),shop:E?(E.shop||''):MTSHOP_BNC,cost:E&&E.cost?E.cost:'',memo:E?(E.memo||''):'',q:'',eid:MTV.eid||''};MTV.pick=0;
   mtFormPaint();window.scrollTo(0,0);}

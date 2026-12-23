@@ -195,6 +195,9 @@ function mount(el,o){
  const cIn=k=>cGet().some(x=>x.k===k);const cBtn=(mk,nm,p,h,g)=>{const k=mk+'|'+nm+'|'+p,on=cIn(k);return `<button type="button" class="ca${on?' on':''}" data-ca="${esc(JSON.stringify({k,mk,nm,p,h:h>0?h:0,l:lab(h,g)}))}" aria-label="${esc(nm)} ${on?'빼기':'견적에 담기'}">${on?'✓':'+'}</button>`};
  const cBar=()=>{const C=cGet();cb.hidden=!C.length;if(C.length)cb.innerHTML=`<span class="n">${C.length}</span><span class="t">예상 견적 보기</span><span class="s">${won(cTot(C).T)}원</span>`};
  cb.onclick=()=>cartSheet(o,()=>{draw()});clr.hidden=!st.q;
+ const nav=[];const navGo=()=>{nav.push({q:inp.value,seg:st.seg,mk:st.mk,y:window.scrollY||0});if(o.histNav){try{history.pushState({msnav:nav.length},'')}catch(_){}}};
+ const back=()=>{const v=nav.pop();if(!v)return false;inp.value=v.q;st.mk=v.mk;clr.hidden=!v.q;if(v.seg!==st.seg)setSeg(v.seg);else draw();requestAnimationFrame(()=>window.scrollTo(0,v.y));return true;};
+ if(o.histNav){const onPop=e=>{if(!el.isConnected){removeEventListener('popstate',onPop);return;}const t=(e.state&&e.state.msnav)||0;while(nav.length>t&&back());};addEventListener('popstate',onPop);}
  const recs=()=>(o.recs()||[]).slice().sort((a,b)=>String(b.d||'').localeCompare(String(a.d||''))||(b.km||0)-(a.km||0));
  const recKeys=r=>new Set((r.items||[]).map(i=>grp(MAPK[i]||'')).filter(Boolean));
  const recCard=(r,q)=>{const h=t=>{t=esc(t);if(!q)return t;const k=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return t.replace(new RegExp(k,'gi'),m=>'<mark>'+m+'</mark>')};
@@ -212,8 +215,8 @@ function mount(el,o){
  const TG={pcx:[['2014~2017년',0],['2018~2020년',2],['2021년~',8]]};
 const tireCard=(mk,D,t)=>{const G=TG[mk],yi=t?t[0]:D.y.length-1;let gi=-1,ri;
  if(G){const yy=+((D.y[yi][0].match(/20(\d\d)/)||[])[1]);gi=yy<=17?0:yy<=20?1:2;ri=G[gi][1];}
- else{ri=D.y.length-1;for(let n=D.y.length-1;n>=0;n--){const f=(D.y[n][2].tf||[])[0];if(f&&f[2]&&f[3]!=null){ri=n;break;}}}
- const Y=D.y[ri],lb=Y[0],z=tSize(mk,lb,Y),ob=tOem(mk,lb,Y),w=st.tw,og=(Y[2][w?'tr':'tf']||[])[0];
+ else{ri=t?t[0]:D.y.length-1;const hasT=n=>(D.y[n][2].tf||[]).some(f=>f[2]>0);if(!hasT(ri))for(let n=D.y.length-1;n>=0;n--){if(hasT(n)){ri=n;break;}}}
+ const Y=D.y[ri],lb=Y[0],z=tSize(mk,lb,Y),ob=tOem(mk,lb,Y),w=st.tw,og=(Y[2].tf||[]).find(f=>f[2]>0&&f[0].startsWith(w?'뒤':'앞'));
  const L=(TM[z[w]]||[]).filter(x=>!x[1]||x[1]==='순정'||x[1].toLowerCase().startsWith(mk));
  const same=D.y.every(y=>!y[3]||!y[3][0]||y[3].join()===z.join());const note=G?'':mk==='forza'?'전 연식 같은 사이즈 · 출고 타이어 2018년식 피렐리, 2019년식~ IRC':(!z[0]?'타이어 사이즈 정보 확인 중':same?'전 연식 같은 사이즈':esc(lb)+' 기준 · 연식마다 사이즈가 달라요')+(ob?' · 출고 타이어 '+ob:'');
  return `<div class="cd"><div class="tt"><b>${esc(mName(mk))} 타이어</b><span>부가세·장착 포함</span></div>
@@ -290,9 +293,9 @@ ${k[3]&&k[3].length?`<div class="cd"><div class="tt"><b>이럴 때 점검하세�
   if(d.tw){st.tw=+d.tw;draw();}
   if(d.alm){st.alN=(st.alN||30)+50;draw();}
   else if(d.mall){pick(st.mk||my,k=>{const cur=parse(inp.value),rest=inp.value.trim().split(/\s+/).filter(w=>w&&!mKey(w)&&!/^\d+$/.test(w)).join(' ');inp.value=mName(k)+(cur.pk?' '+K[cur.pk][0]:rest?' '+rest:'');st.mk=k;if(st.seg==='rec'||st.seg==='shop')setSeg('price');else draw();});}
-  else if(d.mk){const cur=parse(inp.value),rest=inp.value.trim().split(/\s+/).filter(w=>w&&!mKey(w)&&!/^\d+$/.test(w)).join(' ');inp.value=mName(d.mk)+(cur.pk?' '+K[cur.pk][0]:rest?' '+rest:'');st.mk=d.mk;draw();}
-  else if(d.pk){const cur=parse(inp.value);inp.value=(cur.mk?mName(cur.mk)+' ':'')+K[d.pk][0];draw();}
-  else if(d.go){const [m,k]=d.go.split('|');inp.value=mName(m)+' '+K[k][0];if(st.seg!=='price')setSeg('all');else draw();window.scrollTo(0,0);}
+  else if(d.mk){navGo();const cur=parse(inp.value),rest=inp.value.trim().split(/\s+/).filter(w=>w&&!mKey(w)&&!/^\d+$/.test(w)).join(' ');inp.value=mName(d.mk)+(cur.pk?' '+K[cur.pk][0]:rest?' '+rest:'');st.mk=d.mk;draw();}
+  else if(d.pk){navGo();const cur=parse(inp.value);inp.value=(cur.mk?mName(cur.mk)+' ':'')+K[d.pk][0];draw();}
+  else if(d.go){navGo();const [m,k]=d.go.split('|');inp.value=mName(m)+' '+K[k][0];if(st.seg!=='price')setSeg('all');else draw();window.scrollTo(0,0);}
   else if(d.sg2){setSeg(d.sg2);}
   else if(d.add){o.onAdd&&o.onAdd();}
   else if(d.ed){o.onEdit&&o.onEdit(d.ed);}
@@ -310,6 +313,6 @@ ${k[3]&&k[3].length?`<div class="cd"><div class="tt"><b>이럴 때 점검하세�
   else if(d.bnc)o.onMap&&o.onMap(o.bnc.name);
   else if(d.sp)o.onMap&&o.onMap(d.sp);};
  draw();
- return {draw,setSeg,input:inp};}
+ return {draw,setSeg,input:inp,back};}
 window.MS={mount,parse,K,P,M,MAPK,grp,pick,catLoad,mKey,mName};
 })();
