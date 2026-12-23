@@ -156,7 +156,7 @@ const ub=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 const md=s=>{const [,m,d]=s.split('-').map(Number);return `${m}/${d}`;};
 const dw=s=>{const [y,m,d]=s.split('-').map(Number);return `${m}/${d}(${'일월화수목금토'[new Date(y,m-1,d).getDay()]})`;};
 let R=null,tab='w',wi=0,di=0,sortK='fin',sortD=-1,WEEKS=[],DAYS=[],ROWS=[];
-let D=null,PWD='',EDITS={r:{},b:{},log:[]},BK=[];
+let D=null,PWD='',EDITS={r:{},b:{},log:[]},BK=[];window.__BKget=()=>BK;
 const REPO='davidy0508-source/lumora-settle',EPATH='admin/edits.json';
 const rkey=r=>r.name+'|'+r.ids.join(',');
 const __DK=new Map();function dkey(pw,salt,iter){const id=pw+'|'+btoa(String.fromCharCode(...salt))+'|'+iter;if(!__DK.has(id))__DK.set(id,(async()=>{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);})().catch(e=>{__DK.delete(id);throw e;}));return __DK.get(id);}   // 같은 비밀번호·소금이면 열쇠 다시 만들지 않음 (12/22 저장 속도)
@@ -1048,7 +1048,7 @@ async function xlWHT(m){const X=await loadXL();const {L}=whtOf(m);const ym=m.rep
 function monthPaid(id,m,before){let t=0;const r=riderOfId(id);if(!r)return 0;const ok=p=>p.startsWith(m)&&(!before||p<before);for(const d of r.daily)if(ok(d.payday)&&d.pay>0)t+=d.pay;for(const s of Object.values(r.settle||{}))if(ok(s.payday)&&s.fin>0)t+=s.fin;return t;}
 const GAOYU_SUB={bank:'우체국',acct:'110015186982',holder:'Piao guixiang'};   // 고유 와이프 계좌, 우체국 (대표 12/18)
 // ---------- 기사 직접 계좌 변경 (정산조회 → 저장창구 '계좌변경' 탭) ----------
-let ADMH='',ACCTS=null;const ACCT_URL='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
+let ADMH='',ACCTS=null;const ACCT_URL='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';window.__ADMget=()=>ADMH;window.__ACCTU=ACCT_URL;
 (()=>{const f=document.getElementById('fm');if(f)f.addEventListener('submit',()=>{const v=(document.getElementById('pw')||{}).value||'';if(v)crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(h=>{ADMH=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');});},true);})();
 // 로그인 직후: 기사 직접 변경 계좌를 우리 데이터 전체(기사정보·익일정산 파일·주정산·프로모션 이체)에 실시간 반영
 async function acctApply(){if(!ADMH&&typeof PWD==='string'&&PWD){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(PWD));ADMH=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');}
@@ -1631,7 +1631,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const iv=setInterval(()=>{start().then(ok=>{if(ok)clearInterval(iv);});},500);setTimeout(()=>clearInterval(iv),120000);
 })();
 </script>
-<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612240058';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612240124';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* 기사 앱 비밀번호 초기화 (2026-12-15) */
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
  const load=()=>fetch('../rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{window.RPW=j||{};}).catch(()=>{window.RPW={};});load();
@@ -1728,5 +1728,17 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
 (()=>{let busy=false;const sel=()=>{const b=document.querySelector('.tabs [role=tab][aria-selected="true"]');return b&&b.id;};
  document.addEventListener('click',e=>{if(busy||!e.target.closest)return;const b=e.target.closest('.tabs [role=tab]');if(!b||!b.id)return;const p=sel();if(!p||p===b.id)return;try{const s=history.state||{};if(!s.lmtab)history.replaceState(Object.assign({},s,{lmtab:p}),'');history.pushState({lmtab:b.id},'');}catch(x){}},true);
  addEventListener('popstate',e=>{const s=e.state||{};const ov=document.getElementById('qov');if(ov&&!s.lmov){ov.remove();return;}if(s.smsv)return;const t=s.lmtab;if(t&&t!==sel()){const b=document.getElementById(t);if(b){busy=true;try{b.click();}finally{busy=false;}window.scrollTo(0,0);}}});
+})();</script>
+<script>/* 렌탈 배정 → 비앤씨 정비관리 자동 반영 (12/23 대표 "자동화"): 렌탈 원본(BK)이 바뀌면 저장창구로 보냄 */
+(()=>{let last='';try{last=localStorage.getItem('lm_rentas')||''}catch(e){}
+ async function push(){try{const ADMH=window.__ADMget&&window.__ADMget(),BK=window.__BKget&&window.__BKget();if(!ADMH||!BK||!BK.length)return;
+  const L=BK.map(b=>({k:String(b.plate||'').replace(/\s/g,''),p:b.plate||'',u:b.user||'',ph:String(b.phone||'').replace(/\D/g,''),s:String(b.start||'').slice(0,10),m:b.model||'',y:String(b.year||'')})).filter(x=>x.k);
+  const h=JSON.stringify(L);if(h===last)return;
+  const j=await (await fetch(window.__ACCTU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'rentpush',adm:ADMH,list:L})})).json();
+  if(j&&j.ok){last=h;try{localStorage.setItem('lm_rentas',h)}catch(e){}}}catch(e){}}
+ let t=0;const soon=(ms)=>{clearTimeout(t);t=setTimeout(push,ms)};
+ let n=0;const iv=setInterval(()=>{n++;const B=window.__BKget&&window.__BKget();if((B&&B.length&&window.__ADMget&&window.__ADMget())||n>90){clearInterval(iv);soon(500)}},1000);
+ const w=window.saveViaProxy;if(typeof w==='function')window.saveViaProxy=async b=>{const r=await w(b);soon(1500);return r};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon(1000)});
 })();</script>
 </body></html>
