@@ -71,7 +71,7 @@ const $=id=>document.getElementById(id);
 const MODELS=[
  {mk:'혼다',n:'PCX125',y:'2021~',id:'pcx21'},
  {mk:'혼다',n:'PCX125',y:'2018~2020'},{mk:'혼다',n:'포르자350',y:''},{mk:'혼다',n:'포르자750',y:''},{mk:'혼다',n:'ADV350',y:''},{mk:'혼다',n:'슈퍼커브',y:''},
- {mk:'야마하',n:'엔맥스125',y:'2021~',id:'nmax21'},{mk:'야마하',n:'엑스맥스300',y:''},{mk:'야마하',n:'티맥스560',y:''},
+ {mk:'야마하',n:'엔맥스125',y:'2021~',id:'nmax21'},{mk:'야마하',n:'엑스맥스300',y:'2017~',id:'xmax300'},{mk:'야마하',n:'티맥스560',y:''},
  {mk:'SYM',n:'크루심 알파',y:''},{mk:'대림·DnA',n:'VX125',y:''},{mk:'존테스',n:'350D',y:''}];
 const MK=['전체','혼다','야마하','SYM','대림·DnA','존테스'];
 const D={};let mk='전체';
@@ -115,7 +115,7 @@ async function step(id,tid,i){
  h+='</div></div>';
  if(i===0&&(T.parts||T.tools)){h+='<div class="lb">부품·특수공구</div><div class="ml">'+(T.parts||[]).map(p=>`<div class="kv"><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`).join('')+(T.tools||[]).map(p=>`<div class="kv"><span>공구 · ${esc(p[0])}</span><b>${esc(p[1])}</b></div>`).join('')+'</div>'}
  if(i===0&&T.st.some(x=>x.v))h+='<div class="lb">영상 장면 (눌러서 바로 가기)</div><div class="ml">'+T.st.map((x,k)=>x.v?`<button class="r" data-go="#/m/${id}/${tid}/${k}">${k+1}. ${esc(x.t)}<span class="v">${tm(x.v[0])}~${tm(x.v[1])}</span></button>`:'').join('')+'</div>';
- h+=`<div class="src">매뉴얼 ${esc(M.src)} ${esc(T.pg||'')}쪽 내용을 정리.${T.yt?` 영상 출처: <a href="https://www.youtube.com/watch?v=${T.yt.vid}" target="_blank" rel="noopener">유튜브 ${esc(T.yt.ch)}</a>`:''}</div>`;
+ h+=`<div class="src">매뉴얼 ${esc(M.src)} ${T.pg?esc(T.pg)+'쪽 ':''}내용을 정리.${T.yt?` 영상 출처: <a href="https://www.youtube.com/watch?v=${T.yt.vid}" target="_blank" rel="noopener">유튜브 ${esc(T.yt.ch)}</a>`:''}</div>`;
  $('v').innerHTML=h;window.scrollTo(0,0);
  const vd=$('vd');if(vd)vd.onclick=()=>{vd.onclick=null;vd.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${T.yt.vid}?start=${s.v[0]}&end=${s.v[1]}&autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(s.t)}"></iframe>`};
  $('nav').hidden=false;$('pv').disabled=i===0;$('nx').textContent=i===T.st.length-1?'✓ 작업 완료':'다음 단계';
@@ -127,7 +127,7 @@ let IDX=null;
 async function idx(){if(IDX)return IDX;IDX=[];for(const m of MODELS.filter(m=>m.id)){const M=await load(m.id);const nm=`${M.n} ${M.y}`;const P=IDX.length;
  M.tasks.forEach(t=>{IDX.push({k:'작업',a:t.n,b:nm+' · '+t.st.length+'단계',go:`#/m/${m.id}/${t.id}/0`});t.st.forEach((s,i)=>IDX.push({k:'단계',a:s.t+' — '+t.n,b:[s.tq,s.lim].filter(Boolean).join(' · ')||s.d,go:`#/m/${m.id}/${t.id}/${i}`}));(t.parts||[]).forEach(p=>IDX.push({k:'부품',a:p[0],b:p[1]+' · '+t.n,go:`#/m/${m.id}/${t.id}/0`}));(t.tools||[]).forEach(p=>IDX.push({k:'공구',a:p[0],b:p[1]+' · '+t.n,go:`#/m/${m.id}/${t.id}/0`}))});
  M.tq.forEach(x=>IDX.push({k:'토크',a:x[0],b:x[1]+' N·m · '+nm,go:`#/m/${m.id}`,tab:'tq'}));M.lim.forEach(x=>IDX.push({k:'한계',a:x[0],b:x[1]+' · '+nm,go:`#/m/${m.id}`,tab:'lim'}));M.cap.forEach(x=>IDX.push({k:'용량',a:x[0],b:x[1]+' · '+nm,go:`#/m/${m.id}`,tab:'cap'}));for(let j=P;j<IDX.length;j++){IDX[j].nm=nm;if(!IDX[j].b.includes(nm))IDX[j].b=M.n+' · '+IDX[j].b}}return IDX}
-const norm=s=>s.toLowerCase().replace(/\s+/g,'').replace(/피씨엑스/g,'pcx').replace(/nmax|앤맥스|엔막스/g,'엔맥스');
+const norm=s=>s.toLowerCase().replace(/\s+/g,'').replace(/피씨엑스/g,'pcx').replace(/nmax|앤맥스|엔막스/g,'엔맥스').replace(/xmax|x-max|엑맥스|엑맥|액스맥스|x맥스/g,'엑스맥스');
 let st=0;
 async function srch(){const res=$('res');if(!res)return;const q=norm($('q').value);const hl=$('hl');
  if(!q){res.innerHTML='';if(hl)hl.hidden=false;return}const my=++st;const I=await idx();if(my!==st)return;
