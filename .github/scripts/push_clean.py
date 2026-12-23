@@ -29,9 +29,9 @@ def clean(x):
         segs = [s for s in b.split(' · ') if not re.search(r'\d{1,3},\d{3}|\d+원|차감금액', s)]
         b = ' · '.join(segs + ['금액은 앱에서 확인'])
     else:
-        b = AMT.sub('', b).strip()
+        b = AMT.sub('', b).strip(' ·')
     x = dict(x, body=b)
-    x['title'] = AMT.sub('', str(x.get('title', ''))).strip()
+    x['title'] = AMT.sub('', str(x.get('title', ''))).strip(' ·')
     return x
 def clean_list(L):
     return [clean(x) for x in L if isinstance(x, dict)]
