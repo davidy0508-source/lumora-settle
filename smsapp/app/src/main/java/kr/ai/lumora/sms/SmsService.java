@@ -8,7 +8,11 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.database.ContentObserver;
+import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
 import java.util.Calendar;
 
@@ -17,6 +21,7 @@ public class SmsService extends Service {
   static final int EVERY_SEC = 30;
   static volatile boolean running = false;
   Thread loop;
+  HandlerThread ht; Handler hd; ContentObserver ob;
 
   static void start(Context c) {
     if (Api.sp(c).getString("sec", "").isEmpty()) return;
@@ -30,7 +35,7 @@ public class SmsService extends Service {
     nm.createNotificationChannel(new NotificationChannel("wait", "문자 대기 (항상 켜짐)", NotificationManager.IMPORTANCE_MIN));
     PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
     Notification n = new Notification.Builder(this, "wait").setSmallIcon(android.R.drawable.sym_action_email)
-      .setContentTitle("루모라 문자 대기 중").setContentText("문자를 올리면 30초 안에 보내요 (아침 8시~밤 9시)")
+      .setContentTitle("루모라 문자 대기 중").setContentText("문자 받기·답장 초안·보내기 켜짐 (보내기는 아침 8시~밤 9시)")
       .setOngoing(true).setContentIntent(open).build();
     if (Build.VERSION.SDK_INT >= 34) startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
     else startForeground(7, n);
@@ -39,7 +44,7 @@ public class SmsService extends Service {
       loop = new Thread(() -> {
         while (running) {
           int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-          try { CpScan.run(getApplicationContext()); } catch (Exception e) { /* 본사 문자: 다음 차례에 다시 */ }
+          try { MsgScan.tick(getApplicationContext(), true); } catch (Exception e) { /* 다음 차례에 다시 */ }
           if (h >= 8 && h < 21) {
             try { Api.run(getApplicationContext()); } catch (Exception e) { /* 인터넷 끊김 등: 다음 차례에 다시 */ }
           }
@@ -48,9 +53,26 @@ public class SmsService extends Service {
       });
       loop.start();
     }
+    // 1.3: 문자가 오거나 나가면 바로 (2초 뒤, 그리고 기사가 이어 보내는 걸 기다렸다가 14초 뒤 한 번 더)
+    if (ob == null) {
+      ht = new HandlerThread("msg"); ht.start(); hd = new Handler(ht.getLooper());
+      final Runnable now = () -> { try { MsgScan.tick(getApplicationContext(), true); } catch (Exception ignore) {} };
+      ob = new ContentObserver(hd) {
+        @Override public void onChange(boolean self) {
+          hd.removeCallbacksAndMessages(null);
+          hd.postDelayed(now, 2000); hd.postDelayed(now, 14000);
+        }
+      };
+      try { getContentResolver().registerContentObserver(Uri.parse("content://mms-sms/"), true, ob); } catch (Exception ignore) {}
+    }
     return START_STICKY;
   }
 
-  @Override public void onDestroy() { running = false; if (loop != null) loop.interrupt(); super.onDestroy(); }
+  @Override public void onDestroy() {
+    running = false; if (loop != null) loop.interrupt();
+    if (ob != null) { try { getContentResolver().unregisterContentObserver(ob); } catch (Exception ignore) {} ob = null; }
+    if (ht != null) ht.quitSafely();
+    super.onDestroy();
+  }
   @Override public IBinder onBind(Intent i) { return null; }
 }
