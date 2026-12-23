@@ -55,11 +55,13 @@ public class MainActivity extends Activity {
       btn("로그인하고 이 폰 등록").setOnClickListener(v -> reg(pw.getText().toString()));
       return;
     }
-    boolean smsOk = checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
+    boolean smsOk = checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
+      && checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED;
     boolean bat = ((PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName());
     tv("✅ 등록된 폰이에요. 30초마다 보낼 문자가 있는지 확인해서 바로 보내요 (아침 8시~밤 9시만). 위쪽 알림줄에 '루모라 문자 대기 중'이 떠 있으면 정상이에요.", 15, false);
     tv((smsOk ? "✅" : "⚠️") + " 문자 권한 " + (smsOk ? "허용됨" : "필요해요"), 15, true);
-    if (!smsOk) btn("문자 권한 허용").setOnClickListener(v -> perms());
+    if (!smsOk) btn("문자 권한 허용 (보내기·읽기)").setOnClickListener(v -> perms());
+    tv((CpScan.allowed(this) ? "✅ 쿠팡 본사 문자 바로 넘기기 켜짐" : "⚠️ 쿠팡 본사 문자 바로 넘기기 꺼짐 (문자 읽기 권한 필요)") + " · 마지막 확인 " + Api.sp(this).getString("cp_seen", "아직 없음"), 14, false);
     tv((bat ? "✅" : "⚠️") + " 배터리 절약 예외 " + (bat ? "됨" : "필요해요"), 15, true);
     if (!bat) btn("배터리 절약 예외로 두기").setOnClickListener(v -> battery());
     st = tv("마지막 확인: " + Api.sp(this).getString("seen", "아직 없음"), 14, false);
@@ -69,8 +71,8 @@ public class MainActivity extends Activity {
   }
 
   void perms() {
-    if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{Manifest.permission.SEND_SMS, Manifest.permission.POST_NOTIFICATIONS}, 1);
-    else requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 1);
+    if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{Manifest.permission.SEND_SMS, Manifest.permission.READ_SMS, Manifest.permission.POST_NOTIFICATIONS}, 1);
+    else requestPermissions(new String[]{Manifest.permission.SEND_SMS, Manifest.permission.READ_SMS}, 1);
   }
   void battery() {
     try { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); }
@@ -106,7 +108,9 @@ public class MainActivity extends Activity {
     if (st != null) st.setText("확인하는 중…");
     new Thread(() -> {
       String m;
-      try { int n = Api.run(this); m = "마지막 확인: " + Api.now() + (n > 0 ? " · " + n + "건 보냄" : " · 보낼 문자 없음"); }
+      int cp = 0; try { cp = CpScan.run(this); } catch (Exception ignore) {}
+      final int cpn = cp;
+      try { int n = Api.run(this); m = (cpn > 0 ? "본사 문자 " + cpn + "건 넘김 · " : "") + "마지막 확인: " + Api.now() + (n > 0 ? " · " + n + "건 보냄" : " · 보낼 문자 없음"); }
       catch (Exception e) { m = "연결 오류: " + e.getMessage(); }
       final String s = m; ui.post(() -> { draw(); if (st != null) st.setText(s); });
     }).start();
