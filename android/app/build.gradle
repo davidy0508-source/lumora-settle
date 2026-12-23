@@ -28,6 +28,11 @@ android {
       manifestPlaceholders = [hostName: 'lumora.ai.kr', defaultUrl: 'https://lumora.ai.kr/admin/', pathPrefix: '/admin', pathRoot: '/admin/']
       buildConfigField 'String', 'START_URL', '"https://lumora.ai.kr/admin/"'
     }
+    manual {
+      dimension 'app'; applicationId 'kr.ai.lumora.manual'; versionCode 1; versionName '1.0.0'
+      manifestPlaceholders = [hostName: 'lumora.ai.kr', defaultUrl: 'https://lumora.ai.kr/manual/', pathPrefix: '/manual', pathRoot: '/manual/']
+      buildConfigField 'String', 'START_URL', '"https://lumora.ai.kr/manual/"'
+    }
   }
   buildTypes { release { minifyEnabled false } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

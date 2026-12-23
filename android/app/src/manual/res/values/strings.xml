@@ -1,0 +1,5 @@
+<resources>
+  <string name="app_name">정비매뉴얼</string>
+  <string name="ch_name">정비매뉴얼 알림</string>
+  <string name="ch_desc">새 기종·정비 영상 추가 알림</string>
+</resources>

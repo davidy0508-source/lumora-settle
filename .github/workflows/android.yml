@@ -25,6 +25,7 @@ jobs:
           cp android/app/build/outputs/bundle/riderRelease/*.aab android/out/rider-release-unsigned.aab 2>/dev/null || true
           cp android/app/build/outputs/bundle/adminRelease/*.aab android/out/admin-release-unsigned.aab 2>/dev/null || true
           cp android/app/build/outputs/bundle/bncmRelease/*.aab android/out/bncm-release-unsigned.aab 2>/dev/null || true
+          cp android/app/build/outputs/bundle/manualRelease/*.aab android/out/manual-release-unsigned.aab 2>/dev/null || true
           git config user.name "android-build"
           git config user.email "actions@github.com"
           git add -f android/out/
