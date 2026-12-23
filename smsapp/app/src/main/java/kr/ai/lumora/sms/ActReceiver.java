@@ -10,7 +10,7 @@ import android.os.Bundle;
 import org.json.JSONObject;
 import java.util.Calendar;
 
-/** 알림 버튼: 보내기 / 고쳐서 보내기 / 무시 → 저장창구(msgact) */
+/** 알림 버튼: 보내기 / 고쳐서 보내기 / 무시, 요청은 승인 / 거절 / 되돌리기 → 저장창구(msgact) */
 public class ActReceiver extends BroadcastReceiver {
   @Override public void onReceive(Context c, Intent in) {
     final String id = in.getStringExtra("id"), what = in.getStringExtra("do");
@@ -25,10 +25,13 @@ public class ActReceiver extends BroadcastReceiver {
       String msg;
       try {
         JSONObject r = Api.post(new JSONObject().put("act", "msgact").put("sec", Api.sp(ac).getString("sec", ""))
-          .put("id", id).put("do", "skip".equals(what) ? "skip" : "send").put("text", text));
+          .put("id", id).put("do", what.equals("skip") || what.equals("approve") || what.equals("reject") || what.equals("undo") ? what : "send").put("text", text));
         if (!r.optBoolean("ok")) msg = "처리 못 함: " + r.optString("err");
         else if (r.optBoolean("already")) msg = "이미 처리된 건이에요";
         else if ("skip".equals(what)) msg = null;
+        else if ("approve".equals(what)) msg = "승인했어요 · 처리 시작 (끝나면 알림)";
+        else if ("reject".equals(what)) msg = "거절했어요";
+        else if ("undo".equals(what)) msg = "되돌리기 시작 (끝나면 알림)";
         else {
           int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
           if (id.startsWith("s:") && h >= 8 && h < 21) { try { Api.run(ac); } catch (Exception ignore) {} }

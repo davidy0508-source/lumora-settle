@@ -91,7 +91,7 @@ public class MsgScan {
     return "";
   }
 
-  /** 초안: [보내기] [고쳐서 보내기] [무시] / 자동으로 보낸 것: 알림만 */
+  /** 알림 (1.6 시안): 답장 확인·대표 판단 [보내기][자세히][무시] / 승인 필요 [승인][자세히][거절] / 자동·완료는 알림만 */
   static void notifyAll(Context c, JSONArray L) {
     if (L == null || L.length() == 0) return;
     NotificationManager nm = c.getSystemService(NotificationManager.class);
@@ -100,21 +100,37 @@ public class MsgScan {
     for (int i = 0; i < L.length(); i++) {
       JSONObject x = L.optJSONObject(i); if (x == null) continue;
       String id = x.optString("id"), kind = x.optString("kind"), name = x.optString("name"), ch = x.optString("ch");
-      String q = x.optString("q"), d = x.optString("draft"), why = x.optString("why");
+      String q = x.optString("q"), d = x.optString("draft"), why = x.optString("why"), rtype = x.optString("rtype");
+      boolean money = x.optBoolean("money"), req = "req".equals(kind), done = "done".equals(kind), auto = "auto".equals(kind);
+      JSONArray steps = x.optJSONArray("steps");
       int nid = 1000 + (id.hashCode() & 0x7ffffff);
-      boolean auto = "auto".equals(kind);
-      String title = (auto ? "자동 답장 보냄 · " : "owner".equals(kind) ? "대표 판단 필요 · " : "답장 초안 · ") + (name.isEmpty() ? "모르는 번호" : name) + " (" + ch + ")";
-      String text = "받은 글: " + q + "\n\n" + (auto ? "보낸 답: " : "초안: ") + (d.isEmpty() ? "(초안 없음)" : d) + (why.isEmpty() || auto ? "" : "\n\n이유: " + why);
+      String nm0 = name.isEmpty() ? "모르는 번호" : name;
+      String what = rtype.isEmpty() ? (ch.isEmpty() ? "기사 문의" : ch) : rtype;
+      String title, badge;
+      if (req) { title = "승인 필요 · " + what; badge = money ? "돈 걸림" : "승인"; }
+      else if (done) { title = "처리 완료 · " + what; badge = "자동"; }
+      else if (auto) { title = "자동 답장 보냄 · " + what; badge = "자동"; }
+      else if ("owner".equals(kind)) { title = "답장 확인 · " + what; badge = "대표 판단"; }
+      else { title = "답장 확인 · " + what; badge = "초안"; }
+      StringBuilder t = new StringBuilder(nm0 + ": \"" + q + "\"");
+      if (done && steps != null && steps.length() > 0) { t.append("\n"); for (int k = 0; k < steps.length(); k++) t.append(k == 0 ? "" : " · ").append(steps.optString(k)); }
+      else if (req && steps != null && steps.length() > 0) t.append("\n").append(steps.optString(0));
+      if (!d.isEmpty()) t.append("\n").append(auto || done ? "보냄: " : "초안: ").append(d);
       Intent ri0 = new Intent(c, ReadActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        .putExtra("id", id).putExtra("kind", kind).putExtra("name", name).putExtra("ch", ch).putExtra("q", q).putExtra("draft", d).putExtra("why", why).putExtra("nid", nid);
+        .putExtra("id", id).putExtra("kind", kind).putExtra("name", name).putExtra("ch", ch).putExtra("q", q).putExtra("draft", d)
+        .putExtra("why", why).putExtra("nid", nid).putExtra("rtype", rtype).putExtra("money", money).putExtra("undo", x.optBoolean("undo"))
+        .putExtra("t", x.optString("t")).putExtra("steps", steps == null ? "" : steps.toString());
       PendingIntent open = PendingIntent.getActivity(c, nid, ri0, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-      Notification.Builder b = new Notification.Builder(c, auto ? "botauto" : "bot").setSmallIcon(android.R.drawable.sym_action_email)
-        .setContentTitle(title).setContentText(auto ? d : q).setStyle(new Notification.BigTextStyle().bigText(text))
-        .setContentIntent(open).setAutoCancel(true);
-      if (!auto) {
+      Notification.Builder b = new Notification.Builder(c, auto || done ? "botauto" : "bot").setSmallIcon(android.R.drawable.sym_action_email)
+        .setContentTitle(title).setSubText(badge).setContentText(t.toString()).setStyle(new Notification.BigTextStyle().bigText(t.toString()))
+        .setColor(0xFF6D4AFF).setContentIntent(open).setAutoCancel(true);
+      if (req) {
+        b.addAction(new Notification.Action.Builder(null, "승인", act(c, id, "approve", nid)).build());
+        b.addAction(new Notification.Action.Builder(null, "자세히", open).build());
+        b.addAction(new Notification.Action.Builder(null, "거절", act(c, id, "reject", nid)).build());
+      } else if (!auto && !done) {
         if (!d.isEmpty()) b.addAction(new Notification.Action.Builder(null, "보내기", act(c, id, "send", nid)).build());
-        RemoteInput ri = new RemoteInput.Builder("t").setLabel("고칠 답장").build();
-        b.addAction(new Notification.Action.Builder(null, d.isEmpty() ? "답장 쓰기" : "고쳐서 보내기", actMut(c, id, nid)).addRemoteInput(ri).build());
+        b.addAction(new Notification.Action.Builder(null, d.isEmpty() ? "답장 쓰기" : "자세히", open).build());
         b.addAction(new Notification.Action.Builder(null, "무시", act(c, id, "skip", nid)).build());
       }
       try { nm.notify(nid, b.build()); } catch (SecurityException ignore) {}
