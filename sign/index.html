@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>비앤씨모터스 렌탈 계약</title>
+<title>비앤씨모터스 렌탈 신청·계약</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef0f3,#0f1217);--paper:light-dark(#fff,#181c23);--ink:light-dark(#10131a,#e9ecf1);--sub:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6eb,#2a303a);--ac:light-dark(#0b4f8a,#7fb6ea);--acbg:light-dark(#e7f0f9,#16263a);--neg:light-dark(#b42318,#f19a92)}
 [hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -13,6 +13,7 @@ ol{padding-left:20px;line-height:1.75;font-size:14.5px;margin:0 0 6px}label.f{di
 .doc{background:#fff;color:#111;border:1px solid var(--line);border-radius:12px;padding:14px;max-height:52vh;overflow:auto;font-size:13.5px;line-height:1.65}.doc h3{text-align:center;font-size:17px}.doc h4{font-size:14px;margin:12px 0 2px}.doc p{margin:2px 0}.doc .ctp{width:100%;border-collapse:collapse;margin:6px 0}.doc .ctp th,.doc .ctp td{border:1px solid #ccc;padding:6px;text-align:left;vertical-align:top;font-size:13px}.doc .ctp th{width:56px;background:#f4f4f4}.cttest{color:#c00;text-align:center}
 .ag{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-top:14px}.ag label{display:flex;gap:8px;align-items:center;padding:9px 0;font-size:14.5px;border-bottom:1px solid var(--line)}.ag label:last-child{border-bottom:0}.ag em{color:var(--neg);font-style:normal;font-size:12px;white-space:nowrap}.step:empty{display:none}.ag .all{font-weight:700}.ag input{width:20px;height:20px;flex:none}
 .sigl{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--sub);margin:16px 0 6px}.sigl button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:4px 10px}#sig{display:block;width:100%;height:160px;background:#fff;border:1.5px dashed var(--sub);border-radius:12px;touch-action:none}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:8px;font-size:15px;background:var(--paper)}.opt input{width:20px;height:20px;flex:none;margin:0}.opt.on{border-color:var(--ac);background:var(--acbg)}.rr{display:flex;align-items:center;gap:8px;margin-top:6px}.rr input{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:16px;background:var(--paper);color:var(--ink);letter-spacing:1px}.rr b{color:var(--sub)}.note{font-size:12.5px;color:var(--sub);margin-top:6px}.ok{color:var(--ac);font-weight:700}
 .done{text-align:center}.big{font-size:48px;margin-top:24px}.tag{font-size:11px;padding:2px 8px;border-radius:999px;background:#fde7e7;color:#a11;margin-left:6px}
 </style><style id="nosel">/* 글자 눌러도 크롬 '탭하여 검색' 안 뜨게 (대표 12/19·12/23 모든 앱) — 입력칸은 그대로 */body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable],[contenteditable] *,.sel{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style></head><body>
 <div class="top"><b>비앤씨모터스 렌탈 계약</b><span class="step" id="step"></span></div>
@@ -28,23 +29,25 @@ let C=null,B='';
 async function call(act,o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({act:'cl_'+act,t:T},o||{}))});return r.json();}
 function fail(t){$('step').textContent='';M.innerHTML=`<div class="card"><b>계약서를 열 수 없어요</b><p class="sm">${esc(t)}</p></div>`;}
 async function load(){if(!/^[0-9a-f]{32}$/.test(T))return fail('받은 문자의 링크를 다시 눌러 주세요.');try{const j=await call('open');if(!j||!j.ok)return fail(j&&j.err||'잠시 후 다시 시도해 주세요.');C=j.c;render();}catch(e){fail('인터넷 연결을 확인하고 다시 시도해 주세요.');}}
-function head(){return `<div class="card"><div class="row"><span>임차인</span><span>${esc(C.name)}${C.test?'<span class="tag">시험</span>':''}</span></div><div class="row"><span>차량</span><span>${esc(C.plate)}${C.model?' · '+esc(C.model):''}</span></div><div class="row"><span>일 대여료</span><span>${won(C.daily)}원</span></div>${C.kind==='외부'?`<div class="row"><span>보증금</span><span>${won(C.daily*7)}원 (7일분)</span></div>`:`<div class="row"><span>납부</span><span>${/입금/.test(C.pay||'')?esc(C.pay):'루모라 정산금에서 공제'}</span></div>`}${C.due&&C.st!=='서명 완료'?`<div class="row" style="font-weight:700"><span>서명 기한</span><span>${esc(dueTxt(C.due))}까지</span></div>`:''}</div>${C.due&&C.st!=='서명 완료'&&C.kind!=='외부'?`<p class="sm">기한까지 서명이 안 되면 렌탈을 계속 이용하기 어렵습니다. 이 경우 기존 대여는 기한 다음 날 끝나고 차량을 반납해 주셔야 합니다.</p>`:''}`;}
+function head(){return `<div class="card"><div class="row"><span>임차인</span><span>${esc(C.name)}${C.test?'<span class="tag">시험</span>':''}</span></div><div class="row"><span>차량</span><span>${esc(C.plate)}${C.model?' · '+esc(C.model):''}</span></div><div class="row"><span>일 대여료</span><span>${won(C.daily)}원</span></div>${C.ap?`<div class="row"><span>운행 시작</span><span>${esc(dueTxt(C.start))}부터</span></div>`:''}${C.kind==='외부'?`<div class="row"><span>납부</span><span>${DED()?'루모라 정산금에서 공제':'1주 선납 · 보증금 없음'}</span></div>`:`<div class="row"><span>납부</span><span>${/입금/.test(C.pay||'')?esc(C.pay):'루모라 정산금에서 공제'}</span></div>`}${C.due&&C.st!=='서명 완료'?`<div class="row" style="font-weight:700"><span>서명 기한</span><span>${esc(dueTxt(C.due))}까지</span></div>`:''}</div>${C.due&&C.st!=='서명 완료'&&C.kind!=='외부'?`<p class="sm">기한까지 서명이 안 되면 렌탈을 계속 이용하기 어렵습니다. 이 경우 기존 대여는 기한 다음 날 끝나고 차량을 반납해 주셔야 합니다.</p>`:''}`;}
+const DED=()=>/공제/.test(C.pay||'');const STP=(a,b)=>C.ap?a:b;
 function dueTxt(d){const x=new Date(d+'T00:00:00');return isNaN(x)?d:(x.getMonth()+1)+'월 '+x.getDate()+'일('+'일월화수목금토'[x.getDay()]+')';}
 function render(){
- if(C.st==='서명 완료'){$('step').textContent='완료';M.innerHTML=`<div class="done"><div class="big">✅</div><h3>계약이 완료됐어요</h3><p class="sm">서명한 계약서는 비앤씨모터스와 고객님 모두 보관해요.</p></div>${C.kind!=='외부'?`<div class="card">${/입금/.test(C.pay||'')?'대여료는 매주 '+((String(C.pay).match(/[월화수목금토일]요일/)||['정해진 요일'])[0])+'에 7일분('+won(C.daily*7)+'원)을 새마을금고 9003-3144-0967-1 (예금주 JIN DARONG)로 미리 입금해 주세요.':'대여료는 지금처럼 루모라 정산금에서 공제돼요. 공제가 안 된 금액만 안내받은 계좌로 입금해 주세요.'}</div><button class="btn" id="dl">계약서 PDF 받기</button>`:''}<div class="card" style="text-align:left" ${C.kind!=='외부'?'hidden':''}><b>입금해 주세요</b><div class="row"><span>첫 주 선납 (7일)</span><span>${won(C.daily*7)}원</span></div><div class="row"><span>보증금 (7일분)</span><span>${won(C.daily*7)}원</span></div><div class="row" style="font-weight:700"><span>합계</span><span>${won(C.daily*14)}원</span></div><div class="row" style="margin-top:6px"><span>입금 계좌</span><span>새마을금고 9003-3144-0967-1</span></div><div class="row"><span>예금주</span><span>JIN DARONG (비앤씨모터스)</span></div><p class="sm">입금자명은 본인 이름(${esc(C.name)})으로 해 주세요.</p><button class="btn ghost" id="cp">계좌번호 복사</button></div>${C.kind==='외부'?'<button class="btn" id="dl">계약서 PDF 받기</button>':''}`;$('dl').onclick=pdf;$('cp').onclick=async()=>{try{await navigator.clipboard.writeText('9003-3144-0967-1');$('cp').textContent='복사됨';}catch(e){$('cp').textContent='9003-3144-0967-1';}};return;}
- if(C.st==='면허 확인 대기'){$('step').textContent='1/2 면허 확인';M.innerHTML=head()+`<div class="card">올려 주신 서류를 비앤씨모터스에서 확인하고 있어요. 확인이 끝나면 이 링크를 다시 열어 서명해 주세요.</div><button class="btn ghost" id="re">서류 다시 올리기</button><button class="btn ghost" id="rl">새로고침</button>`;$('re').onclick=()=>{C.st='보냄';render();};$('rl').onclick=load;return;}
- if(C.st!=='면허 확인됨'){$('step').textContent='1/2 면허 확인';
-  if(LM==='card'){M.innerHTML=head()+`<h3>운전면허증 사진 올리기</h3><p class="sm">운전경력증명서 발급이 어려운 분은 운전면허증 앞면을 찍어서 올려 주세요. 글자가 잘 보이게, 빛이 반사되지 않게 찍어 주세요. 비앤씨모터스에서 직접 확인한 뒤 서명할 수 있어요.</p>
-  <label class="f">생년월일 6자리<input id="bd" inputmode="numeric" maxlength="6" placeholder="900101" autocomplete="off"></label>
+ if(C.ap&&!C.ap.done&&C.st!=='서명 완료')return apply();
+ if(C.st==='서명 완료'){$('step').textContent='완료';M.innerHTML=`<div class="done"><div class="big">✅</div><h3>계약이 완료됐어요</h3><p class="sm">서명한 계약서는 비앤씨모터스와 고객님 모두 보관해요.</p></div>${C.kind!=='외부'?`<div class="card">${/입금/.test(C.pay||'')?'대여료는 매주 '+((String(C.pay).match(/[월화수목금토일]요일/)||['정해진 요일'])[0])+'에 7일분('+won(C.daily*7)+'원)을 새마을금고 9003-3144-0967-1 (예금주 JIN DARONG)로 미리 입금해 주세요.':'대여료는 지금처럼 루모라 정산금에서 공제돼요. 공제가 안 된 금액만 안내받은 계좌로 입금해 주세요.'}</div><button class="btn" id="dl">계약서 PDF 받기</button>`:''}${C.kind==='외부'&&C.ap?`<div class="card" style="text-align:left"><div class="row" style="font-weight:700"><span>운행 시작</span><span>${esc(dueTxt(C.start))}부터</span></div><p class="sm" style="margin:4px 0 0">보험 등록이 끝나면 비앤씨모터스에서 연락드려요. 출고 장소: 수원시 권선구 세류동 (010-8075-5811)</p></div>`:''}${C.kind==='외부'&&DED()?`<div class="card">대여료는 루모라 정산금에서 매주 공제돼요. 따로 입금하지 않아도 돼요.</div>`:''}<div class="card" style="text-align:left" ${C.kind!=='외부'||DED()?'hidden':''}><b>입금해 주세요</b><div class="row"><span>첫 주 선납 (7일)</span><span>${won(C.daily*7)}원</span></div><div class="row"><span>보증금</span><span>0원</span></div><div class="row" style="font-weight:700"><span>합계</span><span>${won(C.daily*7)}원</span></div><div class="row" style="margin-top:6px"><span>입금 계좌</span><span>새마을금고 9003-3144-0967-1</span></div><div class="row"><span>예금주</span><span>JIN DARONG (비앤씨모터스)</span></div><p class="sm">입금자명은 본인 이름(${esc(C.name)})으로 해 주세요.</p><button class="btn ghost" id="cp">계좌번호 복사</button></div>${C.kind==='외부'?'<button class="btn" id="dl">계약서 PDF 받기</button>':''}`;$('dl').onclick=pdf;if($('cp'))$('cp').onclick=async()=>{try{await navigator.clipboard.writeText('9003-3144-0967-1');$('cp').textContent='복사됨';}catch(e){$('cp').textContent='9003-3144-0967-1';}};return;}
+ if(C.st==='면허 확인 대기'){$('step').textContent=STP('2/3 운전 자격','1/2 면허 확인');M.innerHTML=head()+`<div class="card">올려 주신 서류를 비앤씨모터스에서 확인하고 있어요. 확인이 끝나면 이 링크를 다시 열어 서명해 주세요.</div><button class="btn ghost" id="re">서류 다시 올리기</button><button class="btn ghost" id="rl">새로고침</button>`;$('re').onclick=()=>{C.st='보냄';render();};$('rl').onclick=load;return;}
+ if(C.st!=='면허 확인됨'){$('step').textContent=STP('2/3 운전 자격','1/2 면허 확인');const BD=C.ap?'':'<label class="f">생년월일 6자리<input id="bd" inputmode="numeric" maxlength="6" placeholder="900101" autocomplete="off"></label>',H2=C.ap?'<p class="sm" style="margin:0 0 4px"><b>운전 자격 확인 (둘 중 1개)</b> · 운전경력증명서 또는 운전면허증</p>':'';
+  if(LM==='card'){M.innerHTML=head()+H2+`<h3>운전면허증 사진 올리기</h3><p class="sm">운전경력증명서 발급이 어려운 분은 운전면허증 앞면을 찍어서 올려 주세요. 글자가 잘 보이게, 빛이 반사되지 않게 찍어 주세요. 비앤씨모터스에서 직접 확인한 뒤 서명할 수 있어요.</p>
+  ${BD}
   <label class="f">운전면허번호<input id="lno" inputmode="numeric" placeholder="11-23-123456-78" autocomplete="off"></label>
   <label class="f">운전면허증 앞면 사진<input id="f" type="file" accept="image/*"></label>
   <p class="sm">사진은 비앤씨모터스만 볼 수 있게 비공개로 보관해요.</p>
   <p class="err" id="err"></p><button class="btn" id="go">확인 요청 보내기</button>
   <button class="btn ghost" id="lm" type="button">← 운전경력증명서로 올리기</button>`;
-  ['bd','lno','f'].forEach(i=>$(i).addEventListener('input',()=>{$('err').textContent='';}));$('go').onclick=licCard;$('lm').onclick=()=>{LM='pdf';render();scrollTo(0,0);};return;}
-  M.innerHTML=head()+`<h3>운전경력증명서 올리기</h3><ol><li>아래 버튼으로 정부24에 들어가 <b>운전경력증명서</b>를 검색해요.</li><li>간편인증(카카오·네이버·PASS)으로 로그인해요.</li><li><b>주민번호 뒷자리 비공개</b>, 기간 <b>1년</b>을 골라 발급해요.</li><li>PDF로 저장한 뒤 여기에 올려요.</li></ol>
+  ['bd','lno','f'].forEach(i=>$(i)&&$(i).addEventListener('input',()=>{$('err').textContent='';}));$('go').onclick=licCard;$('lm').onclick=()=>{LM='pdf';render();scrollTo(0,0);};return;}
+  M.innerHTML=head()+H2+`<h3>운전경력증명서 올리기</h3><ol><li>아래 버튼으로 정부24에 들어가 <b>운전경력증명서</b>를 검색해요.</li><li>간편인증(카카오·네이버·PASS)으로 로그인해요.</li><li><b>주민번호 뒷자리 비공개</b>, 기간 <b>1년</b>을 골라 발급해요.</li><li>PDF로 저장한 뒤 여기에 올려요.</li></ol>
   <a class="btn ghost" href="https://www.gov.kr/search?srhQuery=%EC%9A%B4%EC%A0%84%EA%B2%BD%EB%A0%A5%EC%A6%9D%EB%AA%85%EC%84%9C" target="_blank" rel="noopener">정부24에서 발급하기 ↗</a>
-  <label class="f">생년월일 6자리<input id="bd" inputmode="numeric" maxlength="6" placeholder="900101" autocomplete="off"></label>
+  ${BD}
   <label class="f">운전면허번호<input id="lno" inputmode="numeric" placeholder="11-23-123456-78" autocomplete="off"></label>
   <label class="f">운전경력증명서 PDF<input id="f" type="file" accept="application/pdf,.pdf"></label>
   <label class="f" id="pwl" hidden>PDF 비밀번호 (생년월일이 아니면 입력)<input id="pw" type="password" autocomplete="off"></label>
@@ -53,9 +56,9 @@ function render(){
   <p class="err" id="err"></p><button class="btn" id="go">확인 요청 보내기</button>
   <button class="btn ghost" id="lm" type="button">증명서 발급이 어려우면 → 운전면허증 사진으로 올리기</button>`;
   ['bd','lno','f','pw','f2'].forEach(i=>$(i)&&$(i).addEventListener('input',()=>{$('err').textContent='';}));$('go').onclick=lic;$('lm').onclick=()=>{LM='card';render();scrollTo(0,0);};return;}
- $('step').textContent='2/2 서명';
+ $('step').textContent=STP('3/3 서명','2/2 서명');
  M.innerHTML=`<div class="doc">${C.html}</div><label class="f">주소 (계약서에 들어가요)<input id="addr" placeholder="경기도 수원시 권선구 ○○로 00" autocomplete="street-address"></label>
- <div class="ag">${[['pi','개인정보 수집·이용 (이름·연락처·생년월일·주소)'],['lic','운전면허번호 수집 (면허 확인·과태료)'],['gps','차량 위치정보 수집·이용']].concat(C.kind==='외부'||/입금/.test(C.pay||'')?[]:[['ded','루모라 정산금에서 대여료 공제']]).concat([['es','전자서명으로 계약 체결']]).map(([k,t])=>`<label><input type="checkbox" class="c" data-k="${k}"> ${t} <em>(필수)</em></label>`).join('')}<label class="all"><input type="checkbox" id="all"> 모두 동의</label></div>
+ <div class="ag">${[['pi','개인정보 수집·이용 (이름·연락처·생년월일·주소)'],['lic','운전면허번호 수집 (면허 확인·과태료)']].concat(C.ap?[['rrn','주민등록번호 수집·이용 (보험 등록)']]:[]).concat([['gps','차량 위치정보 수집·이용']]).concat(DED()?[['ded','루모라 정산금에서 대여료 공제']]:[]).concat([['es','전자서명으로 계약 체결']]).map(([k,t])=>`<label><input type="checkbox" class="c" data-k="${k}"> ${t} <em>(필수)</em></label>`).join('')}<label class="all"><input type="checkbox" id="all"> 모두 동의</label></div>
  <div class="sigl">아래 칸에 손가락으로 서명해 주세요 <button type="button" id="clr">지우기</button></div><canvas id="sig" width="600" height="220"></canvas>
  <p class="err" id="err"></p><button class="btn" id="sg">서명하고 계약 완료</button>`;
  const cs=[...M.querySelectorAll('.c')];$('all').onchange=e=>{cs.forEach(x=>x.checked=e.target.checked);$('err').textContent='';};cs.forEach(x=>x.onchange=()=>{$('all').checked=cs.every(y=>y.checked);$('err').textContent='';});
@@ -74,6 +77,46 @@ function render(){
   try{const j=await call('sign',{agree:a,sig:cv.toDataURL('image/png'),addr,dev});if(!j||!j.ok){err(j&&j.err||'저장하지 못했어요. 다시 시도해 주세요');return;}C.st='서명 완료';render();scrollTo(0,0);}
   catch(x){err('연결이 불안정해요. 다시 시도해 주세요');}finally{if(document.body.contains(b)){b.disabled=false;b.textContent='서명하고 계약 완료';}}};
 }
+// 렌탈 신청 (12/24 대표 승인 시안): 이름·연락처·주민번호(보험 등록용)·차·배달처 → 면허 → 서명
+const RATE=[[35,20000],[30,23000],[26,26000],[24,30000],[21,33000]];
+const HOL=['2026-12-25','2027-01-01','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-03-01','2027-03-03','2027-05-05','2027-05-13','2027-06-03','2027-06-06','2027-08-15','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-03','2027-10-04','2027-10-09','2027-10-11','2027-12-25','2027-12-27'];
+const kst=d=>new Date(d.getTime()+9*36e5),ymd=d=>kst(d).toISOString().slice(0,10);
+function startOf(from){const n=new Date(),k=kst(n),wd=x=>{const w=kst(x).getUTCDay();return w>0&&w<6&&!HOL.includes(ymd(x));};let d=n;
+ if(!(wd(d)&&k.getUTCHours()*60+k.getUTCMinutes()<17*60+30)){do{d=new Date(d.getTime()+864e5);}while(!wd(d));}
+ let s=ymd(new Date(d.getTime()+864e5));if(from&&from>s)s=from;return s;}
+function ageOf(n){const g=+n[6],y=((g===1||g===2||g===5||g===6)?1900:2000)+ +n.slice(0,2),m=+n.slice(2,4),d=+n.slice(4,6),t=kst(new Date());
+ const dt=new Date(Date.UTC(y,m-1,d));if(!(g>=1&&g<=8)||dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d)return -1;let a=t.getUTCFullYear()-y;if(t.getUTCMonth()+1<m||(t.getUTCMonth()+1===m&&t.getUTCDate()<d))a--;return a;}
+const rateOf=a=>{for(const[x,p]of RATE)if(a>=x)return p;return 0;};
+function apply(){$('step').textContent='1/3 신청 확인';const O=C.ap.opts||[],ph=String(C.phone||'').replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3');
+ M.innerHTML=`<p class="sm" style="margin:0 0 10px">비앤씨모터스 오토바이 렌탈 신청이에요. 보증금 없이, 보험·정비·소모품이 포함돼요.</p>
+ <div class="card"><label class="f" style="margin-top:0">이름<input id="nm" autocomplete="name" value="${esc(C.name==='고객'?'':C.name)}" placeholder="홍길동"></label>
+ <label class="f">연락처<input value="${esc(ph)}" disabled></label>
+ <label class="f">주민등록번호 <span style="color:var(--ac)">· 보험 등록용</span></label><div class="rr"><input id="r1" inputmode="numeric" maxlength="6" placeholder="앞 6자리" autocomplete="off"><b>-</b><input id="r2" type="password" inputmode="numeric" maxlength="7" placeholder="뒤 7자리" autocomplete="off"></div>
+ <p class="note">오토바이 보험에 운전자로 등록할 때만 써요. 암호화해서 보관하고 비앤씨모터스 대표만 볼 수 있어요.</p>
+ <label class="opt" style="margin-top:10px"><input type="checkbox" id="rg"> 주민등록번호 수집·이용 (보험 등록)에 동의해요 <em style="color:var(--neg);font-style:normal;font-size:12px;white-space:nowrap;margin-left:auto">(필수)</em></label></div>
+ <div class="card" id="rc"><b>렌탈료 (만 나이 기준)</b><p class="sm" style="margin:4px 0 0">주민등록번호를 넣으면 나이에 맞는 렌탈료가 나와요.</p></div>
+ <div class="card"><b>탈 오토바이</b>${O.map((o,i)=>`<label class="opt"><input type="radio" name="bk" value="${i}"${O.length===1?' checked':''}> ${esc(o.model||'오토바이')} <span class="sm" style="margin-left:auto">${esc(o.plate)}</span></label>`).join('')}</div>
+ <div class="card"><b>어디서 배달하세요?</b><label class="opt"><input type="radio" name="wk" value="루모라"> 루모라 소속 쿠팡이츠 <span class="sm" style="margin-left:auto">정산에서 차감</span></label><label class="opt"><input type="radio" name="wk" value="기타"> 다른 곳 <span class="sm" style="margin-left:auto">1주 선납</span></label></div>
+ <div class="card" id="sd"></div>
+ <p class="err" id="err"></p><button class="btn" id="ap">다음 (운전 자격 확인)</button>`;
+ const err=t=>{$('err').textContent=t;},sel=n=>{const x=M.querySelector(`input[name=${n}]:checked`);return x?x.value:null;};
+ const upd=()=>{err('');const n=$('r1').value.replace(/\D/g,'')+$('r2').value.replace(/\D/g,''),a=n.length===13?ageOf(n):-1,b=sel('bk'),o=b==null?null:O[+b];
+  $('rc').innerHTML=a<0?'<b>렌탈료 (만 나이 기준)</b><p class="sm" style="margin:4px 0 0">'+(n.length===13?'주민등록번호를 다시 확인해 주세요.':'주민등록번호를 넣으면 나이에 맞는 렌탈료가 나와요.')+'</p>':!rateOf(a)?'<b>만 '+a+'세</b><p class="err">만 21세 이상만 렌탈할 수 있어요.</p>':`<div class="row"><span>만 나이</span><span>${a}세</span></div><div class="row"><span>하루 렌탈료</span><span class="ok">${won(rateOf(a))}원</span></div><div class="row"><span>1주 (7일)</span><span>${won(rateOf(a)*7)}원</span></div><div class="row"><span>보증금</span><span>0원</span></div><p class="note">보험·정비·소모품 포함</p>`;
+  const w=sel('wk');$('sd').innerHTML=`<div class="row" style="font-weight:700"><span>운행 시작</span><span>${esc(dueTxt(startOf(o&&o.from)))}부터</span></div><p class="note">평일 오후 5시 30분까지 신청·서류가 끝나면 다음 날부터 탈 수 있어요. 그 뒤나 주말·공휴일이면 다음 평일에 보험을 신청하고 그다음 날부터 타요.</p>${w?`<p class="note">${w==='루모라'?'대여료는 루모라 정산금에서 매주 공제돼요.':'첫 주 7일분을 미리 내고, 이후에도 매주 7일분을 미리 내요.'}</p>`:''}`;
+  M.querySelectorAll('.opt').forEach(l=>{const x=l.querySelector('input');l.classList.toggle('on',!!(x&&x.checked));});};
+ $('r1').addEventListener('input',()=>{if($('r1').value.replace(/\D/g,'').length===6&&document.activeElement===$('r1'))$('r2').focus();upd();});
+ ['r2','nm'].forEach(i=>$(i).addEventListener('input',upd));M.querySelectorAll('input[type=radio],#rg').forEach(x=>x.addEventListener('change',upd));upd();
+ $('ap').onclick=async()=>{const nm=$('nm').value.trim(),n=$('r1').value.replace(/\D/g,'')+$('r2').value.replace(/\D/g,''),b=sel('bk'),w=sel('wk');
+  if(nm.length<2){err('이름을 입력해 주세요');$('nm').focus();return;}
+  if(n.length!==13||ageOf(n)<0){err('주민등록번호 13자리를 다시 확인해 주세요');$(n.slice(0,6).length<6?'r1':'r2').focus();return;}
+  if(!rateOf(ageOf(n))){err('만 21세 이상만 렌탈할 수 있어요');return;}
+  if(!$('rg').checked){err('주민등록번호 수집·이용에 동의해 주세요');return;}
+  if(b==null){err('탈 오토바이를 골라 주세요');return;}
+  if(!w){err('어디서 배달하시는지 골라 주세요');return;}
+  const bt=$('ap');bt.disabled=true;bt.textContent='저장하는 중…';
+  try{const j=await call('apply',{name:nm,rrn:n,agree:1,plate:O[+b].plate,work:w});if(!j||!j.ok){err(j&&j.err||'저장하지 못했어요. 다시 시도해 주세요');return;}C=j.c;render();scrollTo(0,0);}
+  catch(x){err('연결이 불안정해요. 다시 시도해 주세요');}finally{if(document.body.contains(bt)){bt.disabled=false;bt.textContent='다음 (운전 자격 확인)';}}};
+}
 function pdfjs(){return window.pdfjsLib?Promise.resolve(window.pdfjsLib):new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfjsLib);};s.onerror=no;document.head.appendChild(s);});}
 // 증명서 판독: 비밀번호(생년월일) 걸린 PDF를 열어 이름·생년월일·면허 종류·정지취소·발급일을 읽음
 async function parse(buf,name,birth,pw){const r={};let lib;try{lib=await pdfjs();}catch(e){r.fail=1;return r;}
@@ -89,8 +132,8 @@ async function parse(buf,name,birth,pw){const r={};let lib;try{lib=await pdfjs()
 const BIG=()=>{const m=String(C&&C.model||'');return /포르자|forza|xmax|티맥스|tmax/i.test(m)||(m.match(/\d{3,4}/g)||[]).some(x=>+x>125&&+x<2000);};
 const shrink=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.85));URL.revokeObjectURL(im.src);};im.onerror=no;im.src=URL.createObjectURL(f);});
 let LM='pdf';   // 면허증 사진 방식 (대표 12/19 송성현: 본인 명의 폰이 없어 증명서 발급 어려움)
-async function licCard(){const err=t=>{$('err').textContent=t;};const bd=$('bd').value.replace(/\D/g,''),lno=$('lno').value.trim(),f=$('f').files[0];
- if(bd.length!==6){err('생년월일 6자리를 입력해 주세요');$('bd').focus();return;}
+async function licCard(){const err=t=>{$('err').textContent=t;};const bd=C.ap?String(C.birth):$('bd').value.replace(/\D/g,''),lno=$('lno').value.trim(),f=$('f').files[0];
+ if(bd.length!==6){err('생년월일 6자리를 입력해 주세요');$('bd')&&$('bd').focus();return;}
  if(lno.replace(/\D/g,'').length<10){err('운전면허번호 12자리를 입력해 주세요');$('lno').focus();return;}
  if(!f){err('운전면허증 사진을 골라 주세요');return;}
  if(!/^image\//.test(f.type)){err('사진 파일만 올릴 수 있어요');return;}
@@ -100,8 +143,8 @@ async function licCard(){const err=t=>{$('err').textContent=t;};const bd=$('bd')
   if(!j||!j.ok){err(j&&j.err||'올리지 못했어요. 다시 시도해 주세요');return;}
   C.st=j.st;render();scrollTo(0,0);
  }catch(x){err('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요');}finally{if(document.body.contains(b)){b.disabled=false;b.textContent='확인 요청 보내기';}}}
-async function lic(){const err=t=>{$('err').textContent=t;};const bd=$('bd').value.replace(/\D/g,''),lno=$('lno').value.trim(),f=$('f').files[0],pw=$('pw').value;
- if(bd.length!==6){err('생년월일 6자리를 입력해 주세요');$('bd').focus();return;}
+async function lic(){const err=t=>{$('err').textContent=t;};const bd=C.ap?String(C.birth):$('bd').value.replace(/\D/g,''),lno=$('lno').value.trim(),f=$('f').files[0],pw=$('pw').value;
+ if(bd.length!==6){err('생년월일 6자리를 입력해 주세요');$('bd')&&$('bd').focus();return;}
  if(lno.replace(/\D/g,'').length<10){err('운전면허번호 12자리를 입력해 주세요');$('lno').focus();return;}
  if(!f){err('운전경력증명서 PDF를 골라 주세요');return;}
  if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){err('PDF 파일만 올릴 수 있어요');return;}

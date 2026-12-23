@@ -156,7 +156,7 @@ const ub=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 const md=s=>{const [,m,d]=s.split('-').map(Number);return `${m}/${d}`;};
 const dw=s=>{const [y,m,d]=s.split('-').map(Number);return `${m}/${d}(${'일월화수목금토'[new Date(y,m-1,d).getDay()]})`;};
 let R=null,tab='w',wi=0,di=0,sortK='fin',sortD=-1,WEEKS=[],DAYS=[],ROWS=[];
-let D=null,PWD='',EDITS={r:{},b:{},log:[]},BK=[];
+let D=null,PWD='',EDITS={r:{},b:{},log:[]},BK=[];window.__BKget=()=>BK;
 const REPO='davidy0508-source/lumora-settle',EPATH='admin/edits.json';
 const rkey=r=>r.name+'|'+r.ids.join(',');
 const __DK=new Map();function dkey(pw,salt,iter){const id=pw+'|'+btoa(String.fromCharCode(...salt))+'|'+iter;if(!__DK.has(id))__DK.set(id,(async()=>{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);})().catch(e=>{__DK.delete(id);throw e;}));return __DK.get(id);}   // 같은 비밀번호·소금이면 열쇠 다시 만들지 않음 (12/22 저장 속도)
@@ -1048,7 +1048,7 @@ async function xlWHT(m){const X=await loadXL();const {L}=whtOf(m);const ym=m.rep
 function monthPaid(id,m,before){let t=0;const r=riderOfId(id);if(!r)return 0;const ok=p=>p.startsWith(m)&&(!before||p<before);for(const d of r.daily)if(ok(d.payday)&&d.pay>0)t+=d.pay;for(const s of Object.values(r.settle||{}))if(ok(s.payday)&&s.fin>0)t+=s.fin;return t;}
 const GAOYU_SUB={bank:'우체국',acct:'110015186982',holder:'Piao guixiang'};   // 고유 와이프 계좌, 우체국 (대표 12/18)
 // ---------- 기사 직접 계좌 변경 (정산조회 → 저장창구 '계좌변경' 탭) ----------
-let ADMH='',ACCTS=null;const ACCT_URL='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
+let ADMH='',ACCTS=null;const ACCT_URL='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';window.__ADMget=()=>ADMH;window.__ACCTU=ACCT_URL;
 (()=>{const f=document.getElementById('fm');if(f)f.addEventListener('submit',()=>{const v=(document.getElementById('pw')||{}).value||'';if(v)crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(h=>{ADMH=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');});},true);})();
 // 로그인 직후: 기사 직접 변경 계좌를 우리 데이터 전체(기사정보·익일정산 파일·주정산·프로모션 이체)에 실시간 반영
 async function acctApply(){if(!ADMH&&typeof PWD==='string'&&PWD){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(PWD));ADMH=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');}
@@ -1156,11 +1156,50 @@ ${c.link}
 function ctAcct(r){const RR=window.__RR||[],has=x=>RR.some(q=>q.name===x&&!q.left);const a=(r.names||[r.n]).find(has)||'';
  const inf=x=>{const q=RR.find(y=>y.name===x);let i={};try{i=q&&typeof q.info==='object'&&q.info||{};}catch(e){}return i;};
  const ph=String(r.b.phone||inf(r.n).phone||(a?inf(a).phone:'')||'').replace(/\D/g,'');return {a,ph};}
+// 렌탈 문의·신청 (당근 B&C · 신청 링크) — 대표 계정만 (12/24)
+function apMsg(link){return `[비앤씨모터스] 렌탈 신청 안내
+
+안녕하세요, 비앤씨모터스입니다.
+아래 링크에서 신청해 주세요. 나이에 맞는 렌탈료와 운행 시작일이 바로 나옵니다.
+
+■ 보증금 없음 · 보험·정비·소모품 포함
+■ 준비물: 주민번호, 운전면허증 또는 운전경력증명서 (둘 중 1개)
+■ 평일 오후 5시 30분 전에 다 넣으시면 다음 날부터 운행
+
+신청 링크
+${link}
+
+문의 010-8075-5811`;}
+function apYmd(d){return new Date(d.getTime()+9*3600e3).toISOString().slice(0,10);}
+function apOpts(){const t=apYmd(new Date()),y=+t.slice(0,4);return (BK||[]).filter(b=>!b.user&&!b.hide).map(b=>{const n=String(b.note||'')+' '+String(b.insurer||''),m=n.match(/(\d{2})\s*세\s*(이상|↑)/),ins=m?+m[1]:0;let from='';const r=[...n.matchAll(/(\d{1,2})\/(\d{1,2})\s*(?:~|0?시?\s*부터)/g)];for(const x of r){let d=`${y}-${String(x[1]).padStart(2,'0')}-${String(x[2]).padStart(2,'0')}`;if(d<t&&+x[1]<3&&+t.slice(5,7)>10)d=`${y+1}-${d.slice(5)}`;if(d>t){from=d;break;}}return {plate:b.plate,model:b.model||'',ins,from};});}
+function apSt(c){const a=c.ap||{};if(!a.done)return ['링크 보냄 · 신청 대기','#fff4e0','#8a5a00'];if(c.st==='면허 확인 대기')return ['면허 확인 필요','#fdecea','#a32d2d'];if(c.st==='서명 완료')return a.insAt?['보험 신청 완료','#e6f4ea','#1e6b34']:['보험 신청 필요','#fdecea','#a32d2d'];if(c.st==='면허 확인됨')return ['서명 대기','#e7f0f9','#0b4f8a'];return ['신청함 · 면허 대기','#fff4e0','#8a5a00'];}
+function apDl(start){if(!/^\d{4}-\d{2}-\d{2}$/.test(start||''))return '';const d=new Date(start+'T00:00:00');d.setDate(d.getDate()-1);const t=apYmd(new Date());const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return (ds===t?'오늘':(d.getMonth()+1)+'월 '+d.getDate()+'일('+'일월화수목금토'[d.getDay()]+')')+' 17:30';}
+function apBox(){const L=(CTL||[]).filter(c=>c.ap&&!c.test),T=(CTL||[]).filter(c=>c.ap&&c.test),O=apOpts();
+ const ph=x=>{const d=String(x||'').replace(/\D/g,'');return d.length===11?d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7):d;};
+ const row=c=>{const a=c.ap||{},[st,bg,fg]=apSt(c),sel=(a.opts||[]).find(o=>o.plate===c.plate)||{};return `<div class="ctr"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><b>${esc(a.done?c.name:(c.name&&c.name!=='고객'?c.name:'손님'))}</b> <span style="font-size:13px">${esc(ph(c.phone))}</span></div><span class="pill" style="background:${bg};color:${fg}">${st}</span></div>
+ ${a.done?`<div class="apkv"><span>만 ${esc(a.age)}세 · 일 <b>${won(c.daily)}원</b></span><span>차 <b>${esc(c.plate)}</b> ${esc(c.model||'')}</span><span>${/공제/.test(c.pay||'')?'루모라 쿠팡 · 정산 공제':'다른 곳 배달 · 1주 선납'}</span><span>운행 시작 <b>${esc(ctDueTxt(c.start))}</b></span></div>
+ ${a.insUp?`<span class="apw">보험 나이 변경 필요 (차 보험 만 ${esc(sel.ins||'?')}세↑ → 만 ${esc(a.age)}세)</span>`:''}
+ <div class="mut" style="font-size:12px;margin-top:3px">${c.st==='서명 완료'&&!a.insAt?'보험 신청 마감 <b style="color:#a32d2d">'+esc(apDl(c.start))+'</b> · ':''}이름 ✓ 연락처 ✓ 주민번호 ✓ 면허 ${c.lic?'✓':'—'}${c.signAt?' · 서명 '+esc(new Date(c.signAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})):''}${a.insAt?' · 보험 신청 '+esc(new Date(a.insAt).toLocaleDateString('ko-KR')):''}</div>`
+ :`<div class="mut" style="font-size:12px;margin-top:3px">${esc(new Date(c.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))} 링크 만듦 · 고를 수 있는 차 ${(a.opts||[]).length}대 · ${c.seen?'열어 봄':'아직 안 열어 봄'}</div>`}
+ <div class="ctbs">${a.done?`<button type="button" data-ct="rrn" data-id="${esc(c.id)}" ${c.st==='서명 완료'&&!a.insAt?'class="pr"':''}>주민번호 보기</button>`:''}${c.st==='면허 확인 대기'?`<button type="button" data-ct="ok" data-id="${esc(c.id)}" class="pr">면허 확인 완료</button>`:''}${c.lic?`<a href="${esc(c.lic)}" target="_blank" rel="noopener">증명서 보기</a>`:''}${c.pdf?`<a href="${esc(c.pdf)}" target="_blank" rel="noopener">계약서 PDF</a>`:''}${c.st==='서명 완료'&&!a.insAt?`<button type="button" data-ct="ins" data-id="${esc(c.id)}">보험 신청 완료</button>`:''}${c.st!=='서명 완료'&&c.link?`<a href="${esc(ctSms(c.phone,apMsg(c.link)))}">문자 다시 보내기</a><button type="button" data-ct="copy" data-id="${esc(c.id)}">링크 복사</button>`:''}<button type="button" data-ct="del" data-id="${esc(c.id)}">삭제</button></div></div>`;};
+ const opt=(o,i)=>`<label class="apbk"><input type="checkbox" data-api="${i}" checked> <span>${esc(o.plate)} · ${esc(o.model)} · ${o.ins?'보험 '+o.ins+'세↑':`<select data-apins="${i}" style="font:inherit;font-size:12px"><option value="">보험 나이?</option><option>21</option><option>24</option><option>26</option><option>30</option><option>35</option></select>`} · ${o.from?esc(ctDueTxt(o.from))+'부터':'바로'}</span></label>`;
+ window.__APO=O;
+ return `<style>.apkv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 12px;font-size:13px;margin-top:5px}.apkv b{font-weight:600}.apw{display:inline-block;font-size:12px;background:#fdecea;color:#a32d2d;border-radius:6px;padding:2px 7px;margin-top:5px}.apbk{display:flex;gap:8px;align-items:center;border:1px solid #dde;border-radius:10px;padding:8px 10px;font-size:13px}.apg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px}
+ body.dark .apbk{border-color:#444}</style>
+ <h4 style="margin:12px 0 2px;font-size:15px">렌탈 문의·신청 ${L.length}건 <span class="mut" style="font-size:12px;font-weight:400">당근 B&amp;C 채팅 · 신청 링크 · 대표님만 보임</span></h4>
+ ${L.length?L.map(row).join(''):'<div class="mut" style="font-size:13px;padding:6px 0">아직 없어요</div>'}
+ ${T.length?`<details style="margin-top:6px"><summary class="mut" style="cursor:pointer;font-size:13px">시험용 ${T.length}건</summary>${T.map(row).join('')}</details>`:''}
+ <details style="margin-top:10px;border-top:1px solid #eee;padding-top:10px"><summary style="cursor:pointer;font-weight:700;font-size:14px">＋ 렌탈 신청 링크 보내기</summary><div class="mut" style="font-size:12px;margin-top:6px">손님이 링크에서 이름·주민번호·면허를 넣으면 나이에 맞는 렌탈료와 운행 시작일이 자동으로 나와요. 보증금 없음.</div>
+ <div class="ctf"><input id="apph" placeholder="휴대폰 01012345678" inputmode="numeric"><input id="apnm" placeholder="손님 이름 (모르면 비워 두기)"></div>
+ <div class="mut" style="font-size:12px;margin:8px 0 4px">고를 수 있는 차 (지금 빈 차 자동 선택)</div>
+ ${O.length?`<div class="apg">${O.map(opt).join('')}</div>`:'<div style="color:#a32d2d;font-size:13px">지금 빈 차가 없어요</div>'}
+ <label style="display:block;font-size:13px;margin-top:6px"><input type="checkbox" id="aptst"> 시험용</label>
+ <div id="ape" style="color:#a32d2d;font-size:13px;min-height:1em;margin-top:6px"></div><button type="button" class="pr" data-ct="apsend" style="margin-top:4px">링크 만들고 문자 보내기</button></details>`;}
 function ctAdminBox(R){if(window.ROLE==='view')return '';if(CTL===null){ctLoadAdm();return `<div class="mut" style="margin:0 0 10px">계약서 현황 불러오는 중…</div>`;}
- const live=CTL.filter(c=>!c.test),has=n=>CTL.some(c=>c.kind!=='외부'&&!c.test&&c.name===n);
+ const live=CTL.filter(c=>!c.test&&!c.ap),has=n=>CTL.some(c=>c.kind!=='외부'&&!c.test&&c.name===n);
  const none=R.filter(r=>!has(r.n));
  const chip=st=>st==='서명 완료'?'<span class="pill" style="background:#e6f4ea;color:#1e6b34">서명 완료</span>':st==='면허 확인 대기'?'<span class="pill" style="background:#fdecea;color:#a32d2d">면허 확인 필요</span>':st==='면허 확인됨'?'<span class="pill" style="background:#e7f0f9;color:#0b4f8a">서명 대기</span>':'<span class="pill" style="background:#fff4e0;color:#8a5a00">보냄 · 면허 대기</span>';
- const prev=CTL.filter(c=>c.st==='기존 계약'),sent=CTL.filter(c=>c.st!=='기존 계약');const done=live.filter(c=>c.st==='서명 완료').length,wait=live.filter(c=>c.st==='면허 확인 대기').length;
+ const prev=CTL.filter(c=>c.st==='기존 계약'),sent=CTL.filter(c=>c.st!=='기존 계약'&&!c.ap);const done=live.filter(c=>c.st==='서명 완료').length,wait=live.filter(c=>c.st==='면허 확인 대기').length;
  const row=c=>`<div class="ctr"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><b>${esc(c.name)}</b>${String(c.phone||'').replace(/\D/g,'')?' <span style="font-size:13px">'+esc(String(c.phone).replace(/\D/g,''))+'#</span>':''}</div>${chip(c.st)}</div><div class="mut" style="font-size:12px;margin-top:2px">${esc(c.plate)}${c.kind==='외부'?' · 외부 손님':''}${c.test?' · 시험':''}</div>
   ${c.kind!=='외부'&&c.st!=='서명 완료'?`<div class="mut" style="font-size:12px;margin-top:1px">${c.acct?'앱 '+esc(c.acct)+' · '+(c.seen?'앱에서 봄 '+esc(new Date(c.seen).toLocaleDateString('ko-KR')):'<b style="color:#a32d2d">앱에서 아직 안 봄</b>'):'기사 앱 없음 (문자)'}${c.due?' · 기한 '+esc(ctDueTxt(c.due))+(c.due<new Date(Date.now()+9*3600e3).toISOString().slice(0,10)?' <b style="color:#a32d2d">지남</b>':''):''}</div>`:''}
   ${c.lp?`<div class="mut" style="font-size:12px;margin-top:3px">자동 판독: ${esc(c.lp)}${c.birth?' · 증명서 비밀번호(생년월일) '+esc(c.birth):''}</div>`:''}
@@ -1170,6 +1209,7 @@ function ctAdminBox(R){if(window.ROLE==='view')return '';if(CTL===null){ctLoadAd
  return `<style>.ctbox{margin:0 0 12px}.cth{margin:14px 0 2px;font-size:13px;color:#555}.ctr{border-top:1px solid #eee;padding:9px 0}.ctbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ctbs a,.ctbs button,.ctbox .pr{font:inherit;font-size:12px;border:1px solid #ccd;background:#fff;color:#0b4f8a;border-radius:8px;padding:4px 10px;text-decoration:none;cursor:pointer}.ctbox .pr{background:#0b4f8a;color:#fff;border-color:#0b4f8a}.pill{font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}.ctf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}.ctf input,.ctf select{font:inherit;padding:7px 9px;border:1px solid #ccd;border-radius:8px;width:100%;box-sizing:border-box}</style>
  <div class="ctbox"><div class="mut" style="font-size:13px">서명 완료 <b style="color:#1e6b34">${done}</b> · 서명 대기 <b>${live.filter(c=>c.st!=='서명 완료'&&c.st!=='기존 계약').length}</b> · 면허 확인 필요 <b style="color:#a32d2d">${wait}</b> · 계약서 없음 <b>${none.length}</b>명</div>
  ${CTMSG?`<div style="color:#a32d2d;margin-top:6px">${esc(CTMSG)}</div>`:''}
+ ${window.ROLE==='admin'?apBox():''}
  ${none.length?`<h4 style="margin:10px 0 2px;font-size:14px">계약서 없는 기사 ${none.length}명</h4><div class="mut" style="font-size:12px">기사 앱이 있으면 앱으로, 없으면 문자로 보내요. 앱에서 안 보면 '문자로 보내기'. 서명 기한은 보낸 날부터 7일이에요.</div>${none.map(nrow).join('')}`:''}
  ${(()=>{const sw=sent.filter(c=>!c.test&&c.st!=='서명 완료').sort((a,c)=>(a.st==='면허 확인 대기'?-1:0)-(c.st==='면허 확인 대기'?-1:0)||(!!a.seen-!!c.seen)),sd=sent.filter(c=>!c.test&&c.st==='서명 완료'),stt=sent.filter(c=>c.test);
   return (sw.length?`<h4 class="cth">서명 대기 ${sw.length}</h4>${sw.map(row).join('')}`:'')+(sd.length?`<h4 class="cth">서명 완료 ${sd.length}</h4>${sd.map(row).join('')}`:'')+(stt.length?`<details style="margin-top:8px"><summary class="mut" style="cursor:pointer;font-size:13px">시험용 ${stt.length}건</summary>${stt.map(row).join('')}</details>`:'');})()}${prev.length?`<details style="margin-top:10px"><summary class="mut" style="cursor:pointer">기존 계약 있음으로 표시한 기사 ${prev.length}명</summary>${prev.map(c=>`<div class="ctr" style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(c.name)}</b> <span class="mut">${esc(c.plate)}${c.lp?' · '+esc(c.lp):''}</span></span><button type="button" data-ct="del" data-id="${esc(c.id)}">표시 취소</button></div>`).join('')}</details>`:''}
@@ -1179,6 +1219,9 @@ function ctAdminBox(R){if(window.ROLE==='view')return '';if(CTL===null){ctLoadAd
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ct]');if(!b)return;const k=b.dataset.ct,id=b.dataset.id;const c=(CTL||[]).find(x=>x.id===id);
  const busy=t=>{b.disabled=true;b.dataset.t=b.textContent;b.textContent=t;},fin=()=>{b.disabled=false;if(b.dataset.t)b.textContent=b.dataset.t;};
  try{
+ if(k==='rrn'&&c){if(window.ROLE!=='admin')return;busy('여는 중…');const j=await ctApi({act:'ctrrn',id});fin();if(!j.ok||!j.n){alert(j.err||'주민번호를 찾지 못했어요');return;}const n=String(j.n);prompt(c.name+'님 주민번호 (보험 등록용)',n.slice(0,6)+'-'+n.slice(6));return;}
+ if(k==='ins'&&c){if(!confirm(c.name+'님 보험 신청을 끝냈나요?'))return;busy('저장 중…');const j=await ctApi({act:'ctins',id});if(!j.ok){alert(j.err||'저장하지 못했어요');fin();return;}CTL=null;renderLpay();return;}
+ if(k==='apsend'){const ph=$('apph').value.replace(/\D/g,''),nm=$('apnm').value.trim(),er=$('ape'),O=window.__APO||[];er.textContent='';if(!/^01\d{8,9}$/.test(ph)){er.textContent='휴대폰 번호를 확인해 주세요';return;}const opts=[];for(const x of document.querySelectorAll('[data-api]'))if(x.checked){const i=+x.dataset.api,o=Object.assign({},O[i]);if(!o.ins){const s=document.querySelector('[data-apins="'+i+'"]');o.ins=s?+s.value:0;if(!o.ins){er.textContent=o.plate+' 보험 나이를 골라 주세요';return;}}opts.push(o);}if(!opts.length){er.textContent='차를 1대 이상 골라 주세요';return;}busy('만드는 중…');const j=await ctApi({act:'ctsend',apply:1,phone:ph,name:nm,opts,src:'관리자',test:$('aptst').checked});if(!j.ok){er.textContent=j.err||'만들지 못했어요';fin();return;}location.href=ctSms(ph,apMsg(j.link));CTL=null;setTimeout(()=>renderLpay(),800);return;}
  if(k==='copy'&&c){await navigator.clipboard.writeText(c.link);b.textContent='복사됨';setTimeout(()=>b.textContent='링크 복사',1500);return;}
  if(k==='ok'&&c){if(!confirm(c.name+'님 면허를 확인 완료로 바꿀까요? 증명서를 직접 보셨을 때만 눌러 주세요.'))return;busy('처리 중…');const j=await ctApi({act:'ctok',id});if(!j.ok){alert(j.err||'처리하지 못했어요');fin();return;}CTL=null;renderLpay();return;}
  if(k==='del'&&c){if(!confirm(c.st==='기존 계약'?c.name+'님 \'기존 계약 있음\' 표시를 취소할까요?':c.name+'님 계약서('+c.plate+')를 삭제할까요? 보낸 링크도 더 이상 열리지 않아요.'))return;busy('삭제 중…');const j=await ctApi({act:'ctdel',id});if(!j.ok){alert(j.err||'삭제하지 못했어요');fin();return;}CTL=null;renderLpay();return;}
@@ -1388,7 +1431,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  async function subscribe(ask){if(window.DEMO)return false;try{if(localStorage.getItem('lm_fcm_admin'))return true;}catch(e){}const r=await activeReg();if(!r)throw new Error('앱 준비가 안 됐어요'+(window.__swErr?' ('+window.__swErr+')':'')+'. 크롬으로 열어 새로고침 후 다시 눌러 주세요');let s=await r.pushManager.getSubscription();
   if(!s){if(!ask)return false;const k=(await post({act:'vapid'})).key;const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});}
   let prev=[];try{const c=await caches.open('lumora-me');const m=await c.match('/__me_admin');if(m)prev=(await m.json()).hs||[];}catch(e){}
-  const HS=[...new Set(prev.concat(H))];const j=await post({act:'sub',sub:s.toJSON(),hs:HS,grp:'admin'});const all=(j&&j.hs)||HS;
+  const HS=window.STAFF?H.slice():[...new Set(prev.concat(H))];const j=await post({act:'sub',sub:s.toJSON(),hs:HS,grp:'admin',staff:window.STAFF?1:0});const all=(j&&j.hs)||HS;
   try{const c=await caches.open('lumora-me');await c.put('/__me_admin',new Response(JSON.stringify({hs:all})));}catch(e){}return true;}  // 이 폰에서 로그인했던 관리자 계정(대표·이민주) 알림 모두 받기
  function btn(){const hd=document.querySelector('header.top>div:last-child');if(!hd||document.getElementById('anoti'))return;
   const b=document.createElement('button');b.className='btn';b.id='anoti';b.type='button';b.textContent='🔔 알림 받기';hd.insertBefore(b,hd.firstChild);
@@ -1396,7 +1439,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
   if(Notification.permission==='denied'){b.textContent='🔕 알림 차단됨';tip('이 폰에서 알림이 차단돼 있어요. 폰 설정 → 애플리케이션 → (크롬 또는 루모라 관리자) → 알림을 허용한 뒤 다시 열어 주세요.');}
   b.onclick=async()=>{b.disabled=true;b.textContent='설정 중…';try{const pm=await Promise.race([Notification.requestPermission(),new Promise(ok=>setTimeout(()=>ok('timeout'),8000))]);if(pm==='timeout'){b.textContent='🔔 알림 받기';b.disabled=false;tip('폰이 알림 허용 창을 숨겼어요. 크롬 주소창 왼쪽 자물쇠(또는 ⓘ) → 권한 → 알림 → 허용으로 바꾼 뒤 새로고침해 주세요. 설치한 앱이면 앱 아이콘 길게 누르기 → 앱 정보 → 알림 허용.');return;}if(pm!=='granted'){b.textContent='🔕 알림 차단됨';b.disabled=false;tip('알림 허용이 안 됐어요. 폰 설정 → 애플리케이션 → (크롬 또는 루모라 관리자) → 알림을 허용해 주세요.');return;}
    await Promise.race([subscribe(true),new Promise((_,no)=>setTimeout(()=>no(new Error('응답이 없어요(시간 초과)')),20000))]);b.textContent='🔔 알림 켜짐';tip('');setTimeout(()=>b.remove(),2000);}catch(e){b.textContent='다시 시도';b.disabled=false;tip('알림 설정 실패: '+((e&&e.message)||e)+' — 화면을 캡처해서 보내 주세요.');}};}
- const iv=setInterval(async()=>{if(!window.ROLE)return;clearInterval(iv);if(window.ROLE==='view')H=['8da989927dd19732'];
+ const iv=setInterval(async()=>{if(!window.ROLE)return;clearInterval(iv);if(window.ROLE==='view')H=['8da989927dd19732'];if(window.STAFF)H=window.STAFF==='김재민'?['6a7258371aac4307']:[];
   if(!('serviceWorker' in navigator)||!('PushManager' in window))return;
   const st=(m,bad)=>{try{if(localStorage.getItem('lm_fcm_admin')){m='🔔 앱 알림 켜짐 ('+(window.ROLE==='view'?'이민주':'대표')+')';bad=0;}}catch(_e){}let e=document.getElementById('anst');const hd=document.querySelector('header.top>div:last-child');if(!e&&hd){e=document.createElement('div');e.id='anst';e.style.cssText='width:100%;font-size:12px;margin-top:4px';hd.appendChild(e);}if(e){e.textContent=m;e.style.color=bad?'#b42318':'#2e7d32';}};
   if(Notification.permission==='default'){st('🔔 화면을 한 번 누르면 알림이 켜져요',1);document.addEventListener('pointerdown',function once(){document.removeEventListener('pointerdown',once,true);const rq=Notification.requestPermission();Promise.race([rq,new Promise(ok=>setTimeout(()=>ok('timeout'),8000))]).then(async pm=>{if(pm!=='granted'){st(pm==='timeout'?'🔕 허용 창이 안 떴어요 — 주소창 왼쪽 자물쇠(또는 폰 설정 → 앱 → 알림)에서 알림 허용':'🔕 알림이 거부됐어요 — 폰 설정 → 앱 → 알림에서 허용',1);return;}try{const ok=await subscribe(true);st(ok?'🔔 알림 켜짐 ('+(window.ROLE==='view'?'이민주':'대표')+')':'🔕 알림 등록 안 됨',!ok);}catch(e){st('🔕 알림 등록 실패: '+e.message,1);}});},true);return;}
@@ -1631,7 +1674,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const iv=setInterval(()=>{start().then(ok=>{if(ok)clearInterval(iv);});},500);setTimeout(()=>clearInterval(iv),120000);
 })();
 </script>
-<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612232355';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612240215';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* 기사 앱 비밀번호 초기화 (2026-12-15) */
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
  const load=()=>fetch('../rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{window.RPW=j||{};}).catch(()=>{window.RPW={};});load();
@@ -1645,8 +1688,8 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
 <script>/* 관리자 Play 앱(FCM): ?fcm=토큰 → 로그인되면 'fcm:' 구독으로 등록 → '루모라 관리자' 이름 알림 (2026-12-15) */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm_admin',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
- const tick=async()=>{try{const t=localStorage.getItem('lm_fcm_admin');if(!t||!window.ROLE||window.DEMO)return;const hs=[window.ROLE==='view'?'8da989927dd19732':'3b4873ef7ef7e6bd'];const key=t.slice(-16)+'|'+hs[0];if(localStorage.getItem('lm_fcmreg_admin')===key)return;
-  const r=await (await fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'sub',sub:{endpoint:'fcm:'+t},hs,grp:'admin'})})).json();if(r&&r.ok)localStorage.setItem('lm_fcmreg_admin',key);}catch(e){}};
+ const tick=async()=>{try{const t=localStorage.getItem('lm_fcm_admin');if(!t||!window.ROLE||window.DEMO)return;const hs=window.STAFF?(window.STAFF==='김재민'?['6a7258371aac4307']:[]):[window.ROLE==='view'?'8da989927dd19732':'3b4873ef7ef7e6bd'];const key=t.slice(-16)+'|'+hs[0];if(localStorage.getItem('lm_fcmreg_admin')===key)return;
+  const r=await (await fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'sub',sub:{endpoint:'fcm:'+t},hs,grp:'admin',staff:window.STAFF?1:0})})).json();if(r&&r.ok)localStorage.setItem('lm_fcmreg_admin',key);}catch(e){}};
  setInterval(tick,5000);setTimeout(tick,2000);})();</script>
 <script>
 // ---------- 앱 설치 현황 (윤창식만, 2026-12-16): 기사 로그인 때 앱/웹 기록 → 저장창구 '접속' 탭 ----------
@@ -1728,5 +1771,17 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
 (()=>{let busy=false;const sel=()=>{const b=document.querySelector('.tabs [role=tab][aria-selected="true"]');return b&&b.id;};
  document.addEventListener('click',e=>{if(busy||!e.target.closest)return;const b=e.target.closest('.tabs [role=tab]');if(!b||!b.id)return;const p=sel();if(!p||p===b.id)return;try{const s=history.state||{};if(!s.lmtab)history.replaceState(Object.assign({},s,{lmtab:p}),'');history.pushState({lmtab:b.id},'');}catch(x){}},true);
  addEventListener('popstate',e=>{const s=e.state||{};const ov=document.getElementById('qov');if(ov&&!s.lmov){ov.remove();return;}if(s.smsv)return;const t=s.lmtab;if(t&&t!==sel()){const b=document.getElementById(t);if(b){busy=true;try{b.click();}finally{busy=false;}window.scrollTo(0,0);}}});
+})();</script>
+<script>/* 렌탈 배정 → 비앤씨 정비관리 자동 반영 (12/23 대표 "자동화"): 렌탈 원본(BK)이 바뀌면 저장창구로 보냄 */
+(()=>{let last='';try{last=localStorage.getItem('lm_rentas')||''}catch(e){}
+ async function push(){try{const ADMH=window.__ADMget&&window.__ADMget(),BK=window.__BKget&&window.__BKget();if(!ADMH||!BK||!BK.length)return;
+  const L=BK.map(b=>({k:String(b.plate||'').replace(/\s/g,''),p:b.plate||'',u:b.user||'',ph:String(b.phone||'').replace(/\D/g,''),s:String(b.start||'').slice(0,10),m:b.model||'',y:String(b.year||'')})).filter(x=>x.k);
+  const h=JSON.stringify(L);if(h===last)return;
+  const j=await (await fetch(window.__ACCTU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'rentpush',adm:ADMH,list:L})})).json();
+  if(j&&j.ok){last=h;try{localStorage.setItem('lm_rentas',h)}catch(e){}}}catch(e){}}
+ let t=0;const soon=(ms)=>{clearTimeout(t);t=setTimeout(push,ms)};
+ let n=0;const iv=setInterval(()=>{n++;const B=window.__BKget&&window.__BKget();if((B&&B.length&&window.__ADMget&&window.__ADMget())||n>90){clearInterval(iv);soon(500)}},1000);
+ const w=window.saveViaProxy;if(typeof w==='function')window.saveViaProxy=async b=>{const r=await w(b);soon(1500);return r};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon(1000)});
 })();</script>
 </body></html>

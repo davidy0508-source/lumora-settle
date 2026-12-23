@@ -157,6 +157,9 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;flex-wrap:wrap;gap:2px 8px;alig
 </style>
 <section id="v-prices" class="view" hidden>
  <p class="note">우리 단가는 공임 포함, 비앤씨가 받는 금액입니다. 토비스 기준가는 정품 부품 + 공임(시간당 45,000원), 부가세 포함으로 바이크노트 예상가와 같은 계산입니다. 단가가 없는 항목은 정비할 때 직접 입력합니다.</p>
+ <div class="pt" id="gsCard"><div class="gsHd"><h3>통합 검색</h3><span>우리 단가 · 토비스 · 정품 부품 · 시중가 · 매뉴얼</span></div>
+ <div class="gsBox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gq" type="search" placeholder="차종 + 부품 (예: PCX 브레이크패드)" autocomplete="off" enterkeyhint="search" aria-label="단가·부품 검색"></div>
+ <div class="gsCh" id="gsChips"></div><div id="gsOut"></div></div>
  <div class="pt" id="tbCard"></div>
  <div id="pForm"></div>
  <button class="btn acc" id="pSave" style="width:100%">단가 저장</button>
@@ -255,9 +258,19 @@ async function fetchFile(){if(VIA()){const g=await px({act:'get'});if(!g.ok)thro
  const r=await fetch('data.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('데이터 파일을 불러오지 못했습니다');return {j:await r.json(),sha:null}}
 let SYNC=null,SYNCED=false;fetch('sync.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{SYNC=j;if(S.ready)render()}).catch(()=>{});
 // 정산 관리자에서 바꾼 보험 만기를 반영 (더 늦은 날짜만)
-function applySync(){if(!SYNC||!SYNC.v)return [];const ch=[];for(const v of S.v){if(isC(v))continue;const k=v.key||keyOf(v.plate);const x=SYNC.v.find(y=>y.key===k);if(x&&x.insEnd&&x.insEnd>(v.insEnd||'')){ch.push([v.id,x.insEnd,v.plate]);v.insEnd=x.insEnd}}
+function applySync(){if(!SYNC||!SYNC.v||window.__CACHE_ONLY)return [];const ch=[];for(const v of S.v){if(isC(v))continue;const k=v.key||keyOf(v.plate);const x=SYNC.v.find(y=>y.key===k);if(x&&x.insEnd&&x.insEnd>(v.insEnd||'')){ch.push([v.id,x.insEnd,v.plate]);v.insEnd=x.insEnd}}
  if(ch.length&&!SYNCED&&(ls.get('bnc_admin')==='1'||TOK())&&!busy){SYNCED=true;setTimeout(()=>mutate(st=>{for(const [id,d] of ch)if(st.v[id]&&d>(st.v[id].insEnd||''))st.v[id].insEnd=d},'보험 만기 자동 반영 '+ch.map(c=>c[2]).join(', ')).catch(()=>{SYNCED=false}),500)}return ch}
-let __LST=null;function setState(st){try{__LST=JSON.stringify(st)}catch(e){}const L=o=>Object.entries(o||{}).map(([id,x])=>({id,...x}));S.v=L(st.v);S.j=L(st.j);S.a=L(st.a);S.prices=st.prices||null;S.sync=st.sync||null;S.ready=true;S.err='';render();alSync();rentSync()}
+// 관리자 앱 렌탈 탭(원본) 배정을 자동 반영 (12/23 대표 "자동화"): 저장창구 sh_rentget → 기사·전화·시작일·기종·연식
+let RENTAS=null,RENTAS_T=0,RENTSYNCED='';
+function rentFetch(){if(window.BNC_DEMO||!PROXY||!PIN()||Date.now()-RENTAS_T<20000)return;RENTAS_T=Date.now();px({act:'sh_rentget'}).then(j=>{if(j&&j.ok&&Array.isArray(j.v)&&j.v.length){RENTAS=j.v;if(S.ready)render()}}).catch(()=>{})}
+const phF=d=>{d=String(d||'').replace(/\D/g,'');return d.length===11?d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7):d};
+function rentDiff(v,x){const o={};if((v.rider||'')!==(x.u||''))o.rider=x.u||'';if(String(v.phone||'').replace(/\D/g,'')!==(x.ph||''))o.phone=phF(x.ph);
+ if(x.s&&(v.start||'')!==x.s)o.start=x.s;if(!x.u&&v.start&&(v.rider||''))o.start='';if(x.m&&!v.model)o.model=x.m;if(x.y&&!v.year)o.year=x.y;
+ const r=('rider' in o)?o.rider:v.rider;if(r&&v.status==='대기')o.status='운행';if(!r&&v.status==='운행')o.status='대기';return Object.keys(o).length?o:null}
+function rentApply(){if(!RENTAS||window.__CACHE_ONLY)return;const ch=[];for(const v of S.v){if(isC(v)||v.status==='매각/폐차')continue;const k=v.key||keyOf(v.plate);const x=RENTAS.find(y=>y.k===k);if(!x)continue;const o=rentDiff(v,x);if(o){ch.push([v.id,x,v.plate,v.rider||'']);Object.assign(v,o)}}
+ const sig=JSON.stringify(ch.map(c=>[c[0],c[1]]));if(ch.length&&CAN()&&(ls.get('bnc_admin')==='1'||TOK())&&!busy&&RENTSYNCED!==sig){RENTSYNCED=sig;setTimeout(()=>mutate(st=>{for(const [id,x,,prev] of ch){const v=st.v[id];if(!v)continue;const o=rentDiff(v,x);if(!o)continue;Object.assign(v,o);v.updated=Date.now();v.by='관리자 렌탈 탭';
+   if('rider' in o&&prev!==(o.rider||'')){for(const a of Object.values(st.a||{}))if(a.v===id&&!a.to)a.to=today();if(o.rider){st.a=st.a||{};st.a[nid('a')]={v:id,plate:v.plate,rider:o.rider,from:v.start||today(),to:'',by:'관리자 렌탈 탭',at:Date.now()}}}}},'렌탈 배정 자동 반영 '+ch.map(c=>c[2]).join(', ')).catch(()=>{RENTSYNCED=''}),700)}}
+let __LST=null;function setState(st){try{__LST=JSON.stringify(st)}catch(e){}const L=o=>Object.entries(o||{}).map(([id,x])=>({id,...x}));S.v=L(st.v);S.j=L(st.j);S.a=L(st.a);S.prices=st.prices||null;S.sync=st.sync||null;S.ready=true;S.err='';render();if(!window.__CACHE_ONLY){alSync();rentSync();rentFetch()}}
 // 보험·정기검사 만기 일정을 창구에 올림 → 대표 관리자 앱 알림 (보험 3일 전, 검사 7일 전) (2026-12-16)
 let _alT=0;function alSync(){if(window.BNC_DEMO||!PROXY)return;clearTimeout(_alT);_alT=setTimeout(()=>{try{const L=[];for(const v of S.v){if(isC(v))continue;if(v.insEnd)L.push({k:'ins',p:v.plate,r:v.rider||'',d:String(v.insEnd).slice(0,10)});if(v.inspDue)L.push({k:'insp',p:v.plate,r:v.rider||'',d:String(v.inspDue).slice(0,10)})}px({act:'bncal',list:L}).catch(()=>{})}catch(e){}},1500)}
 // 손님 앱 '내 렌탈'용: 렌탈 차량을 기사 전화번호별로 창구 시트('렌탈차량')에 올림 (보험 만기는 안 보냄)
@@ -319,7 +332,7 @@ function view(){const v=(location.hash||'#home').slice(1);const ok=['home','bike
  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+ok);
  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));return ok}
 
-function render(){applySync();const v=view();
+function render(){applySync();rentApply();const v=view();
  $('#syncInfo').textContent=S.err||((S.sync?`${S.sync.source||''} · ${md(S.sync.at)} 반영`:'')+(S.ready&&!CAN()?' · 보기 전용':''));
  if(v==='home')rHome();if(v==='bikes')rBikes();if(v==='jobs')rJobs();if(v==='prices')rPrices();if(v==='cust'&&window.rCust)rCust();if(v==='cbike'&&window.rCbike)rCbike()}
 
@@ -724,7 +737,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(t.id==='setSave'){const nm=$('#meName').value.trim(),pn=$('#pinIn').value.trim(),tk=$('#tokIn').value.trim();ls.set('bnc_me',nm);if(tk)ls.set('lm_gh',tk);$('#tokIn').value='';
   if(pn){if(!PROXY){toast('저장 창구가 아직 준비되지 않았습니다');return}ls.set('bnc_pin',pn);$('#pinIn').value='';px({act:'login'}).then(r=>{if(r.ok){ls.set('bnc_price',r.price?'1':'');ls.set('bnc_admin',r.admin?'1':'')}if(!r.ok){ls.set('bnc_pin','');toast(r.err||'이름 또는 비밀번호가 맞지 않습니다')}else toast('확인되었습니다. 이제 입력할 수 있습니다');setInfo();render()}).catch(()=>toast('저장 창구에 연결하지 못했습니다'));return}
   setInfo();toast('설정을 저장했습니다');return render()}
- if(t.id==='logout'||t.id==='logout2'){['bnc_pw','bnc_pin','bnc_price','bnc_admin','bnc_key'].forEach(k=>ls.set(k,''));location.reload()}
+ if(t.id==='logout'||t.id==='logout2'){['bnc_pw','bnc_pin','bnc_price','bnc_admin','bnc_key'].forEach(k=>ls.set(k,''));FC.clear();setTimeout(()=>location.reload(),150)}
 });
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='vf')saveV(e.target);if(e.target.id==='jf')saveJ(e.target)});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
@@ -795,8 +808,19 @@ addEventListener('hashchange',render);
 render();
 
 function setInfo(){const w=document.getElementById('who');if(w)w.textContent=VIA()?ME()+' 님':(TOK()?'관리자(토큰)':'');$('#meName').value=ME();$('#tokState').textContent=TOK()?'이 기기는 관리자 토큰으로 입력·저장할 수 있습니다.':VIA()?`${ME()} 님으로 입력·저장할 수 있습니다.`:'보기만 할 수 있습니다. 대표에게 받은 이름과 비밀번호를 넣으면 입력할 수 있습니다.'}
-async function reload(){try{const {j}=await fetchFile();setState(mqView(await dec(j)))}catch(e){}}
-async function login(pw,remember){const {j}=await fetchFile();const st=await dec(j,pw);PWD=pw;if(remember)ls.set('bnc_pw',pw);$('#login').hidden=true;setInfo();setState(st)}
+// 빠른 시작 (12/23 대표 "처음 킬 때 너무 느려"): 지난번 받은 암호화 파일 + 풀린 열쇠(꺼낼 수 없는 형태)를 이 기기에 보관 → 켜자마자 화면, 최신은 뒤에서
+const FC={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{try{const r=indexedDB.open('bnc_fast',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))},
+ async get(k){const d=await this.open();return new Promise(ok=>{try{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}})},
+ async put(k,v){const d=await this.open();return new Promise(ok=>{try{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(1);t.onerror=()=>ok(0)}catch(e){ok(0)}})},
+ async clear(){try{const d=await this.open();d.transaction('kv','readwrite').objectStore('kv').clear()}catch(e){}}};
+async function pwH(pw){return b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bnc|'+pw)))}
+async function fcSave(j,pw){try{if(window.BNC_DEMO)return;const key=await dkey(pw,ub(j.s),j.iter);await FC.put('c',{ph:await pwH(pw),s:j.s,iter:j.iter,key,j,at:Date.now()})}catch(e){}}
+async function fcBoot(pw){try{if(!pw||!window.indexedDB)return false;const c=await FC.get('c');if(!c||!c.key||c.ph!==await pwH(pw))return false;
+ __DK.set(pw+'|'+btoa(String.fromCharCode(...ub(c.s)))+'|'+c.iter,Promise.resolve(c.key));
+ const st=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(c.j.i)},c.key,ub(c.j.c))));
+ if(S.ready)return true;PWD=pw;window.__CACHE_ONLY=1;setInfo();setState(st);return true}catch(e){return false}}
+async function reload(){try{const {j}=await fetchFile();const st=await dec(j);window.__CACHE_ONLY=0;setState(mqView(st));fcSave(j,PWD)}catch(e){}}
+async function login(pw,remember){const {j}=await fetchFile();const st=await dec(j,pw);PWD=pw;if(remember)ls.set('bnc_pw',pw);$('#login').hidden=true;window.__CACHE_ONLY=0;setInfo();setState(st);fcSave(j,pw)}
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();let pw=$('#lpw').value;if(!pw)return;$('#lerr').textContent='확인 중…';
  const nm=$('#lnm').value.trim();
  if(nm==='검토'&&pw==='review-5595f6'){try{const st=await (await fetch('demo.json?t='+Date.now(),{cache:'no-store'})).json();window.BNC_DEMO=1;$('#login').hidden=true;$('#lpw').value='';setState(st);const w=document.getElementById('who');if(w)w.textContent='검토용 데모 (가짜 데이터)';}catch(err){$('#lerr').textContent='불러오지 못했습니다'}return}
@@ -807,15 +831,16 @@ $('#lf').addEventListener('submit',async e=>{e.preventDefault();let pw=$('#lpw')
  try{await login(pw,nm?false:$('#lrem').checked);$('#lpw').value=''}catch(err){$('#lerr').textContent=err&&err.name==='OperationError'?'비밀번호가 맞지 않습니다':'불러오지 못했습니다. 잠시 후 다시 시도해 주세요'}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PWD&&!busy&&!MQ.length)reload()});
 {const saved=ls.get('bnc_pw'),key=ls.get('bnc_key');
- const showLogin=()=>{$('#login').hidden=false;$('#lerr').textContent=''};
+ const showLogin=()=>{$('#login').hidden=false;$('#lerr').textContent='';FC.clear()};
  if(PROXY&&ME()&&PIN()){
   // 새로고침해도 바로 들어가도록: 지난번 받은 키로 먼저 열고, 서버 확인은 뒤에서
-  if(key){$('#login').hidden=true;login(key,false).catch(()=>{ls.set('bnc_key','');showLogin()})}
+  if(key){$('#login').hidden=true;fcBoot(key);login(key,false).catch(()=>{ls.set('bnc_key','');showLogin()})}
   else $('#login').hidden=true;
   px({act:'login'}).then(r=>{if(!r.ok||!r.key){if(r.err||r.ok===false){['bnc_pin','bnc_price','bnc_key'].forEach(k=>ls.set(k,''));showLogin()}return}
    ls.set('bnc_price',r.price?'1':'');ls.set('bnc_admin',r.admin?'1':'');const changed=r.key!==key;ls.set('bnc_key',r.key);if(changed||!PWD)return login(r.key,false);setInfo()}).catch(()=>{if(!PWD)showLogin()});}
- else if(saved){$('#login').hidden=true;login(saved,false).catch(()=>{ls.set('bnc_pw','');showLogin()})}
+ else if(saved){$('#login').hidden=true;fcBoot(saved);login(saved,false).catch(()=>{ls.set('bnc_pw','');showLogin()})}
 }
+window.__GS={P,tierOf,tbGet,tbRows,esc,won};
 }
 </script>
 <script>document.getElementById('hq')&&document.getElementById('hq').addEventListener('input',()=>rHome());</script>
@@ -1052,4 +1077,17 @@ body:has(#sheet:not([hidden])) .camfab,body:has(#login:not([hidden])) .camfab{di
 .aib{display:grid;gap:10px}.aiimg{width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:#000}
 </style>
 
+<style>
+#gsCard{padding:14px}
+.gsHd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}.gsHd h3{margin:0;font-size:17px}.gsHd span{font-size:12.5px;color:var(--mute)}
+.gsBox{position:relative}.gsBox svg{position:absolute;left:13px;top:50%;width:20px;height:20px;margin-top:-10px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+#gq{width:100%;box-sizing:border-box;font-size:17px;padding:13px 14px 13px 42px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);outline:none;transition:border-color .15s,background .15s}
+#gq:focus{border-color:var(--acc);background:var(--card)}
+</style>
+<script>/* 통합 검색은 단가 탭을 열거나 화면이 한가할 때 불러옴 */
+(()=>{let d=0;const ld=()=>{if(d)return;d=1;const s=document.createElement('script');s.src='gs.js?v=1';document.body.appendChild(s)};
+const I=document.getElementById('gq');if(!I)return;I.addEventListener('focus',ld,{once:true});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-v="prices"]'))ld()},true);
+const hc=()=>{if(location.hash==='#prices')ld()};hc();addEventListener('hashchange',hc);addEventListener('load',()=>setTimeout(()=>window.requestIdleCallback?requestIdleCallback(ld,{timeout:1500}):ld(),2500))})();
+</script>
 </body></html>

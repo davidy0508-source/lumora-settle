@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>루모라 브리핑</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#C43D0A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="루모라 브리핑">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="/news/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/news/icon-192.png">
+<script>
+(()=>{
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unz(b64){const u=ub(b64);const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'));return await new Response(st).text()}
+
+const ST=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.__bip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;showInst()});
+addEventListener('appinstalled',()=>{window.__bip=null;showInst()});
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA),INAPP=/KAKAOTALK|NAVER|FBAN|FBAV|Instagram|Line\//i.test(UA);
+function guide(){
+  if(INAPP)return '카카오톡·네이버 안에서는 설치가 안 돼요. 오른쪽 위 메뉴(⋮) → <b>다른 브라우저로 열기</b> 후 다시 눌러 주세요.';
+  if(IOS)return '사파리 아래 <b>공유(□↑)</b> → <b>홈 화면에 추가</b> → 추가';
+  return '크롬 오른쪽 위 <b>메뉴(⋮)</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>';
+}
+window.lmInstall=async function(){
+  if(window.__bip){const e=window.__bip;window.__bip=null;e.prompt();try{await e.userChoice}catch(x){}showInst();return true}
+  return false;
+};
+function showInst(){
+  const ib=document.getElementById('ib');if(!ib)return;
+  if(ST){ib.hidden=true;return}
+  ib.hidden=false;const g=document.getElementById('instg');
+  g.innerHTML=window.__bip?'':guide();
+}
+document.addEventListener('click',async e=>{if(e.target&&e.target.id==='inst'){if(!(await window.lmInstall()))document.getElementById('instg').innerHTML=guide()}});
+const $=s=>document.querySelector(s);
+const URLE='/news/news.enc.json',CN='news-data';
+let J=null,shown='';
+const cget=async()=>{try{const r=await caches.match(URLE,{cacheName:CN});return r?await r.json():null}catch(e){return null}};
+const cput=t=>{try{caches.open(CN).then(c=>c.put(URLE,new Response(t,{headers:{'content-type':'application/json'}}))).catch(()=>{})}catch(e){}};
+const net=()=>fetch(URLE,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('net');return r.text()}).then(t=>{const j=JSON.parse(t);cput(t);return j});
+// 열쇠 보관: 꺼내 볼 수 없는 형태로 이 기기에만. 다음부터 열쇠 만드는 시간을 건너뜀
+const idb=(m,f)=>new Promise(ok=>{try{const q=indexedDB.open('lm_news',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>ok(null);q.onsuccess=()=>{try{const t=q.result.transaction('k',m),r=f(t.objectStore('k'));r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}}}catch(e){ok(null)}});
+const kget=()=>idb('readonly',o=>o.get('main')),kput=v=>idb('readwrite',o=>o.put(v,'main')),kdel=()=>idb('readwrite',o=>o.delete('main'));
+let N=net();N.catch(()=>{});
+const C0=cget(),K0=kget();
+let K=null;
+async function keyOf(j,pw){
+  const id=j.s+':'+j.iter;if(K&&K.id===id&&K.pw===pw)return K.k;
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(j.s),iterations:j.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  K={id,pw,k};return k;
+}
+async function plain(j,k){const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))));return o.z?await unz(o.z):o.html}
+function paint(h,j){shown=j.i;document.open();document.write(h);document.close();hook()}
+// 화면을 새로 쓰면 신호 연결이 지워지므로 다시 연결
+let touched=false;
+function hook(){
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e});
+  addEventListener('appinstalled',()=>{window.__bip=null;const b=document.getElementById('lmi');if(b)b.remove()});
+  ['pointerdown','keydown','wheel','touchmove'].forEach(t=>addEventListener(t,()=>{touched=true},{once:true,passive:true}));
+}
+// 저장본을 먼저 보여 준 뒤 새 글이 있으면 바꿈. 이미 읽는 중이면 단추로 알림
+async function fresh(getKey){
+  try{
+    const j=await N;if(j.i===shown)return;
+    const h=await plain(j,await getKey(j));
+    if(!touched){paint(h,j);return}
+    const b=document.createElement('button');b.id='lmnew';b.type='button';b.textContent='새 브리핑 보기';
+    b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:99;min-height:48px;padding:0 22px;border:0;border-radius:99px;background:#C43D0A;color:#fff;font-weight:700;font-size:16px;box-shadow:0 4px 16px #0005';
+    b.onclick=()=>{paint(h,j);scrollTo(0,0)};document.body.append(b);
+  }catch(e){}
+}
+async function submit(pw,keep){
+  $('#err').textContent='';$('#go').disabled=true;
+  try{
+    let j;try{j=await N}catch(e){N=net();N.catch(()=>{});try{j=await N}catch(x){j=await C0;if(!j)throw x}}
+    const k=await keyOf(j,pw),h=await plain(j,k);
+    if(keep){LS.set('lm_news_pw',pw);await kput({id:j.s+':'+j.iter,k})}else{LS.del('lm_news_pw');await kdel()}
+    paint(h,j);
+  }catch(e){
+    $('#go').disabled=false;
+    $('#err').textContent=(e&&e.name==='OperationError')?'비밀번호가 맞지 않아요':'불러오지 못했어요. 인터넷 연결을 확인해 주세요';
+  }
+}
+async function auto(pw){
+  const sk=await K0;
+  const getKey=async j=>{const id=j.s+':'+j.iter;if(sk&&sk.id===id)return sk.k;const k=await keyOf(j,pw);kput({id,k});return k};
+  try{
+    const c=await C0;
+    if(c){let h=null;try{h=await plain(c,await getKey(c))}catch(e){}if(h){paint(h,c);fresh(getKey);return}}
+    const j=await N;paint(await plain(j,await getKey(j)),j);
+  }catch(e){
+    await RD;document.documentElement.classList.remove('auto');
+    if(e&&e.name==='OperationError'){LS.del('lm_news_pw');kdel();$('#err').textContent='비밀번호가 바뀌었어요. 다시 입력해 주세요'}
+    else $('#err').textContent='불러오지 못했어요. 인터넷 연결을 확인해 주세요';
+  }
+}
+const RD=new Promise(ok=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',ok,{once:true}):ok());
+RD.then(()=>{if(shown||!$('#f'))return;showInst();$('#f').addEventListener('submit',e=>{e.preventDefault();const pw=$('#pw').value;if(pw)submit(pw,$('#keep').checked)})});
+const sv=LS.get('lm_news_pw');if(sv){document.documentElement.classList.add('auto');auto(sv)}
+if('serviceWorker' in navigator)setTimeout(()=>navigator.serviceWorker.register('/news/sw.js',{scope:'/news/',updateViaCache:'none'}).catch(()=>{}),sv?1500:0);
+})();
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#0f1112);--card:light-dark(#fff,#1a1d1f);--ink:light-dark(#14181B,#eef0f1);--sub:light-dark(#46515b,#b3bbc2);--line:light-dark(#e1e4e8,#2d3337);--ac:#C43D0A}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+.box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 22px;text-align:center}
+.logo{width:64px;height:64px;border-radius:16px;margin:0 auto 14px;display:block}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.02em}
+p{margin:0 0 18px;color:var(--sub);font-size:15px}
+input[type=password]{width:100%;height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:18px;padding:0 14px;outline:none}
+input[type=password]:focus{border-color:var(--ac)}
+label{display:flex;align-items:center;gap:8px;justify-content:center;margin:14px 0;font-size:15px;color:var(--sub);min-height:44px}
+label input{width:20px;height:20px;accent-color:var(--ac)}
+button{width:100%;height:52px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:18px;font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.6}
+.err{color:light-dark(#B42318,#ff9d90);font-size:15px;min-height:24px;margin-top:10px}
+
+#instg{margin:12px 2px 0;font-size:14px;line-height:1.6;color:inherit;opacity:.8;text-align:left}
+.ghost{margin-top:14px;background:transparent;color:var(--ac);border:2px solid var(--ac)}
+#instg{margin:12px 2px 0;font-size:15px;line-height:1.65;color:var(--sub);text-align:left}
+#instg b{color:var(--ink)}
+.auto .box{display:none}
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#C43D0A"/><path d="M18 44V20h6l10 15V20h6v24h-6L24 29v15z" fill="#fff"/></svg>
+  <h1>루모라 브리핑</h1>
+  <p>비밀번호를 입력하면 열려요</p>
+  <form id="f" autocomplete="on">
+    <input type="text" name="username" value="news" autocomplete="username" hidden>
+    <input type="password" id="pw" name="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호">
+    <label><input type="checkbox" id="keep" checked> 로그인 유지</label>
+    <button id="go" type="submit">열기</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+  <div id="ib" hidden><button id="inst" type="button" class="ghost">📲 앱으로 설치하기</button><p id="instg"></p></div>
+</div>
+
+</body>
+</html>
