@@ -8,6 +8,9 @@ const prDate=s=>String(s||'').trim().replace(/^(\d{4})(\d{2})(\d{2})$/,'$1.$2.$3
 const PST=()=>{if(!S.D.pstar)S.D.pstar={};return S.D.pstar};
 async function prLoadEasy(){if(PR.easy||PR.ez)return;PR.ez=true;try{const r=await fetch('/study/panre/easy.json?t='+Math.floor(Date.now()/600000));PR.easy=r.ok?await r.json():{items:[]}}catch(e){PR.easy={items:[]}}PR.ez=false;if(/^(panre|prd)$/.test(route()))prPaint()}
 const prEasyBy=id=>((PR.easy||{}).items||[]).find(x=>String(x.id)===String(id));
+// 쉬운 설명 본문(story·view·keep)은 판례를 열 때만 ez/<번호%200>.json 에서 불러옴
+function prEzD(ez){if(!ez||ez.story!==undefined)return 1;const b=Number(ez.id)%200;PR.ezb=PR.ezb||{};if(PR.ezb[b])return 0;
+  PR.ezb[b]=1;fetch('/study/panre/ez/'+b+'.json?t='+Math.floor(Date.now()/600000)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(m=>{for(const x of (PR.easy||{}).items||[]){const d=m[x.id];if(d)Object.assign(x,d)}}).catch(()=>{delete PR.ezb[b];PR.ezE=1}).then(()=>{if(route()==='prd')prPaint()});return 0}
 async function prFetch(u){const r=await fetch(PR.API+u+(u.includes('?')?'&':'?')+'OC='+PR.OC+'&type=JSON');if(!r.ok)throw new Error('법제처 응답 '+r.status);const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error('법제처 자료를 읽지 못했어요')}}
 async function prSearch(more){
   if(PR.busy)return;const q=PR.q.trim();if(PR.cat==='★ 저장'||PR.cat==='설명 있는 것'){prPaint();return}
@@ -79,9 +82,9 @@ function prDetBody(){const id=PR.id,ez=prEasyBy(id),p=PR.det[id],st=PST()[id]||{
   let h=`<h1 class="prh1">${esc(ez?ez.t:p?(p['사건명']||no):'불러오는 중…')}</h1><p class="sub">${esc(court)} ${esc(d)} ${esc(no)} ${esc(typ)}</p>`;
   if(ez)h+=`<div class="prtags"><span class="tag b">${esc(ez.cat||'')}</span>${(ez.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${ez.full?'<span class="tag o">전원합의체</span>':''}</div>
 <div class="card prez"><h2>한 줄로</h2><div class="prbig">${esc(ez.one)}</div></div>
-<div class="card prez"><h2>실제로 이런 일이 있었어요</h2><div class="prp">${esc(ez.story)}</div></div>
+${prEzD(ez)?`<div class="card prez"><h2>실제로 이런 일이 있었어요</h2><div class="prp">${esc(ez.story)}</div></div>
 <div class="card prez"><h2>법원은 이렇게 봤어요</h2><div class="prp">${esc(ez.view)}</div></div>
-<div class="card prez prkeep"><h2>기억할 것</h2><div class="prp">${esc(ez.keep)}</div></div>`;
+<div class="card prez prkeep"><h2>기억할 것</h2><div class="prp">${esc(ez.keep)}</div></div>`:`<div class="card prez"><p class="sub" id="prezl">${PR.ezE?'설명을 불러오지 못했어요. 다시 열어 주세요.':'설명 불러오는 중…'}</p></div>`}`;
   const stB=`<div class="prbtns"><button class="btn" data-prstar="${esc(id)}" aria-pressed="${!!st.s}">${st.s?'★ 저장됨':'☆ 저장'}</button>${ez?'':`<button class="btn ghost" data-prreq="${esc(id)}" ${st.q?'disabled':''}>${st.q?'쉬운 설명 요청함':'쉬운 설명 먼저 써 주세요'}</button>`}</div>`;
   if(!ez)h+=`<div class="card prnote"><div class="sub">아직 쉬운 설명을 안 썼어요. 아래는 법원 원문을 읽기 쉽게 나눈 거예요.</div></div>`;
   h+=stB;
