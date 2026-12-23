@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>비앤씨 정비관리</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" media="print" onload="this.media='all'">
 <style>
 /* VOICE: 정비소 작업대 위 관리대장 — 짧고 단단한 업무 말투
    IDEA: 번호판이 열쇠. 모든 화면이 번호판 태그에서 시작한다
@@ -393,8 +393,11 @@ function openV(id,kind,pre){const v=id?vById(id):(/\d/.test(pre||'')||!pre?{kind
  const J=id?jobsOf(id):[];const tot=J.filter(j=>j.type!=='quote').reduce((s,j)=>s+(+j.total||0),0);
  const A=id?S.a.filter(a=>a.v===id).sort((a,b)=>(b.from||'').localeCompare(a.from||'')):[];
  panel.innerHTML=`<div class="ph"><div>${id?plate(v.plate):`<b>${c?'손님 차량 등록':'렌탈 차량 추가'}</b>`} ${c?'<span class="tag cust">손님</span>':''}<div class="mute" style="font-size:14px;margin-top:4px">${id?esc(v.model||'')+(c?'':' · '+tierOf(v.model)+' 단가'):''}</div></div><button class="x" data-act="close" aria-label="닫기">×</button></div>
- <form id="vf" class="fm">${fields}<button class="btn acc w" type="submit">저장</button></form>
- ${id?`<button class="btn" style="width:100%;margin-top:8px" data-newj="${esc(id)}">+ 이 차량 정비 · 견적</button>
+ ${id?(()=>{const di=c?null:dday(v.insEnd),dq=c?null:dday(v.inspDue);const who=c?v.owner:v.rider;const ph=(v.phone||'').replace(/[^0-9]/g,'');
+ return `<div class="vsum">${c?'':`<span class="vst">${esc(v.status||'')}</span>`}<div class="vrow"><span>${c?'손님':'기사'}</span><b>${esc(who||'미배정')}</b></div>${v.phone?`<div class="vrow"><span>연락처</span><b>${esc(v.phone)}</b></div>`:''}${c?'':`<div class="vrow"><span>보험 만기</span><b class="${di!==null&&di<=14?'bad':''}">${v.insEnd?md(v.insEnd)+' · '+dtxt(di):'미입력'}</b></div><div class="vrow"><span>정기검사</span><b class="${dq!==null&&dq<=14?'bad':''}">${v.inspDue?md(v.inspDue)+' · '+dtxt(dq):'미입력'}</b></div>`}${v.odo?`<div class="vrow"><span>주행거리</span><b>${won(v.odo)}km</b></div>`:''}</div>
+ <div class="vact"><button class="btn acc" data-newj="${esc(id)}">+ 정비 · 견적</button>${ph?`<a class="btn" href="tel:${ph}">전화</a>`:''}</div>`})():''}
+ ${id?`<details class="vedit"><summary>차량 정보 ${CAN()?'수정':'자세히'}</summary>`:''}<form id="vf" class="fm">${fields}<button class="btn acc w" type="submit">저장</button></form>${id?'</details>':''}
+ ${id?`
  <div class="hist"><h3><span>정비 이력 ${J.length}건</span><span>${won(tot)}원</span></h3>${J.map(j=>`<button class="hr" data-job="${esc(j.id)}"><span><span class="mute">${md(j.date)}${j.odo?' · '+won(j.odo)+'km':''}</span> ${j.type==='quote'?'<span class="qt">견적</span> ':''}${(j.items||[]).map(i=>esc(i.n)).join(' · ')}</span><span>${won(j.total)}</span></button>`).join('')||'<p class="mute">정비 기록이 없습니다</p>'}</div>
  ${c?'':`<div class="hist"><h3><span>배정 이력</span></h3>${A.map(a=>`<div class="hr" style="cursor:default"><span>${esc(a.rider)}</span><span class="mute">${md(a.from)} ~ ${a.to?md(a.to):'현재'}</span></div>`).join('')||'<p class="mute">배정 기록이 없습니다</p>'}</div>`}
  <button class="lnk" style="margin-top:14px;color:var(--bad)" data-delv="${esc(id)}">차량 삭제</button>`:''}`;
@@ -866,4 +869,72 @@ function cls(m){const x=MODELS.find(a=>a[0]===m);if(x)return x[1];const n=Math.m
  $('#cbR').onclick=load;
 })();
 </script>
+<style id="v2">/* 2026-12-23 새 디자인 (v2) */
+:root{--bg:light-dark(#f2f3f5,#0f1112);--card:light-dark(#fff,#1a1d1f);--soft:light-dark(#f3f4f6,#23272a);--line:light-dark(#e3e6e9,#2c3135);--sh:light-dark(0 1px 2px rgba(16,24,40,.05),0 0 0 transparent);--rad:14px}
+body{-webkit-tap-highlight-color:transparent}
+.top{background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:grid!important;grid-template-columns:auto 1fr auto auto;align-items:center!important;gap:2px 8px!important;padding:10px max(4vw,14px) 10px!important}
+.brand b{font-size:18px!important;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.brand b::before{content:'B&C';font-size:11px;font-weight:800;letter-spacing:.02em;color:#fff;background:var(--acc);border-radius:7px;padding:4px 6px;line-height:1}
+#syncInfo{grid-column:2/-1;grid-row:2;justify-self:start;order:0!important;text-align:left!important;font-size:12px!important;color:var(--mute)}
+#who{grid-column:1;grid-row:2;justify-self:start;margin:0!important;font-size:12px!important;font-weight:700;background:var(--soft);border-radius:999px;padding:2px 9px;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
+#who:empty{display:none}#who::before{content:''!important}
+.brand>[data-inst]{grid-row:1;grid-column:3;margin:0!important}#logout2{grid-row:1;grid-column:4}
+.brand .btn{min-height:36px!important;padding:0 12px!important;font-size:13px!important;border-radius:999px;margin:0!important}
+.btn{border-radius:10px;transition:transform .08s}.btn:active{transform:scale(.97)}
+.btn.acc{box-shadow:0 2px 8px light-dark(rgba(255,90,31,.25),rgba(0,0,0,0))}
+.chip{border-radius:999px}
+input,select,textarea{border-radius:10px;background:var(--card)}
+h2{font-size:16px!important;font-weight:800;letter-spacing:-.01em;margin:22px 2px 10px!important}
+.fleet,.todo,.sums div,.card,.box,.item,[class*=card]{border-radius:var(--rad)!important;box-shadow:var(--sh);border-color:var(--line)!important}
+.fleet{padding:18px!important}.fbar{height:12px!important;border-radius:999px!important}
+.sums div{padding:14px!important}.sums b{font-size:22px!important}
+.plate{border-radius:7px;border-width:2px}
+.tabs a{transition:color .15s}
+.tabs a::before{content:'';display:block;width:24px;height:24px;margin:0 auto 3px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.tabs a[data-v=home]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='9' rx='1.5'/%3E%3Crect x='14' y='3' width='7' height='5' rx='1.5'/%3E%3Crect x='14' y='12' width='7' height='9' rx='1.5'/%3E%3Crect x='3' y='16' width='7' height='5' rx='1.5'/%3E%3C/svg%3E")}
+.tabs a[data-v=jobs]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z'/%3E%3C/svg%3E")}
+.tabs a[data-v=bikes]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='5.5' cy='17' r='3.5'/%3E%3Ccircle cx='18.5' cy='17' r='3.5'/%3E%3Cpath d='M5.5 17h5l3-6h3l2 6M13.5 11l-2-4H9M16 7h2'/%3E%3C/svg%3E")}
+.tabs a[data-v=prices]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z'/%3E%3Ccircle cx='7.5' cy='7.5' r='1.5'/%3E%3C/svg%3E")}
+.tabs a[data-v=cust]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3C/svg%3E")}
+.tabs a[data-v=cbike]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21a7 7 0 0 1 14 0M17 11h5M19.5 8.5v5'/%3E%3C/svg%3E")}
+#custN b{background:var(--bad)!important;color:#fff!important}
+/* 휴대폰: 아래 탭 막대 */
+@media (max-width:999px){
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:none!important;margin:0;padding:0 0 env(safe-area-inset-bottom)!important;background:light-dark(rgba(255,255,255,.96),rgba(24,27,29,.96));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+ .tabs a{padding:8px 0 7px!important;font-size:11.5px!important;font-weight:700;border:0!important;position:relative;letter-spacing:-.4px;white-space:nowrap}
+ .tabs a.on{color:var(--accInk)!important}
+ .tabs a.on::after{content:'';position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
+ #custN b{position:absolute!important;top:3px!important;left:calc(50% + 6px)!important;right:auto!important}
+ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+ .msg{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+ .sheet{z-index:25}
+}
+/* 태블릿·PC: 왼쪽 메뉴 */
+@media (min-width:1000px){
+ body{padding-left:216px}
+ .top{left:0}
+ .brand{max-width:1240px!important}
+ .tabs{position:fixed;left:0;top:0;bottom:0;width:216px;flex-direction:column;gap:4px;max-width:none!important;margin:0;padding:84px 12px 16px!important;background:var(--card);border-right:1px solid var(--line);z-index:6}
+ .tabs::before{content:'비앤씨 정비관리';position:absolute;top:22px;left:20px;font-weight:800;font-size:17px;color:var(--ink)}
+ .tabs a{flex:0 0 auto!important;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px!important;font-size:16px!important;border:0!important;border-radius:12px;position:relative}
+ .tabs a::before{margin:0;width:22px;height:22px}
+ .tabs a:hover{background:var(--soft)}
+ .tabs a.on{background:light-dark(#fff1ea,#33221a);color:var(--accInk)!important}
+ #custN b{margin-left:auto!important;position:static!important}
+ .brand b{visibility:hidden}.brand{grid-template-columns:auto 1fr auto auto auto!important}#who{grid-row:1!important;grid-column:2!important;justify-self:end!important}#syncInfo{grid-row:1!important;grid-column:3!important}.brand>[data-inst]{grid-column:4}#logout2{grid-column:5}
+ main{max-width:1240px!important;padding:20px 28px 60px!important}
+ #v-home:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:20px!important;grid-template-areas:"f h1" "f td" "h2 h2" "q q" "fl fl" "h3 h3" "sm sm"!important}
+ #v-home>.fleet{align-self:stretch;margin-top:12px}#v-home>h2:nth-child(2){margin-top:12px!important}#todo{position:static!important}
+ #fleetList:not(:empty){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:0}
+ #fleetList .flh{grid-column:1/-1}#fleetList .fl{border-right:1px solid var(--line)}#fleetList .fl:nth-child(even){border-right:0}
+ .sheet .panel{max-width:640px}
+}
+
+h2 small{flex-basis:auto!important;font-size:13px!important;font-weight:500!important}
+.vsum{background:var(--soft);border-radius:12px;padding:12px 14px;margin:4px 0 10px;position:relative}.vsum .vrow:first-of-type{padding-right:56px}.vrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:15px}.vrow span{color:var(--mute)}.vst{position:absolute;top:12px;right:14px;font-size:12px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 8px}
+.vact{display:flex;gap:8px;margin-bottom:10px}.vact .btn{flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:48px;font-size:16px}.vact a.btn{flex:0 0 96px;color:var(--ink)}
+.vedit{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:6px 0 4px}.vedit summary{cursor:pointer;font-weight:700;padding:13px 2px;list-style:none;display:flex;justify-content:space-between}.vedit summary::after{content:'펼치기 ▾';font-weight:500;color:var(--mute);font-size:14px}.vedit[open] summary::after{content:'접기 ▴'}.vedit summary::-webkit-details-marker{display:none}.vedit .fm{padding-bottom:12px}
+@media (max-width:699px){#addJ{flex:1 1 100%;order:3;min-height:48px}#jMonth{flex:1 1 0!important;width:auto}#billBtn{flex:0 0 auto}#addC,#addV{flex:1 1 calc(50% - 4px)}#v-bikes .sbox{flex:1 1 100%!important}.sums{grid-template-columns:1fr 1fr!important}.sums div:last-child:nth-child(odd){grid-column:1/-1}}
+</style>
 </body></html>
