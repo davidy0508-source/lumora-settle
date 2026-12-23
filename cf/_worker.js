@@ -1,0 +1,83 @@
+// 클라우드플레어 Pages 작업자 (배포 때 /tmp/site/_worker.js 로 복사됨)
+// 1) /index.html → / 내용 그대로 (무한 반복 방지, 12/19)
+// 2) /api/ai → 사진 인식 (번호판·계기판). 구글 저장창구를 거치지 않아 빠름 (12/23)
+//    열쇠는 클라우드플레어 Pages 비밀값 ANTHROPIC_KEY (대표가 직접 넣음). 사진은 저장하지 않음.
+const GAS = 'https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
+const PLATE = '사진 속 한국 번호판을 모두 읽으세요. 이륜차 번호판(윗줄 지역명, 아랫줄 한글 한 글자 + 숫자 4자리)은 bike 1, 승용차·화물차 번호판은 bike 0. 오토바이에 보이는 제조사 글씨(HONDA, YAMAHA 등)가 있으면 brand, 없으면 빈칸. 보이는 글자 그대로 읽고, 흐린 글자는 지어내지 말고 빼세요(숫자 4자리는 꼭). 가장 크게 보이는 번호판을 먼저. JSON 한 줄로만 답하세요: {"plates":[{"p":"번호","bike":1,"brand":""}]}';
+const ODO = '오토바이 계기판 사진입니다. 총 주행거리(ODO, TOTAL, 누적 km) 숫자만 찾으세요. TRIP·속도·시간·연비·기온·남은 거리 숫자는 빼세요. 잘 안 보이면 null. JSON 한 줄로만 답하세요: {"km":정수 또는 null}';
+
+function J(o, s) {
+  return new Response(JSON.stringify(o), {status: s || 200, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}});
+}
+async function sha(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function gas(q) {
+  const r = await fetch(GAS, {method: 'POST', headers: {'content-type': 'text/plain;charset=utf-8'}, body: JSON.stringify(q), redirect: 'follow'});
+  return r.json();
+}
+const mark = () => new Response('1', {headers: {'cache-control': 'max-age=3600'}});
+
+async function ai(r, e, ctx) {
+  if (r.method !== 'POST') return J({ok: false, err: '잘못된 요청'}, 405);
+  if (!e.ANTHROPIC_KEY) return J({ok: false, err: '사진 인식 준비 중입니다', setup: 1});
+  let q; try { q = await r.json(); } catch (x) { return J({ok: false, err: '잘못된 요청'}, 400); }
+  const name = String(q.name || '').trim(), pin = String(q.pin || '').trim();
+  const kind = q.kind === 'odo' ? 'odo' : 'plate', img = String(q.img || '');
+  if (!name || !pin) return J({ok: false, err: '개인 비밀번호로 로그인해야 합니다'});
+  if (!img || img.length > 2800000) return J({ok: false, err: '사진이 너무 큽니다'});
+  const c = caches.default, o = new URL(r.url).origin;
+  const mon = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
+  const authKey = o + '/__ai/auth/' + await sha(name + '\n' + pin), overKey = o + '/__ai/over/' + mon;
+  if (await c.match(overKey)) return J({ok: false, err: '이번 달 사진 인식 한도를 다 썼습니다'});
+  // 로그인 확인: 처음 한 번만 구글 창구에 묻고, 1시간 동안 기억
+  if (!(await c.match(authKey))) {
+    const a = await gas({act: 'ai_auth', name, pin}).catch(() => null);
+    if (!a || !a.ok) return J({ok: false, err: (a && a.err) || '로그인 확인을 못 했습니다'});
+    ctx.waitUntil(c.put(authKey, mark()));
+  }
+  // 사용량 세기는 답을 기다리지 않고 뒤에서
+  ctx.waitUntil(gas({act: 'ai_tick', name, pin}).then(t => {
+    if (t && t.over) return c.put(overKey, new Response('1', {headers: {'cache-control': 'max-age=86400'}}));
+  }).catch(() => {}));
+  let res;
+  try {
+    res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'content-type': 'application/json', 'x-api-key': e.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01'},
+      body: JSON.stringify({
+        model: e.AI_MODEL || 'claude-haiku-5-5', max_tokens: 300, thinking: {type: 'disabled'},
+        messages: [{role: 'user', content: [
+          {type: 'image', source: {type: 'base64', media_type: 'image/jpeg', data: img}},
+          {type: 'text', text: kind === 'odo' ? ODO : PLATE}]}]
+      })
+    });
+  } catch (x) { return J({ok: false, err: '인식 서버에 연결하지 못했습니다'}); }
+  if (res.status !== 200) return J({ok: false, err: '인식 서버 오류(' + res.status + ')'});
+  let t = '';
+  try { t = ((await res.json()).content || []).map(x => x.text || '').join(''); } catch (x) {}
+  const m = t.replace(/```(json)?/g, '').match(/\{[\s\S]*\}/);
+  let v; try { v = JSON.parse(m[0]); } catch (x) { return J({ok: false, err: '읽지 못했습니다'}); }
+  if (kind === 'odo') {
+    const km = Math.round(+v.km || 0);
+    return J(km > 0 && km < 1000000 ? {ok: true, km} : {ok: false, err: '숫자를 찾지 못했습니다'});
+  }
+  return J({ok: true, plates: (v.plates || []).slice(0, 5).map(x => ({
+    p: String(x.p || '').slice(0, 20), bike: x.bike ? 1 : 0, brand: String(x.brand || '').slice(0, 12)}))});
+}
+
+export default {
+  async fetch(r, e, ctx) {
+    const u = new URL(r.url);
+    if (u.pathname === '/api/ai') {
+      try { return await ai(r, e, ctx); } catch (x) { return J({ok: false, err: '읽지 못했습니다'}); }
+    }
+    if (u.pathname === '/index.html') {
+      u.pathname = '/';
+      const a = await e.ASSETS.fetch(new Request(u, r));
+      return new Response(a.body, {status: a.status, headers: a.headers});
+    }
+    return e.ASSETS.fetch(r);
+  }
+};
