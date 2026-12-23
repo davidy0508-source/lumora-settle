@@ -371,7 +371,7 @@ function phist(k,B){B=B||BIKE;const out=[];(B.hist||[]).filter(h=>rpOn(B,h)).for
  return out.sort((a,b)=>(b.km-a.km)||String(b.d).localeCompare(String(a.d)));}
 function plogAdd(k,km,d){BIKE.plog=[...(BIKE.plog||[]),Object.assign({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),k,km,d:d||'',u:Date.now()},BIKE.rp?{pl:BIKE.rp}:{})].slice(-300);}
 function planFor(m){const c=cls(m);return c==='750'?D750:c==='350'?D350:D125}
-let MSP=null;function msLoad(){return MSP||(MSP=new Promise((ok,no)=>{if(window.MS)return ok();const s=document.createElement('script');s.src='/m/mnt.js?v=30';s.onload=ok;s.onerror=()=>{MSP=null;no()};document.head.appendChild(s)}))}
+let MSP=null;function msLoad(){return MSP||(MSP=new Promise((ok,no)=>{if(window.MS)return ok();const s=document.createElement('script');s.src='/m/mnt.js?v=31';s.onload=ok;s.onerror=()=>{MSP=null;no()};document.head.appendChild(s)}))}
 function pkSheet(x,done){const o=document.createElement('div');o.className='psh';const km=kmNow();
  o.innerHTML=`<div class="bk"></div><div class="bd" role="dialog" aria-label="${esc(x.n)} 교체 기록"><div class="gr"></div><h2>${esc(x.n)} 교체 기록</h2>
  <div><label class="mute" for="pkd">교체한 날 (모르면 비워 두세요)</label><input class="in" id="pkd" type="date" max="${DT()}"></div>
