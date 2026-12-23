@@ -23,11 +23,20 @@ async function prSearch(more){
 function prCard(x){const ez=x.ez||prEasyBy(x.id),st=PST()[x.id];
   if(ez)return `<button class="card prc" data-prid="${esc(x.id)}"><div class="prh"><b>${esc(ez.no)}</b><span>${esc(ez.court)} ${esc(prDate(ez.d))}</span></div><div class="prt">${esc(ez.t)}</div><div class="sub">${esc(ez.one)}</div><div class="prtags"><span class="tag b">${esc(ez.cat||'')}</span>${(ez.tags||[]).slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${ez.full?'<span class="tag o">전원합의체</span>':''}${st&&st.s?'<span class="tag g">★</span>':''}</div></button>`;
   return `<button class="card prc prraw" data-prid="${esc(x.id)}"><div class="prh"><b>${esc(x.no)}</b><span>${esc(x.court)} ${esc(x.d)}</span></div><div class="prn">${esc(x.nm||'(사건명 없음)')}</div><div class="prtags"><span class="tag">${esc(x.k)}</span>${x.typ?`<span class="tag">${esc(x.typ)}</span>`:''}${st&&st.q?'<span class="tag o">설명 요청함</span>':''}${st&&st.s?'<span class="tag g">★</span>':''}<span class="small">원문 보기 ›</span></div></button>`}
+// 검색: 낱말 단위로 찾기 (예: '사기'는 '수사기관'·'군사기지'에 안 걸림). 키워드·제목에 있는 판례를 먼저 보여 줌
+const PRJ='이|가|을|를|은|는|와|과|로|으로|의|에|에서|도|만|죄|예요|이에요|입니다|다|꾼|범|미수';
+function prRx(q){const e=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return new RegExp('(^|[^가-힣])'+e+'|'+e+'(?=$|[^가-힣]|'+PRJ+')','i')}
+function prRank(E,q){if(!PR.rk||PR.rk.q!==q||PR.rk.n!==E.length){const rx=prRx(q),a=[],b=[];
+  const nq=q.replace(/\s/g,'');
+  for(const x of E){
+    if(String(x.no||'').replace(/\s/g,'').toLowerCase().includes(nq)||rx.test([x.t].concat(x.tags||[]).join(' ')))a.push(x);else if(rx.test([x.one,x.story,x.view,x.keep].join(' ')))b.push(x)}
+  PR.rk={q,n:E.length,L:a.concat(b)}}
+  return PR.rk.L}
 function prList(){
   const E=(PR.easy||{}).items||[],q=PR.q.trim().toLowerCase(),c=PR.cat;
   if(!PR.easy)return '<p class="empty">불러오는 중…</p>';
   if(c==='★ 저장'){const L=Object.entries(PST()).filter(([,v])=>v.s).sort((a,b)=>(b[1].u||0)-(a[1].u||0));return L.length?L.map(([id,v])=>prCard({id,no:v.no,d:v.d,court:v.court,nm:v.nm,k:v.k})).join(''):'<p class="empty">아직 저장한 판례가 없어요.<br>판례를 열고 ★ 저장을 누르면 여기 모여요.</p>'}
-  const ezM=E.filter(x=>(!q||[x.no,x.t,x.one,x.story,x.view,x.keep,(x.tags||[]).join(' ')].join(' ').toLowerCase().includes(q))&&(c==='전체'||c==='설명 있는 것'||x.cat===c));
+  const ezM=(q?prRank(E,q):E).filter(x=>c==='전체'||c==='설명 있는 것'||x.cat===c);
   let h='';
   if(c==='설명 있는 것'){return ezM.length?`<p class="sub">쉬운 설명 ${ezM.length}건${q?` · '${esc(PR.q.trim())}'`:''}</p>`+ezM.slice(0,PR.lim).map(x=>prCard({id:x.id,ez:x})).join('')+(ezM.length>PR.lim?'<button class="btn prmore" data-prlim="1">더 보기</button>':''):'<p class="empty">맞는 쉬운 설명이 아직 없어요.</p>'}
   const ids=new Set(ezM.map(x=>String(x.id)));
