@@ -145,12 +145,19 @@ h2{font-size:17px;margin:22px 0 8px;display:flex;flex-wrap:wrap;gap:2px 8px;alig
 <style>
 .pt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
 .pt h3{margin:0 0 8px;font-size:16px}.pt h3 small{font-weight:500;color:var(--mute)}
+.tbx{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.tbx summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px}
+.tby{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:14px}.tby select{flex:1;min-width:0}
+.chip.tbset{border-color:var(--acc)}.chip.tbs{border-style:dashed}
+.tbt{width:100%;border-collapse:collapse;font-size:14px}.tbt th{font-size:12px;color:var(--mute);font-weight:500;text-align:right;padding:4px 2px;border-bottom:1px solid var(--line)}.tbt th:first-child{text-align:left}
+.tbt td{padding:7px 2px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.tbt td:first-child{text-align:left;white-space:normal}.tbt td.tbv{font-weight:700}
 .prh,.prr{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,68px);gap:4px;align-items:center}.prh{font-size:12px;color:var(--mute);padding:4px 0;border-bottom:1px solid var(--line)}.prr{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.prr input{text-align:right;padding:7px 3px;font-size:14px;-moz-appearance:textfield}.prr input::-webkit-inner-spin-button,.prr input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:6px;margin-bottom:6px;align-items:center}
 .pr input[type=number]{text-align:right}
 </style>
 <section id="v-prices" class="view" hidden>
- <p class="note">공임 포함 가격입니다. 위에서 일반 손님 단가와 렌탈 단가를 바꿔 볼 수 있습니다. 렌탈 단가 출처는 비앤씨 렌탈용 정비단가(2026-12-03)이고, 일반 단가 중 타이어(앞 85,000 / 뒤 95,000)는 사장님 일반 고객가 참고입니다. 단가가 없는 항목은 정비할 때 직접 입력합니다.</p>
+ <p class="note">우리 단가는 공임 포함, 비앤씨가 받는 금액입니다. 토비스 기준가는 정품 부품 + 공임(시간당 45,000원), 부가세 포함으로 바이크노트 예상가와 같은 계산입니다. 단가가 없는 항목은 정비할 때 직접 입력합니다.</p>
+ <div class="pt" id="tbCard"></div>
  <div id="pForm"></div>
  <button class="btn acc" id="pSave" style="width:100%">단가 저장</button>
  <details class="pt"><summary style="font-weight:600;cursor:pointer">검색되는 정비 항목 전체 보기</summary><div id="catView" style="margin-top:8px;font-size:14px"></div></details>
@@ -288,7 +295,19 @@ const priceList=v=>{if(!v)return [];const t=tierOf(v.model);if(isC(v))return v.m
 let pm='gen';
 const nk=s=>(s||'').replace(/\s/g,'');
 const catAll=()=>[...CAT_ALL,...(P().extra||[])];
-const vById=id=>S.v.find(x=>x.id===id);
+/* 토비스 기준가: 바이크노트와 같은 계산 (정품가 + 공임 시간×45,000, 부가세 포함) */
+const TBM=[[/NMAX ?155|엔맥스 ?155/i,'f02badcb'],[/X-?ADV/i,'f881d6e0'],[/(포르자|FORZA) ?750/i,'fe7d9dde'],[/PCX|피씨엑스/i,'pcx'],[/NMAX|엔맥스/i,'nmax'],[/포르자|FORZA/i,'forza'],[/XMAX|엑스맥스/i,'xmax'],[/ADV/i,'adv']];
+const TBN={pcx:'PCX125',nmax:'NMAX125',f02badcb:'NMAX155',forza:'포르자 350',xmax:'XMAX 300',adv:'ADV 350',fe7d9dde:'포르자 750',f881d6e0:'X-ADV 750'};
+const tbId=m=>{for(const [r,i] of TBM)if(r.test(m||''))return i;return null};
+const TBC={};const tbGet=id=>TBC[id]||(TBC[id]=fetch('/m/tb/'+id+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete TBC[id];return null}));
+const tbLab=(h,k)=>h>0?Math.round(h*45000):(k==='tf'?25000:15000);
+const tbYi=(D,year)=>{const Y=+(String(year||'').match(/20\d\d/)||[])[0]||0;const ys=D.y.map(x=>+(x[0].match(/20\d\d/)||[])[0]||0);if(!Y)return D.y.length-1;
+ const le=ys.filter(y=>y&&y<=Y);const t=ys.includes(Y)?Y:le.length?Math.max(...le):ys[0];const c=ys.map((y,i)=>y===t?i:-1).filter(i=>i>=0);return c.find(i=>/ABS/.test(D.y[i][0]))??c.find(i=>!/CBS/.test(D.y[i][0]))??c[0]};
+const TBK=['drv','oil','of','air','mis','tf','pf','dsk','plug','bat'];
+const tbShort=n=>n.replace(/\s*\((?=[^)]*(mm|교체|되면))[^)]*\)/g,'').trim();
+const tbOur=(n,k)=>({drv:/세트/.test(n)?'구동계':'',oil:'엔진오일',of:'오일필터',air:'에어필터',mis:'미션오일',plug:'점화플러그',bat:'배터리',pf:/앞/.test(n)?'앞 패드':'뒤 패드',tf:/앞/.test(n)?'앞 타이어':'뒤 타이어',dsk:/앞/.test(n)?'앞 디스크':'뒤 디스크'}[k]||'');
+const tbRows=(D,i)=>{const G=(D.y[i]||[])[2]||{};return TBK.flatMap(k=>(G[k]||[]).map(x=>{let [n,code,p,h]=x;if(/롤러/.test(n)&&p<6000){n+=' (6개)';p*=6}n=tbShort(n);const l=tbLab(h,k),v=Math.round(p+l*1.1);return {n,k,code,p,h,l:Math.round(l*1.1),v,s:`토비스 정품 · 부품 ${won(p)} + 공임 ${won(Math.round(l*1.1))}`}}))};
+const vById=id=>id==='__nv'&&cur&&cur.nv?cur.nv:S.v.find(x=>x.id===id);
 const isC=v=>v&&v.kind==='cust';
 const who=v=>isC(v)?(v.owner||'손님'):(v.rider||'');
 const plate=p=>`<span class="plate">${esc(p||'?')}</span>`;
@@ -367,7 +386,17 @@ function rPList(){const el=$('#pList');if(!el)return;const p=P();const q=nk($('#
  <div class="prh"><span>항목</span><span>기본형</span><span>쿼터급</span><span>미들급</span></div>
  ${L.map(x=>`<div class="prr"><span>${esc(x.n)}<br><small class="mute">${esc(x.c)}${x.ex?` · <button class="lnk" style="padding:0;min-height:0;color:var(--bad)" data-exdel="${esc(x.n)}">항목 삭제</button>`:''}</small></span>${TIERS.map(t=>`<input type="number" inputmode="numeric" aria-label="${esc(x.n)} ${t}" data-pp="${t}" data-pm="${pm}" data-pn="${esc(x.n)}" value="${pr(t,x.n)}" placeholder="-">`).join('')}</div>`).join('')||'<p class="mute">맞는 항목이 없습니다. 아래에서 새 항목으로 추가하세요</p>'}`;
  const ex=$('#exN');if(ex&&q&&!L.length&&!ex.value)ex.value=$('#pq').value}
-function rPrices(force){rCat();if(pWork&&!force)return;const p=P();const q=nk($('#pq')?.value).toLowerCase();const SRC=pm==='gen'?p.gen:p.tiers;
+let tbM='pcx',tbMY=null;
+function rTbCard(){const el=$('#tbCard');if(!el)return;const ids=['pcx','nmax','f02badcb','forza','xmax','adv'];
+ const head=`<h3>차종별 토비스 기준가 <small>부가세 포함 · 우리 단가와 비교</small></h3><div class="chips" style="margin:0 0 8px">${ids.map(i=>`<button type="button" class="chip${i===tbM?' on':''}" data-tbm="${i}">${esc(TBN[i])}</button>`).join('')}</div>`;
+ if(!el.innerHTML)el.innerHTML=head+'<p class="mute">불러오는 중…</p>';
+ tbGet(tbM).then(D=>{if(!$('#tbCard'))return;if(!D){el.innerHTML=head+'<p class="mute">토비스 기준가를 불러오지 못했습니다</p>';return}
+  if(tbMY==null||!D.y[tbMY])tbMY=D.y.length-1;const R=tbRows(D,tbMY).filter(r=>tbOur(r.n,r.k));const t=tierOf(TBN[tbM]);const p=P();
+  const our=(src,n)=>{const L=src[t]||[];const r=L.find(r=>nk(r.n)===nk(n))||L.find(r=>nk(r.n).startsWith(nk(n)));return r?won(r.p):'-'};
+  el.innerHTML=head+`<label class="tby" style="margin:0 0 8px"><span class="mute">연식</span><select id="tbMY" aria-label="토비스 기준 연식">${D.y.map((y,i)=>`<option value="${i}" ${i===tbMY?'selected':''}>${esc(y[0])}</option>`).join('')}</select></label>
+  <table class="tbt"><thead><tr><th>항목</th><th>토비스</th><th>렌탈</th><th>일반</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.n)}<br><small class="mute">부품 ${won(r.p)} + 공임 ${won(r.l)}</small></td><td class="tbv">${won(r.v)}</td><td>${our(p.tiers,tbOur(r.n,r.k))}</td><td>${our(p.gen,tbOur(r.n,r.k))}</td></tr>`).join('')}</tbody></table>
+  <p class="mute" style="font-size:13px;margin:8px 0 0">렌탈·일반은 ${esc(t)} 우리 단가입니다. 정비·견적 등록에서 차량을 고르면 그 차의 연식으로 토비스 기준가가 바로 뜹니다.</p>`})}
+function rPrices(force){rCat();rTbCard();if(pWork&&!force)return;const p=P();const q=nk($('#pq')?.value).toLowerCase();const SRC=pm==='gen'?p.gen:p.tiers;
  const pr=(t,n)=>{const r=(SRC[t]||[]).find(r=>nk(r.n)===nk(n));return r?r.p:''};
  let L=allItems(p);const priced=x=>TIERS.some(t=>pr(t,x.n));
  L=q?L.filter(x=>nk(x.n).toLowerCase().includes(q)||nk(x.c).includes(q)):L.filter(priced);
@@ -419,19 +448,20 @@ function vehOpts(sel){const R=S.v.filter(v=>!isC(v)&&v.status!=='매각/폐차')
 function openJ(vid,job){const v=vById(job?job.v:vid);cur={k:'j',id:job?.id||null,vid:v?.id||'',items:job?JSON.parse(JSON.stringify(job.items||[])).map(i=>NI(job,i)):[],job};const c=isC(v);
  panel.innerHTML=`<div class="ph"><b>${job?'정비 기록 수정':'정비 · 견적 등록'}</b><button class="x" data-act="close" aria-label="닫기">×</button></div>
  <form id="jf" class="fm">
- <div class="f w"><span>차량 (번호판·손님·기사 이름으로 검색)</span><input id="jfQ" autocomplete="off" placeholder="예: 2566, 홍길동" value="${v?esc(v.plate+' · '+(who(v)||v.model||'')):''}"><input type="hidden" name="v" id="jfV" value="${esc(cur.vid)}"><div id="jfList"></div></div>
+ <div class="f w"><span>차량 (번호판 뒷자리 4개·손님·기사 이름)</span><div class="camrow"><input id="jfQ" autocomplete="off" inputmode="search" placeholder="예: 4019, 홍길동" value="${v?esc(v.plate+' · '+(who(v)||v.model||'')):''}"><button type="button" class="btn cam" data-cam="plate" aria-label="번호판 촬영">📷 번호판</button></div><input type="hidden" name="v" id="jfV" value="${esc(cur.vid)}"><div id="jfList"></div><div id="nvBox"></div><div id="jfInfo"></div></div>
  <div class="f w"><span>구분</span><div class="seg"><label><input type="radio" name="type" value="done" ${job?.type!=='quote'?'checked':''}><span>정비 완료</span></label><label><input type="radio" name="type" value="quote" ${job?.type==='quote'?'checked':''}><span>견적</span></label></div></div>
  <label class="f">날짜<input type="date" name="date" value="${esc(job?.date||today())}"></label>
- <label class="f">주행거리(km)<input type="number" inputmode="numeric" name="odo" value="${esc(job?.odo||'')}"></label>
+ <div class="f" id="odoF"><span>주행거리(km)</span><div class="camrow"><input type="number" inputmode="numeric" name="odo" id="jOdo" value="${esc(job?.odo||'')}" aria-label="주행거리"><button type="button" class="btn cam" data-cam="odo" aria-label="계기판 촬영">📷 계기판</button></div><small id="odoHint" class="mute"></small></div>
  <div class="f w" id="payBox" ${c?'hidden':''}><span>이제부터 넣는 항목 금액을 넣을 칸 (이미 넣은 항목은 그대로)</span><div class="seg"><label><input type="radio" name="payer" value="회사" ${job?.payer!=='기사'?'checked':''}><span>회사</span></label><label><input type="radio" name="payer" value="기사" ${job?.payer==='기사'?'checked':''}><span>기사</span></label></div></div>
  <div class="f w"><span id="jTier">항목</span><div class="chips" id="jChips" style="margin:0"></div></div>
+ <div class="f w" id="tbBox" hidden></div>
  <div class="w" id="jItems"></div>
  <div class="w addrow"><input id="cN" placeholder="항목 검색 (예: 벨트, 전구)" aria-label="항목 검색" autocomplete="off"><input id="cP" type="number" inputmode="numeric" placeholder="금액" aria-label="금액"><button type="button" class="btn" data-act="addc">추가</button></div>
  <div class="w" id="sugList"></div>
  <label class="f w">메모<textarea name="memo" rows="2">${esc(job?.memo||'')}</textarea></label>
  <div class="w total"><span class="mute">합계 (공임 포함)<br><span id="jSplit" style="font-size:14px;color:var(--accInk)"></span></span><b><span id="jTot">0</span>원</b></div>
  <button class="btn acc w" type="submit">저장</button></form>`;
- sheet.hidden=false;panel.scrollTop=0;drawChips();drawItems()}
+ sheet.hidden=false;panel.scrollTop=0;drawChips();drawItems();drawInfo()}
 
 
 function drawPick(){const el=$('#jfList');if(!el)return;const raw=$('#jfQ').value.trim();const q=keyOf(raw).toLowerCase();if(!q){el.innerHTML='';return}
@@ -439,13 +469,22 @@ function drawPick(){const el=$('#jfList');if(!el)return;const raw=$('#jfQ').valu
  el.innerHTML=L.map(v=>`<button type="button" class="hr" data-pickv="${esc(v.id)}"><span>${plate(v.plate)} ${isC(v)?'<span class="tag cust">손님</span>':'<span class="tag">렌탈</span>'}</span><span>${esc(who(v)||v.model||'')}</span></button>`).join('')
  +`<button type="button" class="hr" data-act="pickNew"><span>+ '${esc(raw)}' 새 손님으로 등록</span><span class="mute">등록 후 정비 입력</span></button>`}
 
-function drawSug(){const el=$('#sugList');if(!el)return;const q=($('#cN').value||'').replace(/\s/g,'');if(!q){el.innerHTML='';return}
+function drawSug(){const el=$('#sugList');if(!el||!$('#cN'))return;const q=($('#cN').value||'').replace(/\s/g,'');if(!q){el.innerHTML='';return}
  const v=vById(cur.vid);const P0=P();const tier=priceList(v);
  const price=n=>{const r=tier.find(r=>r.n.replace(/\s/g,'')===n.replace(/\s/g,''));return r?r.p:0};
  const names=[...new Map([...tier.map(r=>({c:'렌탈 단가',n:r.n})),...P0.cust.map(n=>({c:'손님 항목',n})),...catAll()].map(x=>[x.n.replace(/\s/g,''),x])).values()];
  const L=names.filter(x=>x.n.replace(/\s/g,'').includes(q)||x.c.includes(q)).slice(0,10);
- el.innerHTML=L.length?`<div class="chips" style="margin:6px 0 0">${L.map(x=>`<button type="button" class="chip" data-sug="${esc(x.n)}">${esc(x.n)}${price(x.n)?` <small class="mute">${won(price(x.n))}</small>`:''}</button>`).join('')}</div>`:'<p class="mute" style="font-size:13px;margin:6px 0 0">목록에 없는 항목입니다. 금액을 넣고 추가를 누르세요</p>'}
-function drawChips(){const v=vById(cur.vid);if($('#jItems'))drawItems();const p=P();$('#payBox').hidden=!v||isC(v);
+ const ql=q.toLowerCase(),TR=(cur.tbRows||[]).map((r,i)=>[r,i]).filter(([r])=>nk(r.n).toLowerCase().includes(ql)||nk(tbOur(r.n,r.k)).includes(ql)||(r.k==='drv'&&/구동|벨트/.test(q))).slice(0,6);
+ el.innerHTML=(L.length||TR.length)?`<div class="chips" style="margin:6px 0 0">${TR.map(([r,i])=>`<button type="button" class="chip tbs" data-tbi="${i}">${esc(r.n)} <small class="mute">토비스 ${won(r.v)}</small></button>`).join('')}${L.map(x=>`<button type="button" class="chip" data-sug="${esc(x.n)}">${esc(x.n)}${price(x.n)?` <small class="mute">${won(price(x.n))}</small>`:''}</button>`).join('')}</div>`:'<p class="mute" style="font-size:13px;margin:6px 0 0">목록에 없는 항목입니다. 금액을 넣고 추가를 누르세요</p>'}
+function drawTb(){const box=$('#tbBox');if(!box||!cur)return;const v=vById(cur.vid);const id=v&&tbId(v.model);if(!id){box.hidden=true;box.innerHTML='';cur.tbRows=null;cur.tbFor=null;return}
+ const key=v.id+'|'+id;box.hidden=false;if(cur.tbFor!==key){cur.tbFor=key;cur.tbYi=null;cur.tbRows=null;box.innerHTML='<span class="mute" style="font-size:14px">토비스 기준가 불러오는 중…</span>'}
+ tbGet(id).then(D=>{if(!cur||cur.tbFor!==key||!$('#tbBox'))return;if(!D){box.innerHTML='<span class="mute" style="font-size:14px">토비스 기준가를 불러오지 못했습니다</span>';return}
+  const od=box.querySelector('details');if(od)cur.tbOpen=od.open;if(cur.tbYi==null)cur.tbYi=tbYi(D,v.year);const R=tbRows(D,cur.tbYi);cur.tbRows=R;
+  box.innerHTML=`<details class="tbx" ${cur.tbOpen===false?'':'open'}><summary><b>토비스 기준가</b> <span class="mute">${esc(TBN[id]||'')} · ${esc(D.y[cur.tbYi][0])}</span></summary>
+  <label class="tby"><span class="mute">연식</span><select id="tbY" aria-label="토비스 연식">${D.y.map((y,i)=>`<option value="${i}" ${i===cur.tbYi?'selected':''}>${esc(y[0])}</option>`).join('')}</select></label>
+  <p class="mute" style="font-size:13px;margin:4px 0 6px">정품 부품 + 공임(시간당 45,000원), 부가세 포함 · 누르면 항목에 들어갑니다</p>
+  <div class="chips" style="margin:0">${R.map((r,i)=>`<button type="button" class="chip${/세트/.test(r.n)?' tbset':''}" data-tbi="${i}">${esc(r.n)} <small class="mute">${won(r.v)}</small></button>`).join('')}</div></details>`;drawSug()})}
+function drawChips(){const v=vById(cur.vid);drawTb();if($('#jItems'))drawItems();const p=P();$('#payBox').hidden=!v||isC(v);
  if(!v){$('#jTier').textContent='항목';$('#jChips').innerHTML='<span class="mute">차량을 먼저 고르세요</span>';return}
  if(isC(v)){const L=priceList(v);const pr=n=>(L.find(r=>nk(r.n)===nk(n))||{}).p||0;$('#jTier').textContent=v.model?'일반 '+tierOf(v.model)+' 단가 · 없는 금액은 직접 입력':'일반 손님 항목 · 차종을 넣으면 단가가 자동으로 들어갑니다';$('#jChips').innerHTML=p.cust.map((n,i)=>`<button type="button" class="chip" data-addc="${i}">${esc(n)}${pr(n)?` <small class="mute">${won(pr(n))}</small>`:''}</button>`).join('');return}
  const t=tierOf(v.model);$('#jTier').textContent='렌탈 '+t+' 단가';$('#jChips').innerHTML=(p.tiers[t]||[]).map((r,i)=>`<button type="button" class="chip" data-addp="${t}|${i}">${esc(r.n)} <small class="mute">${won(r.p)}</small></button>`).join('')||'<span class="mute">이 등급 단가가 없습니다. 직접 입력하세요</span>'}
@@ -453,13 +492,15 @@ const defB=()=>document.querySelector('#jf [name=payer]:checked')?.value||'회�
 const rentSel=()=>{const v=vById(cur.vid);return v&&!isC(v)};
 function drawItems(){const I=cur.items;const R=rentSel();$('#jItems').innerHTML=I.map((it,i)=>`<div class="irow2"><div class="i1"><b>${esc(it.n)}</b><input data-is="${i}" value="${esc(it.s||'')}" placeholder="내용 (예: 미쉐린, 정품)" aria-label="${esc(it.n)} 내용"></div><div class="i2">${R?`<label class="am">회사<input type="number" inputmode="numeric" data-ip="${i}" value="${it.p||''}" placeholder="0"></label><label class="am ri">기사<input type="number" inputmode="numeric" data-ir="${i}" value="${it.r||''}" placeholder="0"></label>`:`<label class="am">금액<input type="number" inputmode="numeric" data-ip="${i}" value="${it.p||''}" placeholder="금액"></label>`}<span class="qty"><button type="button" data-q="${i}|-1" aria-label="수량 줄이기">−</button><span>${it.q}</span><button type="button" data-q="${i}|1" aria-label="수량 늘리기">+</button></span></div></div>`).join('');tot()}
 const tot=()=>{const s=split({items:cur.items});$('#jTot').textContent=won(s.co+s.ri);const el=$('#jSplit');if(!el)return;el.textContent=rentSel()?`회사 ${won(s.co)}원 · 기사 ${won(s.ri)}원`:''};
-function addItem(n,p){const R=rentSel(),toR=R&&defB()==='기사';const it={n,s:'',p:toR?0:(+p||0),r:toR?(+p||0):0,q:1};const ex=cur.items.find(i=>i.n===n&&!i.s&&i.p===it.p&&(i.r||0)===it.r);if(ex)ex.q++;else cur.items.push(it);drawItems();if(!p){const ins=document.querySelectorAll(toR?'[data-ir]':'[data-ip]');ins[ins.length-1]?.focus()}}
+function addItem(n,p,s0=''){const R=rentSel(),toR=R&&defB()==='기사';const it={n,s:s0,p:toR?0:(+p||0),r:toR?(+p||0):0,q:1};const ex=cur.items.find(i=>i.n===n&&(i.s||'')===s0&&i.p===it.p&&(i.r||0)===it.r);if(ex)ex.q++;else cur.items.push(it);drawItems();if(!p){const ins=document.querySelectorAll(toR?'[data-ir]':'[data-ip]');ins[ins.length-1]?.focus()}}
 
-async function saveJ(f){const fd=new FormData(f);const v=vById(fd.get('v'));if(!v)return toast('차량을 고르세요');
- const CU=isC(vById(fd.get('v')));const items=cur.items.filter(i=>i.n).map(i=>CU?{n:i.n,s:(i.s||'').trim(),p:+i.p||0,q:i.q}:{n:i.n,s:(i.s||'').trim(),p:+i.p||0,r:+i.r||0,q:i.q});if(!items.length)return toast('항목을 하나 이상 넣으세요');if(items.some(i=>!(i.p+(i.r||0))))return toast('금액이 비어 있는 항목이 있습니다');
+async function saveJ(f){const fd=new FormData(f);let v=vById(fd.get('v'));if(!v)return toast('차량을 고르세요');
+ let NV=null;if(v.id==='__nv'){const pl=(v.plate||'').trim();if(!/\d{3,}/.test(pl))return toast('번호판을 입력하세요');if(!v.model)return toast('차종을 고르세요');const ex=S.v.find(x=>x.key===keyOf(pl));if(ex){toast('이미 등록된 번호판이라 그 차로 저장합니다');pickV(ex.id);v=ex}else{NV={kind:'cust',status:'대기',plate:pl,key:keyOf(pl),model:v.model.trim(),year:(v.year||'').trim(),owner:(v.owner||'').trim(),phone:(v.phone||'').trim(),updated:Date.now(),by:ME()};v={...NV,id:nid('c')}}}
+ const CU=isC(v);const items=cur.items.filter(i=>i.n).map(i=>CU?{n:i.n,s:(i.s||'').trim(),p:+i.p||0,q:i.q}:{n:i.n,s:(i.s||'').trim(),p:+i.p||0,r:+i.r||0,q:i.q});if(!items.length)return toast('항목을 하나 이상 넣으세요');if(items.some(i=>!(i.p+(i.r||0))))return toast('금액이 비어 있는 항목이 있습니다');
  const o={...(cur.job?strip(cur.job):{}),v:v.id,plate:v.plate,kind:isC(v)?'cust':'rental',type:fd.get('type')||'done',date:fd.get('date')||today(),odo:+fd.get('odo')||0,payer:isC(v)?'':(()=>{const s=split({items});return s.co&&s.ri?'나눔':s.ri?'기사':'회사'})(),memo:String(fd.get('memo')||'').trim(),items,total:items.reduce((s,i)=>s+(i.p+(i.r||0))*i.q,0),by:cur.job?.by||ME(),at:cur.job?.at||Date.now(),edited:cur.job?Date.now():0};
  const id=cur.id||nid('j');
- try{await mutate(st=>{st.j[id]=o;const vv=st.v[v.id];if(vv&&o.odo&&o.odo>(+vv.odo||0))vv.odo=String(o.odo)},(o.type==='quote'?'견적 ':'정비 ')+o.plate);
+ if(NV){o.v=v.id}
+ try{await mutate(st=>{if(NV)st.v[v.id]={...NV,odo:o.odo?String(o.odo):''};st.j[id]=o;const vv=st.v[v.id];if(vv&&o.odo&&o.odo>(+vv.odo||0))vv.odo=String(o.odo)},(o.type==='quote'?'견적 ':'정비 ')+o.plate);
   toast(o.type==='quote'?'견적을 저장했습니다':'정비 기록을 저장했습니다');showJ(id,o)}catch(e){fail(e)}}
 
 function showJ(id,jo){const j=jo||S.j.find(x=>x.id===id);if(!j)return;const v=vById(j.v);cur={k:'show',id,j};const c=j.kind==='cust';
@@ -643,8 +684,12 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.editj!==undefined)return openJ(null,S.j.find(x=>x.id===d.editj));
  if(t.id==='camBtn'){$('#camIn').value='';return $('#camIn').click()}
  if(d.act==='ocr')return runOcr();
- if(d.pickv){const v=vById(d.pickv);cur.vid=v.id;$('#jfV').value=v.id;$('#jfQ').value=v.plate+' · '+(who(v)||v.model||'');$('#jfList').innerHTML='';return drawChips()}
- if(d.act==='pickNew'){const q=$('#jfQ').value.trim();return openV(null,'cust',q)}
+ if(d.pickv){pickV(d.pickv);return}
+ if(d.act==='pickNew'){const q=$('#jfQ').value.trim();return startNv(/\d/.test(q)?q:'',/\d/.test(q)?'':q)}
+ if(d.nvm!==undefined){cur.nv.model=d.nvm;cur.nv.mx=d.nvm==='기타';if(cur.nv.mx)cur.nv.model='';cur.tbYi=null;drawNv();drawChips();if(cur.nv.mx)$('#nvMx')?.focus();return}
+ if(d.cam){return camGo(d.cam)}
+ if(d.act==='aiUse'){return aiUse()}
+ if(d.act==='aiPick'){$('#aiP').value=d.p;return drawAiCand()}
  if(d.act==='camRetry'){close();$('#camIn').value='';return $('#camIn').click()}
  if(d.act==='camNew'){const p=($('#ocrPlate')?.value||'').trim();const ex=S.v.find(v=>v.key===keyOf(p));return ex?openV(ex.id):openV(null,'cust',p)}
  if(t.id==='addV')return openV(null,'rental');
@@ -660,6 +705,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.jf){jF=d.jf;return rJobs()}
  if(d.addp){const [tier,i]=d.addp.split('|');const r=P().tiers[tier][+i];return addItem(r.n,r.p)}
  if(d.addc!==undefined&&d.addc!==''){const n=P().cust[+d.addc];const r=priceList(vById(cur.vid)).find(r=>nk(r.n)===nk(n));return addItem(n,r?r.p:0)}
+ if(d.tbm){tbM=d.tbm;tbMY=null;return rTbCard()}
+ if(d.tbi!==undefined&&d.tbi!==''){const r=(cur.tbRows||[])[+d.tbi];if(!r)return;if($('#cN')){$('#cN').value='';$('#sugList').innerHTML=''}return addItem(r.n,r.v,r.s)}
  if(d.sug){const v=vById(cur.vid);const tier=priceList(v);const r=tier.find(r=>r.n.replace(/\s/g,'')===d.sug.replace(/\s/g,''));$('#cN').value='';$('#sugList').innerHTML='';return addItem(d.sug,r?r.p:(+$('#cP').value||0))}
  if(d.act==='addc'){const n=$('#cN').value.trim(),p=+$('#cP').value||0;if(!n)return toast('항목 이름을 입력하세요');$('#cN').value='';$('#cP').value='';$('#sugList').innerHTML='';return addItem(n,p)}
  if(d.q){const [i,k]=d.q.split('|').map(Number);const it=cur.items[i];it.q+=k;if(it.q<1)cur.items.splice(i,1);return drawItems()}
@@ -684,15 +731,66 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(t.id==='q')return rBikes();
  if(t.id==='ocrPlate')return drawCand();
  if(t.id==='cN')return drawSug();
- if(t.id==='jfQ'){cur.vid='';$('#jfV').value='';drawChips();return drawPick()}
+ if(t.id==='jfQ'){cur.vid='';cur.nv=null;$('#jfV').value='';$('#nvBox').innerHTML='';drawChips();drawInfo();return drawPick()}
+ if(t.dataset.nv&&cur?.nv){cur.nv[t.dataset.nv]=t.value;if(t.dataset.nv==='year'){cur.tbYi=null;drawTb()}if(t.dataset.nv==='plate')drawNvDup();return}
+ if(t.id==='aiP')return drawAiCand();
+ if(t.id==='jOdo')return odoHint();
  if(d.ip!==undefined){cur.items[+d.ip].p=+t.value||0;return tot()}
  if(d.ir!==undefined){cur.items[+d.ir].r=+t.value||0;return tot()}
  if(d.is!==undefined){cur.items[+d.is].s=t.value;return}
  if(t.id==='pq')return rPList();
  if(d.pp){const w=work();const B=d.pm==='gen'?(w.gen=w.gen||{}):w.tiers;const L=B[d.pp]=B[d.pp]||[];const r=L.find(r=>nk(r.n)===nk(d.pn));const v=+t.value||0;if(r)r.p=v;else L.push({n:d.pn,p:v});return}
  if(d.pc!==undefined){work().cust[+d.pc]=t.value}});
-document.addEventListener('change',e=>{if(cur?.k==='bill'){const t=e.target;if(t.id==='bCo')bill.co=t.value;if(t.name==='bMode'){bill.mode=t.value;$('#bWeekBox').hidden=bill.mode!=='week';$('#bMonthBox').hidden=bill.mode!=='month'}if(t.id==='bDate')bill.date=t.value||today();if(t.id==='bMonth')bill.month=t.value||today().slice(0,7);if(t.id==='bQuote')bill.quote=t.checked;drawBill()}if(e.target.name==='pm'){pm=e.target.value;return rPrices(true)}if(e.target.id==='camIn'&&e.target.files[0])openCam(e.target.files[0]);if(e.target.id==='jMonth')rJobs();if(e.target.id==='jfV'){cur.vid=e.target.value;drawChips()}});
+document.addEventListener('change',e=>{if(cur?.k==='bill'){const t=e.target;if(t.id==='bCo')bill.co=t.value;if(t.name==='bMode'){bill.mode=t.value;$('#bWeekBox').hidden=bill.mode!=='week';$('#bMonthBox').hidden=bill.mode!=='month'}if(t.id==='bDate')bill.date=t.value||today();if(t.id==='bMonth')bill.month=t.value||today().slice(0,7);if(t.id==='bQuote')bill.quote=t.checked;drawBill()}if(e.target.name==='pm'){pm=e.target.value;return rPrices(true)}if(e.target.id==='camIn'&&e.target.files[0])openCam(e.target.files[0]);if(e.target.id==='jMonth')rJobs();if(e.target.id==='aiCam'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';return aiFile(f)}
+if(e.target.id==='tbMY'){tbMY=+e.target.value;rTbCard()}if(e.target.id==='tbY'&&cur){cur.tbYi=+e.target.value;drawTb()}if(e.target.id==='jfV'){cur.vid=e.target.value;drawChips()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)close()});
+/* 사진으로 번호판·계기판 읽기 (AI는 저장 창구 서버에서, 열쇠는 서버 보관함) */
+let camFor='',aiLast=null;
+const NVM=['PCX','NMAX','NMAX155','포르자350','XMAX','ADV 350','기타'];
+function camGo(k){camFor=k;const i=$('#aiCam');i.value='';i.click()}
+function shrink(f,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('사진을 열지 못했습니다'))};im.src=u})}
+async function aiCall(kind,img){if(window.BNC_DEMO){await new Promise(r=>setTimeout(r,700));return kind==='odo'?{ok:1,km:12873}:{ok:1,plates:[{p:'12가 1001',bike:1,brand:'HONDA'},{p:'12가 3456',bike:1,brand:''},{p:'19무 4986',bike:0}]}}
+ if(!PROXY||!PIN())throw new Error('개인 비밀번호로 로그인해야 사진 인식을 쓸 수 있습니다');
+ const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),25000);
+ const b={kind,img:img.split(',')[1],name:ME(),pin:PIN()};let j=null;
+ try{try{const r=await fetch('/api/ai',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(r.ok)j=await r.json()}catch(e){if(e.name==='AbortError')throw e}
+ if(!j||j.setup){const r=await fetch(PROXY,{method:'POST',signal:ac.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({act:'ai_read'},b))});j=await r.json()}
+ if(!j.ok)throw new Error(j.err||'읽지 못했습니다');return j}
+ catch(e){throw new Error(e.name==='AbortError'?'응답이 늦습니다':(e.message||'읽지 못했습니다'))}finally{clearTimeout(tm)}}
+async function aiFile(f){const k=camFor;let img;try{img=await shrink(f,k==='odo'?1024:1280)}catch(e){return toast(e.message)}
+ if(k==='odo'){toast('계기판 읽는 중…');try{const j=await aiCall('odo',img);if(!j.km)throw new Error('숫자를 찾지 못했습니다');const o=$('#jOdo');if(o){o.value=j.km;odoHint(true)}}catch(e){toast(e.message+' · 직접 입력해 주세요');$('#jOdo')?.focus()}return}
+ aiLast={k,img,list:null,err:''};
+ if(k==='home')openAi();else drawAiInSheet();
+ try{const j=await aiCall('plate',img);aiLast.list=(j.plates||[]).filter(x=>x.bike!==0&&x.p)}catch(e){aiLast.err=e.message;aiLast.list=[]}
+ if(k==='home')openAi();else drawAiInSheet()}
+function aiBody(){const L=aiLast.list;if(!L)return `<p class="mute">번호판 읽는 중…</p>`;
+ const first=L[0]?.p||'';return `${aiLast.err?`<p class="bad">${esc(aiLast.err)}. 번호를 직접 넣어 주세요</p>`:!L.length?'<p class="bad">오토바이 번호판을 찾지 못했습니다. 번호를 직접 넣어 주세요</p>':''}
+ ${L.length>1?`<div class="chips" style="margin:0">${L.map(x=>`<button type="button" class="chip" data-act="aiPick" data-p="${esc(x.p)}">${esc(x.p)}${x.brand?' · '+esc(x.brand):''}</button>`).join('')}</div><p class="mute" style="margin:0;font-size:13px">여러 대가 찍혔습니다. 맞는 번호를 누르세요</p>`:''}
+ <label class="f">읽은 번호판 (틀리면 고쳐 주세요)<input id="aiP" value="${esc(first)}" placeholder="예: 경기김포 하 4019" autocomplete="off"></label><div id="aiCand"></div>`}
+function openAi(){cur={k:'ai'};panel.innerHTML=`<div class="ph"><b>번호판 사진</b><button class="x" data-act="close" aria-label="닫기">×</button></div><div class="aib"><img class="aiimg" src="${aiLast.img}" alt="찍은 사진">${aiBody()}</div>`;sheet.hidden=false;drawAiCand()}
+function drawAiInSheet(){let el=$('#aiInline');if(!el){$('#jfList').insertAdjacentHTML('beforebegin','<div id="aiInline" class="aib" style="margin-top:8px"></div>');el=$('#aiInline')}el.innerHTML=aiBody();drawAiCand()}
+function drawAiCand(){const el=$('#aiCand');if(!el)return;const t=($('#aiP')?.value||'').trim();const C=t?candidates(t):[];const ex=S.v.find(v=>v.key===keyOf(t));
+ el.innerHTML=(C.length?`<p style="margin:4px 0 6px;font-weight:600">${ex?'등록된 차량입니다':'비슷한 등록 차량'}</p>`+C.map(v=>`<button type="button" class="hr" data-aiv="${esc(v.id)}"><span>${plate(v.plate)} ${isC(v)?'<span class="tag cust">손님</span>':'<span class="tag">렌탈</span>'}</span><span>${esc(who(v)||v.model||'')} · 이 차로 정비</span></button>`).join(''):t?'<p class="mute" style="margin:4px 0">처음 온 차입니다</p>':'')
+ +(t&&!ex?`<button type="button" class="btn acc w" data-act="aiUse" style="margin-top:8px">새 손님 차로 정비 시작</button>`:'')}
+function aiUse(){const t=($('#aiP')?.value||'').trim();if(!t)return toast('번호판을 넣어 주세요');if(cur?.k==='j'){$('#aiInline')?.remove();return startNv(t,'')}openJ('');startNv(t,'')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aiv]');if(!b)return;e.stopPropagation();const id=b.dataset.aiv;if(cur?.k==='j'){$('#aiInline')?.remove();pickV(id)}else openJ(id)},true);
+function pickV(id){const v=vById(id);if(!v)return;cur.nv=null;cur.vid=v.id;cur.tbYi=null;$('#jfV').value=v.id;$('#jfQ').value=v.plate+' · '+(who(v)||v.model||'');$('#jfList').innerHTML='';$('#nvBox').innerHTML='';drawChips();drawInfo()}
+function startNv(pl,owner){cur.nv={id:'__nv',kind:'cust',plate:pl||'',model:'',year:'',owner:owner||'',phone:''};cur.vid='__nv';cur.tbYi=null;$('#jfV').value='__nv';$('#jfQ').value='';$('#jfList').innerHTML='';drawNv();drawChips();drawInfo();(pl?null:$('[data-nv=plate]'))?.focus()}
+function drawNv(){const n=cur.nv,el=$('#nvBox');if(!el)return;if(!n){el.innerHTML='';return}
+ el.innerHTML=`<div class="nvb"><b>새 손님 차량 <small class="mute" style="font-weight:400">· 정비 저장할 때 같이 등록됩니다</small></b>
+ <label>번호판<input data-nv="plate" value="${esc(n.plate)}" placeholder="예: 경기김포 하 4019" autocomplete="off"></label><div id="nvDup"></div>
+ <div><span class="mute" style="font-size:13px">차종 (한 번 누르기)</span><div class="chips">${NVM.map(m=>`<button type="button" class="chip${(m==='기타'?n.mx:n.model===m&&!n.mx)?' on':''}" data-nvm="${esc(m)}">${esc(m)}</button>`).join('')}</div>${n.mx?`<input id="nvMx" data-nv="model" value="${esc(n.model)}" placeholder="차종 직접 입력" style="margin-top:6px">`:''}</div>
+ <div class="two"><label>연식 (선택)<input data-nv="year" inputmode="numeric" value="${esc(n.year)}" placeholder="2023"></label><label>손님 이름 (선택)<input data-nv="owner" value="${esc(n.owner)}" placeholder="홍길동"></label></div>
+ <label>연락처 (선택)<input data-nv="phone" type="tel" inputmode="tel" value="${esc(n.phone)}" placeholder="010-0000-0000"></label></div>`;drawNvDup()}
+function drawNvDup(){const el=$('#nvDup');if(!el||!cur.nv)return;const ex=S.v.find(x=>x.key===keyOf(cur.nv.plate));el.innerHTML=ex?`<button type="button" class="hr" data-pickv="${esc(ex.id)}"><span>${plate(ex.plate)} 이미 등록됨</span><span>이 차로 바꾸기</span></button>`:''}
+function lastJobs(v){return v&&v.id!=='__nv'?S.j.filter(j=>j.v===v.id&&j.type!=='quote'&&j.id!==cur?.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')):[]}
+function drawInfo(){const el=$('#jfInfo');if(!el)return;const v=vById(cur.vid);const L=lastJobs(v);
+ if(!v||v.id==='__nv'){el.innerHTML='';odoHint();return}
+ const last=L[0];const km=Math.max(+v.odo||0,...L.map(j=>+j.odo||0));
+ el.innerHTML=`<div class="jinfo"><b>${esc(v.model||'차종 미입력')}${v.year?' · '+esc(String(v.year)):''}</b>${who(v)?' · '+esc(who(v)):''}<br>${last?`지난번 <b>${md(last.date)}</b>${last.odo?' · '+won(last.odo)+'km':''} · ${esc((last.items||[]).map(i=>i.n).slice(0,4).join(', '))}<br><span class="mute">정비 ${L.length}번</span>`:'<span class="mute">정비 기록 없음 (처음 정비)</span>'}</div>`;
+ const o=$('#jOdo');if(o)o.placeholder=km?'지난번 '+won(km)+' km':'';odoHint()}
+function odoHint(fromCam){const h=$('#odoHint'),o=$('#jOdo');if(!h||!o)return;const v=vById(cur?.vid);const L=lastJobs(v);const km=v&&v.id!=='__nv'?Math.max(+v.odo||0,...L.map(j=>+j.odo||0)):0;const x=+o.value||0;
+ h.className='mute';h.textContent='';if(x&&km&&x<km){h.className='bad';h.textContent='지난번('+won(km)+'km)보다 작습니다. 다시 확인해 주세요'}else if(x&&km){h.textContent='지난번보다 '+won(x-km)+'km 더 탔습니다'}if(fromCam&&!h.textContent)h.textContent='사진에서 읽었습니다. 맞는지 확인해 주세요'}
 addEventListener('hashchange',render);
 render();
 
@@ -937,4 +1035,21 @@ h2 small{flex-basis:auto!important;font-size:13px!important;font-weight:500!impo
 .vedit{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:6px 0 4px}.vedit summary{cursor:pointer;font-weight:700;padding:13px 2px;list-style:none;display:flex;justify-content:space-between}.vedit summary::after{content:'펼치기 ▾';font-weight:500;color:var(--mute);font-size:14px}.vedit[open] summary::after{content:'접기 ▴'}.vedit summary::-webkit-details-marker{display:none}.vedit .fm{padding-bottom:12px}
 @media (max-width:699px){#addJ{flex:1 1 100%;order:3;min-height:48px}#jMonth{flex:1 1 0!important;width:auto}#billBtn{flex:0 0 auto}#addC,#addV{flex:1 1 calc(50% - 4px)}#v-bikes .sbox{flex:1 1 100%!important}.sums{grid-template-columns:1fr 1fr!important}.sums div:last-child:nth-child(odd){grid-column:1/-1}}
 </style>
+<button type="button" class="camfab" data-cam="home" aria-label="번호판 촬영"><span aria-hidden="true">📷</span><b>번호판</b></button><input id="aiCam" type="file" accept="image/*" capture="environment" hidden>
+<style id="camcss">
+.camrow{display:flex;gap:8px;align-items:stretch}.camrow input{flex:1 1 auto;min-width:0}
+.btn.cam{flex:0 0 auto;white-space:nowrap;padding:0 12px;font-size:14px}
+.camfab{position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:6px;height:56px;padding:0 18px 0 16px;border:0;border-radius:999px;background:var(--acc);color:#fff;font-size:22px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.camfab b{font-size:15px;font-weight:800}.camfab:active{transform:scale(.96)}
+body:has(#sheet:not([hidden])) .camfab,body:has(#login:not([hidden])) .camfab{display:none}
+@media (max-width:999px){main{padding-bottom:calc(160px + env(safe-area-inset-bottom))!important}}
+@media (min-width:1000px){.camfab{bottom:24px;right:24px}}
+@media (max-width:699px){#odoF{grid-column:1/-1}}
+.nvb{border:1px dashed var(--acc);border-radius:12px;padding:12px;margin-top:8px;display:grid;gap:10px}
+.nvb .chips{margin:0}.nvb .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nvb label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.jinfo{margin-top:8px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
+.jinfo b{color:var(--ink)}#odoHint{display:block;margin-top:4px;font-size:13px}#odoHint.bad{color:#d33}
+.aib{display:grid;gap:10px}.aiimg{width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:#000}
+</style>
+
 </body></html>
