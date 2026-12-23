@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>루모라 브리핑</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#C43D0A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="루모라 브리핑">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="/news/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/news/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#0f1112);--card:light-dark(#fff,#1a1d1f);--ink:light-dark(#14181B,#eef0f1);--sub:light-dark(#46515b,#b3bbc2);--line:light-dark(#e1e4e8,#2d3337);--ac:#C43D0A}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+.box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 22px;text-align:center}
+.logo{width:64px;height:64px;border-radius:16px;margin:0 auto 14px;display:block}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.02em}
+p{margin:0 0 18px;color:var(--sub);font-size:15px}
+input[type=password]{width:100%;height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:18px;padding:0 14px;outline:none}
+input[type=password]:focus{border-color:var(--ac)}
+label{display:flex;align-items:center;gap:8px;justify-content:center;margin:14px 0;font-size:15px;color:var(--sub);min-height:44px}
+label input{width:20px;height:20px;accent-color:var(--ac)}
+button{width:100%;height:52px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:18px;font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.6}
+.err{color:light-dark(#B42318,#ff9d90);font-size:15px;min-height:24px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#C43D0A"/><path d="M18 44V20h6l10 15V20h6v24h-6L24 29v15z" fill="#fff"/></svg>
+  <h1>루모라 브리핑</h1>
+  <p>비밀번호를 입력하면 열려요</p>
+  <form id="f" autocomplete="on">
+    <input type="text" name="username" value="news" autocomplete="username" hidden>
+    <input type="password" id="pw" name="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호">
+    <label><input type="checkbox" id="keep" checked> 로그인 유지</label>
+    <button id="go" type="submit">열기</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</div>
+<script>
+(()=>{
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unz(b64){const u=ub(b64);const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'));return await new Response(st).text()}
+async function dec(j,pw){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(j.s),iterations:j.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))));if(o.z)o.html=await unz(o.z);return o;
+}
+const $=s=>document.querySelector(s);
+const P=fetch('/news/news.enc.json?t='+Math.floor(Date.now()/60000)).then(r=>r.json());P.catch(()=>{});
+async function open(pw,keep,auto){
+  $('#err').textContent='';$('#go').disabled=true;
+  try{
+    const j=await P;
+    const d=await dec(j,pw);
+    if(keep)LS.set('lm_news_pw',pw);
+    document.open();document.write(d.html);document.close();
+  }catch(e){
+    $('#go').disabled=false;
+    if(auto)LS.del('lm_news_pw');
+    $('#err').textContent=(e&&e.name==='OperationError')?'비밀번호가 맞지 않아요':'불러오지 못했어요. 인터넷 연결을 확인해 주세요';
+  }
+}
+$('#f').addEventListener('submit',e=>{e.preventDefault();const pw=$('#pw').value;if(pw)open(pw,$('#keep').checked,false)});
+const sv=LS.get('lm_news_pw');if(sv)open(sv,true,true);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/news/sw.js',{scope:'/news/',updateViaCache:'none'}).catch(()=>{});
+})();
+</script>
+</body>
+</html>
