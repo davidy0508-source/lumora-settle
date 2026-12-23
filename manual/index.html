@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16324f">
+<meta name="robots" content="noindex">
+<title>루모라 정비 매뉴얼</title>
+<link rel="manifest" href="/manual/manifest.webmanifest">
+<link rel="icon" href="/m/icon-192.png">
+<style>
+[hidden]{display:none!important}
+:root{--nv:#16324f;--bg:#f4f6f8;--card:#fff;--ink:#14181d;--mute:#5f6b78;--line:#e1e5ea;--soft:#eef3f8;--warn:#fff4e5;--wb:#f0c88a;--wt:#7a4b00;--hl:#ffe9a8}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#1a2028;--ink:#e9edf2;--mute:#9aa6b3;--line:#2a323d;--soft:#202833;--warn:#2b2214;--wb:#6b5226;--wt:#f3d39b;--hl:#5a4a12}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard','Noto Sans KR','Noto Sans CJK KR',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.app{max-width:760px;margin:0 auto;min-height:100vh;padding-bottom:90px}
+.hd{background:var(--nv);color:#fff;padding:16px 18px 16px;position:sticky;top:0;z-index:5}
+.hd .bk{font-size:13px;opacity:.8;background:none;border:0;padding:0 0 6px;cursor:pointer;color:#fff}
+.hd .t{font-size:19px;font-weight:700;line-height:1.3}.hd .s{font-size:12.5px;opacity:.78;margin-top:3px}
+.sr{margin:12px 14px 4px;position:relative}
+.sr input{width:100%;padding:12px 14px;border:2px solid var(--nv);border-radius:12px;background:var(--card);font-size:16px;outline:0}
+@media (prefers-color-scheme:dark){.sr input{border-color:#4d7bab}}
+.chips{display:flex;gap:6px;margin:8px 14px 2px;flex-wrap:wrap}
+.chips button{font-size:13px;padding:6px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--mute);cursor:pointer}
+.chips button.on{background:var(--nv);color:#fff;border-color:var(--nv)}
+.lb{font-size:12.5px;color:var(--mute);font-weight:700;margin:14px 18px 6px}
+.ml{margin:0 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.r{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 14px;font-size:15px;cursor:pointer;line-height:1.4}
+.r:first-child{border-top:0}.r.off{cursor:default;opacity:.55}
+.r b{font-weight:700}.r .m{font-size:12.5px;color:var(--mute);margin-top:2px}
+.r .v{float:right;font-weight:700;color:var(--nv);margin-left:8px}
+@media (prefers-color-scheme:dark){.r .v,.stp .n{color:#8fb8e6}}
+.r mark{background:var(--hl);color:inherit;padding:0 1px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.kv:first-child{border-top:0}.kv span{color:var(--mute)}.kv b{text-align:right}
+.tabs{display:flex;gap:6px;margin:12px 14px 0;overflow-x:auto}
+.tabs button{flex:none;font-size:14px;padding:8px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.tabs button.on{background:var(--nv);color:#fff;border-color:var(--nv)}
+.warn{margin:10px 14px;background:var(--warn);border:1px solid var(--wb);border-radius:12px;padding:10px 13px;font-size:13.5px;color:var(--wt);line-height:1.55}
+.prog{display:flex;gap:4px;margin:10px 14px 0}.prog i{flex:1;height:4px;border-radius:2px;background:var(--line)}.prog i.on{background:var(--nv)}
+@media (prefers-color-scheme:dark){.prog i.on{background:#4d7bab}}
+.stp{margin:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.vd{position:relative;aspect-ratio:16/9;background:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;width:100%;padding:0}
+.vd .pl{width:64px;height:45px;border-radius:12px;background:#e62117;display:flex;align-items:center;justify-content:center}
+.vd .pl i{width:0;height:0;border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:4px}
+.vd .a{position:absolute;left:10px;bottom:9px;color:#fff;font-size:12.5px;opacity:.9}
+.vd .b{position:absolute;right:10px;bottom:9px;color:#fff;font-size:12.5px;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:6px}
+.vd iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tx{padding:12px 14px}.stp .n{font-size:12.5px;color:var(--nv);font-weight:700}.stp .h{font-size:17px;font-weight:700;margin:3px 0 5px}.stp .d{font-size:14.5px;line-height:1.6}
+.tag{display:inline-block;margin:8px 6px 0 0;font-size:13.5px;font-weight:700;border-radius:8px;padding:4px 10px}
+.tq{background:var(--nv);color:#fff}.lm{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.mu{background:#c0392b;color:#fff}
+.btns{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.btns div{display:flex;gap:8px;width:100%;max-width:732px}
+.btns button{flex:1;padding:13px;border-radius:10px;font-size:15px;cursor:pointer;border:1px solid var(--line);background:var(--card)}
+.btns button.p{background:var(--nv);color:#fff;border-color:var(--nv);font-weight:700}
+.btns button:disabled{opacity:.4}
+.src{font-size:12px;color:var(--mute);margin:14px 18px;line-height:1.6}.src a{color:inherit}
+.emp{padding:18px 14px;color:var(--mute);font-size:14px;text-align:center}
+@media (prefers-color-scheme:dark){.stp .n{color:#8fb8e6}.r .v{color:#8fb8e6}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="hd"><button class="bk" id="bk" hidden>‹ 뒤로</button><div class="t" id="ht">정비 매뉴얼</div><div class="s" id="hs">제조사·기종별 정비 방법</div></div>
+<div id="sw" class="sr"><input id="q" type="search" placeholder="작업·부품·토크 검색 (예: 벨트, 패드, 24)" autocomplete="off"></div>
+<div id="v"></div>
+</div>
+<div class="btns" id="nav" hidden><div><button id="pv">이전 단계</button><button id="nx" class="p">다음 단계</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const MODELS=[
+ {mk:'혼다',n:'PCX125',y:'2021~',id:'pcx21'},
+ {mk:'혼다',n:'PCX125',y:'2018~2020'},{mk:'혼다',n:'포르자350',y:''},{mk:'혼다',n:'포르자750',y:''},{mk:'혼다',n:'ADV350',y:''},{mk:'혼다',n:'슈퍼커브',y:''},
+ {mk:'야마하',n:'엔맥스125',y:''},{mk:'야마하',n:'엑스맥스300',y:''},{mk:'야마하',n:'티맥스560',y:''},
+ {mk:'SYM',n:'크루심 알파',y:''},{mk:'대림·DnA',n:'VX125',y:''},{mk:'존테스',n:'350D',y:''}];
+const MK=['전체','혼다','야마하','SYM','대림·DnA','존테스'];
+const D={};let mk='전체';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+async function load(id){if(D[id])return D[id];const r=await fetch('/manual/'+id+'.json?v=1');D[id]=await r.json();return D[id]}
+function hdr(t,s,back){$('ht').textContent=t;$('hs').textContent=s||'';$('bk').hidden=!back;$('bk').dataset.to=back||''}
+$('bk').onclick=()=>{location.hash=$('bk').dataset.to||''};
+function home(){
+ hdr('정비 매뉴얼','제조사·기종별 정비 방법',null);$('sw').hidden=false;$('nav').hidden=true;
+ const L=MODELS.filter(m=>mk==='전체'||m.mk===mk);
+ $('v').innerHTML='<div class="chips" id="mks">'+MK.map(k=>`<button data-k="${k}" class="${k===mk?'on':''}">${k}</button>`).join('')+'</div>'
+ +'<div id="res"></div><div id="hl"><div class="lb">기종 고르기</div><div class="ml">'+L.map(m=>m.id?`<button class="r" data-go="#/m/${m.id}"><b>${m.mk} ${m.n} ${m.y}</b><span class="v">매뉴얼 있음 ›</span></button>`:`<div class="r off"><b>${m.mk} ${m.n} ${m.y}</b><span class="v" style="color:var(--mute)">준비 중</span></div>`).join('')+'</div>'
+ +'<div class="src">매뉴얼의 숫자·사실만 우리 말로 정리했습니다. 영상은 유튜브 공식 재생기로 필요한 장면만 보여 줍니다.</div></div>';
+ $('mks').onclick=e=>{const b=e.target.closest('button');if(!b)return;mk=b.dataset.k;home();srch()};
+ srch();
+}
+function sumHtml(M){
+ const kv=a=>'<div class="ml">'+a.map(x=>`<div class="kv"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')+'</div>';
+ return {cap:kv(M.cap),lim:kv(M.lim),per:kv(M.per)+'<div class="src">제조사 일반 조건 기준입니다. 배달용은 더 일찍 바꿉니다.</div>',tq:'<div class="ml">'+M.tq.map(x=>`<div class="kv"><span>${esc(x[0])}</span><b>${esc(x[1])} N·m</b></div>`).join('')+'</div>'};
+}
+let mtab='work';
+async function model(id){
+ const M=await load(id);hdr(`${M.mk} ${M.n} ${M.y}`,`작업 ${M.tasks.length}개 · 영상 장면 ${M.tasks.reduce((a,t)=>a+t.st.filter(s=>s.v).length,0)}개`,'#/');
+ $('sw').hidden=true;$('nav').hidden=true;
+ const S=sumHtml(M);const T={work:'작업',cap:'용량·규격',lim:'마모 한계',tq:'토크표',per:'교환 주기'};
+ const body=mtab==='work'?'<div class="lb">작업 고르기</div><div class="ml">'+M.tasks.map(t=>{const n=t.st.filter(s=>s.v).length;return `<button class="r" data-go="#/m/${id}/${t.id}/0"><b>${esc(t.n)}</b><span class="v">${n?'▶ '+n+'장면':'글·숫자만'}</span><div class="m">${t.st.length}단계${t.h?' · 공임 '+t.h.toFixed(1)+'시간':''}${t.yt?' · 영상: '+esc(t.yt.ch):''}</div></button>`}).join('')+'</div>':'<div style="margin-top:12px"></div>'+S[mtab];
+ $('v').innerHTML='<div class="tabs" id="tb">'+Object.entries(T).map(([k,v])=>`<button data-k="${k}" class="${k===mtab?'on':''}">${v}</button>`).join('')+'</div>'+body+`<div class="src">출처: ${esc(M.src)}</div>`;
+ $('tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;mtab=b.dataset.k;model(id)};
+}
+async function step(id,tid,i){
+ const M=await load(id);const T=M.tasks.find(t=>t.id===tid);if(!T){location.hash='#/m/'+id;return}
+ i=Math.max(0,Math.min(T.st.length-1,i|0));const s=T.st[i];
+ hdr(`${i+1}/${T.st.length} ${s.t}`,T.n+(T.h?' · 공임 '+T.h.toFixed(1)+'시간':''),'#/m/'+id);$('sw').hidden=true;
+ let h='<div class="prog">'+T.st.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')+'</div>';
+ if(i===0&&T.warn)h+=`<div class="warn">${esc(T.warn)}</div>`;
+ h+='<div class="stp">';
+ if(s.v&&T.yt)h+=`<button class="vd" id="vd" aria-label="이 장면 보기"><div class="pl"><i></i></div><span class="a">유튜브 · ${esc(T.yt.ch)}</span><span class="b">${tm(s.v[0])} ~ ${tm(s.v[1])} 만 재생</span></button>`;
+ h+=`<div class="tx"><div class="n">${s.must?'꼭 할 일':'해야 할 일'}</div><div class="h">${esc(s.t)}</div><div class="d">${esc(s.d)}</div>`;
+ if(s.tq)h+=`<span class="tag tq">${esc(s.tq)}</span>`;if(s.lim)h+=`<span class="tag lm">${esc(s.lim)}</span>`;if(s.must)h+=`<span class="tag mu">빠뜨리면 안 됨</span>`;
+ h+='</div></div>';
+ if(i===0&&(T.parts||T.tools)){h+='<div class="lb">부품·특수공구</div><div class="ml">'+(T.parts||[]).map(p=>`<div class="kv"><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`).join('')+(T.tools||[]).map(p=>`<div class="kv"><span>공구 · ${esc(p[0])}</span><b>${esc(p[1])}</b></div>`).join('')+'</div>'}
+ if(i===0&&T.st.some(x=>x.v))h+='<div class="lb">영상 장면 (눌러서 바로 가기)</div><div class="ml">'+T.st.map((x,k)=>x.v?`<button class="r" data-go="#/m/${id}/${tid}/${k}">${k+1}. ${esc(x.t)}<span class="v">${tm(x.v[0])}~${tm(x.v[1])}</span></button>`:'').join('')+'</div>';
+ h+=`<div class="src">매뉴얼 ${esc(M.src)} ${esc(T.pg||'')}쪽 내용을 정리.${T.yt?` 영상 출처: <a href="https://www.youtube.com/watch?v=${T.yt.vid}" target="_blank" rel="noopener">유튜브 ${esc(T.yt.ch)}</a>`:''}</div>`;
+ $('v').innerHTML=h;window.scrollTo(0,0);
+ const vd=$('vd');if(vd)vd.onclick=()=>{vd.onclick=null;vd.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${T.yt.vid}?start=${s.v[0]}&end=${s.v[1]}&autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(s.t)}"></iframe>`};
+ $('nav').hidden=false;$('pv').disabled=i===0;$('nx').textContent=i===T.st.length-1?'✓ 작업 완료':'다음 단계';
+ $('pv').onclick=()=>{location.hash=`#/m/${id}/${tid}/${i-1}`};
+ $('nx').onclick=()=>{location.hash=i===T.st.length-1?'#/m/'+id:`#/m/${id}/${tid}/${i+1}`};
+}
+/* 검색: 입력칸은 다시 그리지 않고 결과만 다시 그림 */
+let IDX=null;
+async function idx(){if(IDX)return IDX;IDX=[];for(const m of MODELS.filter(m=>m.id)){const M=await load(m.id);const nm=`${M.n} ${M.y}`;
+ M.tasks.forEach(t=>{IDX.push({k:'작업',a:t.n,b:nm+' · '+t.st.length+'단계',go:`#/m/${m.id}/${t.id}/0`});t.st.forEach((s,i)=>IDX.push({k:'단계',a:s.t+' — '+t.n,b:[s.tq,s.lim].filter(Boolean).join(' · ')||s.d,go:`#/m/${m.id}/${t.id}/${i}`}));(t.parts||[]).forEach(p=>IDX.push({k:'부품',a:p[0],b:p[1]+' · '+t.n,go:`#/m/${m.id}/${t.id}/0`}));(t.tools||[]).forEach(p=>IDX.push({k:'공구',a:p[0],b:p[1]+' · '+t.n,go:`#/m/${m.id}/${t.id}/0`}))});
+ M.tq.forEach(x=>IDX.push({k:'토크',a:x[0],b:x[1]+' N·m · '+nm,go:`#/m/${m.id}`,tab:'tq'}));M.lim.forEach(x=>IDX.push({k:'한계',a:x[0],b:x[1]+' · '+nm,go:`#/m/${m.id}`,tab:'lim'}));M.cap.forEach(x=>IDX.push({k:'용량',a:x[0],b:x[1]+' · '+nm,go:`#/m/${m.id}`,tab:'cap'}))}return IDX}
+const norm=s=>s.toLowerCase().replace(/\s+/g,'').replace(/피씨엑스/g,'pcx');
+let st=0;
+async function srch(){const res=$('res');if(!res)return;const q=norm($('q').value);const hl=$('hl');
+ if(!q){res.innerHTML='';if(hl)hl.hidden=false;return}const my=++st;const I=await idx();if(my!==st)return;
+ const ws=$('q').value.split(/\s+/).map(norm).filter(w=>w&&!/^pcx(125)?$/.test(w));const L=I.filter(x=>{const t=norm(x.k+x.a+x.b);return ws.length?ws.every(w=>t.includes(w)):true}).slice(0,40);
+ const raw=$('q').value.trim();const mark=s=>{const e=esc(s);return raw?e.split(esc(raw)).join('<mark>'+esc(raw)+'</mark>'):e};
+ if(hl)hl.hidden=true;
+ res.innerHTML='<div class="lb">검색 결과 '+L.length+'개</div><div class="ml">'+(L.length?L.map(x=>`<button class="r" data-go="${x.go}"${x.tab?` data-tab="${x.tab}"`:''}><b>${mark(x.a)}</b><span class="v" style="font-size:12px">${x.k}</span><div class="m">${mark(x.b)}</div></button>`).join(''):'<div class="emp">찾는 내용이 없어요. 다른 말로 검색해 보세요.</div>')+'</div>';
+}
+$('q').addEventListener('input',srch);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.tab)mtab=b.dataset.tab;else if(b.dataset.go.split('/').length===3)mtab='work';location.hash=b.dataset.go});
+function route(){const p=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+ if(p[0]==='m'&&p[1]&&p[2])return step(p[1],p[2],+p[3]||0).catch(err);if(p[0]==='m'&&p[1])return model(p[1]).catch(err);home()}
+function err(){$('v').innerHTML='<div class="emp">불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>'}
+addEventListener('hashchange',route);route();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/manual/sw.js',{scope:'/manual/'}).catch(()=>{});
+</script>
+</body>
+</html>
