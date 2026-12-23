@@ -71,7 +71,7 @@ const $=id=>document.getElementById(id);
 const MODELS=[
  {mk:'혼다',n:'PCX125',y:'2021~',id:'pcx21'},
  {mk:'혼다',n:'PCX125',y:'2018~2020',id:'pcx18'},
- {mk:'혼다',n:'포르자350',y:'2021~',id:'forza350'},{mk:'혼다',n:'포르자750',y:''},{mk:'혼다',n:'ADV350',y:'2022~',id:'adv350'},{mk:'혼다',n:'슈퍼커브',y:''},
+ {mk:'혼다',n:'포르자350',y:'2021~',id:'forza350'},{mk:'혼다',n:'포르자750',y:'2021~',id:'forza750'},{mk:'혼다',n:'ADV350',y:'2022~',id:'adv350'},{mk:'혼다',n:'슈퍼커브110',y:'2018~',id:'supercub'},
  {mk:'야마하',n:'엔맥스125',y:'2021~',id:'nmax21'},{mk:'야마하',n:'엑스맥스300',y:'2017~',id:'xmax300'},{mk:'야마하',n:'티맥스560',y:''},
  {mk:'SYM',n:'크루심 알파',y:''},{mk:'대림·DnA',n:'VX125',y:''},{mk:'존테스',n:'350D',y:''}];
 const MK=['전체','혼다','야마하','SYM','대림·DnA','존테스'];
@@ -92,7 +92,7 @@ function home(){
 }
 function sumHtml(M){
  const kv=a=>'<div class="ml">'+a.map(x=>`<div class="kv"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')+'</div>';
- return {cap:kv(M.cap),lim:kv(M.lim),per:kv(M.per)+'<div class="src">제조사 일반 조건 기준입니다. 배달용은 더 일찍 바꿉니다.</div>',tq:'<div class="ml">'+M.tq.map(x=>`<div class="kv"><span>${esc(x[0])}</span><b>${esc(x[1])} N·m</b></div>`).join('')+'</div>'};
+ return {cap:kv(M.cap),lim:kv(M.lim),per:kv(M.per)+'<div class="src">제조사 일반 조건 기준입니다. 배달용은 더 일찍 바꿉니다.</div>',tq:M.tq.length?'<div class="ml">'+M.tq.map(x=>`<div class="kv"><span>${esc(x[0])}</span><b>${esc(x[1])} N·m</b></div>`).join('')+'</div>':'<div class="src">공식 토크값을 확인 중입니다. 확인되면 채웁니다.</div>'};
 }
 let mtab='work';
 async function model(id){
