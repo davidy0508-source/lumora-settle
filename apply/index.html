@@ -27,8 +27,7 @@ a.b2{display:block;text-align:center;background:#fff;color:#1d4ed8;border:1px so
 </style></head>
 <body><div class="w">
 <div class="side">
-<div class="hd"><img src="/icon-192.png" alt=""><div><h1>쿠팡이츠 배달기사 모집</h1><div class="sub">쿠팡이츠플러스 권선중앙2·영통동부 협력사</div></div></div>
-<div class="seg" role="tablist" aria-label="지원 지점"><button type="button" role="tab" data-b="gs" aria-selected="true">권선중앙2</button><button type="button" role="tab" data-b="yd" aria-selected="false">영통동부</button></div>
+<div class="hd"><img src="/icon-192.png" alt=""><div><h1>쿠팡이츠 배달기사 모집</h1><div class="sub">쿠팡이츠플러스 권선중앙2 협력사</div></div></div>
 <div class="c hero" data-p="gs"><div class="k">권선중앙2 자체 프로모션</div><div class="big">주 50건 넘으면<br>1건마다 +1,500원</div>
 <ul><li>건수 제한 없이 무제한 지급</li><li>근무 08시~새벽 3시, 하루 30건 · 주 5일</li><li>개인·팀 거절률 10% 미만</li><li>세트 미달성 주는 150건 초과분부터 지급</li><li>주정산 · 익일정산 중 선택</li></ul></div>
 <div class="c hero" data-p="yd" hidden><div class="k">영통동부 자체 프로모션 · 12/23 시작 주부터</div><div class="big">주 100건 넘으면<br>1건마다 +1,000원</div>
@@ -78,7 +77,7 @@ a.b2{display:block;text-align:center;background:#fff;color:#1d4ed8;border:1px so
 <script>
 (()=>{const U='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
 const BN={gs:'권선중앙2',yd:'영통동부'},TEL={gs:'01056214422',yd:'01081617623'},TT={gs:'010-5621-4422',yd:'010-8161-7623'};let B='gs';
-const setB=b=>{B=b==='yd'?'yd':'gs';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-selected',x.dataset.b===B));document.querySelectorAll('[data-p]').forEach(x=>x.hidden=x.dataset.p!==B);document.getElementById('bn').textContent='· '+BN[B];document.getElementById('tel').href='tel:'+TEL[B];document.getElementById('ftel').textContent=TT[B];const d=document.querySelector('#done a.b');if(d){d.href='tel:'+TEL[B];d.textContent='📞 '+TT[B]+' 전화하기';}};
+const setB=b=>{B='gs';document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-selected',x.dataset.b===B));document.querySelectorAll('[data-p]').forEach(x=>x.hidden=x.dataset.p!==B);document.getElementById('bn').textContent='· '+BN[B];document.getElementById('tel').href='tel:'+TEL[B];document.getElementById('ftel').textContent=TT[B];const d=document.querySelector('#done a.b');if(d){d.href='tel:'+TEL[B];d.textContent='📞 '+TT[B]+' 전화하기';}};
 document.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{setB(x.dataset.b);const u=new URL(location);u.searchParams.set('b',B);history.replaceState(null,'',u);});
 const f=document.getElementById('af'),er=document.getElementById('er'),sb=document.getElementById('sb'),Q=new URLSearchParams(location.search);
 const v=n=>{const e=f.elements[n];if(!e)return '';if(e.length&&e[0]&&e[0].type==='radio'){const c=[...e].find(x=>x.checked);return c?c.value:'';}return e.type==='checkbox'?e.checked:String(e.value||'').trim();};
