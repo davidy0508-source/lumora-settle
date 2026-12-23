@@ -58,7 +58,7 @@ public class ReadActivity extends Activity {
     final String id = in.getStringExtra("id"), kind = in.getStringExtra("kind");
     final int nid = in.getIntExtra("nid", 0);
     String name = in.getStringExtra("name"), ch = in.getStringExtra("ch"), q = in.getStringExtra("q"), d = in.getStringExtra("draft"), why = in.getStringExtra("why");
-    if (id == null) { startActivity(new Intent(this, MainActivity.class)); finish(); return; }
+    if (id == null) { startActivity(new Intent(this, InboxActivity.class)); finish(); return; }
     boolean auto = "auto".equals(kind);
     ScrollView sv = new ScrollView(this); sv.setBackgroundColor(dark ? 0xFF121212 : 0xFFF4F5F7);
     box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(px(18), px(22), px(18), px(28));

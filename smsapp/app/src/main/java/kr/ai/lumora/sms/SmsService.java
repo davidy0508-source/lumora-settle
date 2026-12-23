@@ -33,7 +33,7 @@ public class SmsService extends Service {
   @Override public int onStartCommand(Intent intent, int flags, int id) {
     NotificationManager nm = getSystemService(NotificationManager.class);
     nm.createNotificationChannel(new NotificationChannel("wait", "문자 대기 (항상 켜짐)", NotificationManager.IMPORTANCE_MIN));
-    PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+    PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, InboxActivity.class), PendingIntent.FLAG_IMMUTABLE);
     Notification n = new Notification.Builder(this, "wait").setSmallIcon(android.R.drawable.sym_action_email)
       .setContentTitle("루모라 문자 대기 중").setContentText("문자 받기·답장 초안·보내기 켜짐 (보내기는 아침 8시~밤 9시)")
       .setOngoing(true).setContentIntent(open).build();

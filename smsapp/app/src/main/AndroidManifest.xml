@@ -9,9 +9,11 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <application android:label="루모라 문자" android:allowBackup="false" android:icon="@android:drawable/sym_action_email">
-    <activity android:name=".MainActivity" android:exported="true">
+    <activity android:name=".InboxActivity" android:exported="true" android:launchMode="singleTask">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
+    <activity android:name=".MainActivity" android:exported="true"/>
+    <activity android:name=".ChatActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
     <activity android:name=".ReadActivity" android:exported="false" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize"/>
     <service android:name=".SmsService" android:exported="false" android:foregroundServiceType="specialUse">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Sends queued business SMS from the owner's own phone within seconds"/>
