@@ -45,7 +45,7 @@ async function ai(r, e, ctx) {
   try {
     res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: {'content-type': 'application/json', 'x-api-key': e.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01'},
+      headers: {'content-type': 'application/json', 'x-api-key': String(e.ANTHROPIC_KEY).trim(), 'anthropic-version': '2023-06-01'},
       body: JSON.stringify({
         model: e.AI_MODEL || 'claude-haiku-5-5', max_tokens: 300, thinking: {type: 'disabled'},
         messages: [{role: 'user', content: [
