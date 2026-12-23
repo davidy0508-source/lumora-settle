@@ -56,7 +56,15 @@ async function keyOf(j,pw){
   const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(j.s),iterations:j.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   K={id,pw,k};return k;
 }
-async function plain(j,k){const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))));return o.z?await unz(o.z):o.html}
+let KEY=null;
+// 영어처럼 나중에 여는 자료: 저장본 먼저 → 새것 있으면 다시 알림
+window.lmData=async function(url,cb){
+  const op=async j=>{const b=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},KEY,ub(j.c));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text())};
+  let had='';
+  try{const r=await caches.match(url,{cacheName:CN});if(r){const j=await r.json();const d=await op(j);had=j.i;cb(d)}}catch(e){}
+  try{const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error('net');const t=await r.text(),j=JSON.parse(t);if(j.i!==had){const d=await op(j);cb(d);try{const c=await caches.open(CN);await c.put(url,new Response(t))}catch(e){}}}catch(e){if(!had)throw e}
+};
+async function plain(j,k){const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))));KEY=k;return o.z?await unz(o.z):o.html}
 function paint(h,j){shown=j.i;document.open();document.write(h);document.close();hook()}
 // 화면을 새로 쓰면 신호 연결이 지워지므로 다시 연결
 let touched=false;
