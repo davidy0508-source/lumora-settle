@@ -26,7 +26,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #smsv .st.ok{background:#dcfce7;color:#15803d}#smsv .st.wait{background:#fef9c3;color:#a16207}#smsv .st.bad{background:#fee2e2;color:#b91c1c}
 #smsv .r2{font-size:12px;color:var(--sub,#6b7280);margin-top:3px}
 #smsv .pv{font-size:14px;margin-top:7px;color:var(--ink,#111827);white-space:pre-wrap;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#smsv .it.on .pv{-webkit-line-clamp:unset;display:block;background:#f8fafc;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:10px 11px;user-select:text;-webkit-user-select:text}
+#smsv .it.on .pv{-webkit-line-clamp:unset;display:block;background:#f8fafc;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:10px 11px}
 #smsv .ac{display:none;gap:6px;margin-top:8px}#smsv .it.on .ac{display:flex}
 #smsv .ac button{flex:1;height:38px;border-radius:10px;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 #smsv .mut{font-size:13px;color:var(--sub,#6b7280);padding:20px 4px;text-align:center}

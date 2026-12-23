@@ -840,7 +840,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PWD&&!bus
    ls.set('bnc_price',r.price?'1':'');ls.set('bnc_admin',r.admin?'1':'');const changed=r.key!==key;ls.set('bnc_key',r.key);if(changed||!PWD)return login(r.key,false);setInfo()}).catch(()=>{if(!PWD)showLogin()});}
  else if(saved){$('#login').hidden=true;fcBoot(saved);login(saved,false).catch(()=>{ls.set('bnc_pw','');showLogin()})}
 }
-window.__GS={P,tierOf,tbGet,tbRows,esc,won};
+window.__GS={P,tierOf,tbGet,tbRows,esc,won};window.__FC=FC;
 }
 </script>
 <script>document.getElementById('hq')&&document.getElementById('hq').addEventListener('input',()=>rHome());</script>
@@ -872,12 +872,12 @@ var TESTPH=['01099990000','01000000000'];
  const toast=t=>{const m=document.getElementById('msg');m.textContent=t;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>m.hidden=true,2600)};
  const view=()=>(location.hash||'#home').slice(1);
  const px=async o=>{const r=await fetch('https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,name:MEN(),pin:PIN()})});return r.json()};
- let L=[],F='open',busy=false;const TN={quote:'사진 견적',book:'정비 예약',sos:'고장·사고'};
+ let L=[],LJ='',F='open',busy=false;const TN={quote:'사진 견적',book:'정비 예약',sos:'고장·사고'};
  const e2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const md2=t=>{if(!t)return '';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
  const DEMO=[{no:2,t:new Date().toISOString(),type:'quote',name:'홍길동',phone:'01000000000',bike:'PCX125',items:'브레이크',memo:'잡을 때 끼익 소리',pics:0,st:'접수'},{no:1,t:new Date(Date.now()-864e5).toISOString(),type:'book',name:'김배달',phone:'01011112222',bike:'NMAX125',items:'엔진오일',date:'2026-12-17',time:'13:00',memo:'합성유',pics:0,st:'예약 확정',ans:'13시에 오세요',price:'25000'}];
  async function load(){if(window.BNC_DEMO){L=DEMO;draw();return}if(busy)return;busy=true;
-  try{const r=await px({act:'sh_list'});if(r.ok){L=(r.list||[]).filter(x=>!TESTPH.includes(String(x.phone).replace(/\D/g,'')));draw()}else $('#cuL').innerHTML='<p class="bad">'+e2(r.err||'불러오지 못했습니다')+'</p>'}catch(x){$('#cuL').innerHTML='<p class="bad">저장 창구에 연결하지 못했습니다</p>'}finally{busy=false}}
+  try{const r=await px({act:'sh_list'});if(r.ok){const N=(r.list||[]).filter(x=>!TESTPH.includes(String(x.phone).replace(/\D/g,'')));const sj=JSON.stringify(N);if(sj!==LJ){LJ=sj;L=N;draw();try{window.__FC&&PIN()&&__FC.put('cl',N)}catch(e){}}}else $('#cuL').innerHTML='<p class="bad">'+e2(r.err||'불러오지 못했습니다')+'</p>'}catch(x){$('#cuL').innerHTML='<p class="bad">저장 창구에 연결하지 못했습니다</p>'}finally{busy=false}}
  function badge(){const n=L.filter(x=>x.st==='접수').length;const b=$('#custN');if(b)b.innerHTML=n?'<b>'+n+'</b>':''}
  function draw(){badge();if(view()!=='cust')return;
   const f={open:x=>x.st!=='완료'&&x.st!=='취소',new:x=>x.st==='접수',all:()=>1}[F];const V=L.filter(f);
@@ -910,6 +910,8 @@ var TESTPH=['01099990000','01000000000'];
   const s=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});
   const j=await px({act:'sub',sub:s.toJSON(),hs:[],grp:'bnc'});if(!j.ok)throw new Error('등록하지 못했어요');b.textContent='🔔 알림 켜짐';toast('손님 요청이 오면 이 기기로 알림이 와요')}catch(x){toast(x.message||'알림을 켜지 못했어요')}};
  (async()=>{try{const r=await navigator.serviceWorker.getRegistration();const s=r&&await r.pushManager.getSubscription();if(s&&Notification.permission==='granted')$('#cuPush').textContent='🔔 알림 켜짐'}catch(e){}})();
+ /* 지난번 목록을 먼저 보여 주고 뒤에서 최신으로 바꿈 */
+ (async()=>{try{if(window.BNC_DEMO||!PIN()||!window.__FC)return;const c=await __FC.get('cl');if(c&&!LJ){L=c;LJ=JSON.stringify(c);draw()}}catch(e){}})();
  setTimeout(()=>{if(PIN())load()},2500);setInterval(()=>{if(PIN()&&!document.hidden)load()},120000);
 })();
 </script>
@@ -939,7 +941,7 @@ function cls(m){const x=MODELS.find(a=>a[0]===m);if(x)return x[1];const n=Math.m
  const NAME={};[D125,D350,D750,...Object.values(COMMUTE)].forEach(t=>t.forEach(([k,n])=>{if(k!=='note'&&!NAME[k])NAME[k]=n}));
  const USE={d:'배달',c:'출퇴근'},GL={'125':'125cc','350':'350cc','750':'750cc'};
  const rowsOf=b=>{const m=b.model||'PCX125';if(b.use==='c'&&COMMUTE[m])return COMMUTE[m].filter(r=>r[2]>0);const c=cls(m);return c==='750'?D750:c==='350'?D350:D125};
- let D=null,F='all',open='',busy=false;
+ let D=null,DJ='',F='all',open='',busy=false;
  const DEMO=(()=>{const now=Date.now(),day=864e5,iso=d=>new Date(now-d*day).toISOString();const cust=[],km=[],rep=[],hist=[];
   const M=[['PCX125','d'],['PCX125','d'],['NMAX125','d'],['PCX125','c'],['포르자 350','d'],['NMAX125','d'],['ADV350','c']];
   M.forEach(([m,u],i)=>{const ph='0100000000'+i,base=8000+i*3500,per=u==='d'?100+i*8:35;
@@ -949,7 +951,7 @@ function cls(m){const x=MODELS.find(a=>a[0]===m);if(x)return x[1];const n=Math.m
    cust.push({phone:ph,name:['홍길동','김배달','이민수','박출근','최라이더','정쿠팡','한통근'][i],join:iso(60),recent:iso(1),bike:{model:m,year:String(2021+i%4),use:u,plate:'',km:Math.round(base+60*per),kmAt:iso(0),last:{oil:Math.round(base+60*per-200-i*170),tr:base+20*per,pf:base+55*per}}})});
   hist.push(['01000000000',iso(20).slice(0,10),9200,'비앤씨','엔진오일, 에어필터',25000]);return {cust,km,rep,hist}})();
  async function load(){if(window.BNC_DEMO){D=DEMO;draw();return}if(!PIN()){$('#cbL').innerHTML='<p class="mute">이름과 개인 비밀번호로 로그인하면 보입니다.</p>';return}if(busy)return;busy=true;
-  try{const r=await px({act:'sh_bikes'});if(r.ok){const T=p=>TESTPH.includes(p);r.cust=r.cust.filter(c=>!T(c.phone));r.km=r.km.filter(x=>!T(x[0]));r.rep=r.rep.filter(x=>!T(x[0]));r.hist=r.hist.filter(x=>!T(x[0]));D=r;draw()}else $('#cbL').innerHTML='<p class="bad">'+e2(r.err||'불러오지 못했습니다')+'</p>'}catch(x){$('#cbL').innerHTML='<p class="bad">저장 창구에 연결하지 못했습니다</p>'}finally{busy=false}}
+  try{const r=await px({act:'sh_bikes'});if(r.ok){const T=p=>TESTPH.includes(p);r.cust=r.cust.filter(c=>!T(c.phone));r.km=r.km.filter(x=>!T(x[0]));r.rep=r.rep.filter(x=>!T(x[0]));r.hist=r.hist.filter(x=>!T(x[0]));const sj=JSON.stringify(r);if(sj!==DJ){DJ=sj;D=r;draw();try{window.__FC&&PIN()&&__FC.put('cb',r)}catch(e){}}}else $('#cbL').innerHTML='<p class="bad">'+e2(r.err||'불러오지 못했습니다')+'</p>'}catch(x){$('#cbL').innerHTML='<p class="bad">저장 창구에 연결하지 못했습니다</p>'}finally{busy=false}}
  const has=c=>c.bike&&c.bike.model;
  const grp=c=>cls(c.bike.model)+'|'+(c.bike.use==='c'?'c':'d');
  // 한 손님의 항목별 교체 km (중복·역순 제거)
@@ -990,6 +992,9 @@ function cls(m){const x=MODELS.find(a=>a[0]===m);if(x)return x[1];const n=Math.m
    ${H.length?`<div class="mute" style="margin-top:8px">손님이 적은 정비 이력</div>${H.map(h=>`<div class="r"><span>${e2(h[1].slice(5).replace('-','/'))} · ${e2(h[4])}</span><span class="mute">${h[2]?n0(h[2])+'km':''}${h[5]?' · '+n0(h[5])+'원':''}${h[3]?' · '+e2(h[3]):''}</span></div>`).join('')}`:''}</div>`}
  window.rCbike=()=>{draw();load()};
  $('#cbR').onclick=load;
+ /* 지난번 손님차를 먼저 보여 주고, 앱 켜고 3초 뒤 미리 받아 둠 */
+ (async()=>{try{if(window.BNC_DEMO||!PIN()||!window.__FC)return;const c=await __FC.get('cb');if(c&&!DJ){D=c;DJ=JSON.stringify(c);draw()}}catch(e){}})();
+ setTimeout(()=>{if(PIN())load()},3000);setInterval(()=>{if(PIN()&&!document.hidden)load()},300000);
 })();
 </script>
 <style id="v2">/* 2026-12-23 새 디자인 (v2) */
