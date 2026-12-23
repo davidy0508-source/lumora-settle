@@ -15,7 +15,7 @@ public class ActReceiver extends BroadcastReceiver {
   @Override public void onReceive(Context c, Intent in) {
     final String id = in.getStringExtra("id"), what = in.getStringExtra("do");
     final int nid = in.getIntExtra("nid", 0);
-    String t = "";
+    String t = in.getStringExtra("text") == null ? "" : in.getStringExtra("text").trim();
     Bundle ri = RemoteInput.getResultsFromIntent(in);
     if (ri != null && ri.getCharSequence("t") != null) t = ri.getCharSequence("t").toString().trim();
     final String text = t;

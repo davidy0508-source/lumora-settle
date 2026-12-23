@@ -105,7 +105,9 @@ public class MsgScan {
       boolean auto = "auto".equals(kind);
       String title = (auto ? "자동 답장 보냄 · " : "owner".equals(kind) ? "대표 판단 필요 · " : "답장 초안 · ") + (name.isEmpty() ? "모르는 번호" : name) + " (" + ch + ")";
       String text = "받은 글: " + q + "\n\n" + (auto ? "보낸 답: " : "초안: ") + (d.isEmpty() ? "(초안 없음)" : d) + (why.isEmpty() || auto ? "" : "\n\n이유: " + why);
-      PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+      Intent ri0 = new Intent(c, ReadActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        .putExtra("id", id).putExtra("kind", kind).putExtra("name", name).putExtra("ch", ch).putExtra("q", q).putExtra("draft", d).putExtra("why", why).putExtra("nid", nid);
+      PendingIntent open = PendingIntent.getActivity(c, nid, ri0, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
       Notification.Builder b = new Notification.Builder(c, auto ? "botauto" : "bot").setSmallIcon(android.R.drawable.sym_action_email)
         .setContentTitle(title).setContentText(auto ? d : q).setStyle(new Notification.BigTextStyle().bigText(text))
         .setContentIntent(open).setAutoCancel(true);
