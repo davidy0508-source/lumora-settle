@@ -81,7 +81,7 @@ main{animation:fi .18s ease-out}@keyframes fi{from{opacity:.5;transform:translat
 #pick .pk-bg{position:fixed;inset:0;z-index:90;background:rgba(20,16,12,.45);animation:fd .2s}#pick .pk{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:91;background:var(--sf);border-radius:18px;padding:8px;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:fd .2s}#pick .pk button{display:flex;align-items:center;gap:12px;width:100%;height:54px;border:0;background:none;padding:0 14px;font-size:16px;font-weight:600;border-radius:12px;color:var(--ink)}#pick .pk button:active{background:var(--soft)}#pick .pk .pk-x{justify-content:center;color:var(--sub);border-top:1px solid var(--line);border-radius:0 0 12px 12px;margin-top:4px}
 .pkl button{display:flex;align-items:center;width:100%;height:50px;border:0;background:var(--div);border-radius:12px;padding:0 16px;font-size:15.5px;font-weight:600;color:var(--ink);margin-top:6px}.pkl button:active{opacity:.7}
 </style>
-</head>
+<style id="nosel">/* 글자 눌러도 크롬 '탭하여 검색' 안 뜨게 (대표 12/19·12/23 모든 앱) — 입력칸은 그대로 */body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable],[contenteditable] *,.sel{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style></head>
 <body class="gate">
 
 <div id="gate" hidden style="position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center">

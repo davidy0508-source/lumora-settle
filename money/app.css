@@ -116,3 +116,6 @@ details[open] summary::after{content:' ▴'}
 [data-tab],[data-tab]>.card{min-width:0}#smsChips{max-width:100%}
 .whyf{display:flex;gap:8px;padding:10px 0 4px}.whyf input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}.whyf button{font:inherit;font-weight:600;padding:9px 16px;border:0;border-radius:10px;background:var(--blue);color:#fff;cursor:pointer}
 .det .row.sub{padding:2px 0 2px 12px;border:0}.det .row.sub small{font-size:12px}
+
+/* 글자 눌러도 크롬 '탭하여 검색' 안 뜨게 (대표 12/19·12/23 모든 앱) — 입력칸은 그대로 */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable],[contenteditable] *,.sel{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}

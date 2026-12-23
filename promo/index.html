@@ -18,7 +18,7 @@ button,input,select{font:inherit;color:inherit}
 .wrap{max-width:640px;margin:0 auto;padding:0 18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
+<style id="nosel">/* 글자 눌러도 크롬 '탭하여 검색' 안 뜨게 (대표 12/19·12/23 모든 앱) — 입력칸은 그대로 */body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable],[contenteditable] *,.sel{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style></head>
 <body>
 <style>
 .top{background:var(--tl);color:#fff;padding:14px 0}.top .wrap{display:flex;align-items:center;gap:10px}.top b{font-size:18px}.top small{display:block;font-size:12px;opacity:.85}#out{margin-left:auto;white-space:nowrap;flex:none;min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.6);border-radius:8px;background:transparent;color:#fff;font-size:13px;cursor:pointer}

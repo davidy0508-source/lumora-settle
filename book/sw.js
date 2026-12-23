@@ -1,5 +1,5 @@
 // 독서기록 앱: 화면은 저장본으로 바로 열고(빠른 시작), 뒤에서 새 버전을 받아 다음에 반영
-const C='readlog-v19';
+const C='readlog-v20';
 const SHELL=['/book/','/book/manifest.webmanifest','/book/icon-192.png','/book/icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==C&&k.startsWith('readlog'))await caches.delete(k);await self.clients.claim()})()));
