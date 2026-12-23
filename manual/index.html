@@ -62,7 +62,7 @@ button,input{font:inherit;color:inherit}
 <body>
 <div class="app">
 <div class="hd"><button class="bk" id="bk" hidden>‹ 뒤로</button><div class="t" id="ht">정비 매뉴얼</div><div class="s" id="hs">제조사·기종별 정비 방법</div></div>
-<div id="sw" class="sr"><input id="q" type="search" placeholder="작업·부품·토크 검색 (예: 벨트, 패드, 24)" autocomplete="off"></div>
+<div id="sw" class="sr"><input id="q" type="search" placeholder="기종·작업·토크 검색 (예: 엔맥스 패드, 벨트)" autocomplete="off"></div>
 <div id="v"></div>
 </div>
 <div class="btns" id="nav" hidden><div><button id="pv">이전 단계</button><button id="nx" class="p">다음 단계</button></div></div>
@@ -71,7 +71,7 @@ const $=id=>document.getElementById(id);
 const MODELS=[
  {mk:'혼다',n:'PCX125',y:'2021~',id:'pcx21'},
  {mk:'혼다',n:'PCX125',y:'2018~2020'},{mk:'혼다',n:'포르자350',y:''},{mk:'혼다',n:'포르자750',y:''},{mk:'혼다',n:'ADV350',y:''},{mk:'혼다',n:'슈퍼커브',y:''},
- {mk:'야마하',n:'엔맥스125',y:''},{mk:'야마하',n:'엑스맥스300',y:''},{mk:'야마하',n:'티맥스560',y:''},
+ {mk:'야마하',n:'엔맥스125',y:'2021~',id:'nmax21'},{mk:'야마하',n:'엑스맥스300',y:''},{mk:'야마하',n:'티맥스560',y:''},
  {mk:'SYM',n:'크루심 알파',y:''},{mk:'대림·DnA',n:'VX125',y:''},{mk:'존테스',n:'350D',y:''}];
 const MK=['전체','혼다','야마하','SYM','대림·DnA','존테스'];
 const D={};let mk='전체';
@@ -124,14 +124,14 @@ async function step(id,tid,i){
 }
 /* 검색: 입력칸은 다시 그리지 않고 결과만 다시 그림 */
 let IDX=null;
-async function idx(){if(IDX)return IDX;IDX=[];for(const m of MODELS.filter(m=>m.id)){const M=await load(m.id);const nm=`${M.n} ${M.y}`;
+async function idx(){if(IDX)return IDX;IDX=[];for(const m of MODELS.filter(m=>m.id)){const M=await load(m.id);const nm=`${M.n} ${M.y}`;const P=IDX.length;
  M.tasks.forEach(t=>{IDX.push({k:'작업',a:t.n,b:nm+' · '+t.st.length+'단계',go:`#/m/${m.id}/${t.id}/0`});t.st.forEach((s,i)=>IDX.push({k:'단계',a:s.t+' — '+t.n,b:[s.tq,s.lim].filter(Boolean).join(' · ')||s.d,go:`#/m/${m.id}/${t.id}/${i}`}));(t.parts||[]).forEach(p=>IDX.push({k:'부품',a:p[0],b:p[1]+' · '+t.n,go:`#/m/${m.id}/${t.id}/0`}));(t.tools||[]).forEach(p=>IDX.push({k:'공구',a:p[0],b:p[1]+' · '+t.n,go:`#/m/${m.id}/${t.id}/0`}))});
- M.tq.forEach(x=>IDX.push({k:'토크',a:x[0],b:x[1]+' N·m · '+nm,go:`#/m/${m.id}`,tab:'tq'}));M.lim.forEach(x=>IDX.push({k:'한계',a:x[0],b:x[1]+' · '+nm,go:`#/m/${m.id}`,tab:'lim'}));M.cap.forEach(x=>IDX.push({k:'용량',a:x[0],b:x[1]+' · '+nm,go:`#/m/${m.id}`,tab:'cap'}))}return IDX}
-const norm=s=>s.toLowerCase().replace(/\s+/g,'').replace(/피씨엑스/g,'pcx');
+ M.tq.forEach(x=>IDX.push({k:'토크',a:x[0],b:x[1]+' N·m · '+nm,go:`#/m/${m.id}`,tab:'tq'}));M.lim.forEach(x=>IDX.push({k:'한계',a:x[0],b:x[1]+' · '+nm,go:`#/m/${m.id}`,tab:'lim'}));M.cap.forEach(x=>IDX.push({k:'용량',a:x[0],b:x[1]+' · '+nm,go:`#/m/${m.id}`,tab:'cap'}));for(let j=P;j<IDX.length;j++){IDX[j].nm=nm;if(!IDX[j].b.includes(nm))IDX[j].b=M.n+' · '+IDX[j].b}}return IDX}
+const norm=s=>s.toLowerCase().replace(/\s+/g,'').replace(/피씨엑스/g,'pcx').replace(/nmax|앤맥스|엔막스/g,'엔맥스');
 let st=0;
 async function srch(){const res=$('res');if(!res)return;const q=norm($('q').value);const hl=$('hl');
  if(!q){res.innerHTML='';if(hl)hl.hidden=false;return}const my=++st;const I=await idx();if(my!==st)return;
- const ws=$('q').value.split(/\s+/).map(norm).filter(w=>w&&!/^pcx(125)?$/.test(w));const L=I.filter(x=>{const t=norm(x.k+x.a+x.b);return ws.length?ws.every(w=>t.includes(w)):true}).slice(0,40);
+ const ws=$('q').value.split(/\s+/).map(norm).filter(Boolean);const L=I.filter(x=>{const t=norm(x.k+x.a+x.b+(x.nm||''));return ws.length?ws.every(w=>t.includes(w)):true}).slice(0,40);
  const raw=$('q').value.trim();const mark=s=>{const e=esc(s);return raw?e.split(esc(raw)).join('<mark>'+esc(raw)+'</mark>'):e};
  if(hl)hl.hidden=true;
  res.innerHTML='<div class="lb">검색 결과 '+L.length+'개</div><div class="ml">'+(L.length?L.map(x=>`<button class="r" data-go="${x.go}"${x.tab?` data-tab="${x.tab}"`:''}><b>${mark(x.a)}</b><span class="v" style="font-size:12px">${x.k}</span><div class="m">${mark(x.b)}</div></button>`).join(''):'<div class="emp">찾는 내용이 없어요. 다른 말로 검색해 보세요.</div>')+'</div>';
