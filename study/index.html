@@ -292,7 +292,9 @@ const LS_=()=>Object.assign({},PK,S.D.lessons||{}),LP=()=>S.D.lprog||(S.D.lprog=
 function loadPacks(){if(!S.pw)return;fetch('les/index.json?t='+Math.floor(Date.now()/600000)).then(r=>r.json()).then(ix=>{PKR=1;if(!(ix.files||[]).length)render();const nm=addDays(today().slice(0,7)+'-01',40).slice(0,7),all=ix.files||[];const fs=all.filter(f=>!PKL[f.n]&&(f.m<=nm||!all.some(g=>g.ex===f.ex&&g.m<=nm)&&f.m===all.filter(g=>g.ex===f.ex).map(g=>g.m).sort()[0]));PKN+=fs.length;
   // 지금 과목·이번 달 파일 먼저
   const m=today().slice(0,7);fs.sort((a,b)=>((b.ex===S.exam)-(a.ex===S.exam))||((a.m<=m?0:1)-(b.m<=m?0:1))||a.m.localeCompare(b.m));
-  (async()=>{for(const f of fs){PKL[f.n]=1;try{const j=await (await fetch('les/'+f.n+'?v='+f.h)).json();Object.assign(PK,await dec(j,S.pw))}catch(e){}PKD++;if(f.ex===S.exam||PKD===PKN)render()}})()}).catch(()=>{})}
+  (async()=>{for(const f of fs){PKL[f.n]=1;try{const j=await (await fetch('les/'+f.n+'?v='+f.h)).json();Object.assign(PK,await dec(j,S.pw))}catch(e){}PKD++;if(f.ex===S.exam||PKD===PKN)render()}
+    // 나머지 달 묶음은 첫 화면 뒤 조용히 불러옴(화면 다시 그리지 않음)
+    setTimeout(async()=>{for(const f of all){if(PKL[f.n])continue;PKL[f.n]=1;try{const j=await (await fetch('les/'+f.n+'?v='+f.h)).json();Object.assign(PK,await dec(j,S.pw))}catch(e){}}},4000)})()}).catch(()=>{})}
 function curL(){if(S.lid){const x=Object.values(LS_()).find(v=>v.id===S.lid);if(x)return x}return curLesson(S.exam)}
 function lessonsOf(ex){return Object.values(LS_()).filter(l=>l.exam===ex).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id))}
 const qCount=l=>l.items.filter(i=>i.t==='q').length;
