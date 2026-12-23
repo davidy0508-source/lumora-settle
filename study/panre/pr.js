@@ -76,11 +76,9 @@ function prGloss(txt){const L=PRG.filter(([w])=>txt.includes(w));return L.length
 async function prOpen(id){PR.id=String(id);PR.dErr='';location.hash='#prd';if(PR.det[PR.id])return;if(prEasyBy(PR.id)&&!(PR.oo||{})[PR.id])return;
   try{const j=await prFetch('lawService.do?target=prec&ID='+encodeURIComponent(PR.id));const p=j.PrecService;if(!p)throw new Error('이 판례는 원문 제공이 안 돼요');PR.det[PR.id]=p}catch(e){PR.dErr=/[가-힣]/.test(e.message||'')?e.message:'원문을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요.'}
   if(route()==='prd'&&PR.id===String(id))prPaint()}
-function prEzNew(ez){const W=String(ez.win||'').split('\n'),w1=W.shift()||'',w2=W.join(' ').trim();
-  return `<div class="card prez"><h2>무슨 일?</h2><div class="prp">${esc(ez.story)}</div></div>
-<div class="card prez prwin"><h2>누가 이겼나?</h2><div class="prbig">${esc(w1)}</div>${w2?`<div class="prp prw2">${esc(w2)}</div>`:''}</div>
-<div class="card prez"><h2>왜?</h2><div class="prp">${esc(ez.why)}</div></div>
-<div class="card prez prkeep"><h2>생활 속 한마디</h2><div class="prp">${esc(ez.life)}</div></div>`}
+function prEzNew(ez){const W=String(ez.win||'').split('\n'),w1=W.shift()||'',w2=W.join('\n').trim(),C=(t,k,c)=>ez[k]?`<div class="card prez${c||''}"><h2>${t}</h2><div class="prp">${esc(ez[k])}</div></div>`:'';
+  const R=`<div class="card prez prwin"><h2>결론: 누가 이겼나?</h2><div class="prbig">${esc(w1)}</div>${w2?`<div class="prp prw2">${esc(w2)}</div>`:''}</div>`;
+  return C('무슨 일?','story')+C('무엇을 두고 다퉜나?','fight')+C('아래 재판에서는?','before')+C('왜?','why')+C('이 판결이 왜 중요해요?','mean')+C('생활 속 한마디','life',' prkeep')+R+(ez.words?`<details class="card prez fold prwd"><summary>어려운 말 풀이</summary><div class="prp">${esc(ez.words)}</div></details>`:'')}
 function prEzOld(ez){return `<div class="card prez"><h2>실제로 이런 일이 있었어요</h2><div class="prp">${esc(ez.story)}</div></div>
 <div class="card prez"><h2>법원은 이렇게 봤어요</h2><div class="prp">${esc(ez.view)}</div></div>
 <div class="card prez prkeep"><h2>기억할 것</h2><div class="prp">${esc(ez.keep)}</div></div>`}
