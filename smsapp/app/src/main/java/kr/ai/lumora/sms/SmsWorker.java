@@ -9,6 +9,7 @@ import androidx.work.WorkerParameters;
 public class SmsWorker extends Worker {
   public SmsWorker(@NonNull Context c, @NonNull WorkerParameters p) { super(c, p); }
   @NonNull @Override public Result doWork() {
+    try { CpScan.run(getApplicationContext()); } catch (Exception ignore) {}
     try { Api.run(getApplicationContext()); return Result.success(); }
     catch (Exception e) { Api.log(getApplicationContext(), "연결 오류: " + e.getMessage()); return Result.retry(); }
   }

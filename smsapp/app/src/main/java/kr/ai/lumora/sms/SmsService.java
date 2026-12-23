@@ -39,6 +39,7 @@ public class SmsService extends Service {
       loop = new Thread(() -> {
         while (running) {
           int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+          try { CpScan.run(getApplicationContext()); } catch (Exception e) { /* 본사 문자: 다음 차례에 다시 */ }
           if (h >= 8 && h < 21) {
             try { Api.run(getApplicationContext()); } catch (Exception e) { /* 인터넷 끊김 등: 다음 차례에 다시 */ }
           }
