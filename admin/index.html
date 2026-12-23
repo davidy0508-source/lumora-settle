@@ -317,7 +317,7 @@ function closeModal(){const bg=$('mbg');if(bg)bg.style.display='none';const d=$(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('det').classList.contains('modal'))closeModal();});
 function editForm(r){
   if(window.ROLE==='view'){const i=r.info||{};   // 보기 전용(이민주): 수정 칸 없이 보기만 (12/17)
-    $('det').innerHTML=`<h2>${esc(r.name)} <span class="mut" style="font-size:13px;font-weight:500">${esc(r.ids.join(', '))}</span></h2><div style="height:10px"></div><div class="ef">${EF.filter(([k])=>k!=='rrn').map(([k,l])=>`<label><span>${l}</span><div style="padding:8px 0;font-weight:600">${esc(i[k]||'-')}</div></label>`).join('')}<div class="full"><button class="btn" type="button" id="ecancel">닫기</button></div></div>`;
+    $('det').innerHTML=`<h2>${esc(r.name)} <span class="mut" style="font-size:13px;font-weight:500">${esc(r.ids.join(', '))}</span></h2><div style="height:10px"></div><div class="ef">${EF.filter(([k])=>!['rrn','acct','holder','bank'].includes(k)).map(([k,l])=>`<label><span>${l}</span><div style="padding:8px 0;font-weight:600">${esc(i[k]||'-')}</div></label>`).join('')}<div class="full"><button class="btn" type="button" id="ecancel">닫기</button></div></div>`;
     openModal();$('ecancel').onclick=closeModal;return;}
   const i=r.info||{};let tok='';try{tok=localStorage.getItem('lm_gh')||''}catch(e){}
   $('det').innerHTML=`<h2>${esc(r.name)} 정보 수정 <span class="mut" style="font-size:13px;font-weight:500">${esc(r.ids.join(', '))}</span></h2>
@@ -440,6 +440,7 @@ $('cards').addEventListener('click',e=>{if(e.target.closest('#unaCard')){$('q').
 let IFL='';$('cards').addEventListener('click',e=>{const c=e.target.closest('[data-if]');if(!c)return;const f=c.dataset.if;IFL=(f&&IFL!==f)?f:'';render();});   // 기사 정보 카드 누르면 그 기사만 (탈퇴·주민번호·휴대폰·계좌 없음, 전체) (대표 12/19)
 $('cards').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){const [t,f]=g.dataset.go.split(':');const b=$('t-'+t);if(!b)return;if(t==='i')IFL=f||'';b.click();if(t==='i'&&f)render();window.scrollTo(0,0);return;}const c=e.target.closest('[data-cf]');if(!c)return;const x=c.dataset.cx,f=c.dataset.cf;CF[x]=(f&&CF[x]!==f)?f:'';if(x==='r'&&!f&&$('q').value==='미배정')$('q').value='';render();});   // 카드 눌러서 거르기·이동 (대표 12/19)
 $('th').addEventListener('click',e=>{const t=e.target.closest('th[data-k]');if(!t)return;const k=t.dataset.k;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=['name','id','br','kind','holder','acct'].includes(k)?1:-1;}render();});
+window.__openRiderH=async h=>{if(!R||!R.length||!window.ROLE||(window.ROLE==='view'&&!window.__vroReady))return false;const enc=new TextEncoder();for(const r of R){const id=(r.ids||[])[0];if(!id)continue;const b=await crypto.subtle.digest('SHA-256',enc.encode('lumora-nr|'+id));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('').slice(0,16);if(x===h){$('t-i').click();$('q').value=id;render();editForm(r);window.scrollTo(0,0);return true;}}return false;};  // 신규 기사 등록 알림 → 그 기사 정보 바로 열기 (12/23)
 $('tb').addEventListener('click',e=>{const t=e.target.closest('tr[data-j]');if(!t)return;if(tab==='r')return bikeForm(ROWS[+t.dataset.j].b);const r=ROWS[+t.dataset.j].r;if(tab==='i')editForm(r);else detail(r);});
 $('t-r').addEventListener('click',()=>{if(rOwn()&&window.__RTODO){RSUB='todo';LPF='todo';}/* 숫자가 있으면 렌탈 탭은 늘 할 일부터 (12/20) */tab='r';sortK='insend';sortD=1;$('det').style.display='none';closeModal();render();});
 let XL=null;
@@ -1243,7 +1244,7 @@ body.viewer .vro-note{display:block}
   try{editForm=r=>{const i=r.info||{};const L=[['phone','휴대폰'],['kind','정산구분'],['br','지점']];   // 계좌는 대표만 (12/19)
     $('det').innerHTML=`<h2>${esc(r.name)} <span class="mut" style="font-size:13px;font-weight:500">${esc(r.ids.join(', '))}</span></h2><div class="xs">${L.filter(([k])=>i[k]).map(([k,t])=>`<div style="display:flex;gap:10px;padding:5px 0;border-top:1px solid #eee"><span class="mut" style="width:80px">${t}</span><span>${esc(String(i[k]))}</span></div>`).join('')||'<span class="mut">등록된 정보 없음</span>'}</div>`;$('det').style.display='block';};}catch(e){}
   try{bikeForm=()=>{};}catch(e){}
-  lock(document.body);mo.observe(document.body,{childList:true,subtree:true});};
+  window.__vroReady=1;lock(document.body);mo.observe(document.body,{childList:true,subtree:true});};
  const iv=setInterval(()=>{if(window.ROLE){clearInterval(iv);start();}},300);
  document.addEventListener('submit',e=>{if(window.ROLE==='view'&&e.target.id!=='fm'){e.preventDefault();e.stopImmediatePropagation();}},true);
 })();
@@ -1417,6 +1418,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
   if(/^q:/.test(id))return {label:ADM?'문의 탭 열기':'문의 답변 보기',go:()=>{const b=document.getElementById('t-q');if(b){b.click();return true}return false}};
   if(!ADM&&/^or?:/.test(id))return {label:'오배달 안내 보기',go:()=>{const o=document.getElementById('odb');if(o&&o.innerHTML.trim()){o.scrollIntoView({behavior:'smooth',block:'start'});return true}return false}};
   if(ADM&&/^a:/.test(id)){const tt=String((x&&x.title)||'');const tab=t=>{const b=document.getElementById(t);if(!b)return false;b.click();window.scrollTo({top:0,behavior:'smooth'});return true;};
+   if(/신규 기사/.test(tt)){const h=String(id).split(':')[2]||'',st={};return {label:'기사 정보 보기',go:()=>{if(st.done)return true;if(!st.run&&window.__openRiderH){st.run=1;window.__openRiderH(h).then(ok=>{st.done=ok;st.run=0;});}return false}};}  // 신규 기사 등록 (12/23)
    if(/계좌/.test(tt)&&window.ROLE!=='view')return {label:'계좌 변경 내역 보기',go:()=>{const b=document.getElementById('xac'),w=document.getElementById('t-w');if(!b||!w)return false;w.click();setTimeout(()=>{b.click();const iv=setInterval(()=>{const e=document.getElementById('ext');if(e&&e.textContent.includes('계좌 변경')){clearInterval(iv);e.scrollIntoView({behavior:'smooth',block:'start'});}},300);setTimeout(()=>clearInterval(iv),8000);},300);return true}};  // 정산 탭으로 바꾼 뒤 변경 내역을 열고 그 위치로 스크롤
    if(/쿠팡 현황|로그인|멈춤|업데이트/.test(tt))return {label:'실적 화면 보기',go:()=>{if(!tab('t-v'))return false;const d=document.querySelector('#vsec [data-v=d]');if(d)d.click();return true}};
    if(/문의/.test(tt))return {label:'문의 탭 열기',go:()=>tab('t-q')};
@@ -1624,7 +1626,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const iv=setInterval(()=>{start().then(ok=>{if(ok)clearInterval(iv);});},500);setTimeout(()=>clearInterval(iv),120000);
 })();
 </script>
-<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612231645';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612231652';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* 기사 앱 비밀번호 초기화 (2026-12-15) */
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
  const load=()=>fetch('../rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{window.RPW=j||{};}).catch(()=>{window.RPW={};});load();
