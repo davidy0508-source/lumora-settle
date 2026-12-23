@@ -500,6 +500,15 @@ function acct(s){if(P&&P.ov&&(!s||!s.payday||s.payday>=P.ov.kd))return P.ov;if(P
 function plus(l,v,sub){return v?`<tr><td>${esc(l)}${sub?`<em>${esc(sub)}</em>`:''}</td><td class="num pos">+${won(v)}원</td></tr>`:'';}
 function promoBox(o){const M=(P.pst||{})[o.wk];if(!M)return '';const L=Object.entries(M);if(!L.length)return '';
   const md=d=>{const x=d.split('-');return (+x[1])+'/'+(+x[2]);};
+  if(L.some(([,x])=>x.v2)){const BN=[[200,2],[250,3],[300,4],[350,5],[400,6]];  /* 12/23 시작 주부터 새 조건 (promo_v2) */
+    return '<h2>자체 프로모션 판정</h2>'+L.map(([id,x])=>{const over=Math.max(0,x.tot-100),bon=BN.reduce((t,[k,v])=>t+(x.tot>=k?v*10000:0),0),nx=BN.find(([k])=>x.tot<k);return `<div class="ded"><div class="dd"><div class="dh"><b>${L.length>1?esc(id)+' · ':''}${x.ok?'프로모션 대상':'이번 주 대상 아님'}</b><span class="num ${x.ok?'pos':'neg'}">${x.ok?'+'+won(x.amt)+'원':'미지급'}</span></div>
+<div class="ds">주간 건수 <b>${x.tot}건</b></div>
+<div class="ds">100건 넘은 배달 <b>${over}건</b> × 1,000원 = ${won(over*1000)}원</div>
+<div class="ds">누적 보너스 <b>${won(bon)}원</b>${nx?` <span style="opacity:.75">(${nx[0]-x.tot}건 더 타면 +${nx[1]}만)</span>`:''}</div>
+<div class="ds">거절률 (거절+취소 ÷ 완료) <b>${x.rate==null?'-':x.rate+'%'}</b> / 10% 미만 필요 ${x.rate!=null&&x.rate<10?'✓':'✗'}</div>
+${x.daily&&Object.keys(x.daily).length?`<div class="ds" style="margin-top:4px">${Object.entries(x.daily).map(([d,n])=>`<span style="display:inline-block;margin:2px 4px 0 0;padding:1px 6px;border-radius:8px;background:rgba(127,127,127,.15)">${md(d)} ${n}건</span>`).join('')}</div>`:''}
+${x.why.length?`<div class="ds" style="margin-top:6px;color:#c62828"><b>제외 사유</b><br>${x.why.map(esc).join('<br>')}</div>`:''}</div></div>`;}).join('')
+    +`<p class="small">조건: 거절률(거절+취소) 10% 미만 하나 · 하루 건수·주 일수 조건 없음 · 06:00~다음 날 02:59 배차분 기준. 지급액은 (주간 건수 − 100) × 1,000원 + 누적 보너스(200건 2만 · 250건 3만 · 300건 4만 · 350건 5만 · 400건 6만, 최대 20만).</p>`;}
   return '<h2>자체 프로모션 판정</h2>'+L.map(([id,x])=>`<div class="ded"><div class="dd"><div class="dh"><b>${L.length>1?esc(id)+' · ':''}${x.ok?'프로모션 대상':'이번 주 대상 아님'}</b><span class="num ${x.ok?'pos':'neg'}">${x.ok?'+'+won(x.amt)+'원':'미지급'}</span></div>
 <div class="ds">주간 건수 <b>${x.tot}건</b>${x.bm?` (쿠팡 ${x.cp} + 배민 수·목 ${x.bmn})`:''}</div>
 <div class="ds">하루 30건 이상 근무일 <b>${x.days}일</b> / 5일 필요 ${x.days>=5?'✓':'✗'}</div>
@@ -1623,7 +1632,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612231652';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612231750';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
