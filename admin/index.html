@@ -1000,11 +1000,12 @@ const T3=a=>{const it=Math.floor(a*0.03/10)*10,lt=Math.floor(it*0.1/10)*10;retur
 function TX(x){return x.tax!=null?[x.tax,x.loc||0]:T3(x.amt);}
 function whtCalc(m){const L=[];
   for(const r of R){const info=r.info||{};for(const [wk,s] of Object.entries(r.settle||{})){if(monthKey(s.payday)!==m)continue;const amt=s.taxbase||((s.exp||0)+(s.inc||0));if(!amt)continue;
-    L.push({kind:'쿠팡',name:info.tax_name||r.name,rrn:info.tax_rrn||info.rrn||'',amt,pre:(s.exp||0),inc:(s.inc||0),memo:wkName(wk)+(r.name==='윤창식'?' · 대표 계정':'')+(info.tax_name?` · ${r.name} 아이디`:'')});}}
+    const tp=((D.whtp||{})[r.key])||{};if(tp.ex)continue;const tn=info.tax_name||tp.n;
+    L.push({kind:'쿠팡',name:tn||r.name,rrn:info.tax_rrn||(tp.n?tp.r:'')||(tp.n?'':info.rrn)||'',amt,pre:(s.exp||0),inc:(s.inc||0),cap:tp.cap,memo:wkName(wk)+(r.name==='윤창식'?' · 대표 계정':'')+(tn?` · ${r.name} 아이디${tp.from?` (${tp.from}부터 실사용)`:''}`:'')});}}
   for(const x of ((D.bms||{})[m]||[]))L.push({kind:'배민',name:x.name,rrn:x.rrn||'',amt:x.amt,pre:x.amt,inc:0,memo:'배민 정산 '+(x.week||'')});
   for(const x of ((D.bmp||{})[m]||[]))L.push({kind:'배민',name:x.name,rrn:x.rrn||'',amt:x.amt,pre:0,inc:x.amt,memo:'배민 자체프로모션 '+(x.week||'')});
-  const G={};for(const x of L){const k=x.kind+'|'+x.name+'|'+x.rrn;const g=G[k]=G[k]||{kind:x.kind,name:x.name,rrn:x.rrn,amt:0,pre:0,inc:0,memo:[]};g.amt+=x.amt;g.pre+=x.pre;g.inc+=x.inc;if(!g.memo.includes(x.memo))g.memo.push(x.memo);}
-  return Object.values(G).map(g=>Object.assign(g,{memo:g.memo.join(', ')}));}
+  const G={};for(const x of L){const k=x.kind+'|'+x.name+'|'+x.rrn;const g=G[k]=G[k]||{kind:x.kind,name:x.name,rrn:x.rrn,amt:0,pre:0,inc:0,memo:[]};g.amt+=x.amt;g.pre+=x.pre;g.inc+=x.inc;if(x.cap)g.cap=x.cap;if(!g.memo.includes(x.memo))g.memo.push(x.memo);}
+  return Object.values(G).map(g=>{if(g.cap&&g.amt>g.cap){g.memo.push(`월 ${won(g.cap)}원까지 신고, 초과 ${won(g.amt-g.cap)}원은 레이스 몫`);const k=g.cap/g.amt;g.pre=Math.round(g.pre*k);g.inc=g.cap-g.pre;g.amt=g.cap;}delete g.cap;return Object.assign(g,{memo:g.memo.join(', ')});});}
 function whtMonths(){const s=new Set(Object.keys(D.wht||{}));for(const r of R||[])for(const v of Object.values(r.settle||{}))if(v.payday)s.add(monthKey(v.payday));for(const m of Object.keys(D.bmp||{}))s.add(m);for(const m of Object.keys(D.bms||{}))s.add(m);return [...s].sort().reverse();}
 function whtOf(m){const F=(D.wht||{})[m];if(F)return {filed:true,L:F.map(x=>({kind:x.kind||'',name:x.name,rrn:x.rrn||'',amt:x.amt,memo:x.memo||'',tax:x.tax,loc:x.loc,cp:x.cp,bm:x.bm}))};return {filed:false,L:whtCalc(m)};}
 function renderWHT(){const months=whtMonths();if(xi>=months.length)xi=0;
@@ -1630,7 +1631,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const iv=setInterval(()=>{start().then(ok=>{if(ok)clearInterval(iv);});},500);setTimeout(()=>clearInterval(iv),120000);
 })();
 </script>
-<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612232100';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612232200';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* 기사 앱 비밀번호 초기화 (2026-12-15) */
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
  const load=()=>fetch('../rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{window.RPW=j||{};}).catch(()=>{window.RPW={};});load();
