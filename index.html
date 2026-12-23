@@ -753,6 +753,8 @@ function pushGrp(){const t=new Date(Date.now()-14*864e5).toISOString().slice(0,1
 // ── 정산 계좌 변경 (기사 직접, 기록은 루모라에 남고 대표에게 알림) ──
 const BANKS=['국민','신한','우리','하나','농협','지역농협(단위농축협)','기업','카카오뱅크','토스뱅크','케이뱅크','새마을금고','신협','우체국','수협','SC제일','부산','대구','경남','광주','전북','제주','저축은행','씨티','산림조합','카카오페이증권'];
 function seenPing(){try{if(!P||!P.atok)return;let a=false;try{a=!!(localStorage.getItem('lm_app')||localStorage.getItem('lm_fcm'));}catch(e){}const ua=navigator.userAgent,dev=/iPhone|iPad/i.test(ua)?'아이폰':/Android/i.test(ua)?'안드로이드':'PC';acctCall({act:'seen',mode:a?'app':'web',dev}).catch(()=>{});}catch(e){}}
+// 읽음 확인 (12/23 대표): 대표가 보낸 메시지·공지를 기사가 열면 서버 '읽음' 시트에 남김. 한 번 보낸 건 폰에 기억해서 다시 안 보냄
+window.lmRd=(k,id)=>{try{if(!P||!P.atok)return;const key='lm_rd_'+k;const S=JSON.parse(localStorage.getItem(key)||'[]');const ids=[...new Set([].concat(id).map(String))].filter(x=>/^\d+$/.test(x)&&!S.includes(LK+'|'+x)).slice(0,30);if(!ids.length)return;acctCall({act:'qrdm',k,ids}).then(j=>{if(j&&j.ok){const S2=JSON.parse(localStorage.getItem(key)||'[]');ids.forEach(x=>S2.push(LK+'|'+x));localStorage.setItem(key,JSON.stringify(S2.slice(-300)));}}).catch(()=>{});}catch(e){}};
 async function acctCall(o){const r=await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({name:LK,birth:LB,tok:P.atok},o))});return r.json();}
 /* 정산용 개인정보 동의 (대표 12/18 승인: 닫기 없음, 12/19 08:00부터). 서버 cnget/cnset → 시트 '동의' 탭 */
 const CN_ON=Date.parse('2026-12-19T08:00:00+09:00');let CNW=null,CNB=0,CNF=0;
@@ -1404,6 +1406,7 @@ function qShow(){const el=$('stmt');if(QSUB==='o'){el.innerHTML='';return;}if(!P
     try{const j=await acctCall(Object.assign({act:'qask',cat:QC,msg:m,ids:(P.ids||[]).join(','),hs:await pushHashes()},QIMG.length?{imgs:QIMG.map(u=>u.split(',')[1])}:{}));
       if(!j||!j.ok){$('qerr').textContent=(j&&j.err)||'보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.';b.disabled=false;b.textContent='보내기';return;}
       $('qmsg').value='';QIMG=[];await qLoad();if(tab==='q')qShow();}catch(e){$('qerr').textContent='보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.';b.disabled=false;b.textContent='보내기';}};
+  if(QL&&QL.length&&window.lmRd)lmRd('m',QL.filter(x=>x.st==='대표 발신').map(x=>x.no));
   if(QL===null&&!qLoad.err){const me=P;qLoad().then(()=>{if(P===me&&tab==='q')qShow();});}}   // 실패하면 다시 그리지 않음 — 전에는 불러오기 실패 시 계속 다시 그려 쓰던 글이 지워짐 (12/22)
 $('t-v').addEventListener('click',()=>{tab='v';show();volLoad().then(()=>{if(tab==='v')show();});});
 $('t-l').addEventListener('click',()=>{tab='l';show();liveLoad().then(()=>{if(tab==='l')show();});});
@@ -1573,7 +1576,7 @@ function draw(){const V=L.filter(n=>(!n.until||t<=n.until)&&!hid.includes(n.id)&
 function sheet(V,openId){const w=document.createElement('div');w.className='nsheet';
   w.innerHTML=`<div class="nsh" role="dialog" aria-modal="true" aria-label="공지사항"><div class="nhd"><i class="ngrip"></i><b>공지사항</b><button type="button" class="nx" aria-label="닫기">✕</button></div><div class="nls">${V.map(n=>`<details data-rid="${E(n.id)}"${n.id===openId?' open':''}><summary>${rd.includes(n.id)?'':'<i class="nnew">N</i>'}<span>${E(n.title)}</span></summary><div class="nbd">${body(n)}<button type="button" class="nhide" data-nid="${E(n.id)}">이 공지 다시 보지 않기</button></div></details>`).join('')||'<p class="nemp">지금 공지가 없어요.</p>'}</div></div>`;
   document.body.appendChild(w);document.body.style.overflow='hidden';requestAnimationFrame(()=>w.classList.add('on'));
-  const mark=d=>{if(!d.open)return;const id=d.dataset.rid;if(!rd.includes(id)){rd.push(id);SV('lm_nr',rd);}d.querySelector('.nnew')?.remove();};
+  const mark=d=>{if(!d.open)return;const id=d.dataset.rid;if(!rd.includes(id)){rd.push(id);SV('lm_nr',rd);}d.querySelector('.nnew')?.remove();if(/^s\d+$/.test(id)&&window.lmRd)lmRd('n',id.slice(1));};
   w.querySelectorAll('details').forEach(d=>{d.addEventListener('toggle',()=>mark(d));mark(d);});
   const close=()=>{w.classList.remove('on');document.body.style.overflow='';setTimeout(()=>{w.remove();draw();},220);};
   w.addEventListener('click',e=>{if(e.target===w||e.target.closest('.nx'))return close();if(e.target.closest('.ninb')){close();setTimeout(()=>window.lmInbox&&window.lmInbox(),230);return;}const b=e.target.closest('[data-nid]');if(b){hid.push(b.dataset.nid);SV('lm_nh',hid);b.closest('details').remove();if(!w.querySelector('details'))close();}});
@@ -1620,7 +1623,7 @@ window.lmNDraw=draw;draw();}catch(e){}})()</script>
  addEventListener('hashchange',()=>{const k=decodeURIComponent((location.hash.match(/noti=([^&]+)/)||[])[1]||'');if(k){history.replaceState(null,'',location.pathname+location.search);tap(k);}});
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.noti!=null)tap(e.data.noti);});
 })();</script>
-<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612230925';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13) */const APPV='202612231000';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV){const k='lm_vr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}verChk();let __hid=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){__hid=Date.now();return;}if(__hid&&Date.now()-__hid>=10*60*1000)verChk();__hid=0;});/* 12/19 대표 '둘다': 쓰는 중엔 새로고침 안 함 — 앱을 새로 열 때(또는 10분 넘게 다른 앱 쓰다 돌아올 때)만 새 버전 적용 */</script>
 <script>/* Play 앱(FCM) 알림 등록 (2026-12-15): 앱이 주소에 붙여 준 ?fcm=토큰을 로그인 기사에 연결 */
 (()=>{try{const q=new URLSearchParams(location.search),t=q.get('fcm');if(t){localStorage.setItem('lm_fcm',t);q.delete('fcm');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}
  const tick=async()=>{try{const t=localStorage.getItem('lm_fcm');const P=window.LMP;if(!t||!P||!P.ids)return;const key=t.slice(-16)+'|'+(P.ids||[]).join(',');window.P_=P;if(localStorage.getItem('lm_fcmreg')===key)return;
