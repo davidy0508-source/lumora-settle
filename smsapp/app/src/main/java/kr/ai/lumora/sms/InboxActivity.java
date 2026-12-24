@@ -28,6 +28,10 @@ public class InboxActivity extends Activity {
   final Handler h = new Handler(Looper.getMainLooper());
   boolean loading = false, visible = false;
   final Runnable tick = new Runnable() { public void run() { if (visible) { load(); h.postDelayed(this, 30000); } } };
+  // 1.8: 중앙 서버가 "문자함 바뀜"을 알리면 0.3초 뒤 바로 새로 불러옴 (30초 기다리지 않음)
+  boolean again = false;
+  final Runnable soon = () -> { if (visible) { if (loading) again = true; else load(); } };
+  final Hub hub = new Hub(() -> { h.removeCallbacks(soon); h.postDelayed(soon, 300); });
 
   int px(float v) { return (int) (v * dp); }
   int bg() { return dark ? 0xFF121214 : 0xFFF7F7FA; }
@@ -75,9 +79,9 @@ public class InboxActivity extends Activity {
     super.onResume();
     if (Api.sp(this).getString("sec", "").isEmpty()) { startActivity(new Intent(this, MainActivity.class)); finish(); return; }
     SmsService.start(this);
-    visible = true; h.removeCallbacks(tick); h.post(tick);
+    visible = true; h.removeCallbacks(tick); h.post(tick); hub.start();
   }
-  @Override protected void onPause() { super.onPause(); visible = false; h.removeCallbacks(tick); }
+  @Override protected void onPause() { super.onPause(); visible = false; h.removeCallbacks(tick); h.removeCallbacks(soon); hub.stop(); }
 
   TextView t(String s, float size, boolean bold, int color) {
     TextView x = new TextView(this); x.setText(s); x.setTextSize(size); x.setTextColor(color);
@@ -98,6 +102,7 @@ public class InboxActivity extends Activity {
       final JSONObject rr = r;
       h.post(() -> {
         loading = false;
+        if (again) { again = false; h.postDelayed(soon, 100); }
         if (rr != null && rr.optBoolean("ok")) { data = rr; Api.sp(this).edit().putString("box", rr.toString()).apply(); render(); }
         else sub.setText(rr == null ? "인터넷 연결을 확인해 주세요" : "불러오지 못함: " + rr.optString("err"));
       });
