@@ -370,7 +370,7 @@ function renderLogin(){$('#nav').hidden=true;const rc=!!ls.get('rcode');$('#app'
 async function gCred(resp){const e=$('#lerr');if(e)e.textContent='확인하는 중이에요…';
  try{const r=await api({act:'cu_glogin',cred:resp&&resp.credential});if(!r||!r.ok)throw new Error((r&&r.err)||'로그인하지 못했어요');
   ME={name:r.name,phone:r.phone,tok:r.tok,hs:r.hs};['name','phone','tok','hs'].forEach(k=>ls.set(k,ME[k]));ls.set('email',r.email||'');ls.set('tel',r.tel||'');
-  KMD=null;ls.set('kmd','null');ls.set('kmdf','');RT=null;ls.set('rt','null');ls.set('pend','');
+  KMD=null;ls.set('kmd','null');ls.set('kmdf','');RT=null;ls.set('rt','null');ls.set('pend','');RENT=null;RENT_T=0;ls.set('rent','null');
   BIKE={};if(r.bike){try{BIKE=JSON.parse(r.bike)||{}}catch(x){BIKE={}}}ls.set('bike',JSON.stringify(BIKE));ls.set('seen',JSON.stringify((BIKE.hist||[]).map(h=>h.id)));
   bnJobs(r.jobs);location.hash=(!BIKE.model||!Number(BIKE.km))?'#setup':'#home';render();loadReq()}
  catch(x){if(e)e.textContent=x.message||'로그인하지 못했어요'}}
@@ -517,18 +517,22 @@ function rRent(){$('#app').innerHTML=`<div class="hd"><div style="font-size:12.5
  <main><section class="card" id="myRent" style="display:flex;flex-direction:column;gap:10px"><div class="h">내 렌탈 차량</div><p class="mute" style="margin:0">불러오는 중…</p></section>${REQ_ON?'':`<a class="callb" href="tel:${SHOP.tel}">${TELI}고장·사고·정비 전화</a>`}<section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="h">렌탈료</div><p class="mute" style="margin:0;line-height:1.6">렌탈료와 납부 내역은 루모라 기사 앱의 정산 화면에서 확인할 수 있어요.</p><a class="btn full" href="https://lumora.ai.kr/" style="display:flex;align-items:center;justify-content:center">루모라 기사 앱에서 보기</a></section>
  ${REQ_ON?`<div class="big"><a class="bigb o" href="#sos">${I.warn}<span>고장·사고<br>접수</span></a><a class="bigb" href="#quote"><span style="color:var(--acc)">${I.cam}</span><span>정비<br>요청</span></a></div>`:''}
  <p class="mute" style="text-align:center;margin:0">렌탈 중 정비비는 렌탈료에 포함돼요</p></main>`;loadRent()}
-async function loadRent(){const el=document.getElementById('myRent');if(!el)return;const fd=d=>d?String(d).slice(0,10).replace(/^(\d{4})-(\d\d)-(\d\d)$/,'$1.$2.$3'):'-';
+// 12/25 대표 "렌탈차량 안 뜨고 느림": 받은 결과를 폰에 저장해 탭을 열면 바로 보여 주고, 뒤에서 새로 받음. 앱을 켤 때 미리 받아 둠
+let RENT=null;try{RENT=JSON.parse(ls.get('rent')||'null')}catch(e){}let RENT_P=null,RENT_T=0;
+function rentPull(){if(!ME.tok)return Promise.resolve(RENT);if(RENT_P)return RENT_P;if(RENT&&Date.now()-RENT_T<60e3)return Promise.resolve(RENT);
+ RENT_P=api({act:'cu_rent'}).then(r=>{RENT_P=null;if(r&&r.ok){RENT={list:r.list||[],at:Date.now()};RENT_T=Date.now();ls.set('rent',JSON.stringify(RENT));}else if(r&&r.err)return {err:r.err};return RENT}).catch(()=>{RENT_P=null;return RENT?RENT:{err:'연결하지 못했어요. 잠시 후 다시 열어 주세요.'}});return RENT_P}
+function rentDraw(el,r){const fd=d=>d?String(d).slice(0,10).replace(/^(\d{4})-(\d\d)-(\d\d)$/,'$1.$2.$3'):'-';
  const dd=d=>{if(!d)return '';const n=Math.ceil((new Date(String(d).slice(0,10)+'T00:00:00+09:00')-Date.now())/864e5);return n<0?' · 지남':n<=30?' · '+n+'일 남음':''};
- try{const r=await api({act:'cu_rent'});if(!document.getElementById('myRent'))return;
-  if(!r.ok){el.innerHTML='<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0">'+esc(r.err||'불러오지 못했어요')+'</p>';return}
-  if(!r.list||!r.list.length){el.innerHTML='<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0;line-height:1.6">이 이름·전화번호로 등록된 렌탈 차량이 없어요. 렌탈 계약 때 쓴 <b>실명과 전화번호</b>로 로그인했는지 확인해 주세요. 맞는데도 안 보이면 위 전화 버튼으로 문의해 주세요.</p>';return}
-  el.className='card rnc';el.innerHTML=r.list.map((v,n)=>`<div style="${n?'border-top:1px solid var(--line);margin-top:12px;padding-top:12px':''}">
+ if(r.err){el.className='card';el.innerHTML='<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0">'+esc(r.err)+'</p>';return}
+ if(!r.list||!r.list.length){el.className='card';el.innerHTML=/^00/.test(String(ME.phone||''))?'<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0;line-height:1.6">구글 계정에는 렌탈 차량이 연결되지 않아요. 렌탈 중인 기사님은 <b>기사앱 계정으로 로그인</b>하면 바로 보여요.</p><a class="btn full" href="/?bn=1" style="display:flex;align-items:center;justify-content:center">기사앱 계정으로 로그인</a>':'<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0;line-height:1.6">이 이름·전화번호로 등록된 렌탈 차량이 없어요. 렌탈 계약 때 쓴 <b>실명과 전화번호</b>로 로그인했는지 확인해 주세요. 맞는데도 안 보이면 위 전화 버튼으로 문의해 주세요.</p>';return}
+ el.className='card rnc';el.innerHTML=r.list.map((v,n)=>`<div style="${n?'border-top:1px solid var(--line);margin-top:12px;padding-top:12px':''}">
    <div class="mute">내 렌탈 차량</div><div class="pl">${esc(v.plate)}</div><div class="mute" style="font-size:14px;margin-bottom:6px">${esc(v.model)}${v.year?' · '+esc(v.year)+'년식':''}</div>
    <div class="kv2"><span>렌탈 시작</span><b>${fd(v.start)}</b></div>
    <div class="kv2"><span>정기검사 만기</span><b>${fd(v.inspDue)}${dd(v.inspDue)}</b></div>
    ${v.inspBook?`<div class="kv2"><span>검사 예약</span><b>${fd(v.inspBook)}${v.inspTime?' '+esc(v.inspTime):''}</b></div>`:''}
    <div class="kv2" style="flex-direction:column;gap:6px"><span>회사 정비 이력</span>${(v.jobs||[]).length?v.jobs.map(j=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${fd(j.d)}</span><span style="text-align:right">${esc((j.it||[]).join(', ')||'정비')}${j.km?' <span class="mute">· '+Number(j.km).toLocaleString()+'km</span>':''}</span></div>`).join(''):'<div class="mute">아직 없어요</div>'}</div></div>`).join('')}
- catch(e){if(el.isConnected)el.innerHTML='<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0">연결하지 못했어요. 잠시 후 다시 열어 주세요.</p>'}}
+async function loadRent(){const el=document.getElementById('myRent');if(!el)return;if(RENT)rentDraw(el,RENT);
+ const r=await rentPull();const e2=document.getElementById('myRent');if(e2&&r)rentDraw(e2,r)}
 
 function rSos(){PICS=[];$('#app').innerHTML=`${sub('고장·사고 접수','#rent')}<main><section class="card" style="display:flex;flex-direction:column;gap:16px">
  <div style="font-weight:700">어떤 상황인가요?</div>${chipsUI('sc',['시동 안 걸림','펑크','사고','이상한 소리','기타'])}
@@ -555,8 +559,8 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
-render();if(ME.tok){rtSync();loadReq();loadKmd();bikeSync()}
-const BNV='bnc-m-v48';   // sw.js 캐시 이름과 같게 유지
+render();if(ME.tok){rtSync();loadReq();loadKmd();bikeSync();setTimeout(rentPull,1500)}
+const BNV='bnc-m-v49';   // sw.js 캐시 이름과 같게 유지
 async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
   if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
     try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
