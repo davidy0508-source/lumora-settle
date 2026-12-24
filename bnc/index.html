@@ -540,7 +540,7 @@ function rcptNo(j){const L=S.j.filter(x=>x.date===j.date).sort((a,b)=>(a.at||0)-
 function rcptNext(j,v){const DT=window.__DT;if(j.type==='quote'||!+j.odo||!DT)return [];const c=DT.cls(v?.model||''),T=c==='750'?DT.D750:c==='350'?DT.D350:DT.D125;const out=[],seen={};
  for(const i of j.items||[]){const n=String(i.n||'');for(const r of T){if(!r[2]||seen[r[0]])continue;const base=r[1].replace(/\s*\(.*\)/,'');if(n.includes(base)||base.includes(n)&&n.length>=3){seen[r[0]]=1;out.push(r[1].replace(/\s*\(.*\)/,'')+' · 약 '+won(+j.odo+r[2])+' km 때 ('+won(r[2])+' km 뒤)');break}}}
  return out.slice(0,3)}
-async function estBlob(j){const v=vById(j.v);const R=isR(j),Q=j.type==='quote';const SHOP={n:'비앤씨모터스',biz:'759-05-02013',ceo:'JIN DARONG',addr:'수원시 권선구 세류동 1111-8 1층',tel:'010-9453-8975'};
+async function estBlob(j){const v=vById(j.v);const R=isR(j),Q=j.type==='quote';const SHOP={n:'비앤씨모터스',biz:'759-05-02013',ceo:'JIN DARONG',addr:'수원시 권선구 세류동 1111-8 1층',tel:'010-5795-8297'};
  const W=640,P=44,HH=1500+(j.items||[]).length*80;const cv=document.createElement('canvas');cv.width=W;cv.height=HH;const x=cv.getContext('2d');
  const F='Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif';
  const t=(s,X,Y,f,c,al)=>{x.font=f+' '+F;x.fillStyle=c||'#1b1d1f';x.textAlign=al||'left';x.fillText(s,X,Y);x.textAlign='left'};
