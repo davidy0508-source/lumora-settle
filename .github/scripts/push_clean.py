@@ -26,7 +26,8 @@ def clean(x):
     if g is not None:
         b = g
     elif i.startswith('o:'):  # 오배달: 날짜·가게·소명 기한만
-        segs = [s for s in b.split(' · ') if not re.search(r'\d{1,3},\d{3}|\d+원|차감금액', s)]
+        segs = [s for s in b.split(' · ') if not re.search(r'\d{1,3},\d{3}|\d+원|차감금액', s) and s != '금액은 앱에서 확인']
+        segs = [s for s in segs if s != '금액은 앱에서 확인']
         b = ' · '.join(segs + ['금액은 앱에서 확인'])
     else:
         b = AMT.sub('', b).strip(' ·')
