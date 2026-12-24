@@ -7,7 +7,7 @@ PATHS=$(git diff-tree --no-commit-id --name-only -r HEAD | grep '\.json$' | pyth
 [ "$PATHS" = "[]" ] && exit 0
 for i in 1 2 3 4 5; do
   R=$(curl -s -m 20 -X POST https://lumora-hub.lumora-kr.workers.dev/pull -H 'Content-Type: application/json' -d "{\"sha\":\"$SHA\",\"paths\":$PATHS}")
-  echo "$R" | grep -q '"skip":0' && break
+  echo "$R" | grep -qE "\"skip\":0|\"why\":\"old\"" && break
   sleep 2
 done
 echo "== 중앙 서버: ${R:-응답 없음}"
