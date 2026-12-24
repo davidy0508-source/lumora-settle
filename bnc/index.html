@@ -557,7 +557,8 @@ function parsePlate(t){const s=t.replace(/[^가-힣0-9]/g,'');let m=s.match(new 
  m=s.match(/([가-힣])(\d{4})/);if(m)return m[1]+' '+m[2];return ''}
 function candidates(txt){const k=keyOf(txt);const dg=(k.match(/\d{4,5}$/)||[''])[0];const d4=dg.slice(-4);
  const ex=S.v.filter(v=>v.key===k);if(ex.length)return ex;return d4?S.v.filter(v=>(v.key||'').endsWith(d4)):[]}
-function openCam(file){const url=URL.createObjectURL(file);cur={k:'cam'};
+let camURL=null;
+function openCam(file){if(camURL)URL.revokeObjectURL(camURL);const url=camURL=URL.createObjectURL(file);cur={k:'cam'};
  panel.innerHTML=`<div class="ph"><b>번호판 맞추기</b><button class="x" data-act="close" aria-label="닫기">×</button></div>
  <p class="mute" style="margin:0 0 8px;font-size:14px">번호판만 들어가게 손가락으로 네모를 그려 주세요. 그대로 두면 가운데 부분을 읽습니다.</p>
  <div class="crop" id="crop"><img id="camPic" alt="찍은 사진"><i id="cropBox"></i></div>
@@ -754,13 +755,14 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(t.id==='pq')return rPList();
  if(d.pp){const w=work();const B=d.pm==='gen'?(w.gen=w.gen||{}):w.tiers;const L=B[d.pp]=B[d.pp]||[];const r=L.find(r=>nk(r.n)===nk(d.pn));const v=+t.value||0;if(r)r.p=v;else L.push({n:d.pn,p:v});return}
  if(d.pc!==undefined){work().cust[+d.pc]=t.value}});
-document.addEventListener('change',e=>{if(cur?.k==='bill'){const t=e.target;if(t.id==='bCo')bill.co=t.value;if(t.name==='bMode'){bill.mode=t.value;$('#bWeekBox').hidden=bill.mode!=='week';$('#bMonthBox').hidden=bill.mode!=='month'}if(t.id==='bDate')bill.date=t.value||today();if(t.id==='bMonth')bill.month=t.value||today().slice(0,7);if(t.id==='bQuote')bill.quote=t.checked;drawBill()}if(e.target.name==='pm'){pm=e.target.value;return rPrices(true)}if(e.target.id==='camIn'&&e.target.files[0])openCam(e.target.files[0]);if(e.target.id==='jMonth')rJobs();if(e.target.id==='aiCam'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';return aiFile(f)}
+document.addEventListener('change',e=>{if(cur?.k==='bill'){const t=e.target;if(t.id==='bCo')bill.co=t.value;if(t.name==='bMode'){bill.mode=t.value;$('#bWeekBox').hidden=bill.mode!=='week';$('#bMonthBox').hidden=bill.mode!=='month'}if(t.id==='bDate')bill.date=t.value||today();if(t.id==='bMonth')bill.month=t.value||today().slice(0,7);if(t.id==='bQuote')bill.quote=t.checked;drawBill()}if(e.target.name==='pm'){pm=e.target.value;return rPrices(true)}if(e.target.id==='camIn'&&e.target.files[0])camSmall(e.target.files[0]).then(openCam);if(e.target.id==='jMonth')rJobs();if(e.target.id==='aiCam'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';return aiFile(f)}
 if(e.target.id==='tbMY'){tbMY=+e.target.value;rTbCard()}if(e.target.id==='tbY'&&cur){cur.tbYi=+e.target.value;drawTb()}if(e.target.id==='jfV'){cur.vid=e.target.value;drawChips()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)close()});
 /* 사진으로 번호판·계기판 읽기 (AI는 저장 창구 서버에서, 열쇠는 서버 보관함) */
 let camFor='',aiLast=null;
 const NVM=['PCX','NMAX','NMAX155','포르자350','XMAX','ADV 350','기타'];
 function camGo(k){camFor=k;const i=$('#aiCam');i.value='';i.click()}
+async function camSmall(f){try{if(f.size<1.5e6||!window.createImageBitmap)return f;const bm=await createImageBitmap(f);const k=Math.min(1,2000/Math.max(bm.width,bm.height));if(k===1){bm.close&&bm.close();return f}const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));c.width=c.height=0;return b||f}catch(e){return f}}
 function shrink(f,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('사진을 열지 못했습니다'))};im.src=u})}
 async function aiCall(kind,img){if(window.BNC_DEMO){await new Promise(r=>setTimeout(r,700));return kind==='odo'?{ok:1,km:12873}:{ok:1,plates:[{p:'12가 1001',bike:1,brand:'HONDA'},{p:'12가 3456',bike:1,brand:''},{p:'19무 4986',bike:0}]}}
  if(!PROXY||!PIN())throw new Error('개인 비밀번호로 로그인해야 사진 인식을 쓸 수 있습니다');
@@ -1094,5 +1096,6 @@ body:has(#sheet:not([hidden])) .camfab,body:has(#login:not([hidden])) .camfab{di
 const I=document.getElementById('gq');if(!I)return;I.addEventListener('focus',ld,{once:true});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-v="prices"]'))ld()},true);
 const hc=()=>{if(location.hash==='#prices')ld()};hc();addEventListener('hashchange',hc);addEventListener('load',()=>setTimeout(()=>window.requestIdleCallback?requestIdleCallback(ld,{timeout:1500}):ld(),2500))})();
+
 </script>
-</body></html>
+<script src="/incam.js?v=1" defer></script></body></html>
