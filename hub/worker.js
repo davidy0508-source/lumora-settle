@@ -2,7 +2,7 @@
 // 모든 앱이 여기로 올리고, 여기서 연결된 앱 전부로 바로 내려보낸다.
 // 1단계: 렌탈 배정 (관리자 앱 ↔ 비앤씨 정비관리 ↔ Claude 대화창)
 // 로그인 확인은 기존 저장창구(Apps Script)가 한다 → 비밀번호를 여기 두지 않는다.
-const SIG_OK = ['q', 'cf', 'ct', 'ac', 'ap', 'sms', 'fine', 'km'];   // 저장창구 시트 신호 이름 (문의·커피문의·계약·계좌변경·지원·문자함·과태료·주행거리)
+const SIG_OK = ['q', 'cf', 'ct', 'ac', 'ap', 'sms', 'fine', 'km', 'cu'];   // 저장창구 시트 신호 이름 (문의·커피문의·계약·계좌변경·지원·문자함·과태료·주행거리)
 const GAS = 'https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
 const ORIGINS = ['https://lumora.ai.kr', 'https://www.lumora.ai.kr', 'https://lumora.pages.dev'];
 const okOrigin = o => !o || ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+\.lumora\.pages\.dev$/.test(o);

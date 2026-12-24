@@ -963,7 +963,7 @@ var TESTPH=['01099990000','01000000000'];
  (async()=>{try{const r=await navigator.serviceWorker.getRegistration();const s=r&&await r.pushManager.getSubscription();if(s&&Notification.permission==='granted')$('#cuPush').textContent='🔔 알림 켜짐'}catch(e){}})();
  /* 지난번 목록을 먼저 보여 주고 뒤에서 최신으로 바꿈 */
  (async()=>{try{if(window.BNC_DEMO||!PIN()||!window.__FC)return;const c=await __FC.get('cl');if(c&&!LJ){L=c;LJ=JSON.stringify(c);draw()}}catch(e){}})();
- setTimeout(()=>{if(PIN())load()},2500);setInterval(()=>{if(PIN()&&!document.hidden)load()},120000);
+ setTimeout(()=>{if(PIN())load()},2500);setInterval(()=>{if(PIN()&&!document.hidden)load()},120000);window.addEventListener('hubfile',e=>{if(e.detail&&e.detail.p==='sig/cu'&&PIN()&&!document.hidden){clearTimeout(window.__cuT1);window.__cuT1=setTimeout(load,400)}});   // 12/24 손님이 요청·차 정보 올리면 중앙 서버 신호로 바로
 })();
 </script>
 <style>
@@ -1046,7 +1046,7 @@ function cls(m){const x=MODELS.find(a=>a[0]===m);if(x)return x[1];const n=Math.m
  $('#cbR').onclick=load;
  /* 지난번 손님차를 먼저 보여 주고, 앱 켜고 3초 뒤 미리 받아 둠 */
  (async()=>{try{if(window.BNC_DEMO||!PIN()||!window.__FC)return;const c=await __FC.get('cb');if(c&&!DJ){D=c;DJ=JSON.stringify(c);draw()}}catch(e){}})();
- setTimeout(()=>{if(PIN())load()},3000);setInterval(()=>{if(PIN()&&!document.hidden)load()},300000);
+ setTimeout(()=>{if(PIN())load()},3000);setInterval(()=>{if(PIN()&&!document.hidden)load()},300000);window.addEventListener('hubfile',e=>{if(e.detail&&e.detail.p==='sig/cu'&&PIN()&&!document.hidden){clearTimeout(window.__cuT2);window.__cuT2=setTimeout(load,400)}});   // 12/24 손님이 요청·차 정보 올리면 중앙 서버 신호로 바로
 })();
 </script>
 <style id="v2">/* 2026-12-23 새 디자인 (v2) */

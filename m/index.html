@@ -502,6 +502,7 @@ function rSos(){PICS=[];$('#app').innerHTML=`${sub('고장·사고 접수','#ren
  <button class="btn acc full" id="ss">접수하기</button><a class="btn line full" href="tel:${SHOP.tel}" style="display:flex;align-items:center;justify-content:center">급하면 바로 전화하기</a></section></main>`;
  bindPics();bindChips('sc',false);$('#ss').onclick=()=>{const items=picked('sc').join(', '),loc=$('#sl').value.trim(),memo=$('#sm').value.trim();if(!items&&!memo){toast('상황을 골라 주세요');return}send({type:'sos',items,memo:(loc?'위치: '+loc+' / ':'')+memo},$('#ss'))}}
 
+window.addEventListener('hubfile',e=>{if(e.detail&&e.detail.p==='sig/cu'&&ME&&ME.tok&&!document.hidden&&['home','req'].includes(view())){clearTimeout(window.__cuT);window.__cuT=setTimeout(()=>loadReq(true),300+Math.random()*1200)}});   // 12/24 가게 답변이 오면 바로
 async function loadReq(re){try{const r=await api({act:'cu_mine'});if(r.ok){REQ=r.list||[];ls.set('req',JSON.stringify(REQ));if(re||['home','req'].includes(view()))render()}}catch(e){}}
 
 // ── 알림 (웹 푸시: 답변·완료)
