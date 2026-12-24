@@ -25,6 +25,10 @@
  function cred(){if(app==='admin'){const a=window.__ADMget&&window.__ADMget();return a&&window.ROLE==='admin'?{adm:a}:null}
   const n=ls('bnc_me'),p=ls('bnc_pin');return n&&p?{name:n,pin:p}:null}
  const later=ms=>{clearTimeout(tm);tm=setTimeout(open,ms)};
+ // 비앤씨에서 대표가 바꾼 배정 → 중앙 서버 대기함 → 관리자 렌탈 탭 (12/24 대표 "2번, 충돌 시 문의"). 끊겨 있으면 폰에 모아 뒀다가 붙으면 보냄
+ const QK='hub_q_'+app,qGet=()=>{try{return JSON.parse(ls(QK)||'[]')}catch(e){return []}},qSet=q=>{try{localStorage.setItem(QK,JSON.stringify(q.slice(-50)))}catch(e){}};
+ function flushQ(){const q=qGet();if(!q.length||!ws||ws.readyState!==1||!window.__HUBOK)return;for(const m of q){try{ws.send(JSON.stringify(m))}catch(e){return}}qSet([])}
+ window.__hubSend=m=>{const q=qGet();q.push(m);qSet(q);flushQ()};
  let wo=0;function watchOnly(){later(app==='admin'?250:500);if(wo)return;wo=1;   // 로그인 전에도 파일 알림은 받음 (로그인되면 다시 붙음)
   let w;try{w=new WebSocket(H+'?app=watch')}catch(e){wo=0;return}
   w.onopen=()=>w.send('{"t":"watch"}');w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.t==='fl')HUBF=m.f||{};else if(m.t==='f')onFile(m.c||[])};
@@ -38,7 +42,9 @@
    if(m.t==='fl'){HUBF=m.f||{};wait=2000;return}if(m.t==='f'){onFile(m.c||[]);return}
    if(m.t==='err'&&/로그인/.test(m.err||'')){bad=ck;try{localStorage.removeItem(TK)}catch(x){}return}
    if(m.t!=='state')return;wait=2000;window.__HUBOK=true;if(window.__HUBW){try{window.__HUBW.close()}catch(x){}}if(m.tok)tokSave(ck,m.tok);
-   if(app==='bnc'&&window.__rentHub){try{window.__rentHub(m.list)}catch(x){}}};
+   if(app==='bnc'&&window.__rentHub){try{window.__rentHub(m.list,m.pend||[])}catch(x){}}
+   if(app==='admin'&&window.__pendHub){try{window.__pendHub(m.pend||[])}catch(x){}}
+   flushQ()};
   ws.onclose=()=>{ws=null;window.__HUBOK=false;if(window.__rentHubOff)window.__rentHubOff();later(wait);wait=Math.min(wait*2,60000)};
   ws.onerror=()=>{}}
  // 관리자: 0.25초마다 바뀐 게 있으면 바로 올림 / 50초마다 연결 유지

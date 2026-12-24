@@ -1245,6 +1245,42 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ct]'
  }catch(x){alert('연결이 불안정해요. 다시 시도해 주세요');fin();}
 });
 
+/* 비앤씨에서 대표가 바꾼 배정 → 렌탈 탭에 반영. 관리자 쪽도 그 사이 바뀌었으면 대표에게 물음 (12/24 대표 "2번, 충돌 시 문의") */
+(()=>{const DONE=new Set(),LATER=new Set();let Q=[],open=false;
+ const dg=x=>String(x||'').replace(/\D/g,''),k_=p=>String(p||'').replace(/\s/g,''),fph=x=>{const d=dg(x);return d.length===11?d.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3'):d};
+ const cur=b=>({u:b.user||'',ph:dg(b.phone),s:String(b.start||'').slice(0,10)});
+ const same=(a,u,ph,s)=>a.u===(u||'')&&a.ph===dg(ph)&&a.s===String(s||'').slice(0,10);
+ const ack=p=>{DONE.add(p.id);window.__hubSend&&window.__hubSend({t:'ack',ids:[p.id]})};
+ function apply(b,p){const at=nowStr(),fields={user:p.u,phone:fph(p.ph),start:p.s};if((b.user||'')!==p.u){fields.rrn='';fields.ids='';}
+  const log={type:p.u?(b.user?'사용자 변경':'배정'):'반납',user:p.u||b.user||'',text:`비앤씨에서 변경 (${p.by||'비앤씨'}): ${b.user||'미배정'} → ${p.u||'미배정'}${p.s?', '+p.s+' 시작':''}`};
+  const base=(EDITS.b[b.plate]&&EDITS.b[b.plate].fields)||{};EDITS.b[b.plate]={fields:Object.assign({},base,fields),at};EDITS.log.push(Object.assign({at,plate:b.plate},log));
+  saveEdits().catch(()=>{});Object.assign(b,fields);b.edited=at;try{render()}catch(e){}ack(p)}
+ function bar(){let e=document.getElementById('pdbar');const n=[...LATER].length;
+  if(!n){if(e)e.remove();return}
+  if(!e){e=document.createElement('button');e.id='pdbar';e.type='button';e.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9998;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--red);font-size:13px;font-weight:600;cursor:pointer;max-width:92vw';e.onclick=()=>{for(const id of LATER)LATER.delete(id);run(window.__PDLAST||[])};document.body.appendChild(e)}
+  e.textContent=`비앤씨 배정 확인 ${n}건`}
+ function ask(b,p){open=true;const c=cur(b),bg=document.createElement('div');bg.id='pdask';
+  bg.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  const t=x=>new Date(x).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  const box=(h,u,s)=>`<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px"><div style="font-size:12px;color:var(--sub)">${esc(h)}</div><div style="font-size:15px;font-weight:600;margin-top:2px">${esc(u||'미배정')}${s?' · '+esc(s)+'부터':''}</div></div>`;
+  bg.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="pdt" style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;width:100%;max-width:360px">
+<div id="pdt" style="font-size:16px;font-weight:700;margin-bottom:4px">배정이 양쪽에서 바뀌었어요</div><div style="font-size:13px;color:var(--sub);margin-bottom:14px">${esc(b.plate)} · 어느 쪽으로 할까요?</div>
+${box('비앤씨에서 바꿈 · '+t(p.at)+' · '+String(p.by||'').replace(/ · 비앤씨$/,''),p.u,p.s)}${box('관리자 렌탈 탭 지금 값',c.u,c.s)}
+<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><button class="btn dark" type="button" data-a="b">비앤씨 값으로 (${esc(p.u||'미배정')})</button><button class="btn" type="button" data-a="k">관리자 값 유지 (${esc(c.u||'미배정')})</button><button class="btn" type="button" data-a="l" style="border:none;color:var(--sub)">나중에 정하기</button></div></div>`;
+  bg.onclick=ev=>{const a=ev.target.closest('[data-a]');if(!a)return;const w=a.dataset.a;
+   if(w==='b')apply(b,p);else if(w==='k')ack(p);else LATER.add(p.id);
+   bg.remove();open=false;bar();next()};
+  document.body.appendChild(bg);setTimeout(()=>{const f=bg.querySelector('button');f&&f.focus()},30)}
+ function next(){if(open)return;const p=Q.shift();if(!p)return;const b=BK.find(x=>k_(x.plate)===p.k);if(!b||DONE.has(p.id))return next();ask(b,p)}
+ function run(pend){if(window.ROLE!=='admin'||!Array.isArray(BK)||!BK.length)return;Q=[];
+  for(const p of pend){if(!p||!p.id||DONE.has(p.id))continue;const b=BK.find(x=>k_(x.plate)===p.k);
+   if(!b){ack(p);continue}const c=cur(b);
+   if(same(c,p.u,p.ph,p.s)){ack(p);continue}
+   if(same(c,p.pu,p.pph,p.ps)){apply(b,p);continue}
+   if(LATER.has(p.id))continue;Q.push(p)}
+  bar();next()}
+ window.__pendHub=pend=>{window.__PDLAST=pend;run(pend)};
+})();
 }
 </script><script>window.APPV='12/12 19:08';window.__swErr='';if('serviceWorker' in navigator)navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'}).then(r=>{window.__swOk=1}).catch(e=>{window.__swErr=(e&&e.message)||String(e)});else window.__swErr='이 브라우저는 앱 기능을 지원하지 않아요 (크롬으로 열어 주세요)';</script><script>
 (()=>{const el=document.getElementById('instbox');if(!el)return;
@@ -1683,7 +1719,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const iv=setInterval(()=>{start().then(ok=>{if(ok)clearInterval(iv);});},40);setTimeout(()=>clearInterval(iv),120000);
 })();
 </script>
-<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612241700';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612241710';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* 기사 앱 비밀번호 초기화 (2026-12-15) */
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
  const load=()=>fetch('../rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{window.RPW=j||{};}).catch(()=>{window.RPW={};});load();
@@ -1794,5 +1830,5 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const w=window.saveViaProxy;if(typeof w==='function')window.saveViaProxy=async b=>{const r=await w(b);soon(1500);return r};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon(1000)});
 })();</script>
-<script src="/rt.js?v=4" defer></script>
+<script src="/rt.js?v=5" defer></script>
 </body></html>

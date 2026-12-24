@@ -123,7 +123,7 @@ export class Hub {
     if (m.t === 'edit' && (a.role === 'admin' || (a.role === 'bnc' && a.admin))) {
       const k = keyOf(m.k); if (!k) return { t: 'err', err: '번호판 없음' };
       const id = k + ':' + (+m.at || Date.now());
-      c.pend[id] = { id, k, u: clean(m.u), ph: String(m.ph || '').replace(/\D/g, '').slice(0, 11), s: String(m.s || '').slice(0, 10), at: +m.at || Date.now(), by: a.who + (m.src ? ' · ' + clean(m.src) : '') };
+      c.pend[id] = { id, k, u: clean(m.u), ph: String(m.ph || '').replace(/\D/g, '').slice(0, 11), s: String(m.s || '').slice(0, 10), at: +m.at || Date.now(), by: a.who + (m.src ? ' · ' + clean(m.src) : ''), pu: clean(m.pu), pph: String(m.pph || '').replace(/\D/g, '').slice(0, 11), ps: String(m.ps || '').slice(0, 10) };   // pu·pph·ps = 비앤씨가 바꾸기 전에 본 값 (충돌 확인용, 12/24)
       // 같은 차의 옛 대기 수정은 지움 (마지막 저장 우선)
       for (const [j, p] of Object.entries(c.pend)) if (j !== id && p.k === k && p.at <= c.pend[id].at) delete c.pend[j];
       await this.save(c); this.broadcast(c); return { t: 'ok', id, ver: c.ver };

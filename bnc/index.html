@@ -262,13 +262,13 @@ function applySync(){if(!SYNC||!SYNC.v||window.__CACHE_ONLY)return [];const ch=[
  if(ch.length&&!SYNCED&&(ls.get('bnc_admin')==='1'||TOK())&&!busy){SYNCED=true;setTimeout(()=>mutate(st=>{for(const [id,d] of ch)if(st.v[id]&&d>(st.v[id].insEnd||''))st.v[id].insEnd=d},'보험 만기 자동 반영 '+ch.map(c=>c[2]).join(', ')).catch(()=>{SYNCED=false}),500)}return ch}
 // 관리자 앱 렌탈 탭(원본) 배정을 자동 반영 (12/23 대표 "자동화"): 저장창구 sh_rentget → 기사·전화·시작일·기종·연식
 let RENTAS=null,RENTAS_T=0,RENTSYNCED='';
-window.__rentHub=v=>{if(!Array.isArray(v)||!v.length)return;RENTAS=v;RENTAS_T=Date.now()+280000;if(S.ready)render()};window.__rentHubOff=()=>{RENTAS_T=0};   // 중앙 서버(rt.js)가 1초 안에 넣어 줌, 끊기면 20초 확인으로 돌아감 (12/24)
+let RPEND={};window.__rpend=()=>RPEND;window.__rentHub=(v,pd)=>{RPEND={};let q=[];try{q=JSON.parse(localStorage.getItem('hub_q_bnc')||'[]')}catch(e){}for(const p of [...(pd||[]),...q])if(p&&p.k)RPEND[p.k]=p;if(!Array.isArray(v)||!v.length)return;RENTAS=v;RENTAS_T=Date.now()+280000;if(S.ready)render()};window.__rentHubOff=()=>{RENTAS_T=0};   // 중앙 서버(rt.js)가 1초 안에 넣어 줌, 끊기면 20초 확인으로 돌아감 (12/24)
 function rentFetch(){if(window.BNC_DEMO||!PROXY||!PIN()||Date.now()-RENTAS_T<20000)return;RENTAS_T=Date.now();px({act:'sh_rentget'}).then(j=>{if(j&&j.ok&&Array.isArray(j.v)&&j.v.length){RENTAS=j.v;if(S.ready)render()}}).catch(()=>{})}
 const phF=d=>{d=String(d||'').replace(/\D/g,'');return d.length===11?d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7):d};
 function rentDiff(v,x){const o={};if((v.rider||'')!==(x.u||''))o.rider=x.u||'';if(String(v.phone||'').replace(/\D/g,'')!==(x.ph||''))o.phone=phF(x.ph);
  if(x.s&&(v.start||'')!==x.s)o.start=x.s;if(!x.u&&v.start&&(v.rider||''))o.start='';if(x.m&&!v.model)o.model=x.m;if(x.y&&!v.year)o.year=x.y;
  const r=('rider' in o)?o.rider:v.rider;if(r&&v.status==='대기')o.status='운행';if(!r&&v.status==='운행')o.status='대기';return Object.keys(o).length?o:null}
-function rentApply(){if(!RENTAS||window.__CACHE_ONLY)return;const ch=[];for(const v of S.v){if(isC(v)||v.status==='매각/폐차')continue;const k=v.key||keyOf(v.plate);const x=RENTAS.find(y=>y.k===k);if(!x)continue;const o=rentDiff(v,x);if(o){ch.push([v.id,x,v.plate,v.rider||'']);Object.assign(v,o)}}
+function rentApply(){if(!RENTAS||window.__CACHE_ONLY)return;const ch=[];for(const v of S.v){if(isC(v)||v.status==='매각/폐차')continue;const k=v.key||keyOf(v.plate);if(RPEND[k])continue;const x=RENTAS.find(y=>y.k===k);if(!x)continue;const o=rentDiff(v,x);if(o){ch.push([v.id,x,v.plate,v.rider||'']);Object.assign(v,o)}}
  const sig=JSON.stringify(ch.map(c=>[c[0],c[1]]));if(ch.length&&CAN()&&(ls.get('bnc_admin')==='1'||TOK())&&!busy&&RENTSYNCED!==sig){RENTSYNCED=sig;setTimeout(()=>mutate(st=>{for(const [id,x,,prev] of ch){const v=st.v[id];if(!v)continue;const o=rentDiff(v,x);if(!o)continue;Object.assign(v,o);v.updated=Date.now();v.by='관리자 렌탈 탭';
    if('rider' in o&&prev!==(o.rider||'')){for(const a of Object.values(st.a||{}))if(a.v===id&&!a.to)a.to=today();if(o.rider){st.a=st.a||{};st.a[nid('a')]={v:id,plate:v.plate,rider:o.rider,from:v.start||today(),to:'',by:'관리자 렌탈 탭',at:Date.now()}}}}},'렌탈 배정 자동 반영 '+ch.map(c=>c[2]).join(', ')).catch(()=>{RENTSYNCED=''}),700)}}
 let __LST=null;function setState(st){try{__LST=JSON.stringify(st)}catch(e){}const L=o=>Object.entries(o||{}).map(([id,x])=>({id,...x}));S.v=L(st.v);S.j=L(st.j);S.a=L(st.a);S.prices=st.prices||null;S.sync=st.sync||null;S.ready=true;S.err='';render();if(!window.__CACHE_ONLY){alSync();rentSync();rentFetch()}}
@@ -287,8 +287,16 @@ function mqBar(){let e=document.getElementById('svbar');if(!e){e=document.create
 addEventListener('beforeunload',ev=>{if(MQ.length){ev.preventDefault();ev.returnValue=''}});
 function mqView(st){for(const q of MQ)try{q.fn(st)}catch(e){}return st}
 async function mqPump(){if(mqRun)return;mqRun=true;try{while(MQ.length){const q=MQ[0];try{const st=await mutate0(q.fn,q.label);MQ.shift();mqBar();setState(mqView(st));q.ok()}catch(e){MQ.shift();mqBar();q.no(e);toast((e&&e.message?e.message:'저장하지 못했습니다')+' · 화면을 되돌렸습니다');reload()}}}finally{mqRun=false;mqBar()}}
+// 대표가 비앤씨에서 바꾼 배정(기사·전화·시작일)을 관리자 렌탈 탭으로 보냄 → 관리자 앱이 받아서 반영, 양쪽이 다르면 대표에게 물음 (12/24 대표 "2번, 충돌 시 문의")
+function rentBack(before,after,label){try{if(window.BNC_DEMO||ls.get('bnc_admin')!=='1'||!window.__hubSend||/^렌탈 배정 자동 반영/.test(label||''))return;
+ const ph=x=>String(x||'').replace(/\D/g,'');
+ for(const [id,b] of Object.entries(after.v||{})){const a=(before.v||{})[id]||{};if(isC(b)||!b.plate)continue;
+  if((a.rider||'')===(b.rider||'')&&ph(a.phone)===ph(b.phone)&&(a.start||'')===(b.start||''))continue;
+  const k=b.key||keyOf(b.plate),x=(RENTAS||[]).find(y=>y.k===k)||{};
+  RPEND[k]={k,u:b.rider||''};
+  window.__hubSend({t:'edit',k,u:b.rider||'',ph:ph(b.phone),s:b.start||'',at:Date.now(),src:'비앤씨',pu:x.u||'',pph:x.ph||'',ps:x.s||''})}}catch(e){}}
 function mutate(fn,label){if(!CAN()){toast('저장하려면 단가 탭의 이 기기 설정에서 이름과 비밀번호를 넣어 주세요');return Promise.reject(0)}
- if(__LST&&!window.BNC_DEMO){let loc;try{loc=JSON.parse(__LST);loc.v=loc.v||{};loc.j=loc.j||{};loc.a=loc.a||{};const PRC=ls.get('bnc_price')==='1',ADM=ls.get('bnc_admin')==='1';const snap=()=>JSON.stringify([PRC?0:(loc.prices||null),loc.a,Object.entries(loc.v).filter(([k,x])=>!isC(x)).map(([k,x])=>[k,{...x,odo:0}])]);const before=VIA()&&!ADM?snap():'';fn(loc);if(VIA()&&!ADM&&snap()!==before){toast(PRC?'렌탈 차량·배정은 대표만 수정할 수 있습니다':'렌탈 차량·배정·단가는 대표만 수정할 수 있습니다');return Promise.reject(0)}}catch(e){loc=null}
+ if(__LST&&!window.BNC_DEMO){let loc;try{loc=JSON.parse(__LST);loc.v=loc.v||{};loc.j=loc.j||{};loc.a=loc.a||{};const PRC=ls.get('bnc_price')==='1',ADM=ls.get('bnc_admin')==='1';const snap=()=>JSON.stringify([PRC?0:(loc.prices||null),loc.a,Object.entries(loc.v).filter(([k,x])=>!isC(x)).map(([k,x])=>[k,{...x,odo:0}])]);const before=VIA()&&!ADM?snap():'';fn(loc);if(VIA()&&!ADM&&snap()!==before){toast(PRC?'렌탈 차량·배정은 대표만 수정할 수 있습니다':'렌탈 차량·배정·단가는 대표만 수정할 수 있습니다');return Promise.reject(0)}rentBack(JSON.parse(__LST),loc,label)}catch(e){loc=null}
   if(loc){const p=new Promise((ok,no)=>MQ.push({fn,label,ok,no}));p.catch(()=>{});setState(loc);mqBar();mqPump();return Promise.resolve()}}
  return new Promise((ok,no)=>{MQ.push({fn,label,ok,no});mqBar();mqPump()})}
 async function mutate0(fn,label){busy=true;
@@ -1134,4 +1142,4 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 const hc=()=>{if(location.hash==='#prices')ld()};hc();addEventListener('hashchange',hc);addEventListener('load',()=>setTimeout(()=>window.requestIdleCallback?requestIdleCallback(ld,{timeout:1500}):ld(),2500))})();
 
 </script>
-<script src="/incam.js?v=1" defer></script><script src="/rt.js?v=4" defer></script></body></html>
+<script src="/incam.js?v=1" defer></script><script src="/rt.js?v=5" defer></script></body></html>
