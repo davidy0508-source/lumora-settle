@@ -262,6 +262,7 @@ function applySync(){if(!SYNC||!SYNC.v||window.__CACHE_ONLY)return [];const ch=[
  if(ch.length&&!SYNCED&&(ls.get('bnc_admin')==='1'||TOK())&&!busy){SYNCED=true;setTimeout(()=>mutate(st=>{for(const [id,d] of ch)if(st.v[id]&&d>(st.v[id].insEnd||''))st.v[id].insEnd=d},'보험 만기 자동 반영 '+ch.map(c=>c[2]).join(', ')).catch(()=>{SYNCED=false}),500)}return ch}
 // 관리자 앱 렌탈 탭(원본) 배정을 자동 반영 (12/23 대표 "자동화"): 저장창구 sh_rentget → 기사·전화·시작일·기종·연식
 let RENTAS=null,RENTAS_T=0,RENTSYNCED='';
+window.__rentHub=v=>{if(!Array.isArray(v)||!v.length)return;RENTAS=v;RENTAS_T=Date.now()+280000;if(S.ready)render()};window.__rentHubOff=()=>{RENTAS_T=0};   // 중앙 서버(rt.js)가 1초 안에 넣어 줌, 끊기면 20초 확인으로 돌아감 (12/24)
 function rentFetch(){if(window.BNC_DEMO||!PROXY||!PIN()||Date.now()-RENTAS_T<20000)return;RENTAS_T=Date.now();px({act:'sh_rentget'}).then(j=>{if(j&&j.ok&&Array.isArray(j.v)&&j.v.length){RENTAS=j.v;if(S.ready)render()}}).catch(()=>{})}
 const phF=d=>{d=String(d||'').replace(/\D/g,'');return d.length===11?d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7):d};
 function rentDiff(v,x){const o={};if((v.rider||'')!==(x.u||''))o.rider=x.u||'';if(String(v.phone||'').replace(/\D/g,'')!==(x.ph||''))o.phone=phF(x.ph);
@@ -1133,4 +1134,4 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 const hc=()=>{if(location.hash==='#prices')ld()};hc();addEventListener('hashchange',hc);addEventListener('load',()=>setTimeout(()=>window.requestIdleCallback?requestIdleCallback(ld,{timeout:1500}):ld(),2500))})();
 
 </script>
-<script src="/incam.js?v=1" defer></script></body></html>
+<script src="/incam.js?v=1" defer></script><script src="/rt.js?v=1" defer></script></body></html>

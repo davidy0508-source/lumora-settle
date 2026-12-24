@@ -31,7 +31,7 @@ export default {
 };
 
 export class Hub {
-  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.cache = null; }
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.cache = null; try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}')); } catch (e) {} }
 
   async load() {
     if (!this.cache) {
@@ -50,8 +50,9 @@ export class Hub {
   // 로그인 확인 (저장창구가 판정). 관리자 = 관리자 비밀번호 해시, 비앤씨 = 이름 + 개인 비밀번호
   async auth(m) {
     if (m.app === 'admin' && /^[0-9a-f]{64}$/.test(m.adm || '')) {
-      const c = await this.load();
-      const j = await gas({ act: 'rentpush', adm: m.adm, list: m.list || c.list, free: m.free || c.free });
+      // 확인은 저장창구 rentpush 로 함 → 반드시 지금 목록·빈 차를 같이 보냄 (빈 값으로 덮어쓰기 방지)
+      if (!Array.isArray(m.list) || !m.list.length || !Array.isArray(m.free)) return null;
+      const j = await gas({ act: 'rentpush', adm: m.adm, list: this.normList(m.list).map(({ t, ...x }) => x), free: m.free.slice(0, 100) });
       return j && j.ok ? { role: 'admin', who: '관리자' } : null;
     }
     if (m.app === 'bnc' && m.name && m.pin) {
@@ -70,7 +71,7 @@ export class Hub {
     const c = await this.load();
     if (m.t === 'get') return this.view(c);
     if (m.t === 'list' && a.role === 'admin') {
-      c.list = this.normList(m.list); if (Array.isArray(m.free)) c.free = m.free.slice(0, 100).map(clean);
+      c.list = this.normList(m.list); if (Array.isArray(m.free)) c.free = m.free.slice(0, 100);
       // 관리자 값이 비앤씨 대기 수정과 같아졌거나 더 새로우면 대기 수정 정리
       for (const [id, p] of Object.entries(c.pend)) { const x = c.list.find(y => y.k === p.k); if (x && ((x.u === p.u && x.ph === p.ph && x.s === p.s) || x.t >= p.at)) delete c.pend[id]; }
       await this.save(c);
