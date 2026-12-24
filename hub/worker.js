@@ -151,6 +151,8 @@ export class Hub {
       const h = await gitSha(d); if (m.h && m.h !== h) return { t: 'err', err: '해시' };
       const r = await this.putFiles({ files: [{ p, h, d }] }); return { ...r, h };
     }
+    if (m.t === 'stats' && a.role === 'admin') return this.stSum();
+    if (m.t === 'ston' && a.role === 'admin') { this.sOn = !!m.on; await this.ctx.storage.put('ston', this.sOn ? 1 : 0); return { t: 'ok', on: this.sOn }; }
     if (m.t === 'ack' && a.role === 'admin') {
       for (const id of (m.ids || [])) delete c.pend[id];
       await this.save(c); this.broadcast(c); return { t: 'ok', ver: c.ver };
@@ -214,13 +216,14 @@ export class Hub {
     return crypto.subtle.importKey('raw', d, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
   }
   async cuGen() { if (this.cuG == null) this.cuG = (await this.ctx.storage.get('cugen')) || 0; return this.cuG; }
-  async cuFetch(phone, tok, name, id, k) {
-    const j = await gas({ act: 'cu_all', phone, cname: name, tok });
+  async cuFetch(phone, tok, name, id, k, bg) {
+    const j = await gas({ act: 'cu_all', phone, cname: name, tok, bg: bg ? 1 : 0 });   // bg = 손님이 연 게 아님(최근 접속 안 바꿈)
     if (!j || !j.ok) return j || { ok: false, err: '연결' };
     const b = { hs: String(j.hs || ''), nm: clean(j.nm), bike: String(j.bike || ''), jobs: Array.isArray(j.jobs) ? j.jobs : [], reqs: Array.isArray(j.reqs) ? j.reqs : [], rent: Array.isArray(j.rent) ? j.rent : [] };
     const iv = crypto.getRandomValues(new Uint8Array(12)), at = Date.now();
     const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(JSON.stringify(b)));
     const d = b64(ct); if (d.length < 1.2e5) await this.ctx.storage.put('cu:' + id, { iv: b64(iv), d, at });
+    try { await this.stPut(b); } catch (e) {}
     return { ok: true, b, at };
   }
   rentFor(list, phone, nm, sup) {
@@ -239,12 +242,61 @@ export class Hub {
       b = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, k, ct))); at = e.at; } catch (x) { b = null; } }
     let src = 'hub';
     if (!b || at <= gen) {   // 처음이거나 손님 쪽이 바뀐 뒤 → 저장창구에서 새로
-      const r = await this.cuFetch(phone, tok, name, id, k);
+      const r = await this.cuFetch(phone, tok, name, id, k, !!m.bg);
       if (r.ok) { b = r.b; at = r.at; src = 'gas'; }
       else if (!b) { if (r.relogin) this.bad(ip); return r; }
-    } else if (Date.now() - at > 6e5) this.ctx.waitUntil(this.cuFetch(phone, tok, name, id, k).catch(() => {}));   // 10분 넘으면 뒤에서 새로
+    } else if (Date.now() - at > 6e5) this.ctx.waitUntil(this.cuFetch(phone, tok, name, id, k, 1).catch(() => {}));   // 10분 넘으면 뒤에서 새로
+    if (m.st === 'off' || m.st === 'on') await this.stOpt(b.hs, m.st === 'off');
+    const st = /^[0-9a-f]{16}$/.test(b.hs || '') && (await this.ctx.storage.get('sto:' + await this.stPid(b.hs))) ? 0 : 1;
     const c = await this.load();
-    return { ok: true, hs: b.hs, bike: b.bike, jobs: b.jobs, reqs: b.reqs, rent: this.rentFor(c.list, phone, b.nm, b.rent), at, src };
+    return { ok: true, st, hs: b.hs, bike: b.bike, jobs: b.jobs, reqs: b.reqs, rent: this.rentFor(c.list, phone, b.nm, b.rent), at, src };
+  }
+
+  // ── 손님 통계 장부 (12/25 대표 "손님데이터를 쌓고 싶은거지") ──
+  // 이름·전화·번호판·메모 없이 기종·연식·km·교체·정비 항목·가격·정비소만. 가명 번호(pid)는 저장창구 손님 지문(hs)+서버 비밀로 만듦 → 서버 비밀 없이는 사람을 못 찾음(개인정보 보호법 제28조의2·28조의4)
+  async stKey() { if (!this.sK) { let raw = await this.ctx.storage.get('sk'); if (!raw) { await this.key(); raw = await this.ctx.storage.get('sk'); } this.sK = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('stk|' + raw)), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']); this.sR = raw; } return this.sK; }
+  async stPid(hs) { await this.stKey(); return (await sha('pid|' + hs + '|' + this.sR)).slice(0, 22); }
+  async stOn() { if (this.sOn == null) this.sOn = !!(await this.ctx.storage.get('ston')); return this.sOn; }
+  async stGet(pid) { const e = await this.ctx.storage.get('st:' + pid); if (!e) return null; try { const k = await this.stKey(), u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u(e.iv) }, k, u(e.d)))); } catch (x) { return null; } }
+  stRec(b, prev) {
+    let bk = {}; try { bk = JSON.parse(b.bike || '{}') || {}; } catch (e) { bk = {}; }
+    const mon = d => { const s = String(d || ''); return /^\d{4}-\d{2}/.test(s) ? s.slice(0, 7) : ''; }, num = v => { const n = +v; return isFinite(n) && n >= 0 && n < 1e7 ? Math.round(n) : 0; };
+    const it = a => (Array.isArray(a) ? a : []).slice(0, 30).map(x => clean(x && typeof x === 'object' ? (x.n || x.name || x.t || '') : x).slice(0, 30)).filter(Boolean);
+    const now = Date.now(), m0 = new Date(now + 324e5).toISOString().slice(0, 7);
+    const last = {}; for (const [k, v] of Object.entries(bk.last && typeof bk.last === 'object' ? bk.last : {}).slice(0, 60)) last[clean(k).slice(0, 30)] = num(v);
+    const kml = Object.assign({}, prev && prev.kml || {}); if (num(bk.km)) kml[m0] = num(bk.km);
+    const ks = Object.keys(kml).sort(); while (ks.length > 120) delete kml[ks.shift()];
+    return { v: 1, model: clean(bk.model).slice(0, 40), year: clean(bk.year).slice(0, 10), use: clean(bk.use).slice(0, 10), km: num(bk.km), last, kml,
+      hist: (Array.isArray(bk.hist) ? bk.hist : []).slice(-200).map(h => ({ d: mon(h && h.d), km: num(h && h.km), shop: clean(h && h.shop).slice(0, 40), items: it(h && h.items), cost: num(h && h.cost) })),
+      bn: (Array.isArray(b.jobs) ? b.jobs : []).slice(0, 10).map(x => ({ model: clean(x && x.model).slice(0, 40), year: clean(x && x.year).slice(0, 10), jobs: (Array.isArray(x && x.jobs) ? x.jobs : []).slice(-100).map(j => ({ d: mon(j && j.d), km: num(j && j.km), items: it(j && (j.it || j.items)), cost: num(j && j.cost) })) })),
+      first: prev && prev.first || m0, at: now };
+  }
+  async stPut(b) {
+    if (!b || !/^[0-9a-f]{16}$/.test(b.hs || '') || !(await this.stOn())) return;
+    const pid = await this.stPid(b.hs); if (await this.ctx.storage.get('sto:' + pid)) return;
+    const r = this.stRec(b, await this.stGet(pid)), k = await this.stKey(), iv = crypto.getRandomValues(new Uint8Array(12));
+    const d = b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(JSON.stringify(r)))); if (d.length > 1.2e5) return;
+    await this.ctx.storage.put('st:' + pid, { iv: b64(iv), d });
+    const ix = (await this.ctx.storage.get('stidx')) || []; if (!ix.includes(pid)) { ix.push(pid); await this.ctx.storage.put('stidx', ix); }
+  }
+  async stOpt(hs, off) {
+    if (!/^[0-9a-f]{16}$/.test(hs || '')) return;
+    const pid = await this.stPid(hs);
+    if (off) { await this.ctx.storage.put('sto:' + pid, 1); await this.ctx.storage.delete('st:' + pid); const ix = ((await this.ctx.storage.get('stidx')) || []).filter(x => x !== pid); await this.ctx.storage.put('stidx', ix); }
+    else await this.ctx.storage.delete('sto:' + pid);
+  }
+  // 관리자용 묶음 통계 (사람 단위 기록은 내보내지 않음)
+  async stSum() {
+    const ix = (await this.ctx.storage.get('stidx')) || [], M = {}, I = {}, S = {};
+    const add = (o, k, v) => { const x = o[k] || (o[k] = { n: 0, s: 0 }); x.n++; x.s += v; };
+    for (const pid of ix) {
+      const r = await this.stGet(pid); if (!r) continue;
+      const md = r.model || (r.bn[0] && r.bn[0].model) || '모름', m = M[md] || (M[md] = { n: 0, km: 0, kmN: 0 }); m.n++; if (r.km) { m.km += r.km; m.kmN++; }
+      const ev = [...r.hist.map(h => ({ ...h, shop: h.shop || '기타' })), ...r.bn.flatMap(x => x.jobs.map(j => ({ ...j, shop: '비앤씨모터스' })))].filter(e => e.items.length).sort((a, b) => a.km - b.km), lastKm = {};
+      for (const e of ev) { S[e.shop] = (S[e.shop] || 0) + 1; for (const t of e.items) { const key = md + '|' + t; if (e.cost && e.items.length === 1) add(I, key + '|원', e.cost); if (lastKm[t] != null && e.km > lastKm[t]) add(I, key + '|km', e.km - lastKm[t]); if (e.km) lastKm[t] = e.km; } }
+    }
+    const items = {}; for (const [k, x] of Object.entries(I)) { const [md, t, u] = k.split('|'); const o = items[md + '|' + t] || (items[md + '|' + t] = { model: md, item: t }); o[u === 'km' ? 'gapKm' : 'cost'] = Math.round(x.s / x.n); o[u === 'km' ? 'gapN' : 'costN'] = x.n; }
+    return { t: 'ok', on: await this.stOn(), people: ix.length, models: Object.entries(M).map(([k, m]) => ({ model: k, n: m.n, avgKm: m.kmN ? Math.round(m.km / m.kmN) : 0 })).sort((a, b) => b.n - a.n), items: Object.values(items), shops: S };
   }
 
   fmap(idx) { const o = {}; for (const [p, x] of Object.entries(idx)) o[p] = x.h; return o; }
