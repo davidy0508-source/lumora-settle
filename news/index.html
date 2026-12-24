@@ -41,9 +41,10 @@ document.addEventListener('click',async e=>{if(e.target&&e.target.id==='inst'){i
 const $=s=>document.querySelector(s);
 const URLE='/news/news.enc.json',CN='news-data';
 let J=null,shown='';
-const cget=async()=>{try{const r=await caches.match(URLE,{cacheName:CN});return r?await r.json():null}catch(e){return null}};
+const cget=async()=>{try{const r=await caches.match(URLE,{cacheName:CN});if(!r)return null;const t=await r.text(),j=JSON.parse(t);j.t=t;return j}catch(e){return null}};
 const cput=t=>{try{caches.open(CN).then(c=>c.put(URLE,new Response(t,{headers:{'content-type':'application/json'}}))).catch(()=>{})}catch(e){}};
-const net=()=>fetch(URLE,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('net');return r.text()}).then(t=>{const j=JSON.parse(t);cput(t);return j});
+const jt=t=>{const j=JSON.parse(t);j.t=t;return j};
+const net=()=>fetch(URLE,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('net');return r.text()}).then(jt);
 // 열쇠 보관: 꺼내 볼 수 없는 형태로 이 기기에만. 다음부터 열쇠 만드는 시간을 건너뜀
 const idb=(m,f)=>new Promise(ok=>{try{const q=indexedDB.open('lm_news',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>ok(null);q.onsuccess=()=>{try{const t=q.result.transaction('k',m),r=f(t.objectStore('k'));r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}}}catch(e){ok(null)}});
 const kget=()=>idb('readonly',o=>o.get('main')),kput=v=>idb('readwrite',o=>o.put(v,'main')),kdel=()=>idb('readwrite',o=>o.delete('main'));
@@ -62,53 +63,65 @@ window.lmData=async function(url,cb){
   const op=async j=>{const b=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},KEY,ub(j.c));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).text())};
   let had='';
   try{const r=await caches.match(url,{cacheName:CN});if(r){const j=await r.json();const d=await op(j);had=j.i;cb(d)}}catch(e){}
-  try{const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error('net');const t=await r.text(),j=JSON.parse(t);if(j.i!==had){const d=await op(j);cb(d);try{const c=await caches.open(CN);await c.put(url,new Response(t))}catch(e){}}}catch(e){if(!had)throw e}
+  try{let t,j;try{const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw 0;t=await r.text();j=JSON.parse(t)}catch(x){const r=await fetch('https://'+HUB+'/f'+url,{credentials:'omit'});if(!r.ok)throw Error('net');t=await r.text();j=JSON.parse(t)}   // 방금 올라온 글은 중앙 서버에 먼저 있음
+    if(j.i!==had){const d=await op(j);cb(d);try{const c=await caches.open(CN);await c.put(url,new Response(t))}catch(e){}}}catch(e){if(!had)throw e}
 };
-async function plain(j,k){const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))));KEY=k;return o.z?await unz(o.z):o.html}
+async function plain(j,k){const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))));KEY=k;j.u=+o.u||0;return o.z?await unz(o.z):o.html}
+let SU=0;   // 지금 화면 글이 만들어진 시각. 이보다 옛 글은 받지 않음(사이트가 중앙 서버보다 약 1분 늦게 바뀜)
 let LAST=null,DAY='';const day=()=>new Date().toDateString();
-function paint(h,j){shown=j.i;LAST=[h,j];DAY=day();document.open();document.write(h);document.close();hook()}
+function paint(h,j){shown=j.i;SU=Math.max(SU,j.u||0);if(j.t)cput(j.t);LAST=[h,j];DAY=day();document.open();document.write(h);document.close();hook()}
 // 화면을 새로 쓰면 신호 연결이 지워지므로 다시 연결
-let TT=0,GK=null,busy=false,away=false,swNew=false;
-// 최근 2분 안에 만졌으면 읽는 중으로 봄
-const reading=()=>Date.now()-TT<120000;
+let GK=null,busy=false,away=false,swNew=false;
 const talking=()=>{try{return speechSynthesis.speaking}catch(e){return false}};
 // 앱에 다시 들어올 때마다 새 글 확인 → 있으면 바로 바꿈(보던 탭 그대로)
 async function back(){
   if(document.hidden||!shown||!GK||busy)return;
-  busy=true;TT=0;
+  busy=true;live();
   if(swNew){location.reload();return}
   if(DAY!==day()&&LAST)paint(...LAST);
-  try{for(let i=0;i<3;i++){N=net();try{await N;break}catch(e){await new Promise(k=>setTimeout(k,1500))}}await fresh(GK)}finally{busy=false}
+  try{for(let i=0;i<3;i++){N=net();try{await N;break}catch(e){await new Promise(k=>setTimeout(k,1500))}}await fresh()}finally{busy=false}
 }
 // 켜 둔 채로도 1분마다 확인(바뀐 게 없으면 내용은 다시 안 받음)
-setInterval(()=>{if(!document.hidden&&shown&&GK&&!busy){N=net();N.catch(()=>{});fresh(GK)}},60000);
+setInterval(()=>{if(!document.hidden&&shown&&GK&&!busy){N=net();N.catch(()=>{});fresh()}},60000);
 function hook(){
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e});
   addEventListener('appinstalled',()=>{window.__bip=null;const b=document.getElementById('lmi');if(b)b.remove()});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true;else if(away){away=false;back()}});
-  addEventListener('pageshow',e=>{if(e.persisted)back()});addEventListener('online',back);
-  ['pointerdown','keydown','wheel','touchmove'].forEach(t=>addEventListener(t,()=>{TT=Date.now()},{passive:true}));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){away=true;const w=W;W=null;clearTimeout(WR);if(w)w.close()}else if(away){away=false;back()}});
+  addEventListener('pageshow',e=>{if(e.persisted)back()});addEventListener('online',()=>{const w=W;W=null;if(w)w.close();back()});
 }
-// 저장본을 먼저 보여 준 뒤 새 글이 있으면 바꿈. 이미 읽는 중이면 단추로 알림
-async function fresh(getKey){
-  try{
-    const j=await N;if(j.i===shown)return;
-    const h=await plain(j,await getKey(j));
-    if(shown===j.i)return;
-    if(!talking()&&(!reading()||scrollY<200)){paint(h,j);return}
-    const o=document.getElementById('lmnew');if(o)o.remove();
-    const b=document.createElement('button');b.id='lmnew';b.type='button';b.textContent='새 브리핑 보기';
-    b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:99;min-height:48px;padding:0 22px;border:0;border-radius:99px;background:#C43D0A;color:#fff;font-weight:700;font-size:16px;box-shadow:0 4px 16px #0005';
-    b.onclick=()=>{paint(h,j);scrollTo(0,0)};document.body.append(b);
-  }catch(e){}
+// 새 글이 있으면 바로 바꿈(12/25 대표 "실시간으로"). 영어 읽어주기 중이면 끝나자마자 바꿈
+let WT=0;
+async function put(j){
+  if(j.i===shown)return;
+  const h=await plain(j,await GK(j));
+  if(shown===j.i||(shown&&j.u<=SU))return;
+  clearInterval(WT);const go=()=>{if(j.u>SU)paint(h,j)};
+  if(talking())WT=setInterval(()=>{if(!talking()){clearInterval(WT);go()}},500);else go();
 }
+async function fresh(){try{await put(await N)}catch(e){}}
+// 중앙 서버에 붙어 있다가 새 글이 올라오면 바로 받음. 끊기면 다시 붙고, 그동안은 1분마다 확인이 대신함
+const HUB='lumora-hub.lumora-kr.workers.dev',HP='news/news.enc.json';let W=null,WW=1000,WR=0;
+async function hubGet(h){
+  try{const t=LAST&&LAST[1].t;if(t){const b=new TextEncoder().encode(t),c=new TextEncoder().encode('blob '+b.length+'\0'),x=new Uint8Array(b.length+c.length);x.set(c);x.set(b,c.length);
+    const d=[...new Uint8Array(await crypto.subtle.digest('SHA-1',x))].map(v=>v.toString(16).padStart(2,'0')).join('');if(d===h)return}
+    const r=await fetch('https://'+HUB+'/f/'+HP+'?h='+h,{credentials:'omit'});if(r.ok)await put(jt(await r.text()))}catch(e){}
+}
+function live(){
+  if(W||document.hidden||!shown||!GK||!('WebSocket' in window))return;clearTimeout(WR);
+  let w;try{w=W=new WebSocket('wss://'+HUB+'/ws?app=watch')}catch(e){W=null;return}
+  w.onopen=()=>{WW=1000;w.send('{"t":"watch"}')};
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.t==='fl'){const h=m.f&&m.f[HP];if(h)hubGet(h)}else if(m.t==='f')for(const x of m.c||[])if(x.p===HP&&x.h)hubGet(x.h)};
+  w.onclose=()=>{if(W!==w)return;W=null;if(document.hidden)return;WR=setTimeout(live,WW);WW=Math.min(WW*2,60000)};
+}
+setInterval(()=>{if(W&&W.readyState===1&&!document.hidden)W.send('{"t":"ping"}')},50000);
 async function submit(pw,keep){
   $('#err').textContent='';$('#go').disabled=true;
   try{
     let j;try{j=await N}catch(e){N=net();N.catch(()=>{});try{j=await N}catch(x){j=await C0;if(!j)throw x}}
     const k=await keyOf(j,pw),h=await plain(j,k);
     if(keep){LS.set('lm_news_pw',pw);await kput({id:j.s+':'+j.iter,k})}else{LS.del('lm_news_pw');await kdel()}
-    GK=j=>keyOf(j,pw);paint(h,j);
+    GK=j=>keyOf(j,pw);paint(h,j);live();
   }catch(e){
     $('#go').disabled=false;
     $('#err').textContent=(e&&e.name==='OperationError')?'비밀번호가 맞지 않아요':'불러오지 못했어요. 인터넷 연결을 확인해 주세요';
@@ -119,8 +132,8 @@ async function auto(pw){
   const getKey=async j=>{const id=j.s+':'+j.iter;if(sk&&sk.id===id)return sk.k;const k=await keyOf(j,pw);kput({id,k});return k};GK=getKey;
   try{
     const c=await C0;
-    if(c){let h=null;try{h=await plain(c,await getKey(c))}catch(e){}if(h){paint(h,c);fresh(getKey);return}}
-    const j=await N;paint(await plain(j,await getKey(j)),j);
+    if(c){let h=null;try{h=await plain(c,await getKey(c))}catch(e){}if(h){paint(h,c);fresh();live();return}}
+    const j=await N;paint(await plain(j,await getKey(j)),j);live();
   }catch(e){
     await RD;document.documentElement.classList.remove('auto');
     if(e&&e.name==='OperationError'){LS.del('lm_news_pw');kdel();$('#err').textContent='비밀번호가 바뀌었어요. 다시 입력해 주세요'}
@@ -130,7 +143,7 @@ async function auto(pw){
 const RD=new Promise(ok=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',ok,{once:true}):ok());
 RD.then(()=>{if(shown||!$('#f'))return;showInst();$('#f').addEventListener('submit',e=>{e.preventDefault();const pw=$('#pw').value;if(pw)submit(pw,$('#keep').checked)})});
 const sv=LS.get('lm_news_pw');if(sv){document.documentElement.classList.add('auto');auto(sv)}
-if('serviceWorker' in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reading()&&!talking())location.reload();else swNew=true});
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!talking())location.reload();else swNew=true});
 if('serviceWorker' in navigator)setTimeout(()=>navigator.serviceWorker.register('/news/sw.js',{scope:'/news/',updateViaCache:'none'}).catch(()=>{}),sv?1500:0);
 })();
 </script>
