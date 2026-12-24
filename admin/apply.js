@@ -6,7 +6,7 @@ const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const ft=x=>x?new Date(x).toLocaleString('ko-KR',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'}):'';
 const ph=p=>{p=String(p||'').replace(/\D/g,'');return p.length===11?p.slice(0,3)+'-'+p.slice(3,7)+'-'+p.slice(7):p.length===10?p.slice(0,3)+'-'+p.slice(3,6)+'-'+p.slice(6):p;};
 const ST=['새 지원','연락 완료','보류','채용','안 맞음'],CLS={'새 지원':'n','연락 완료':'d','보류':'h','채용':'g','안 맞음':'x'};
-let L=null,ERR='',flt='open',busy=0;
+let L=null,ERR='',flt='open',busy=0,VER='';
 document.head.insertAdjacentHTML('beforeend',`<style>
 body.smode #hint,body.smode #app>.bar,body.smode #cards,body.smode #ext,body.smode section.tw,body.smode #det,body.smode #qsec,body.smode #qsend,body.smode #segwd,body.smode #vsec,body.smode #asec,body.smode #csec{display:none!important}
 #ssec{display:none}body.smode #ssec{display:block}
@@ -33,7 +33,7 @@ body.smode #hint,body.smode #app>.bar,body.smode #cards,body.smode #ext,body.smo
 #ssec .nt{font-size:13px;color:#92400e;background:#fffbeb;border-radius:8px;padding:6px 9px;margin:8px 0 0}
 </style>`);
 async function api(o){const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({adm:window.QADM||''},o))});return r.json();}
-function count(){const n=(L||[]).filter(x=>x.st==='새 지원').length;const b=document.getElementById('t-s');if(b)b.textContent=n?`지원 ${n}`:'지원';
+function count(){const n=(L||[]).filter(x=>x.st==='새 지원').length+(+window.__nrWait||0);const b=document.getElementById('t-s');if(b)b.textContent=n?`지원 ${n}`:'지원';
   window.__mbadge=Object.assign(window.__mbadge||{},{'t-s':n});if(window.__mobPaint)window.__mobPaint();}
 function draw(){const el=document.getElementById('ssec');if(!el)return;
   if(ERR){el.innerHTML='<p class="mut">'+E(ERR)+' <button class="btn" type="button" id="srl">다시 불러오기</button></p>';const b=document.getElementById('srl');if(b)b.onclick=load;return;}
@@ -64,7 +64,10 @@ async function set(x,st,note,btn){if(busy)return;busy=1;const t=btn.textContent;
     if(!j.ok)throw new Error(j.err||'저장하지 못했어요');x.st=st;x.by=j.by;x.at=j.at;if(note!=null)x.note=note;}
   catch(e){alert(e.message||'연결이 불안정해요. 다시 시도해 주세요');btn.disabled=false;btn.textContent=t;busy=0;return;}
   busy=0;count();draw();}
-async function load(){try{const j=await api({act:'aplist'});if(j&&j.ok){L=j.list.map(x=>{const m=String(x.memo||'').match(/^지원 지점: (.+)(\n|$)/);if(m){x.br=m[1];x.memo=x.memo.slice(m[0].length);}return x;});ERR='';}else ERR=(j&&j.err)||'불러오지 못했어요';}catch(e){ERR='불러오지 못했어요';}count();draw();}
+/* 12/24 대표 "연락완료 누르면 바로 전부 반영": 10초마다 서버 변경 번호(apver)만 보고, 바뀌면 지원 목록·신규 등록 카드 다시 받음. 메모 쓰는 중이면 닫을 때까지 기다림 */
+let ck=0;async function chk(){if(document.hidden||busy||ck)return;ck=1;try{const j=await api({act:'apver'});if(j&&j.ok&&String(j.v)!==VER){const el=document.getElementById('ssec'),a=document.activeElement;if(!(el&&(el.querySelector('.sc.op')||(a&&el.contains(a)&&a.tagName==='TEXTAREA')))){VER=String(j.v);await load();try{window.dispatchEvent(new Event('lm:apv'));}catch(e){}}}}catch(e){}ck=0;}
+window.__apCount=()=>count();
+async function load(){try{const j=await api({act:'aplist'});if(j&&j.ok){if(j.v)VER=String(j.v);L=j.list.map(x=>{const m=String(x.memo||'').match(/^지원 지점: (.+)(\n|$)/);if(m){x.br=m[1];x.memo=x.memo.slice(m[0].length);}return x;});ERR='';}else ERR=(j&&j.err)||'불러오지 못했어요';}catch(e){ERR='불러오지 못했어요';}count();draw();}
 function mount(){const tb=document.querySelector('.tabs');if(!tb||document.getElementById('t-s'))return false;
   tb.insertAdjacentHTML('beforeend','<button type="button" role="tab" id="t-s" aria-selected="false" style="flex:0 0 auto">지원</button>');
   (document.getElementById('qsec')||tb).insertAdjacentHTML('afterend','<section id="ssec"></section>');
@@ -74,5 +77,5 @@ function mount(){const tb=document.querySelector('.tabs');if(!tb||document.getEl
   new MutationObserver(()=>{for(const b of tb.querySelectorAll('[role=tab]'))if(b.id!=='t-s'&&!b.__sm){b.__sm=1;b.addEventListener('click',()=>{document.body.classList.remove('smode');const a=document.getElementById('t-s');if(a)a.setAttribute('aria-selected','false');});}}).observe(tb,{childList:true});
   document.getElementById('t-s').addEventListener('click',()=>{document.body.classList.remove('qmode','amode','cmode','vmode');document.body.classList.add('smode');for(const b of tb.querySelectorAll('[role=tab]'))b.setAttribute('aria-selected',b.id==='t-s');draw();load();window.scrollTo(0,0);});
   return true;}
-const iv=setInterval(()=>{if(window.ROLE&&window.QADM&&document.getElementById('t-q')){if(mount()){clearInterval(iv);load();setInterval(()=>{if(!document.hidden)load();},120000);}}},600);
+const iv=setInterval(()=>{if(window.ROLE&&window.QADM&&document.getElementById('t-q')){if(mount()){clearInterval(iv);load();setInterval(chk,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});}}},600);
 })();

@@ -22,14 +22,14 @@ const css=`#nrsec{margin:0 0 12px;border:1px solid var(--line);border-radius:16p
 @media (prefers-color-scheme:dark){#nrsec .st.w{background:#3a2412;color:#ffa94d}#nrsec .st.g{background:#16301d;color:#69db7c}}
 body.dark #nrsec .st.w{background:#3a2412;color:#ffa94d}body.dark #nrsec .st.g{background:#16301d;color:#69db7c}`;
 async function api(o){const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({adm:window.QADM||''},o))});return r.json();}
-function list(){const cut=Date.now()-7*864e5;return (L||[]).filter(x=>x.st==='확인 대기'||(x.t&&new Date(x.t).getTime()>=cut)).sort((a,b)=>(a.st==='확인 대기')!==(b.st==='확인 대기')?(a.st==='확인 대기'?-1:1):String(b.t).localeCompare(String(a.t)));}
-function draw(){const el=document.getElementById('nrsec');if(!el)return;const V=list(),w=V.filter(x=>x.st==='확인 대기').length;
+function list(){return (L||[]).filter(x=>x.st==='확인 대기').sort((a,b)=>String(b.t).localeCompare(String(a.t)));}   // 12/24 대표: 등록 완료되면 사라짐
+function draw(){const el=document.getElementById('nrsec');if(!el)return;const V=list(),w=V.length;window.__nrWait=w;try{window.__apCount&&window.__apCount();}catch(e){}el.style.display=(w||ERR)?'':'none';
   el.innerHTML=`<div class="hd" id="nrhd"><b>🆕 신규 기사 등록 신청</b><span class="n ${w?'':'z'}">확인 대기 ${w}명</span><i style="font-style:normal;font-size:12px;color:var(--sub)">${el.classList.contains('op')?'▲':'▼'}</i></div><div class="bd">
   ${ERR?`<p class="mut2">${E(ERR)}</p>`:''}
   <div class="ls">${V.map(x=>{const wt=x.st==='확인 대기';return `<div class="it ${wt?'w':''}"><div class="r1"><b>${E(x.name)}</b><a href="tel:${E(D(x.cp))}">${E(ph(x.cp))}</a><span class="st ${wt?'w':'g'}">${wt?'확인 대기':'등록 완료'}</span></div>
     <div class="ch">${x.pay?`<span>${E(x.pay)}</span>`:''}${x.br?`<span>${E(x.br)}</span>`:''}${x.real&&D(x.real)!==D(x.cp)?`<span>실제 연락처 ${E(ph(x.real))}</span>`:''}${x.alt?'<span class="x">실제 타는 사람 다름</span>':''}</div>
     <div class="tm">제출 ${E(ft(x.t))}${!wt&&x.at?` · 완료 ${E(ft(x.at))}`:''}</div>
-    ${BOSS()&&wt?'<div class="bt"><button type="button" data-go="1">원천징수에서 주민번호·계좌 보기</button></div>':''}</div>`;}).join('')||'<p class="mut2" style="margin:0 4px">최근 7일 신청이 없어요.</p>'}</div>
+    ${BOSS()&&wt?'<div class="bt"><button type="button" data-go="1">원천징수에서 주민번호·계좌 보기</button></div>':''}</div>`;}).join('')||'<p class="mut2" style="margin:0 4px">확인 대기 중인 신청이 없어요.</p>'}</div>
   <p class="mut2">이름·연락처·정산 방식·지점만 보여요. 주민번호·계좌는 대표만 봐요. 등록은 Claude가 확인 후 처리해요.</p></div>`;
   el.querySelector('#nrhd').onclick=()=>{el.classList.toggle('op');try{localStorage.setItem('lm_nrop',el.classList.contains('op')?'':'0');}catch(e){}draw();};
   el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=document.getElementById('t-x')||[...document.querySelectorAll('.tabs [role=tab]')].find(e=>/원천/.test(e.textContent));if(t)t.click();});}
@@ -40,7 +40,7 @@ function mount(){const ss=document.getElementById('ssec'),ts=document.getElement
   k.insertAdjacentHTML('beforebegin','<section id="nrsec" class="op"></section>');try{if(localStorage.getItem('lm_nrop')==='0')document.getElementById('nrsec').classList.remove('op');}catch(e){}
   ts.addEventListener('click',()=>{draw();load();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.classList.contains('smode'))load();});
-  if(document.body.classList.contains('smode')){draw();load();}
+  window.addEventListener('lm:apv',load);draw();load();
   return true;}
 const iv=setInterval(()=>{if(window.ROLE&&window.QADM&&document.getElementById('ksec')&&mount())clearInterval(iv);},600);
 })();
