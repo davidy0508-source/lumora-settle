@@ -15,7 +15,7 @@ def unpack(p):
     j=json.load(open(p));o=json.loads(AESGCM(key(B(j['s']),j['iter'])).decrypt(B(j['i']),B(j['c']),None))
     return zlib.decompress(B(o['z'])).decode()
 def check(h):
-    for t in ('id="p-today"','id="p-biz"','id="p-read"','id="p-en"','id="p-arch"','lmData','lmi'):
+    for t in ('id="p-today"','id="p-biz"','id="p-read"','id="p-en"','id="p-arch"','lmData','lmi','rdcss','rdjs'):
         if t not in h:sys.exit('묶지 않음: 빠진 부분 '+t)
     for m in re.finditer(r'<script\b[^>]*>(.*?)</script>',h,re.S):
         f=tempfile.NamedTemporaryFile('w',suffix='.js',delete=False,encoding='utf-8');f.write(m[1]);f.close()
