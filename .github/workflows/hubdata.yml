@@ -1,0 +1,28 @@
+name: 중앙 서버에 데이터 보내기
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ['중앙 서버 배포']
+    types: [completed]
+  schedule:
+    - cron: '17 14 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hubdata
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: 바뀐 데이터 파일 보내기
+        env:
+          T: ${{ secrets.CF_HUB_TOKEN }}
+        run: |
+          W=$(printf '%s' "${T}hub-write" | sha256sum | cut -d' ' -f1)
+          for i in 1 2 3; do HUB_W="$W" python3 .github/hubsync.py && exit 0; sleep 10; done; exit 1

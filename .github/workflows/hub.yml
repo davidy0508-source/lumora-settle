@@ -33,6 +33,11 @@ jobs:
       - name: 올리기
         working-directory: hub
         run: npx -y wrangler@3 deploy
+      - name: 데이터 받기 열쇠 넣기 (토큰에서 만든 값, 따로 보관 필요 없음)
+        working-directory: hub
+        run: |
+          W=$(printf '%s' "${CLOUDFLARE_API_TOKEN}hub-write" | sha256sum | cut -d' ' -f1)
+          printf '%s' "$W" | npx -y wrangler@3 secret put HUB_WRITE
       - name: 살아 있는지 확인
         run: |
           A=https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain

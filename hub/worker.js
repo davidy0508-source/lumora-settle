@@ -19,6 +19,9 @@ const sha = async t => b64(await crypto.subtle.digest('SHA-256', enc.encode(t)))
 // 로그인 정보의 지문 (같은 사람·같은 비밀번호일 때만 열쇠가 맞음)
 const credOf = m => m.app === 'admin' ? 'a|' + (m.adm || '') : 'b|' + clean(m.name) + '|' + String(m.pin || '').slice(0, 80);
 const TOK_DAYS = 3;
+const CH = 60000;   // 저장 칸 하나에 6만 자씩 나눠 담음
+// 받는 파일: 저장소의 데이터 파일(.json)만. 큰 고정 자료(정비 사전·공부·옛 문자 보관)는 뺌
+const FILE_OK = p => /^[a-z0-9_\-\/.]{1,120}\.json$/i.test(p) && !p.includes('..') && !/^(m\/tb\/|study\/|manual\/|money\/sms\/|news\/en\/|android\/|\.)/.test(p);
 
 export default {
   async fetch(req, env) {
@@ -27,6 +30,16 @@ export default {
     if (u.pathname === '/' ) return new Response('lumora hub', { headers: { 'content-type': 'text/plain' } });
     if (!okOrigin(o)) return new Response('forbidden', { status: 403 });
     const room = env.HUB.get(env.HUB.idFromName('rent'));
+    // 12/24 모든 데이터: 저장소(lumora-settle)에 올라간 데이터 파일을 그대로(암호 그대로) 보관하고 바로 내려줌
+    if (u.pathname.startsWith('/f/') || u.pathname === '/files') {
+      if (req.method !== 'GET') return new Response('GET only', { status: 405 });
+      const r = await room.fetch(req); const h = new Headers(r.headers); for (const [k, v] of Object.entries(cors(o))) h.set(k, v); h.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      return new Response(r.body, { status: r.status, headers: h });
+    }
+    if (u.pathname === '/put') {
+      if (req.method !== 'POST' || !env.HUB_WRITE) return new Response('no', { status: 403 });
+      return room.fetch(req);
+    }
     if (u.pathname === '/ws' || u.pathname === '/api') {
       const r = await room.fetch(req);
       if (u.pathname === '/api') { const h = new Headers(r.headers); for (const [k, v] of Object.entries(cors(o))) h.set(k, v); return new Response(r.body, { status: r.status, headers: h }); }
@@ -122,8 +135,49 @@ export class Hub {
     return { t: 'err', err: '권한 없음' };
   }
 
+  // ── 데이터 파일 (모든 앱 공통) ──
+  async fidx() { if (!this.fi) this.fi = (await this.ctx.storage.get('fidx')) || {}; return this.fi; }
+  async putFiles(m) {
+    const idx = await this.fidx(), ch = [];
+    for (const f of (Array.isArray(m.files) ? m.files : []).slice(0, 80)) {
+      const p = String(f.p || ''); if (!FILE_OK(p)) continue;
+      if (f.del) { const o = idx[p]; if (o) { const ks = []; for (let i = 0; i < o.n; i++) ks.push('f:' + p + ':' + i); await this.ctx.storage.delete(ks); delete idx[p]; ch.push({ p, h: '' }); } continue; }
+      const d = String(f.d == null ? '' : f.d); if (d.length > 8e6) continue;
+      const h = String(f.h || '').slice(0, 64); if (idx[p] && idx[p].h === h) continue;
+      const n = Math.max(1, Math.ceil(d.length / CH)), put = {};
+      for (let i = 0; i < n; i++) put['f:' + p + ':' + i] = d.slice(i * CH, (i + 1) * CH);
+      const old = idx[p];
+      await this.ctx.storage.put(put);
+      if (old && old.n > n) { const ks = []; for (let i = n; i < old.n; i++) ks.push('f:' + p + ':' + i); await this.ctx.storage.delete(ks); }
+      idx[p] = { h, n, at: Date.now(), z: d.length }; ch.push({ p, h });
+    }
+    if (ch.length) { await this.ctx.storage.put('fidx', idx); this.fcache = {}; const msg = JSON.stringify({ t: 'f', c: ch });
+      for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.watch || a.role) { try { ws.send(msg); } catch (e) {} } } }
+    return { t: 'ok', changed: ch.length };
+  }
+  fmap(idx) { const o = {}; for (const [p, x] of Object.entries(idx)) o[p] = x.h; return o; }
+  async getFile(p) {
+    const idx = await this.fidx(), x = idx[p]; if (!x) return null;
+    this.fcache = this.fcache || {}; const ck = p + '|' + x.h; if (this.fcache[ck]) return this.fcache[ck];
+    const ks = []; for (let i = 0; i < x.n; i++) ks.push('f:' + p + ':' + i);
+    const g = await this.ctx.storage.get(ks); let d = ''; for (const k of ks) { const v = g.get(k); if (v == null) return null; d += v; }
+    const sz = Object.values(this.fcache).reduce((a, v) => a + v.length, 0); if (sz + d.length > 2e7) this.fcache = {};
+    this.fcache[ck] = d; return d;
+  }
+
   async fetch(req) {
     const u = new URL(req.url);
+    if (u.pathname === '/files') return Response.json(this.fmap(await this.fidx()), { headers: { 'cache-control': 'no-store' } });
+    if (u.pathname.startsWith('/f/')) {
+      const p = decodeURIComponent(u.pathname.slice(3)); if (!FILE_OK(p)) return new Response('not found', { status: 404 });
+      const d = await this.getFile(p); if (d == null) return new Response('not found', { status: 404 });
+      return new Response(d, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': u.searchParams.get('h') ? 'public, max-age=31536000, immutable' : 'no-store' } });
+    }
+    if (u.pathname === '/put') {
+      let m; try { m = await req.json(); } catch (e) { return Response.json({ t: 'err' }, { status: 400 }); }
+      if (!m || typeof m.w !== 'string' || m.w !== this.env.HUB_WRITE) return Response.json({ t: 'err', err: '열쇠' }, { status: 403 });
+      return Response.json(await this.putFiles(m));
+    }
     if (u.pathname === '/api') {
       if (req.method !== 'POST') return new Response('POST only', { status: 405 });
       let m; try { m = await req.json(); } catch (e) { return Response.json({ t: 'err', err: '형식' }, { status: 400 }); }
@@ -141,11 +195,12 @@ export class Hub {
     let m; try { m = JSON.parse(data); } catch (e) { return; }
     let a = ws.deserializeAttachment() || {};
     if (m.t === 'ping') { try { ws.send('{"t":"pong"}'); } catch (e) {} return; }
+    if (m.t === 'watch') { a.watch = 1; ws.serializeAttachment(a); try { ws.send(JSON.stringify({ t: 'fl', f: this.fmap(await this.fidx()) })); } catch (e) {} return; }
     if (m.t === 'auth') {
       const r = await this.auth(m);
       if (!r) { try { ws.send(JSON.stringify({ t: 'err', err: '로그인 실패' })); ws.close(4001, 'auth'); } catch (e) {} return; }
       const tok = r.fast ? '' : await this.makeTok(r, m);
-      a = { role: r.role, who: r.who, admin: !!r.admin, adm: m.app === 'admin' ? m.adm : '' }; ws.serializeAttachment(a);
+      a = { ...a, role: r.role, who: r.who, admin: !!r.admin, adm: m.app === 'admin' ? m.adm : '' }; ws.serializeAttachment(a);
       if (m.app === 'admin' && Array.isArray(m.list) && m.list.length) await this.handle(a, { t: 'list', list: m.list, free: m.free, skipGas: true });
       try { ws.send(JSON.stringify({ ...this.view(await this.load()), me: a.who, role: a.role, ...(tok ? { tok } : {}) })); } catch (e) {}
       return;
