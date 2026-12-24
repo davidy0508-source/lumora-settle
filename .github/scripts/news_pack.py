@@ -33,7 +33,7 @@ def enpack(src,ref,out):
     L=json.load(open(src,encoding='utf-8'));assert len({e['t'] for e in L})==len(L),'제목 겹침'
     for n,e in enumerate(L,1):
         t=' '.join(x[1] for x in e['l'])
-        assert 7<=len(e['l'])<=13 and all(len(x)==3 and x[0] in 'fm' for x in e['l']),(n,'대화')
+        assert 7<=len(e['l'])<=15 and all(len(x)==3 and x[0] in 'fm' for x in e['l']),(n,'대화')
         assert t.count('_')==2*len(e['p']) and all(len(x)==3 for x in e['p']),(n,'표현')
         assert t.count('*')==2*len(e['x']) and all(len(x)==4 and x[2]+x[3]>0 for x in e['x']),(n,'단어')
         q=e['q'];assert len(q)==5 and len(set(q[2]))==4 and 0<=q[3]<4,(n,'문제')
