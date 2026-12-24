@@ -52,7 +52,7 @@ body.mob .cards>.c:only-child{grid-column:1/-1}
 /* 표 → 카드 */
 body.mob .tw,body.mob .xs{background:transparent!important;border:0!important;overflow:visible!important}
 body.mob table{min-width:0!important;width:100%!important;border-collapse:separate;font-size:13px}
-body.mob table.mc thead{display:none}
+body.mob table.mc thead{display:none}body.mob table.mc tbody tr{content-visibility:auto;contain-intrinsic-size:auto 96px}
 body.mob table.mc tbody tr,body.mob table.mc tfoot tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 14px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;margin:0 0 9px;padding:11px 13px}
 body.mob table.mc tfoot tr{background:#eef2ff;border-color:#c7d2fe}
 body.mob table.mc tbody tr:hover{background:#fff}
