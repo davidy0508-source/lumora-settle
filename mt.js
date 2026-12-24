@@ -18,14 +18,14 @@ function mtRt(){const b=MTV.bk,me=MTV.me;if(!b||!me)return false;const r=P&&P.re
   if(r&&r.plate&&!rp)return false;if(rp&&mtDig(me.phone)!==rp)return false;   // 렌탈인데 번호가 없으면 건드리지 않음
   if(rtApply(b,r&&r.plate?{plate:r.plate,model:r.model,year:r.year}:null)){mtSave();return true;}return false;}
 async function mtApi(o,me,keep){me=me||MTV.me;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
-  try{const r=await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,phone:me.phone,cname:me.name,tok:me.tok||''}),signal:ac.signal,keepalive:!!keep});const j=await r.json();
+  try{const r=await fetch(PUSHX,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,phone:me.phone,cname:me.name,tok:me.tok||'',rn:typeof LK==='string'?LK:'',rb:typeof LB==='string'?LB:'',rt:(P&&P.atok)||''}),signal:ac.signal,keepalive:!!keep});const j=await r.json();
     if(j&&j.relogin){mtLS('lm_bn',null);MTV.me=null;}return j;}finally{clearTimeout(tm)}}
 function mtBkLocal(){try{return JSON.parse(mtLS('lm_bnbike')||'null')}catch(e){return null}}
 async function mtLoad(force){const me=MTV.me;if(!me)return;MTV.loading=true;try{await mtLoad0(force)}finally{MTV.loading=false}}
 async function mtLoad0(force){const me=MTV.me;if(!me)return;
   const loc=mtBkLocal();if(loc&&!MTV.bk)MTV.bk=loc;if(mtLS('lm_bnpend')==='1')mtPush();
   const before=JSON.stringify(MTV.bk||null),e0=MTV.err;
-  try{const r=await mtApi({act:'cu_login'});if(r&&r.ok){if(mtLS('lm_bnpend')!=='1')MTV.syncAt=Date.now();MTV.me.tok=r.tok;mtLS('lm_bn',JSON.stringify(MTV.me));let s={};try{s=JSON.parse(r.bike||'{}')||{}}catch(e){}
+  try{const r=await mtApi({act:'cu_login'});if(r&&r.ok){if(mtLS('lm_bnpend')!=='1')MTV.syncAt=Date.now();MTV.me.tok=r.tok;mtLS('lm_bn',JSON.stringify(MTV.me));mtBnBack();let s={};try{s=JSON.parse(r.bike||'{}')||{}}catch(e){}
     const cur=MTV.bk||{};if(mtLS('lm_bnpend')!=='1'&&(force||!MTV.bk||(+s.upd||0)>=(+cur.upd||0))){MTV.bk=s;mtLS('lm_bnseen',JSON.stringify((s.hist||[]).map(h=>h.id)));}mtLS('lm_bnbike',JSON.stringify(MTV.bk));MTV.err='';mtRt();}else MTV.err=(r&&r.err)||'연결하지 못했어요';}
   catch(e){MTV.err='인터넷 연결을 확인해 주세요';}
   if(MTV.on&&(force||JSON.stringify(MTV.bk||null)!==before||MTV.err!==e0||MTV.v!=='main'))mtDraw();}
@@ -89,7 +89,7 @@ function mtDraw(){const pg=$('mtpg');if(!pg)return;if(MTV.v!=='add')document.bod
     $('mtcf').onsubmit=async e=>{e.preventDefault();const nm=$('mtcn').value.trim(),ph=$('mtcp').value.replace(/\D/g,'');
       if(nm.length<2){$('mtce').textContent='이름을 입력해 주세요';return}if(!/^01\d{8,9}$/.test(ph)){$('mtce').textContent='전화번호를 확인해 주세요';return}
       MTV.busy=true;mtDraw();const m={name:nm,phone:ph,tok:''};
-      try{const r=await mtApi({act:'cu_login'},m);if(!r||!r.ok)throw new Error((r&&r.err)||'연결하지 못했어요');m.tok=r.tok;MTV.me=m;mtLS('lm_bn',JSON.stringify(m));let s={};try{s=JSON.parse(r.bike||'{}')||{}}catch(x){}MTV.bk=s;mtLS('lm_bnbike',JSON.stringify(s));MTV.err='';}
+      try{const r=await mtApi({act:'cu_login'},m);if(!r||!r.ok)throw new Error((r&&r.err)||'연결하지 못했어요');m.tok=r.tok;MTV.me=m;mtLS('lm_bn',JSON.stringify(m));mtBnBack();let s={};try{s=JSON.parse(r.bike||'{}')||{}}catch(x){}MTV.bk=s;mtLS('lm_bnbike',JSON.stringify(s));MTV.err='';}
       catch(x){MTV.err=x.message||'연결하지 못했어요';}MTV.busy=false;mtDraw();};
     return;}
   if(MTV.v==='add'){if(MTV.f&&MTV.f.eid===(MTV.eid||'')){if(!MTV.pick)mtFormRead();mtFormPaint();}else mtForm();return;}
@@ -230,3 +230,5 @@ function mtShowR(on){MTV.on=on;if(!on){MTV.f=null;MTV.pick=0;document.body.class
 
 
 window.mtShowR=mtShowR;window.mtBackR=mtBackR;
+// 바이크노트 '기사앱 계정으로 로그인' (12/25): 정비 연결이 끝나면 바이크노트로 돌아감
+function mtBnBack(){try{if(sessionStorage.getItem('bn_back')==='1'&&MTV.me&&MTV.me.tok){sessionStorage.removeItem('bn_back');setTimeout(()=>{location.href='/m/?rl=1'},150)}}catch(e){}}

@@ -140,14 +140,19 @@ async function fcmReg(){try{const t=ls.get('fcm');if(!t||!ME||!ME.hs||!ME.tok)re
  const r=await fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'sub',sub:{endpoint:'fcm:'+t},hs:[ME.hs],grp:'cust'})});const j=await r.json();if(j&&j.ok)ls.set('fcmreg',key);}catch(e){}}
 const won=n=>Number(n||0).toLocaleString('ko-KR');
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2600)}
-async function api(o,keep){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
+async function api(o,keep){if(o.act==='cu_login'||o.act==='cu_glogin'){const rc=ls.get('rcode');if(rc)o=Object.assign({},o,{r:rc})}const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
  try{const r=await fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,phone:ME.phone,cname:ME.name,tok:ME.tok}),signal:ac.signal,keepalive:!!keep});const j=await r.json();
   if(j&&j.relogin){logout();throw new Error('다시 로그인해 주세요')}return j}finally{clearTimeout(tm)}}
 let ME={name:ls.get('name'),phone:ls.get('phone'),tok:ls.get('tok'),hs:ls.get('hs')};
+/* 구글 로그인 (12/25 대표 승인): 문자 인증 없음. 영수증 링크(?r=코드)로 열면 비앤씨 정비 기록이 로그인 때 자동으로 붙음. 기사는 기사앱 로그인으로 연결 */
+const GCID='666637465644-qdder6fl9qk5q11vfkf0hmb0g99g8t0v.apps.googleusercontent.com';
+(()=>{try{const u=new URLSearchParams(location.search),r=String(u.get('r')||'').toLowerCase(),rl=u.get('rl')==='1';if(/^[a-f0-9]{12}$/.test(r))ls.set('rcode',r);
+ if(rl&&!ME.tok){let m=null;try{m=JSON.parse(localStorage.getItem('lm_bn')||'null')}catch(e){}if(m&&m.tok&&/^01\d{8,9}$/.test(String(m.phone||''))){ME={name:String(m.name||''),phone:String(m.phone),tok:m.tok,hs:''};['name','phone','tok'].forEach(k=>ls.set(k,ME[k]));ls.set('hs','');let b='{}';try{b=localStorage.getItem('lm_bnbike')||'{}';JSON.parse(b)}catch(e){b='{}'}ls.set('bike',b);ls.set('pend','');ls.set('seen','[]')}}
+ if(u.has('r')||u.has('rl'))history.replaceState(null,'',location.pathname+location.hash);}catch(e){}})();
 let BIKE={};try{BIKE=JSON.parse(ls.get('bike')||'{}')}catch(e){}
 /* 기사 앱 정비 탭과 같은 기록: 열 때 서버가 더 최신이면 받아 옴 (12/18) */
 async function bikeSync(){if(!ME.tok||!ME.phone||bikeSync.on)return;bikeSync.on=true;try{await bikeSync0()}finally{bikeSync.on=false}}
-async function bikeSync0(){if(!ME.tok||!ME.phone)return;if(ls.get('pend')==='1'){bnPush();return;}try{const r=await api({act:'cu_login'});if(r&&r.ok&&r.bike){let s={};try{s=JSON.parse(r.bike)||{}}catch(e){return}if(ls.get('pend')!=='1')ls.set('seen',JSON.stringify((s.hist||[]).map(h=>h.id)));if(ls.get('pend')!=='1'&&(+s.upd||0)>(+BIKE.upd||0)){BIKE=s;ls.set('bike',r.bike);if(typeof render==='function')render();}}rtSync();}catch(e){}}
+async function bikeSync0(){if(!ME.tok||!ME.phone)return;if(ls.get('pend')==='1'){bnPush();return;}try{const r=await api({act:'cu_login'});if(r&&r.ok&&r.hs&&!ME.hs){ME.hs=r.hs;ls.set('hs',r.hs)}if(r&&r.ok&&r.bike){let s={};try{s=JSON.parse(r.bike)||{}}catch(e){return}if(ls.get('pend')!=='1')ls.set('seen',JSON.stringify((s.hist||[]).map(h=>h.id)));if(ls.get('pend')!=='1'&&(+s.upd||0)>(+BIKE.upd||0)){BIKE=s;ls.set('bike',r.bike);if(typeof render==='function')render();}}if(r&&r.ok)bnJobs(r.jobs);rtSync();}catch(e){}}
 // 쿠팡 기사 주행거리 자동 추정: 마지막으로 입력한 km + 그 다음 날부터 배달 건수 × 2.54km (kmd.json, 이름+전화로만 열림)
 let KMD=null;try{KMD=JSON.parse(ls.get('kmd')||'null')}catch(e){}
 let RT=null;try{RT=JSON.parse(ls.get('rt')||'null')}catch(e){}
@@ -210,6 +215,16 @@ function status(){const km=kmNow(),last=BIKE.last||{};const P=plan();
  return P.rows.filter(r=>r[2]>0).map(([k,n,iv,hint])=>{const known=last[k]!=null&&last[k]!=='';const from=Number(last[k]||0);const left=from+iv-km;const pct=known?Math.max(0,Math.min(100,(km-from)/iv*100)):0;
   return {k,n,iv,hint,left,pct,from,known,hot:known&&left<=Math.max(300,iv*.1)}}).sort((a,b)=>(b.known-a.known)||(a.left-b.left));}
 function saveBike(){BIKE.upd=Date.now();ls.set('bike',JSON.stringify(BIKE));ls.set('pend','1');bnPush();}
+// 비앤씨에서 받은 정비 (영수증 링크로 연결된 차): 정비 이력에 '비앤씨모터스'로 자동으로 들어감. 손님이 지운 건 다시 안 넣음
+function bnIt(n){n=String(n||'').trim();const q=nq(n);let best='';MX.forEach(x=>{const k=nq(x.replace(/\s*\(.*\)/,''));if(k&&q.includes(k)&&k.length>nq(best.replace(/\s*\(.*\)/,'')).length)best=x});return best||n.slice(0,40)}
+function bnJobs(L){if(!Array.isArray(L)||!L.length)return false;const rc=ls.get('rcode');if(rc&&L.some(x=>x&&x.c===rc))ls.set('rcode','');
+ let ch=false,add=0;const del=new Set(BIKE.del||[]);BIKE.hist=BIKE.hist||[];
+ L.forEach(x=>{if(!x)return;[['model',x.model],['year',x.year],['plate',x.plate]].forEach(([k,v])=>{v=String(v||'').trim();if(v&&!BIKE[k]&&!BIKE.rp){BIKE[k]=v;ch=true}});
+  (x.jobs||[]).forEach(j=>{if(!j||!j.id)return;const id='bn_'+x.c+'_'+j.id;if(del.has(id))return;const its=[...new Set((j.it||[]).map(bnIt).filter(Boolean))].slice(0,20);
+   const h={id,d:String(j.d||'').slice(0,10),km:+j.km||0,shop:'비앤씨모터스',items:its.length?its:['종합 점검'],cost:+j.cost||0,memo:'',bn:1};const o=BIKE.hist.find(z=>z.id===id);
+   if(o){if(o.d===h.d&&+o.km===h.km&&+o.cost===h.cost&&JSON.stringify(o.items)===JSON.stringify(h.items))return;Object.assign(o,h,{u:Date.now()})}else{BIKE.hist.push(Object.assign(h,{u:Date.now()}));add++}ch=true;
+   if(h.km&&!BIKE.rp){BIKE.last=BIKE.last||{};h.items.forEach(i=>{const k=MAP[i];if(k&&!(Number(BIKE.last[k])>h.km))BIKE.last[k]=h.km});if(h.km>Number(BIKE.km||0)){BIKE.km=h.km;BIKE.kmAt=new Date().toISOString()}}})});
+ if(!ch)return false;saveBike();if(add)toast('비앤씨모터스 정비 기록 '+add+'건이 들어왔어요');if(typeof render==='function'&&!location.hash.startsWith('#madd'))render();return true}
 // 바로 보냄(기다리지 않음) · 보내는 중에 또 저장하면 끝나고 한 번 더 · 실패하면 다시 (12/18)
 const BNQ={busy:false,again:false};
 function bkMerge(L,S,seen){L=L||{};S=S||{};const del=[...new Set([...(L.del||[]),...(S.del||[])])].slice(-300),dz=new Set(del),M=new Map(),sv=new Set((S.hist||[]).map(h=>h&&h.id)),sn=new Set(seen||[]);   // 두 앱이 따로 고쳐도 기록이 사라지지 않게 합치기 (12/18)
@@ -334,26 +349,47 @@ const REQ_ON=false;
 
 function CALL(t){return `<a class="bigb o" href="tel:${SHOP.tel}" style="min-height:96px;flex-direction:row;align-items:center;gap:14px"><span style="flex-shrink:0">${I.tel}</span><span style="flex:1"><span style="font-size:18px">전화로 정비 문의</span><br><span style="font-size:13px;font-weight:500;opacity:.92">${esc(t||'제휴 정비소로 바로 연결돼요')}</span></span></a><p class="mute" style="text-align:center;margin:0;font-size:12.5px">사진 견적·정비 예약은 준비 중이에요</p>`}
 function BIG(){return REQ_ON?`<div class="big"><a class="bigb o" href="#quote">${I.cam}<span>사진으로<br>견적 문의</span></a><a class="bigb" href="#book"><span style="color:var(--acc)">${I.cal}</span><span>정비<br>예약하기</span></a></div>`:CALL()}
-function view(){let v=(location.hash||'#home').slice(1).split('/')[0];if(!REQ_ON&&['quote','book','sos'].includes(v))v='req';return ['home','req','quote','book','mnt','madd','bike','rent','sos'].includes(v)?v:'home'}
+function view(){let v=(location.hash||'#home').slice(1).split('/')[0];if(!REQ_ON&&['quote','book','sos'].includes(v))v='req';return ['home','req','quote','book','mnt','madd','bike','rent','sos','setup'].includes(v)?v:'home'}
 function render(){if(!ME.tok){renderLogin();return}
  const nq=document.querySelector('.nreq');if(nq)nq.textContent=REQ_ON?'견적·예약':'정비 문의';
  const v=view();$('#nav').hidden=false;document.querySelectorAll('nav.bot a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='quote'||v==='book')&&a.dataset.v==='req'||v==='sos'&&a.dataset.v==='rent'||v==='madd'&&a.dataset.v==='mnt'));
- ({home:rHome,req:rReq,quote:rQuote,book:rBook,mnt:rMnt,madd:rMadd,bike:rBike,rent:rRent,sos:rSos})[v]();window.scrollTo(0,0)}
+ ({home:rHome,req:rReq,quote:rQuote,book:rBook,mnt:rMnt,madd:rMadd,bike:rBike,rent:rRent,sos:rSos,setup:rSetup})[v]();window.scrollTo(0,0)}
 function sub(title,back='#home'){return `<div class="sub"><a class="back" href="${back}" aria-label="뒤로">${I.back}</a><h1>${esc(title)}</h1></div>`}
 
-function renderLogin(){$('#nav').hidden=true;$('#app').innerHTML=`<div class="login"><div class="hd"><div><span class="brand"><img src="/m/bn-192.png" alt="" class="lg" width="30" height="30" decoding="async">LUMORA<small>바이크노트</small></span></div><h1>${REQ_ON?'오토바이 정비,<br>사진 한 장으로 견적 받으세요':'오토바이 정비,<br>교체 시기부터 챙기세요'}</h1></div>
- <main><form class="card" id="lf" style="display:flex;flex-direction:column;gap:12px">
- <div><label class="f" for="lnm">이름</label><input class="in" id="lnm" autocomplete="name" placeholder="홍길동" value="${esc(ME.name)}"></div>
- <div><label class="f" for="lph">전화번호</label><input class="in" id="lph" inputmode="numeric" autocomplete="tel" placeholder="01012345678" value="${esc(ME.phone)}"></div>
- <p class="err" id="lerr"></p><button class="btn acc full" type="submit">시작하기</button>
- <p class="note">${REQ_ON?'견적 답변과 정비 완료 알림을 받을 번호예요.':'정비 완료 알림을 받을 번호예요.'} 렌탈 이용 중인 기사님은 실명으로 입력해 주세요.</p></form></main></div>`;
- $('#lf').onsubmit=async e=>{e.preventDefault();const nm=$('#lnm').value.trim(),ph=$('#lph').value.replace(/\D/g,'');
-  if(nm.length<2){$('#lerr').textContent='이름을 입력해 주세요';return}if(!/^01\d{8,9}$/.test(ph)){$('#lerr').textContent='전화번호를 확인해 주세요';return}
-  const b=e.submitter||$('#lf button');b.disabled=true;$('#lerr').textContent='';
-  try{ME={name:nm,phone:ph,tok:''};const r=await api({act:'cu_login'});if(!r.ok)throw new Error(r.err||'로그인하지 못했습니다');
-   ME.tok=r.tok;ME.hs=r.hs;['name','phone','tok','hs'].forEach(k=>ls.set(k,ME[k]));loadKmd();
-   if(r.bike){try{BIKE=JSON.parse(r.bike)||{};ls.set('bike',r.bike)}catch(x){}}
-   location.hash='#home';render();loadReq()}catch(x){$('#lerr').textContent=x.message||'연결하지 못했습니다';b.disabled=false}}}
+function gsiLoad(){if(window.google&&google.accounts&&google.accounts.id)return Promise.resolve();return gsiLoad.p||(gsiLoad.p=new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://accounts.google.com/gsi/client';x.async=true;x.onload=ok;x.onerror=()=>{gsiLoad.p=null;no(new Error('load'))};document.head.appendChild(x)}))}
+function renderLogin(){$('#nav').hidden=true;const rc=!!ls.get('rcode');$('#app').innerHTML=`<div class="login"><div class="hd"><div><span class="brand"><img src="/m/bn-192.png" alt="" class="lg" width="30" height="30" decoding="async">LUMORA<small>바이크노트</small></span></div><h1>${REQ_ON?'오토바이 정비,<br>사진 한 장으로 견적 받으세요':'오토바이 정비,<br>교체 시기부터 챙기세요'}</h1></div>
+ <main><div class="card" style="display:flex;flex-direction:column;gap:14px">
+ ${rc?'<p class="note" style="margin:0;font-weight:700;color:var(--ink,#1b1d1f)">로그인하면 정비 받은 기록이 자동으로 들어와요.</p>':''}
+ <div id="gbtn" style="min-height:44px;display:flex;justify-content:center;align-items:center"><span class="note" style="margin:0">구글 로그인 준비 중…</span></div>
+ <p class="err" id="lerr" role="alert" style="margin:0;text-align:center"></p>
+ <p class="note" style="margin:0;text-align:center;line-height:1.6">비밀번호 없이 구글 계정으로 바로 시작해요.<br>휴대폰을 바꿔도 기록이 그대로 남아요.</p></div>
+ <p style="text-align:center;margin:20px 0 0"><a href="/?bn=1" id="lrider" style="color:var(--mute,#6b7280);font-size:14px;text-decoration:underline;text-underline-offset:3px">기사앱 계정으로 로그인</a></p></main></div>`;
+ gsiLoad().then(()=>{const el=$('#gbtn');if(!el||!el.isConnected)return;google.accounts.id.initialize({client_id:GCID,callback:gCred,ux_mode:'popup',auto_select:false,cancel_on_tap_outside:true,use_fedcm_for_prompt:true});
+  el.innerHTML='';google.accounts.id.renderButton(el,{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'pill',logo_alignment:'center',width:Math.max(220,Math.min(360,el.clientWidth||320)),locale:'ko'})})
+ .catch(()=>{const el=$('#gbtn');if(el)el.innerHTML='<span class="err" style="text-align:center">구글 로그인을 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요.</span>'})}
+async function gCred(resp){const e=$('#lerr');if(e)e.textContent='확인하는 중이에요…';
+ try{const r=await api({act:'cu_glogin',cred:resp&&resp.credential});if(!r||!r.ok)throw new Error((r&&r.err)||'로그인하지 못했어요');
+  ME={name:r.name,phone:r.phone,tok:r.tok,hs:r.hs};['name','phone','tok','hs'].forEach(k=>ls.set(k,ME[k]));ls.set('email',r.email||'');ls.set('tel',r.tel||'');
+  KMD=null;ls.set('kmd','null');ls.set('kmdf','');RT=null;ls.set('rt','null');ls.set('pend','');
+  BIKE={};if(r.bike){try{BIKE=JSON.parse(r.bike)||{}}catch(x){BIKE={}}}ls.set('bike',JSON.stringify(BIKE));ls.set('seen',JSON.stringify((BIKE.hist||[]).map(h=>h.id)));
+  bnJobs(r.jobs);location.hash=(!BIKE.model||!Number(BIKE.km))?'#setup':'#home';render();loadReq()}
+ catch(x){if(e)e.textContent=x.message||'로그인하지 못했어요'}}
+// 처음 한 번만 (구글 로그인 뒤): 내 오토바이·주행거리·전화번호(선택)
+function rSetup(){$('#nav').hidden=true;const em=ls.get('email');
+ $('#app').innerHTML=`<div class="login"><div class="hd"><div><span class="brand"><img src="/m/bn-192.png" alt="" class="lg" width="30" height="30" decoding="async">LUMORA<small>바이크노트</small></span></div><h1>처음 한 번만</h1><p style="margin:8px 0 0;opacity:.85;font-size:15px">내 오토바이를 알려 주시면 교체 시기를 챙겨 드려요.</p></div>
+ <main><div class="card" style="display:flex;flex-direction:column;gap:12px">
+ ${em?`<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--bg2,#f2f4f6);font-size:14px"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.4 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(em)}</span></div>`:''}
+ <div><label class="f" for="smd">내 오토바이</label><input class="in" id="smd" readonly placeholder="기종 선택 ›" value="${esc(BIKE.model||'')}" autocomplete="off" style="cursor:pointer"></div>
+ <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px"><div><label class="f" for="syr">연식</label><input class="in" id="syr" inputmode="numeric" maxlength="4" placeholder="2023" value="${esc(BIKE.year||'')}"></div><div><label class="f" for="skm">주행거리 (km)</label><input class="in" id="skm" inputmode="numeric" placeholder="12500" value="${Number(BIKE.km)?esc(String(BIKE.km)):''}"></div></div>
+ <div><label class="f" for="stl">전화번호 <span style="font-weight:400;opacity:.7">(선택 · 교체 시기 알림용)</span></label><input class="in" id="stl" inputmode="numeric" autocomplete="tel" placeholder="01012345678" value="${esc(ls.get('tel')||'')}"></div>
+ <p class="err" id="serr" role="alert" style="margin:0"></p><button class="btn acc full" id="sgo" type="button">시작하기</button>
+ <button type="button" id="sskip" style="background:none;border:0;color:var(--mute,#6b7280);font-size:14px;padding:6px;cursor:pointer">나중에 할게요</button></div></main></div>`;
+ const mi=$('#smd');mi.onclick=()=>{if(!mi.readOnly)return;msLoad().then(()=>MS.pick(MS.mKey(mi.value),(k,n)=>{mi.value=n},{name:mi.value,free:()=>{mi.readOnly=false;mi.value='';mi.placeholder='기종 직접 입력';mi.focus()}})).catch(()=>{mi.readOnly=false;mi.focus()})};
+ $('#sskip').onclick=()=>{location.hash='#home'};
+ $('#sgo').onclick=async()=>{const er=$('#serr'),md=mi.value.trim().slice(0,30),yr=$('#syr').value.replace(/\D/g,'').slice(0,4),km=Number($('#skm').value.replace(/\D/g,''))||0,tl=$('#stl').value.replace(/\D/g,'');
+  if(yr&&(+yr<1980||+yr>new Date().getFullYear()+1)){er.textContent='연식을 확인해 주세요';return}if(tl&&!/^01\d{8,9}$/.test(tl)){er.textContent='전화번호를 확인해 주세요';return}
+  if(md)BIKE.model=md;if(yr)BIKE.year=yr;if(km&&km!==Number(BIKE.km)){BIKE.km=km;BIKE.kmAt=new Date().toISOString()}saveBike();
+  if(tl!==(ls.get('tel')||'')){ls.set('tel',tl);api({act:'cu_tel',tel:tl}).catch(()=>{})}location.hash='#home'}}
 function logout(){['tok','hs'].forEach(k=>ls.set(k,''));KMD=null;ls.set('kmd','null');ls.set('kmdf','');ME.tok='';render()}
 
 function stTag(r){const s=r.st;return s==='완료'?'<span class="tag ok">완료</span>':s==='접수'?'<span class="tag wait">답변 대기</span>':s==='취소'?'<span class="tag">취소</span>':`<span class="tag hot">${esc(s)}</span>`}
@@ -520,7 +556,7 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
 render();if(ME.tok){rtSync();loadReq();loadKmd();bikeSync()}
-const BNV='bnc-m-v23';   // sw.js 캐시 이름과 같게 유지
+const BNV='bnc-m-v48';   // sw.js 캐시 이름과 같게 유지
 async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
   if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
     try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
