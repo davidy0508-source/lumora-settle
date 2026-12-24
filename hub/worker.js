@@ -151,6 +151,16 @@ export class Hub {
   }
 
   // ── 데이터 파일 (모든 앱 공통) ──
+  // 12/25 요청 횟수 제한 (IP별, 서버 메모리). 우리 자동화가 쓰는 양보다 훨씬 넉넉하게 — 이상하게 많은 요청만 막음
+  lim(ip, k, max, win) {
+    const now = Date.now(); this.rl = this.rl || new Map(); const key = k + '|' + ip;
+    let x = this.rl.get(key); if (!x || now - x.t > win) { x = { t: now, n: 0 }; this.rl.set(key, x); }
+    x.n++;
+    if (this.rl.size > 5000) for (const [kk, v] of this.rl) if (now - v.t > 600000) this.rl.delete(kk);
+    return x.n > max;
+  }
+  isBad(ip) { const x = this.rl && this.rl.get('bad|' + ip); return !!x && Date.now() - x.t <= 600000 && x.n >= 20; }
+  bad(ip) { this.lim(ip, 'bad', 20, 600000); }
   async fidx() { if (!this.fi) this.fi = (await this.ctx.storage.get('fidx')) || {}; return this.fi; }
   async putFiles(m) {
     const idx = await this.fidx(), ch = [];
@@ -199,7 +209,12 @@ export class Hub {
   }
 
   async fetch(req) {
-    const u = new URL(req.url);
+    const u = new URL(req.url), ip = req.headers.get('CF-Connecting-IP') || 'x';
+    const tooMany = () => new Response('too many', { status: 429, headers: { 'retry-after': '60' } });
+    if ((u.pathname === '/files' || u.pathname.startsWith('/f/')) && this.lim(ip, 'get', 3000, 60000)) return tooMany();
+    if (u.pathname === '/sig' && this.lim(ip, 'sig', 600, 60000)) return tooMany();
+    if (u.pathname === '/pull' && this.lim(ip, 'pull', 60, 60000)) return tooMany();
+    if ((u.pathname === '/put' || u.pathname === '/api') && (this.isBad(ip) || this.lim(ip, u.pathname, 300, 60000))) return tooMany();
     if (u.pathname === '/files') return Response.json(this.fmap(await this.fidx()), { headers: { 'cache-control': 'no-store' } });
     if (u.pathname.startsWith('/f/')) {
       const p = decodeURIComponent(u.pathname.slice(3)); if (!FILE_OK(p)) return new Response('not found', { status: 404 });
@@ -220,19 +235,20 @@ export class Hub {
     }
     if (u.pathname === '/put') {
       let m; try { m = await req.json(); } catch (e) { return Response.json({ t: 'err' }, { status: 400 }); }
-      if (!m || typeof m.w !== 'string' || m.w !== this.env.HUB_WRITE) return Response.json({ t: 'err', err: '열쇠' }, { status: 403 });
+      if (!m || typeof m.w !== 'string' || m.w !== this.env.HUB_WRITE) { this.bad(ip); return Response.json({ t: 'err', err: '열쇠' }, { status: 403 }); }
       return Response.json(await this.putFiles(m));
     }
     if (u.pathname === '/api') {
       if (req.method !== 'POST') return new Response('POST only', { status: 405 });
       let m; try { m = await req.json(); } catch (e) { return Response.json({ t: 'err', err: '형식' }, { status: 400 }); }
-      const a = await this.auth(m); if (!a) return Response.json({ t: 'err', err: '로그인 실패' }, { status: 401 });
+      const a = await this.auth(m); if (!a) { if (!m.tok || m.adm || m.pin) this.bad(ip); return Response.json({ t: 'err', err: '로그인 실패' }, { status: 401 }); }
       return Response.json(await this.handle(a, m));
     }
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+    if (this.lim(ip, 'ws', 300, 60000)) return tooMany();
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ role: '', t0: Date.now() });
+    server.serializeAttachment({ role: '', t0: Date.now(), ip });
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -242,7 +258,9 @@ export class Hub {
     if (m.t === 'ping') { try { ws.send('{"t":"pong"}'); } catch (e) {} return; }
     if (m.t === 'watch') { a.watch = 1; ws.serializeAttachment(a); try { ws.send(JSON.stringify({ t: 'fl', f: this.fmap(await this.fidx()) })); } catch (e) {} return; }
     if (m.t === 'auth') {
+      if (this.isBad(a.ip || 'x')) { try { ws.send(JSON.stringify({ t: 'err', err: '잠시 후 다시' })); ws.close(4029, 'many'); } catch (e) {} return; }
       const r = await this.auth(m);
+      if (!r && (m.adm || m.pin)) this.bad(a.ip || 'x');
       if (!r) { try { ws.send(JSON.stringify({ t: 'err', err: '로그인 실패' })); ws.close(4001, 'auth'); } catch (e) {} return; }
       const tok = r.fast ? '' : await this.makeTok(r, m);
       a = { ...a, role: r.role, who: r.who, admin: !!r.admin, adm: m.app === 'admin' ? m.adm : '' }; ws.serializeAttachment(a);
@@ -251,6 +269,7 @@ export class Hub {
       return;
     }
     if (!a.role) { try { ws.send(JSON.stringify({ t: 'err', err: '먼저 로그인' })); } catch (e) {} return; }
+    if (this.lim((a.ip || 'x') + '|' + a.who, 'msg', 600, 60000)) { try { ws.send(JSON.stringify({ t: 'err', err: '잠시 후 다시', rid: m.rid })); } catch (e) {} return; }
     const r = await this.handle(a, { ...m, adm: a.adm });
     if (r && r.t !== 'state') { try { ws.send(JSON.stringify({ ...r, rid: m.rid })); } catch (e) {} }
   }

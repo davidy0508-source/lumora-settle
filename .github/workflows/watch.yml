@@ -10,6 +10,7 @@ on:
         default: ''
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: site-watch
   cancel-in-progress: false
@@ -40,6 +41,15 @@ jobs:
             if [ -z "$up" ] || [ "$age" -gt 10 ]; then echo "::error::쿠팡 실시간 현황 ${age}분째 멈춤 (마지막 $up)"; f=1; else echo "정상  쿠팡 실시간 현황 (${age}분 전, $up)"; fi
           fi
           exit $f
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: 중앙 서버 확인 (응답·데이터 같음·배포 실패)
+        id: hub
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/hubchk.py
       - name: 대표 폰 알림 (장애 시작·1시간마다·복구)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -71,7 +81,7 @@ jobs:
                       item = ("⚠ 사이트 장애: " + ", ".join(fails)[:60],
                               "%s 기준 응답 없음: %s. 10분마다 다시 확인하고, 복구되면 알려 드립니다." % (kst.strftime("%m-%d %H:%M"), ", ".join(fails)))
               elif down:
-                  item = ("✅ 사이트 정상 복구", "%s 기준 기사 앱·관리자·구글 창구 모두 정상입니다." % kst.strftime("%m-%d %H:%M"))
+                  item = ("✅ 사이트 정상 복구", "%s 기준 기사 앱·관리자·구글 창구·중앙 서버 모두 정상입니다." % kst.strftime("%m-%d %H:%M"))
               if not item:
                   print("알림 없음 (장애 %d건, 이전 상태 %s)" % (len(fails), "장애" if down else "정상")); break
               L.append({"id": "a:ws%d" % int(time.time() * 1000), "title": item[0], "body": item[1], "to": OWNER, "t": now.strftime("%Y-%m-%dT%H:%M:%S.000Z")})
@@ -82,5 +92,5 @@ jobs:
                   print("다시 시도", n, e); time.sleep(3)
           PY
       - name: 결과
-        if: steps.chk.outcome == 'failure'
+        if: steps.chk.outcome == 'failure' || steps.hub.outcome == 'failure'
         run: exit 1
