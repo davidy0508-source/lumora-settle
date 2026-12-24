@@ -28,6 +28,7 @@
  // 비앤씨에서 대표가 바꾼 배정 → 중앙 서버 대기함 → 관리자 렌탈 탭 (12/24 대표 "2번, 충돌 시 문의"). 끊겨 있으면 폰에 모아 뒀다가 붙으면 보냄
  const QK='hub_q_'+app,qGet=()=>{try{return JSON.parse(ls(QK)||'[]')}catch(e){return []}},qSet=q=>{try{localStorage.setItem(QK,JSON.stringify(q.slice(-50)))}catch(e){}};
  function flushQ(){const q=qGet();if(!q.length||!ws||ws.readyState!==1||!window.__HUBOK)return;for(const m of q){try{ws.send(JSON.stringify(m))}catch(e){return}}qSet([])}
+ window.__hubFile=(p,d)=>{if(!ws||ws.readyState!==1||!window.__HUBOK)return false;try{ws.send(JSON.stringify({t:'file',p,d}));return true}catch(e){return false}};   // 12/24 관리자 수정 파일을 바로 서버로 (안 붙어 있으면 예전처럼 1분 뒤 워크플로)
  window.__hubSend=m=>{const q=qGet();q.push(m);qSet(q);flushQ()};
  let wo=0;function watchOnly(){later(app==='admin'?250:500);if(wo)return;wo=1;   // 로그인 전에도 파일 알림은 받음 (로그인되면 다시 붙음)
   let w;try{w=new WebSocket(H+'?app=watch')}catch(e){wo=0;return}

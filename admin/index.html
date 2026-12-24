@@ -302,13 +302,16 @@ async function saveEdits0(){
   const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(EDITS)));
   let v;if(D.vpw){if(!SV.vsalt)SV.vsalt=crypto.getRandomValues(new Uint8Array(16));const vs=SV.vsalt,vi=crypto.getRandomValues(new Uint8Array(12));const vk=await dkey(D.vpw,vs,iter);v={s:b64(vs),i:b64(vi),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv:vi},vk,new TextEncoder().encode(JSON.stringify(EDITS,(k,x)=>k==='rrn'?undefined:x).replace(/(?<!\d)\d{6}-[1-4]\d{6}(?!\d)/g,''))))};}   // 보기 전용 사본엔 주민번호 없음 (12/17)
   const body=JSON.stringify({iter,s:b64(salt),i:b64(iv),c:b64(c),v});
-  if(!tok||window.__proxyFirst!==false){try{await window.saveViaProxy(body);return;}catch(x){if(!tok)throw x;}}
+  const hubNow=()=>{window.__edH=body;try{window.__hubFile&&window.__hubFile(EPATH,body)}catch(x){}};   // 12/24 저장 끝나자마자 중앙 서버로 → 다른 관리자 화면 1초 안 (예전 1~2분)
+  if(!tok||window.__proxyFirst!==false){try{await window.saveViaProxy(body);hubNow();return;}catch(x){if(!tok)throw x;}}
   const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'};
   const url=`https://api.github.com/repos/${REPO}/contents/${EPATH}`;
   let sha;const g=await fetch(url,{headers:H,cache:'no-store'});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('GitHub 확인 실패 ('+g.status+'). 토큰 권한을 확인해 주세요.');
   const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'기사 정보 수정 (관리자 페이지)',content:btoa(body),sha})});
   if(!p.ok)throw new Error('저장 실패 ('+p.status+'). 토큰 권한(Contents 읽기/쓰기)을 확인해 주세요.');
+  hubNow();
 }
+window.__edReload=async()=>{if(!PWD||window.STAFF||!window.ROLE)return 0;const d=document.getElementById('det');if(SV.run||(d&&d.classList.contains('modal')))return -1;await loadEdits();try{window.__keepModal=1;render();}finally{window.__keepModal=0;}return 1;};   // 12/24 다른 기기 저장 알림 → 다시 받기 (수정 창 열림·저장 중이면 -1 = 나중에)
 window.__kcSave=async(rec,lg)=>{EDITS.kc=EDITS.kc||[];EDITS.kc.push(rec);EDITS.log=EDITS.log||[];EDITS.log.push(lg);await saveEdits();return EDITS.kc.length;};  // 정산방식 변경 승인 저장 (2026-12-15)
 const EF=[['rrn','주민번호'],['phone','휴대폰'],['bank','은행'],['acct','계좌번호'],['holder','예금주'],['kind','정산구분'],['memo','메모']];
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||window.ACCT_DONE!==false)return;if(/엑셀/.test(b.textContent||'')){e.preventDefault();e.stopImmediatePropagation();const h=$('hint');if(h){h.style.color='var(--red)';h.textContent='기사 계좌 변경 내역을 불러오는 중이에요. 2~3초 뒤 다시 눌러 주세요.';}}},true);   // 계좌 반영 전 엑셀 금지 (12/18)
@@ -1721,7 +1724,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const iv=setInterval(()=>{start().then(ok=>{if(ok)clearInterval(iv);});},40);setTimeout(()=>clearInterval(iv),120000);
 })();
 </script>
-<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612242025';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612242030';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* 기사 앱 비밀번호 초기화 (2026-12-15) */
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
  const load=()=>fetch('../rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{window.RPW=j||{};}).catch(()=>{window.RPW={};});load();
@@ -1832,5 +1835,13 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const w=window.saveViaProxy;if(typeof w==='function')window.saveViaProxy=async b=>{const r=await w(b);soon(1500);return r};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon(1000)});
 })();</script>
-<script src="/rt.js?v=5" defer></script>
+<script>/* 12/24 다른 기기·다른 사람이 관리자 수정을 저장하면 중앙 서버 알림으로 1초 안에 이 화면도 새로 받음 (내가 저장한 건 건너뜀, 수정 창이 열려 있거나 저장 중이면 끝난 뒤) */
+(()=>{const gs=async t=>{const u=new TextEncoder().encode(t),hd=new TextEncoder().encode('blob '+u.length+'\0'),x=new Uint8Array(hd.length+u.length);x.set(hd);x.set(u,hd.length);return [...new Uint8Array(await crypto.subtle.digest('SHA-1',x))].map(v=>v.toString(16).padStart(2,'0')).join('')};
+ let want='',tm=0;
+ async function go(){tm=0;if(!want||!window.__edReload)return;
+  try{if(window.__edH&&await gs(window.__edH)===want){want='';return}}catch(e){}
+  let r=0;try{r=await window.__edReload()}catch(e){console.log('edits hub',e)}if(r===-1){tm=setTimeout(go,2000);return}want=''}
+ addEventListener('hubfile',e=>{const x=e.detail;if(!x||x.p!=='admin/edits.json'||!x.h)return;want=x.h;clearTimeout(tm);tm=setTimeout(go,300)});
+})();</script>
+<script src="/rt.js?v=6" defer></script>
 </body></html>

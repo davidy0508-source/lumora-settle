@@ -22,6 +22,8 @@ const credOf = m => m.app === 'admin' ? 'a|' + (m.adm || '') : 'b|' + clean(m.na
 const TOK_DAYS = 3;
 const CH = 60000;   // 저장 칸 하나에 6만 자씩 나눠 담음
 // 받는 파일: 저장소의 데이터 파일(.json)만. 큰 고정 자료(정비 사전·공부·옛 문자 보관)는 뺌
+const ADM_FILES = ['admin/edits.json'];   // 관리자 앱이 직접 서버에 넣는 파일 (진짜 관리자 로그인만)
+const gitSha = async t => { const u = enc.encode(t), hd = enc.encode('blob ' + u.length + '\0'), x = new Uint8Array(hd.length + u.length); x.set(hd); x.set(u, hd.length); return [...new Uint8Array(await crypto.subtle.digest('SHA-1', x))].map(v => v.toString(16).padStart(2, '0')).join(''); };
 const FILE_OK = p => /^[a-z0-9_\-\/.]{1,120}\.json$/i.test(p) && !p.includes('..') && !/^(m\/tb\/|study\/|manual\/|money\/sms\/|news\/en\/|android\/|\.)/.test(p);
 
 export default {
@@ -130,6 +132,13 @@ export class Hub {
       // 같은 차의 옛 대기 수정은 지움 (마지막 저장 우선)
       for (const [j, p] of Object.entries(c.pend)) if (j !== id && p.k === k && p.at <= c.pend[id].at) delete c.pend[j];
       await this.save(c); this.broadcast(c); return { t: 'ok', id, ver: c.ver };
+    }
+    // 12/24 20:1x 관리자 앱 수정(edits.json)을 깃허브 저장이 끝나자마자 바로 서버로 (예전: 깃허브 → 1분 뒤 워크플로). 해시는 git 방식이라 나중 워크플로는 같은 파일로 보고 건너뜀
+    if (m.t === 'file' && a.role === 'admin') {
+      const p = String(m.p || ''), d = String(m.d == null ? '' : m.d);
+      if (!ADM_FILES.includes(p) || !d || d.length > 8e6) return { t: 'err', err: '파일' };
+      const h = await gitSha(d); if (m.h && m.h !== h) return { t: 'err', err: '해시' };
+      const r = await this.putFiles({ files: [{ p, h, d }] }); return { ...r, h };
     }
     if (m.t === 'ack' && a.role === 'admin') {
       for (const id of (m.ids || [])) delete c.pend[id];
