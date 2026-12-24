@@ -1058,7 +1058,7 @@ async function acctApply(){if(!ADMH&&typeof PWD==='string'&&PWD){const h=await c
     for(const x of (r.daily||[]))if(String(x.payday||x.work||'')>=kd){x.bank=ov.bank;x.acct=a;x.acctfull=a;x.holder=ov.holder;}
     for(const s of Object.values(r.settle||{}))if(String(s.payday||'')>=kd){s.bank=ov.bank;s.acct=a;s.holder=ov.holder;}}
   return n;}
-async function acctLoad(force){if(ACCTS&&!force)return ACCTS;const A={};try{const j=await (await fetch(ACCT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'acctlist',adm:ADMH})})).json();if(j.ok){A._list=j.list;for(const x of j.list)A[x.name+'|'+x.birth]=x;}}catch(e){}ACCTS=A;return A;}window.ACCTLOAD=acctLoad;
+async function acctLoad(force){if(ACCTS&&!force)return ACCTS;const A={};try{const j=await (await fetch(ACCT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({act:'acctlist',adm:ADMH})})).json();if(j.ok){A._list=j.list;for(const x of j.list)A[x.name+'|'+x.birth]=x;}}catch(e){}ACCTS=A;return A;}window.ACCTLOAD=acctLoad;addEventListener('hubfile',e=>{const p=e.detail&&e.detail.p;if(!window.ROLE||window.ROLE==='view')return;if(p==='sig/ac'&&ACCTS){clearTimeout(window.__sgA);window.__sgA=setTimeout(()=>acctLoad(true),400);}if(p==='sig/ct'&&typeof CTL!=='undefined'&&CTL!==null){clearTimeout(window.__sgT);window.__sgT=setTimeout(()=>{try{ctLoadAdm()}catch(x){}},400);}});/* 12/24 계좌변경·계약 시트 바뀌면 바로 */
 async function xlHNB(items,fname,kind,fmt){const X=await loadXL();const AC=await acctLoad();
   const G={};for(const it of items){if(!(it.amt>0))continue;if(it.raw){G['raw:'+it.raw.acct]={id:'',name:it.raw.name,bank:it.raw.bank,acct:it.raw.acct,holder:it.raw.holder,amt:it.amt,memo:it.memo,top:1};continue;}const r=riderOfId(it.id),d=r&&r.daily.filter(x=>x.id===it.id&&x.acctfull).sort((p,q)=>String(q.work||'').localeCompare(String(p.work||'')))[0],inf=(r&&r.info)||{};
     const pa=(D.payacct||{})[it.id],ov=(r&&AC[r.key])||(pa&&pa.acct&&{bank:pa.bank,acct:pa.acct,holder:pa.holder});const g=G[it.id]=G[it.id]||(ov?{id:it.id,name:(pa&&pa.name)||r.name,bank:ov.bank,acct:String(ov.acct).replace(/\D/g,''),holder:ov.holder,amt:0,memo:it.memo,chg:1}:{id:it.id,name:(pa&&pa.name)||(r?r.name:nameOf(it.id)),bank:(d&&d.bank)||inf.bank||'',acct:String((d&&d.acctfull)||inf.acct||'').replace(/\D/g,''),holder:(d&&d.holder)||inf.holder||'',amt:0,memo:it.memo});g.amt+=it.amt;}
@@ -1457,6 +1457,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  (()=>{const f=document.getElementById('fm');if(f)f.addEventListener('submit',()=>{const v=(document.getElementById('pw')||{}).value||'';if(v)crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(x=>{window.QADM=[...new Uint8Array(x)].map(y=>y.toString(16).padStart(2,'0')).join('');});},true);})();
  const iv=setInterval(()=>{if(window.ROLE&&window.QADM){if(mount()){clearInterval(iv);load();}}},40);
  setInterval(()=>{if(document.getElementById('t-q'))load();},120000);
+ addEventListener('hubfile',e=>{if(e.detail&&e.detail.p==='sig/q'&&window.ROLE&&window.ROLE!=='view'){clearTimeout(window.__sgQ);window.__sgQ=setTimeout(load,400);}});  // 12/24 문의 시트 바뀌면 바로 (중앙 서버 신호)
 })();
 </script><script>
 // 대표 폰 알림 (관리자 앱): 윤창식 로그인 시 알림 등록·자동 재등록
@@ -1583,6 +1584,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
    X.writeFile(wb,`브라더커피_${sel}_${ad(sel,6)}.xlsx`);}catch(e){alert(e.message);}};}
  const iv=setInterval(()=>{if(window.ROLE&&window.QADM){if(mount()){clearInterval(iv);load();}}},40);
  setInterval(()=>{if(document.getElementById('t-c'))qload().then(()=>{if(document.body.classList.contains('cmode'))draw();});},120000);
+ addEventListener('hubfile',e=>{if(e.detail&&e.detail.p==='sig/cf'&&document.getElementById('t-c')){clearTimeout(window.__sgC);window.__sgC=setTimeout(()=>qload().then(()=>{if(document.body.classList.contains('cmode'))draw();}),400);}});  // 12/24 커피 문의 바로
  setInterval(()=>{if(document.body.classList.contains('cmode'))load();},120000);
 })();
 </script>
@@ -1719,7 +1721,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const iv=setInterval(()=>{start().then(ok=>{if(ok)clearInterval(iv);});},40);setTimeout(()=>clearInterval(iv),120000);
 })();
 </script>
-<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612241735';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612241745';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* 기사 앱 비밀번호 초기화 (2026-12-15) */
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
  const load=()=>fetch('../rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{window.RPW=j||{};}).catch(()=>{window.RPW={};});load();

@@ -2,6 +2,7 @@
 // 모든 앱이 여기로 올리고, 여기서 연결된 앱 전부로 바로 내려보낸다.
 // 1단계: 렌탈 배정 (관리자 앱 ↔ 비앤씨 정비관리 ↔ Claude 대화창)
 // 로그인 확인은 기존 저장창구(Apps Script)가 한다 → 비밀번호를 여기 두지 않는다.
+const SIG_OK = ['q', 'cf', 'ct', 'ac', 'ap', 'sms', 'fine', 'km'];   // 저장창구 시트 신호 이름 (문의·커피문의·계약·계좌변경·지원·문자함·과태료·주행거리)
 const GAS = 'https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
 const ORIGINS = ['https://lumora.ai.kr', 'https://www.lumora.ai.kr', 'https://lumora.pages.dev'];
 const okOrigin = o => !o || ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+\.lumora\.pages\.dev$/.test(o);
@@ -40,6 +41,8 @@ export default {
       if (req.method !== 'POST' || !env.HUB_WRITE) return new Response('no', { status: 403 });
       return room.fetch(req);
     }
+    // 12/24 저장창구(구글 시트)가 바뀌면 "새로 받아라" 신호만 (내용·개인정보는 안 받음)
+    if (u.pathname === '/sig') { if (req.method !== 'POST') return new Response('POST only', { status: 405 }); return room.fetch(req); }
     if (u.pathname === '/ws' || u.pathname === '/api') {
       const r = await room.fetch(req);
       if (u.pathname === '/api') { const h = new Headers(r.headers); for (const [k, v] of Object.entries(cors(o))) h.set(k, v); return new Response(r.body, { status: r.status, headers: h }); }
@@ -172,6 +175,14 @@ export class Hub {
       const p = decodeURIComponent(u.pathname.slice(3)); if (!FILE_OK(p)) return new Response('not found', { status: 404 });
       const d = await this.getFile(p); if (d == null) return new Response('not found', { status: 404 });
       return new Response(d, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': u.searchParams.get('h') ? 'public, max-age=31536000, immutable' : 'no-store' } });
+    }
+    if (u.pathname === '/sig') {
+      let m; try { m = await req.json(); } catch (e) { return Response.json({ t: 'err' }, { status: 400 }); }
+      const k = String(m && m.k || ''); if (!SIG_OK.includes(k)) return Response.json({ t: 'err' }, { status: 400 });
+      this.sigAt = this.sigAt || {}; const now = Date.now(); if (now - (this.sigAt[k] || 0) < 300) return Response.json({ t: 'ok', skip: 1 });
+      this.sigAt[k] = now; const msg = JSON.stringify({ t: 'f', c: [{ p: 'sig/' + k, h: String(now) }] });
+      for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.watch || a.role) { try { ws.send(msg); } catch (e) {} } }
+      return Response.json({ t: 'ok' });
     }
     if (u.pathname === '/put') {
       let m; try { m = await req.json(); } catch (e) { return Response.json({ t: 'err' }, { status: 400 }); }
