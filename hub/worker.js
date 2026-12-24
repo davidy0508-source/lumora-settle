@@ -48,6 +48,12 @@ export default {
     if (u.pathname === '/pull') { if (req.method !== 'POST') return new Response('POST only', { status: 405 }); return room.fetch(req); }
     // 12/24 저장창구(구글 시트)가 바뀌면 "새로 받아라" 신호만 (내용·개인정보는 안 받음)
     if (u.pathname === '/sig') { if (req.method !== 'POST') return new Response('POST only', { status: 405 }); return room.fetch(req); }
+    // 12/25 대표 "중앙서버 활용": 바이크노트 손님 묶음(내 차·정비 기록·요청·렌탈)을 한 번에. 렌탈은 서버의 관리자 렌탈 배정 그대로(바로 반영)
+    if (u.pathname === '/cu') {
+      if (req.method !== 'POST') return new Response('POST only', { status: 405 });
+      const r = await room.fetch(req); const h = new Headers(r.headers); for (const [k, v] of Object.entries(cors(o))) h.set(k, v);
+      return new Response(r.body, { status: r.status, headers: h });
+    }
     if (u.pathname === '/ws' || u.pathname === '/api') {
       const r = await room.fetch(req);
       if (u.pathname === '/api') { const h = new Headers(r.headers); for (const [k, v] of Object.entries(cors(o))) h.set(k, v); return new Response(r.body, { status: r.status, headers: h }); }
@@ -70,6 +76,8 @@ export class Hub {
   async save(c) { c.ver++; c.at = Date.now(); await this.ctx.storage.put({ list: c.list, free: c.free, pend: c.pend, ver: c.ver, at: c.at }); }
   view(c) { return { t: 'state', list: c.list, pend: Object.values(c.pend), ver: c.ver, at: c.at }; }
   broadcast(c) {
+    const sg = JSON.stringify({ t: 'f', c: [{ p: 'sig/rent', h: String(c.at || Date.now()) }] });
+    for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.watch && !a.role) { try { ws.send(sg); } catch (e) {} } }
     const msg = JSON.stringify(this.view(c));
     for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.role) { try { ws.send(msg); } catch (e) {} } }
   }
@@ -198,6 +206,47 @@ export class Hub {
     const r = files.length ? await this.putFiles({ files }) : { t: 'ok', changed: 0 };
     return { ...r, skip: skip.length, why: skip.join('') };
   }
+  // ── 바이크노트 손님 묶음 (12/25) ──
+  // 열쇠 확인은 저장창구(cu_all)가 한다. 확인된 묶음은 손님 열쇠(tok)+서버 비밀로 만든 열쇠로 암호화해서 보관 → 열쇠 없이는 찾지도 읽지도 못함
+  async cuKey(phone, tok) {
+    let raw = await this.ctx.storage.get('sk'); if (!raw) { await this.key(); raw = await this.ctx.storage.get('sk'); }
+    const d = await crypto.subtle.digest('SHA-256', enc.encode('cuk|' + phone + '|' + tok + '|' + raw));
+    return crypto.subtle.importKey('raw', d, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  }
+  async cuGen() { if (this.cuG == null) this.cuG = (await this.ctx.storage.get('cugen')) || 0; return this.cuG; }
+  async cuFetch(phone, tok, name, id, k) {
+    const j = await gas({ act: 'cu_all', phone, cname: name, tok });
+    if (!j || !j.ok) return j || { ok: false, err: '연결' };
+    const b = { hs: String(j.hs || ''), nm: clean(j.nm), bike: String(j.bike || ''), jobs: Array.isArray(j.jobs) ? j.jobs : [], reqs: Array.isArray(j.reqs) ? j.reqs : [], rent: Array.isArray(j.rent) ? j.rent : [] };
+    const iv = crypto.getRandomValues(new Uint8Array(12)), at = Date.now();
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(JSON.stringify(b)));
+    const d = b64(ct); if (d.length < 1.2e5) await this.ctx.storage.put('cu:' + id, { iv: b64(iv), d, at });
+    return { ok: true, b, at };
+  }
+  rentFor(list, phone, nm, sup) {
+    const kp = s => String(s || '').replace(/\s/g, ''), n = kp(nm), tel = /^01\d{8,9}$/.test(phone), byP = {};
+    (sup || []).forEach(o => { if (o && o.plate) byP[kp(o.plate)] = o; });
+    if (!list || !list.length) return sup || [];
+    return list.filter(x => x.u && ((x.ph && x.ph === phone) || (tel && !x.ph && n.length >= 2 && kp(x.u) === n)))
+      .map(x => { const o = byP[x.k] || {}; return Object.assign({}, o, { plate: x.p || o.plate || '', model: x.m || o.model || '', year: x.y || o.year || '', start: x.s || o.start || '' }); });
+  }
+  async cu(m, ip) {
+    const phone = String(m && m.phone || '').replace(/\D/g, ''), tok = String(m && m.tok || ''), name = clean(m && m.cname).slice(0, 20);
+    if (!/^(01\d{8,9}|00\d{12})$/.test(phone) || !/^[0-9a-f]{32}$/.test(tok)) { this.bad(ip); return { ok: false, err: '다시 로그인해 주세요', relogin: true }; }
+    const id = await sha('cu|' + phone + '|' + tok), k = await this.cuKey(phone, tok), gen = await this.cuGen();
+    let e = await this.ctx.storage.get('cu:' + id), b = null, at = 0;
+    if (e) { try { const iv = Uint8Array.from(atob(e.iv.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), ct = Uint8Array.from(atob(e.d.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      b = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, k, ct))); at = e.at; } catch (x) { b = null; } }
+    let src = 'hub';
+    if (!b || at <= gen) {   // 처음이거나 손님 쪽이 바뀐 뒤 → 저장창구에서 새로
+      const r = await this.cuFetch(phone, tok, name, id, k);
+      if (r.ok) { b = r.b; at = r.at; src = 'gas'; }
+      else if (!b) { if (r.relogin) this.bad(ip); return r; }
+    } else if (Date.now() - at > 6e5) this.ctx.waitUntil(this.cuFetch(phone, tok, name, id, k).catch(() => {}));   // 10분 넘으면 뒤에서 새로
+    const c = await this.load();
+    return { ok: true, hs: b.hs, bike: b.bike, jobs: b.jobs, reqs: b.reqs, rent: this.rentFor(c.list, phone, b.nm, b.rent), at, src };
+  }
+
   fmap(idx) { const o = {}; for (const [p, x] of Object.entries(idx)) o[p] = x.h; return o; }
   async getFile(p) {
     const idx = await this.fidx(), x = idx[p]; if (!x) return null;
@@ -221,10 +270,16 @@ export class Hub {
       const d = await this.getFile(p); if (d == null) return new Response('not found', { status: 404 });
       return new Response(d, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': u.searchParams.get('h') ? 'public, max-age=31536000, immutable' : 'no-store' } });
     }
+    if (u.pathname === '/cu') {
+      if (this.lim(ip, 'cu', 240, 60000) || this.isBad(ip)) return tooMany();
+      let m; try { m = await req.json(); } catch (e) { return Response.json({ ok: false, err: '형식' }, { status: 400 }); }
+      return Response.json(await this.cu(m, ip), { headers: { 'cache-control': 'no-store' } });
+    }
     if (u.pathname === '/sig') {
       let m; try { m = await req.json(); } catch (e) { return Response.json({ t: 'err' }, { status: 400 }); }
       const k = String(m && m.k || ''); if (!SIG_OK.includes(k)) return Response.json({ t: 'err' }, { status: 400 });
       this.sigAt = this.sigAt || {}; const now = Date.now(); if (now - (this.sigAt[k] || 0) < 300) return Response.json({ t: 'ok', skip: 1 });
+      if (k === 'cu') { this.cuG = now; await this.ctx.storage.put('cugen', now); }
       this.sigAt[k] = now; const msg = JSON.stringify({ t: 'f', c: [{ p: 'sig/' + k, h: String(now) }] });
       for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.watch || a.role) { try { ws.send(msg); } catch (e) {} } }
       return Response.json({ t: 'ok' });

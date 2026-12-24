@@ -152,7 +152,7 @@ const GCID='666637465644-qdder6fl9qk5q11vfkf0hmb0g99g8t0v.apps.googleusercontent
 let BIKE={};try{BIKE=JSON.parse(ls.get('bike')||'{}')}catch(e){}
 /* 기사 앱 정비 탭과 같은 기록: 열 때 서버가 더 최신이면 받아 옴 (12/18) */
 async function bikeSync(){if(!ME.tok||!ME.phone||bikeSync.on)return;bikeSync.on=true;try{await bikeSync0()}finally{bikeSync.on=false}}
-async function bikeSync0(){if(!ME.tok||!ME.phone)return;if(ls.get('pend')==='1'){bnPush();return;}try{const r=await api({act:'cu_login'});if(r&&r.ok&&r.hs&&!ME.hs){ME.hs=r.hs;ls.set('hs',r.hs)}if(r&&r.ok&&r.bike){let s={};try{s=JSON.parse(r.bike)||{}}catch(e){return}if(ls.get('pend')!=='1')ls.set('seen',JSON.stringify((s.hist||[]).map(h=>h.id)));if(ls.get('pend')!=='1'&&(+s.upd||0)>(+BIKE.upd||0)){BIKE=s;ls.set('bike',r.bike);if(typeof render==='function')render();}}if(r&&r.ok)bnJobs(r.jobs);rtSync();}catch(e){}}
+async function bikeSync0(){if(!ME.tok||!ME.phone)return;if(ls.get('pend')==='1'){bnPush();return;}if(await cuAll())return;if(CUT&&Date.now()-CUT<15e3)return;try{const r=await api({act:'cu_login'});if(r&&r.ok&&r.hs&&!ME.hs){ME.hs=r.hs;ls.set('hs',r.hs)}if(r&&r.ok&&r.bike){let s={};try{s=JSON.parse(r.bike)||{}}catch(e){return}if(ls.get('pend')!=='1')ls.set('seen',JSON.stringify((s.hist||[]).map(h=>h.id)));if(ls.get('pend')!=='1'&&(+s.upd||0)>(+BIKE.upd||0)){BIKE=s;ls.set('bike',r.bike);if(typeof render==='function')render();}}if(r&&r.ok)bnJobs(r.jobs);rtSync();}catch(e){}}
 // 쿠팡 기사 주행거리 자동 추정: 마지막으로 입력한 km + 그 다음 날부터 배달 건수 × 2.54km (kmd.json, 이름+전화로만 열림)
 let KMD=null;try{KMD=JSON.parse(ls.get('kmd')||'null')}catch(e){}
 let RT=null;try{RT=JSON.parse(ls.get('rt')||'null')}catch(e){}
@@ -520,7 +520,20 @@ function rRent(){$('#app').innerHTML=`<div class="hd"><div style="font-size:12.5
 // 12/25 대표 "렌탈차량 안 뜨고 느림": 받은 결과를 폰에 저장해 탭을 열면 바로 보여 주고, 뒤에서 새로 받음. 앱을 켤 때 미리 받아 둠
 let RENT=null;try{RENT=JSON.parse(ls.get('rent')||'null')}catch(e){}let RENT_P=null,RENT_T=0;
 function rentPull(){if(!ME.tok)return Promise.resolve(RENT);if(RENT_P)return RENT_P;if(RENT&&Date.now()-RENT_T<60e3)return Promise.resolve(RENT);
- RENT_P=api({act:'cu_rent'}).then(r=>{RENT_P=null;if(r&&r.ok){RENT={list:r.list||[],at:Date.now()};RENT_T=Date.now();ls.set('rent',JSON.stringify(RENT));}else if(r&&r.err)return {err:r.err};return RENT}).catch(()=>{RENT_P=null;return RENT?RENT:{err:'연결하지 못했어요. 잠시 후 다시 열어 주세요.'}});return RENT_P}
+ RENT_P=cuAll(1).then(j=>j?RENT:rentOld());RENT_P.finally(()=>{RENT_P=null});return RENT_P}
+function rentOld(){return api({act:'cu_rent'}).then(r=>{RENT_P=null;if(r&&r.ok){RENT={list:r.list||[],at:Date.now()};RENT_T=Date.now();ls.set('rent',JSON.stringify(RENT));}else if(r&&r.err)return {err:r.err};return RENT}).catch(()=>{RENT_P=null;return RENT?RENT:{err:'연결하지 못했어요. 잠시 후 다시 열어 주세요.'}})}
+/* 12/25 대표 "중앙서버 활용": 내 차·정비 기록·요청·렌탈을 중앙 서버에서 한 번에 받음 (전: 저장창구 3번, 번마다 약 2초). 서버가 안 되면 예전 방식 */
+const HUBCU='https://lumora-hub.lumora-kr.workers.dev/cu';let CUP=null,CUT=0;
+function cuAll(force){if(!ME.tok||!ME.phone)return Promise.resolve(null);if(CUP)return CUP;if(!force&&Date.now()-CUT<15e3)return Promise.resolve(null);
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);
+ CUP=fetch(HUBCU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({phone:ME.phone,cname:ME.name,tok:ME.tok}),signal:ac.signal,credentials:'omit'}).then(r=>r.json())
+  .then(j=>{if(j&&j.relogin){logout();return null}if(!j||!j.ok)return null;CUT=Date.now();cuApply(j);return j}).catch(()=>null).finally(()=>{clearTimeout(tm);CUP=null});return CUP}
+function cuApply(j){let re=false;if(j.hs&&!ME.hs){ME.hs=j.hs;ls.set('hs',j.hs)}
+ if(ls.get('pend')==='1')bnPush();else if(j.bike){let sv=null;try{sv=JSON.parse(j.bike)||{}}catch(e){}if(sv){ls.set('seen',JSON.stringify((sv.hist||[]).map(h=>h.id)));if((+sv.upd||0)>(+BIKE.upd||0)){BIKE=sv;ls.set('bike',j.bike);re=true}}}
+ if(bnJobs(j.jobs))re=true;
+ const rq=JSON.stringify(j.reqs||[]);if(rq!==ls.get('req')){REQ=j.reqs||[];ls.set('req',rq);if(['home','req'].includes(view()))re=true}
+ RENT={list:j.rent||[],at:Date.now()};RENT_T=Date.now();ls.set('rent',JSON.stringify(RENT));
+ rtSync();if(re&&typeof render==='function')render();else{const el=document.getElementById('myRent');if(el)rentDraw(el,RENT)}}
 function rentDraw(el,r){const fd=d=>d?String(d).slice(0,10).replace(/^(\d{4})-(\d\d)-(\d\d)$/,'$1.$2.$3'):'-';
  const dd=d=>{if(!d)return '';const n=Math.ceil((new Date(String(d).slice(0,10)+'T00:00:00+09:00')-Date.now())/864e5);return n<0?' · 지남':n<=30?' · '+n+'일 남음':''};
  if(r.err){el.className='card';el.innerHTML='<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0">'+esc(r.err)+'</p>';return}
@@ -542,8 +555,9 @@ function rSos(){PICS=[];$('#app').innerHTML=`${sub('고장·사고 접수','#ren
  <button class="btn acc full" id="ss">접수하기</button><a class="btn line full" href="tel:${SHOP.tel}" style="display:flex;align-items:center;justify-content:center">급하면 바로 전화하기</a></section></main>`;
  bindPics();bindChips('sc',false);$('#ss').onclick=()=>{const items=picked('sc').join(', '),loc=$('#sl').value.trim(),memo=$('#sm').value.trim();if(!items&&!memo){toast('상황을 골라 주세요');return}send({type:'sos',items,memo:(loc?'위치: '+loc+' / ':'')+memo},$('#ss'))}}
 
+window.addEventListener('hubfile',e=>{if(e.detail&&e.detail.p==='sig/rent'&&ME&&ME.tok&&!document.hidden){clearTimeout(window.__rnT);window.__rnT=setTimeout(()=>cuAll(1),300+Math.random()*1500)}});   // 12/25 관리자 렌탈 배정이 바뀌면 바로
 window.addEventListener('hubfile',e=>{if(e.detail&&e.detail.p==='sig/cu'&&ME&&ME.tok&&!document.hidden&&['home','req'].includes(view())){clearTimeout(window.__cuT);window.__cuT=setTimeout(()=>loadReq(true),300+Math.random()*1200)}});   // 12/24 가게 답변이 오면 바로
-async function loadReq(re){try{const r=await api({act:'cu_mine'});if(r.ok){REQ=r.list||[];ls.set('req',JSON.stringify(REQ));if(re||['home','req'].includes(view()))render()}}catch(e){}}
+async function loadReq(re){try{if(await cuAll(1)){if(re)render();return}const r=await api({act:'cu_mine'});if(r.ok){REQ=r.list||[];ls.set('req',JSON.stringify(REQ));if(re||['home','req'].includes(view()))render()}}catch(e){}}
 
 // ── 알림 (웹 푸시: 답변·완료)
 async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hidden=true;fcmReg();return}if(!('serviceWorker' in navigator)||!('PushManager' in window)){b.hidden=true;return}
@@ -559,8 +573,8 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
-render();if(ME.tok){rtSync();loadReq();loadKmd();bikeSync();setTimeout(rentPull,1500)}
-const BNV='bnc-m-v50';   // sw.js 캐시 이름과 같게 유지
+render();if(ME.tok){rtSync();loadKmd();cuAll(1).then(j=>{if(!j){bikeSync();loadReq();rentPull()}})}
+const BNV='bnc-m-v51';   // sw.js 캐시 이름과 같게 유지
 async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
   if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
     try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
