@@ -85,7 +85,7 @@ const MK=['전체','혼다','야마하','SYM','대림·DnA','존테스'];
 const D={};let mk='전체';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-async function load(id){if(D[id])return D[id];const r=await fetch('/manual/'+id+'.json?v='+({pcx21:3,pcx18:3,nmax21:3,xmax300:3,forza350:3,adv350:3,forza750:3,supercub:3}[id]||1));D[id]=await r.json();return D[id]}
+async function load(id){if(D[id])return D[id];const r=await fetch('/manual/'+id+'.json?v='+({pcx21:4,pcx18:3,nmax21:4,xmax300:4,forza350:3,adv350:3,forza750:3,supercub:3}[id]||1));D[id]=await r.json();return D[id]}
 function hdr(t,s,back){$('ht').textContent=t;$('hs').textContent=s||'';$('bk').hidden=!back;$('bk').dataset.to=back||''}
 $('bk').onclick=()=>{location.hash=$('bk').dataset.to||''};
 function home(){
