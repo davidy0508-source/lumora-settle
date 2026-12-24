@@ -247,16 +247,18 @@ export class Hub {
       else if (!b) { if (r.relogin) this.bad(ip); return r; }
     } else if (Date.now() - at > 6e5) this.ctx.waitUntil(this.cuFetch(phone, tok, name, id, k, 1).catch(() => {}));   // 10분 넘으면 뒤에서 새로
     if (m.st === 'off' || m.st === 'on') await this.stOpt(b.hs, m.st === 'off');
-    const st = /^[0-9a-f]{16}$/.test(b.hs || '') && (await this.ctx.storage.get('sto:' + await this.stPid(b.hs))) ? 0 : 1;
+    const okh = /^[0-9a-f]{16}$/.test(b.hs || ''), st = okh && (await this.ctx.storage.get('sto:' + await this.stPid(b.hs))) ? 0 : 1;
+    // 홍보 연락 선택 동의 (제22조①7호·⑤, 12/25 대표 "구글 로그인 때 동의") — 손님 지문(hs)별 동의 여부·시각 기록
+    let mk = null; if (okh) { if (m.mk === 0 || m.mk === 1) { mk = { v: m.mk, at: Date.now() }; await this.ctx.storage.put('mk:' + b.hs, mk); } else mk = (await this.ctx.storage.get('mk:' + b.hs)) || null; }
     const c = await this.load();
-    return { ok: true, st, hs: b.hs, bike: b.bike, jobs: b.jobs, reqs: b.reqs, rent: this.rentFor(c.list, phone, b.nm, b.rent), at, src };
+    return { ok: true, st, mk: mk ? mk.v : -1, hs: b.hs, bike: b.bike, jobs: b.jobs, reqs: b.reqs, rent: this.rentFor(c.list, phone, b.nm, b.rent), at, src };
   }
 
   // ── 손님 통계 장부 (12/25 대표 "손님데이터를 쌓고 싶은거지") ──
   // 이름·전화·번호판·메모 없이 기종·연식·km·교체·정비 항목·가격·정비소만. 가명 번호(pid)는 저장창구 손님 지문(hs)+서버 비밀로 만듦 → 서버 비밀 없이는 사람을 못 찾음(개인정보 보호법 제28조의2·28조의4)
   async stKey() { if (!this.sK) { let raw = await this.ctx.storage.get('sk'); if (!raw) { await this.key(); raw = await this.ctx.storage.get('sk'); } this.sK = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('stk|' + raw)), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']); this.sR = raw; } return this.sK; }
   async stPid(hs) { await this.stKey(); return (await sha('pid|' + hs + '|' + this.sR)).slice(0, 22); }
-  async stOn() { if (this.sOn == null) this.sOn = !!(await this.ctx.storage.get('ston')); return this.sOn; }
+  async stOn() { if (this.sOn == null) { const v = await this.ctx.storage.get('ston'); this.sOn = v == null ? true : !!v; } return this.sOn; }   // 12/25 처리방침 고친 뒤 기본 켬, 관리자 t:'ston' 으로 끌 수 있음
   async stGet(pid) { const e = await this.ctx.storage.get('st:' + pid); if (!e) return null; try { const k = await this.stKey(), u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u(e.iv) }, k, u(e.d)))); } catch (x) { return null; } }
   stRec(b, prev) {
     let bk = {}; try { bk = JSON.parse(b.bike || '{}') || {}; } catch (e) { bk = {}; }

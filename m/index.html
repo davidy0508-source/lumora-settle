@@ -74,6 +74,16 @@ nav.bot a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:
 .sprw{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}.sprw .spit{flex:1;min-width:0;border-bottom:0}
 .sprw.bnc{border:1px solid #cfeede;border-radius:14px;background:var(--accbg);padding-right:6px}.sprw.bnc .spit{border:0;background:none}
 .sppn{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #cfeede;color:var(--acc2);padding:0;cursor:pointer}
+.cs .sh{max-height:92vh;overflow:auto;padding-top:14px}.cs h2{margin:2px 0 4px;font-size:19px}.cs .sb{margin:0 0 14px;font-size:13.5px;color:var(--mute)}
+.cs .ci{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 10px}
+.cs .ci .tx{flex:1;min-width:0}.cs .ci .tt{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:var(--ink)}.cs .ci .ds{margin:4px 0 0;font-size:13px;color:var(--mute);line-height:1.5;word-break:keep-all}
+.cs .bd{flex:none;font-size:11px;font-weight:800;padding:2px 7px;border-radius:8px;background:var(--bg2,#f2f4f6);color:var(--mute)}.cs .bd.need{background:#e7f6ee;color:var(--acc2,#1a8a5a)}.cs .bd.opt{background:#fff4e0;color:#b26a00}
+.cs .big{display:block;font-size:15.6px;line-height:1.45;font-weight:800;color:var(--ink);margin:2px 0 6px;word-break:keep-all}
+.cs .sw{flex:none;position:relative;width:50px;height:30px;margin-top:2px}.cs .sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.cs .sw i{position:absolute;inset:0;border-radius:15px;background:#c9ced4;transition:background .15s}.cs .sw i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .15s}
+.cs .sw input:checked+i{background:var(--acc,#1fae6f)}.cs .sw input:checked+i:after{transform:translateX(20px)}.cs .sw input:focus-visible+i{outline:2px solid var(--acc,#1fae6f);outline-offset:2px}
+.cs .ok{width:100%;height:52px;border:0;border-radius:14px;background:var(--acc,#1fae6f);color:#fff;font:inherit;font-size:16px;font-weight:800;margin-top:4px;cursor:pointer}
+.cs .lk{display:block;text-align:center;font-size:12.5px;color:var(--mute);margin:12px 0 2px}
 .msh{position:fixed;inset:0;z-index:400}.msh .bk{position:absolute;inset:0;background:#0007}
 .msh .sh{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
 .msh .gr{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}.msh b{font-size:18px}.msh p{margin:4px 0 12px;font-size:13px;color:var(--mute)}
@@ -353,7 +363,7 @@ function view(){let v=(location.hash||'#home').slice(1).split('/')[0];if(!REQ_ON
 function render(){if(!ME.tok){renderLogin();return}
  const nq=document.querySelector('.nreq');if(nq)nq.textContent=REQ_ON?'견적·예약':'정비 문의';
  const v=view();$('#nav').hidden=false;document.querySelectorAll('nav.bot a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='quote'||v==='book')&&a.dataset.v==='req'||v==='sos'&&a.dataset.v==='rent'||v==='madd'&&a.dataset.v==='mnt'));
- ({home:rHome,req:rReq,quote:rQuote,book:rBook,mnt:rMnt,madd:rMadd,bike:rBike,rent:rRent,sos:rSos,setup:rSetup})[v]();window.scrollTo(0,0)}
+ ({home:rHome,req:rReq,quote:rQuote,book:rBook,mnt:rMnt,madd:rMadd,bike:rBike,rent:rRent,sos:rSos,setup:rSetup})[v]();window.scrollTo(0,0);if(v!=='setup'&&ls.get('cs')!=='1'&&!document.querySelector('.cs'))setTimeout(()=>{if(ME.tok&&ls.get('cs')!=='1'&&!document.querySelector('.cs'))csSheet(1)},300)}
 function sub(title,back='#home'){return `<div class="sub"><a class="back" href="${back}" aria-label="뒤로">${I.back}</a><h1>${esc(title)}</h1></div>`}
 
 function gsiLoad(){if(window.google&&google.accounts&&google.accounts.id)return Promise.resolve();return gsiLoad.p||(gsiLoad.p=new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://accounts.google.com/gsi/client';x.async=true;x.onload=ok;x.onerror=()=>{gsiLoad.p=null;no(new Error('load'))};document.head.appendChild(x)}))}
@@ -390,7 +400,7 @@ function rSetup(){$('#nav').hidden=true;const em=ls.get('email');
   if(yr&&(+yr<1980||+yr>new Date().getFullYear()+1)){er.textContent='연식을 확인해 주세요';return}if(tl&&!/^01\d{8,9}$/.test(tl)){er.textContent='전화번호를 확인해 주세요';return}
   if(md)BIKE.model=md;if(yr)BIKE.year=yr;if(km&&km!==Number(BIKE.km)){BIKE.km=km;BIKE.kmAt=new Date().toISOString()}saveBike();
   if(tl!==(ls.get('tel')||'')){ls.set('tel',tl);api({act:'cu_tel',tel:tl}).catch(()=>{})}location.hash='#home'}}
-function logout(){['tok','hs'].forEach(k=>ls.set(k,''));KMD=null;ls.set('kmd','null');ls.set('kmdf','');ME.tok='';render()}
+function logout(){['tok','hs','cs','cs_st','cs_mk','csq'].forEach(k=>ls.set(k,''));KMD=null;ls.set('kmd','null');ls.set('kmdf','');ME.tok='';render()}
 
 function stTag(r){const s=r.st;return s==='완료'?'<span class="tag ok">완료</span>':s==='접수'?'<span class="tag wait">답변 대기</span>':s==='취소'?'<span class="tag">취소</span>':`<span class="tag hot">${esc(s)}</span>`}
 const TN={quote:'사진 견적',book:'정비 예약',sos:'고장·사고'};
@@ -432,11 +442,11 @@ function rHome(){const S=status(),top=S.filter(x=>x.known).slice(0,3),km=kmNow()
  ${REQ_ON?BIG():`<a class="callb" href="tel:${SHOP.tel}">${TELI}전화로 정비 문의</a>`}
  ${REQ.length?`<section class="card"><div class="h" style="margin-bottom:4px">최근 요청</div>${REQ.slice(0,3).map(reqCard).join('')}</section>`:''}
  <button class="btn line full" id="pushb" style="height:48px">🔔 답변·완료 알림 받기</button>
- <p class="mute" style="text-align:center;margin:0"><button class="btn line" id="lo" style="height:36px;font-size:13px;font-weight:500">로그아웃</button></p>
+ <p class="mute" style="text-align:center;margin:0;display:flex;gap:8px;justify-content:center"><button class="btn line" id="csb" style="height:36px;font-size:13px;font-weight:500">개인정보·알림 설정</button><button class="btn line" id="lo" style="height:36px;font-size:13px;font-weight:500">로그아웃</button></p>
  </main>`;
  $('#hsr').onclick=()=>{rMnt.seg='all';rMnt.focus=1;location.hash='#mnt'};
  document.querySelectorAll('.tile[data-seg]').forEach(b=>b.onclick=()=>{rMnt.seg=b.dataset.seg;location.hash='#mnt'});
- $('#lo').onclick=()=>{if(confirm('로그아웃할까요?'))logout()};pushBtn()}
+ $('#lo').onclick=()=>{if(confirm('로그아웃할까요?'))logout()};$('#csb').onclick=()=>csSheet(0);pushBtn()}
 
 function rReq(){$('#app').innerHTML=`${sub(REQ_ON?'견적·예약':'정비 문의')}<main>
  ${REQ_ON?BIG():`<a class="callb" href="tel:${SHOP.tel}">${TELI}전화로 정비 문의</a>`}
@@ -525,9 +535,22 @@ function rentOld(){return api({act:'cu_rent'}).then(r=>{RENT_P=null;if(r&&r.ok){
 /* 12/25 대표 "중앙서버 활용": 내 차·정비 기록·요청·렌탈을 중앙 서버에서 한 번에 받음 (전: 저장창구 3번, 번마다 약 2초). 서버가 안 되면 예전 방식 */
 const HUBCU='https://lumora-hub.lumora-kr.workers.dev/cu';let CUP=null,CUT=0;
 function cuAll(force){if(!ME.tok||!ME.phone)return Promise.resolve(null);if(CUP)return CUP;if(!force&&Date.now()-CUT<15e3)return Promise.resolve(null);
- const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);
- CUP=fetch(HUBCU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({phone:ME.phone,cname:ME.name,tok:ME.tok}),signal:ac.signal,credentials:'omit'}).then(r=>r.json())
-  .then(j=>{if(j&&j.relogin){logout();return null}if(!j||!j.ok)return null;CUT=Date.now();cuApply(j);return j}).catch(()=>null).finally(()=>{clearTimeout(tm);CUP=null});return CUP}
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000),csb=csBody();
+ CUP=fetch(HUBCU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({phone:ME.phone,cname:ME.name,tok:ME.tok},csb)),signal:ac.signal,credentials:'omit'}).then(r=>r.json())
+  .then(j=>{if(j&&j.relogin){logout();return null}if(!j||!j.ok)return null;CUT=Date.now();if(csb.st){if(ls.get('cs_mk')===String(csb.mk)&&ls.get('cs_st')===(csb.st==='off'?'0':'1'))ls.set('csq','')}else if(ls.get('csq')!=='1'){if(j.mk===0||j.mk===1){ls.set('cs_mk',String(j.mk));ls.set('cs','1');const q=document.querySelector('.cs');if(q&&q.querySelector('#csok').textContent.includes('시작'))q.remove()}if(j.st===0||j.st===1)ls.set('cs_st',String(j.st))}cuApply(j);return j}).catch(()=>null).finally(()=>{clearTimeout(tm);CUP=null});return CUP}
+/* 개인정보·알림 동의 (12/25 대표 "구글로 로그인하기 할때 동의"): [필수] 안내 / [안내] 가명 통계(동의 불필요, 끌 수 있음 — 보호법 제28조의2) / [선택] 홍보 연락(제22조①7호, 처음엔 꺼짐, 안 해도 앱 그대로 — 제22조⑤) */
+function csBody(){return ls.get('csq')==='1'?{st:ls.get('cs_st')==='0'?'off':'on',mk:ls.get('cs_mk')==='1'?1:0}:{}}
+function csSheet(first){if(document.querySelector('.cs'))return;const st=ls.get('cs_st')!=='0',mk=ls.get('cs_mk')==='1';
+ const o=document.createElement('div');o.className='msh cs';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','csh');
+ o.innerHTML=`<div class="bk"></div><div class="sh"><div class="gr"></div><h2 id="csh">${first?'시작하기 전에 확인해 주세요':'개인정보·알림 설정'}</h2><p class="sb">언제든 홈 아래 '개인정보·알림 설정'에서 바꿀 수 있어요.</p>
+ <div class="ci"><div class="tx"><div class="tt"><span class="bd need">필수</span>정비 기록 저장·관리</div><p class="ds">내 오토바이, 교체 기록, 정비 요청을 저장해 교체 시기를 알려 드려요. 앱을 쓰는 데 꼭 필요해요.</p></div></div>
+ <div class="ci"><div class="tx"><div class="tt"><span class="bd">안내</span>이름 없는 정비 통계</div><p class="ds">이름·전화번호·번호판을 지운 정비 기록으로 기종별 교체 주기·비용 통계를 만들어요. 원하지 않으면 끄세요.</p></div><label class="sw"><input type="checkbox" id="cst" ${st?'checked':''} aria-label="이름 없는 정비 통계에 내 기록 넣기"><i></i></label></div>
+ <div class="ci"><div class="tx"><div class="tt"><span class="bd opt">선택</span>할인·이벤트 소식 받기</div><p class="ds"><span class="big">정비 할인·이벤트 등 홍보 연락을 문자·앱 알림으로 보낼 수 있어요.</span>받을 항목: 이름·휴대폰 번호 · 보관: 끄거나 탈퇴할 때까지. 동의하지 않아도 앱은 그대로 쓸 수 있어요.</p></div><label class="sw"><input type="checkbox" id="cmk" ${mk?'checked':''} aria-label="할인·이벤트 소식 받기 선택 동의"><i></i></label></div>
+ <button type="button" class="ok" id="csok">${first?'확인하고 시작하기':'저장'}</button><a class="lk" href="/m/privacy/" target="_blank" rel="noopener">개인정보처리방침 전체 보기</a></div>`;
+ document.body.appendChild(o);const close=()=>{if(o.isConnected)o.remove()};if(!first)o.querySelector('.bk').onclick=close;
+ o.querySelector('#csok').onclick=async()=>{const s1=o.querySelector('#cst').checked,m1=o.querySelector('#cmk').checked,chg=!first&&(s1!==st||m1!==mk);
+  ls.set('cs_st',s1?'1':'0');ls.set('cs_mk',m1?'1':'0');ls.set('cs','1');ls.set('csq','1');close();
+  const j=await cuAll(true);if(first||chg)toast(j?'저장했어요':'저장했어요 · 연결되면 바로 반영돼요')}}
 function cuApply(j){let re=false;if(j.hs&&!ME.hs){ME.hs=j.hs;ls.set('hs',j.hs)}
  if(ls.get('pend')==='1')bnPush();else if(j.bike){let sv=null;try{sv=JSON.parse(j.bike)||{}}catch(e){}if(sv){ls.set('seen',JSON.stringify((sv.hist||[]).map(h=>h.id)));if((+sv.upd||0)>(+BIKE.upd||0)){BIKE=sv;ls.set('bike',j.bike);re=true}}}
  if(bnJobs(j.jobs))re=true;
@@ -574,7 +597,7 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
 render();if(ME.tok){rtSync();loadKmd();cuAll(1).then(j=>{if(!j){bikeSync();loadReq();rentPull()}})}
-const BNV='bnc-m-v51';   // sw.js 캐시 이름과 같게 유지
+const BNV='bnc-m-v52';   // sw.js 캐시 이름과 같게 유지
 async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
   if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
     try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
