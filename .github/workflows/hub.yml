@@ -22,7 +22,11 @@ jobs:
           A=https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain
           S=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" $A | python3 -c "import sys,json;d=json.load(sys.stdin);print((d.get('result') or {}).get('subdomain') or '')")
           if [ -z "$S" ]; then
-            curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' -d '{"subdomain":"lumora"}' $A | python3 -c "import sys,json;d=json.load(sys.stdin);print('만듦', d.get('success'), [e.get('message') for e in d.get('errors',[])])"
+            for N in lumora-ai lumora-kr lumora-hub-kr lumora2026 lumoraai; do
+              R=$(curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' -d "{\"subdomain\":\"$N\"}" $A)
+              echo "$N: $(echo "$R" | python3 -c "import sys,json;d=json.load(sys.stdin);print(d.get('success'), [e.get('message') for e in d.get('errors',[])])")"
+              echo "$R" | grep -q '"success":true' && break
+            done
             S=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" $A | python3 -c "import sys,json;d=json.load(sys.stdin);print((d.get('result') or {}).get('subdomain') or '')")
           fi
           echo "주소: https://lumora-hub.$S.workers.dev"
