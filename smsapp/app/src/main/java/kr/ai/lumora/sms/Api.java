@@ -63,7 +63,11 @@ public class Api {
       boolean ok = true; String err = "";
       try {
         ArrayList<String> parts = sm.divideMessage(text);
-        sm.sendMultipartTextMessage(to, null, parts, null, null);
+        if (parts.size() <= 1) sm.sendTextMessage(to, null, text, null, null);
+        else {
+          try { sm.sendMultipartTextMessage(to, null, parts, null, null); }
+          catch (Exception e1) { for (String p : parts) { sm.sendTextMessage(to, null, p, null, null); Thread.sleep(800); } err = "긴 문자 이어보내기 실패 → 나눠 보냄"; }
+        }
       } catch (Exception e) { ok = false; err = String.valueOf(e.getMessage()); }
       try { post(new JSONObject().put("act", "smsdone").put("sec", sec).put("no", no).put("ok", ok).put("err", err)); } catch (Exception ignore) {}
       log(c, (ok ? "보냄 " : "실패 ") + who + " " + to.replaceAll("(\\d{3})\\d+(\\d{4})", "$1-****-$2") + (ok ? "" : " (" + err + ")"));
