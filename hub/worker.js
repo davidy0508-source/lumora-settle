@@ -22,6 +22,7 @@ const credOf = m => m.app === 'admin' ? 'a|' + (m.adm || '') : 'b|' + clean(m.na
 const TOK_DAYS = 3;
 const CH = 60000;   // 저장 칸 하나에 6만 자씩 나눠 담음
 // 받는 파일: 저장소의 데이터 파일(.json)만. 큰 고정 자료(정비 사전·공부·옛 문자 보관)는 뺌
+const REPO = 'davidy0508-source/lumora-settle';
 const ADM_FILES = ['admin/edits.json'];   // 관리자 앱이 직접 서버에 넣는 파일 (진짜 관리자 로그인만)
 const gitSha = async t => { const u = enc.encode(t), hd = enc.encode('blob ' + u.length + '\0'), x = new Uint8Array(hd.length + u.length); x.set(hd); x.set(u, hd.length); return [...new Uint8Array(await crypto.subtle.digest('SHA-1', x))].map(v => v.toString(16).padStart(2, '0')).join(''); };
 const FILE_OK = p => /^[a-z0-9_\-\/.]{1,120}\.json$/i.test(p) && !p.includes('..') && !/^(m\/tb\/|study\/|manual\/|money\/sms\/|news\/en\/|android\/|\.)/.test(p);
@@ -43,6 +44,8 @@ export default {
       if (req.method !== 'POST' || !env.HUB_WRITE) return new Response('no', { status: 403 });
       return room.fetch(req);
     }
+    // 12/24 채팅이 저장소에 올린 직후 "이 커밋 받아 가" 신호 → 서버가 깃허브에서 직접 받아 옴 (열쇠 없음: 지금 main 맨 위 커밋일 때만, 내용은 공개 저장소 그대로)
+    if (u.pathname === '/pull') { if (req.method !== 'POST') return new Response('POST only', { status: 405 }); return room.fetch(req); }
     // 12/24 저장창구(구글 시트)가 바뀌면 "새로 받아라" 신호만 (내용·개인정보는 안 받음)
     if (u.pathname === '/sig') { if (req.method !== 'POST') return new Response('POST only', { status: 405 }); return room.fetch(req); }
     if (u.pathname === '/ws' || u.pathname === '/api') {
@@ -167,6 +170,21 @@ export class Hub {
       for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.watch || a.role) { try { ws.send(msg); } catch (e) {} } } }
     return { t: 'ok', changed: ch.length };
   }
+  // 저장소 main 맨 위 커밋의 파일만 받음 (옛 커밋·다른 갈래로 되돌리기 막음). 깃허브 조회가 막히면 그냥 건너뜀 → 워크플로(약 20초)가 넣음
+  async pull(m) {
+    const sha = String(m && m.sha || ''); if (!/^[0-9a-f]{40}$/.test(sha)) return { t: 'err', err: 'sha' };
+    const paths = (Array.isArray(m.paths) ? m.paths : []).map(String).filter(FILE_OK).slice(0, 40); if (!paths.length) return { t: 'ok', changed: 0 };
+    const now = Date.now(); if (now - (this.pullAt || 0) < 1500) return { t: 'skip', why: 'busy' }; this.pullAt = now;
+    let head = '';
+    try { const r = await fetch('https://api.github.com/repos/' + REPO + '/commits/main', { headers: { 'User-Agent': 'lumora-hub', Accept: 'application/vnd.github.sha' } }); if (r.ok) head = (await r.text()).trim(); else return { t: 'skip', why: 'gh ' + r.status }; } catch (e) { return { t: 'skip', why: 'gh' }; }
+    if (head !== sha) return { t: 'skip', why: 'not head' };
+    const files = [];
+    for (const p of paths) {
+      try { const r = await fetch('https://raw.githubusercontent.com/' + REPO + '/' + sha + '/' + p.split('/').map(encodeURIComponent).join('/'), { headers: { 'User-Agent': 'lumora-hub' } }); if (!r.ok) continue;
+        const d = await r.text(); if (d.length > 8e6) continue; files.push({ p, d, h: await gitSha(d) }); } catch (e) {}
+    }
+    return this.putFiles({ files });
+  }
   fmap(idx) { const o = {}; for (const [p, x] of Object.entries(idx)) o[p] = x.h; return o; }
   async getFile(p) {
     const idx = await this.fidx(), x = idx[p]; if (!x) return null;
@@ -192,6 +210,10 @@ export class Hub {
       this.sigAt[k] = now; const msg = JSON.stringify({ t: 'f', c: [{ p: 'sig/' + k, h: String(now) }] });
       for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.watch || a.role) { try { ws.send(msg); } catch (e) {} } }
       return Response.json({ t: 'ok' });
+    }
+    if (u.pathname === '/pull') {
+      let m; try { m = await req.json(); } catch (e) { return Response.json({ t: 'err' }, { status: 400 }); }
+      return Response.json(await this.pull(m));
     }
     if (u.pathname === '/put') {
       let m; try { m = await req.json(); } catch (e) { return Response.json({ t: 'err' }, { status: 400 }); }

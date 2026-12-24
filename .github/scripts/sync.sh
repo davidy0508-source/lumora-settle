@@ -40,7 +40,7 @@ push)
     git commit -q -m "갱신" || exit 1
     if git push -q origin HEAD:main; then
       git rev-parse HEAD > "$BASEF"
-      echo "== 올림: $(git log -1 --format=%h) · $*"; exit 0
+      echo "== 올림: $(git log -1 --format=%h) · $*"; bash .github/scripts/hubpull.sh; exit 0
     fi
     sleep 3
   done
