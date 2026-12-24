@@ -87,5 +87,5 @@ function mount(){const ss=document.getElementById('ssec'),ts=document.getElement
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.classList.contains('smode'))load();});
   if(document.body.classList.contains('smode')){draw();load();}
   return true;}
-const iv=setInterval(()=>{if(window.ROLE&&window.QADM&&mount())clearInterval(iv);},600);
+const iv=setInterval(()=>{if(window.ROLE&&window.QADM&&mount())clearInterval(iv);},40);
 })();

@@ -42,5 +42,5 @@ function mount(){const ss=document.getElementById('ssec'),ts=document.getElement
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.classList.contains('smode'))load();});
   window.addEventListener('lm:apv',load);draw();load();
   return true;}
-const iv=setInterval(()=>{if(window.ROLE&&window.QADM&&document.getElementById('ksec')&&mount())clearInterval(iv);},600);
+const iv=setInterval(()=>{if(window.ROLE&&window.QADM&&document.getElementById('ksec')&&mount())clearInterval(iv);},40);
 })();
