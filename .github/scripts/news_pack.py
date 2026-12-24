@@ -3,6 +3,7 @@
   풀기:   python3 news_pack.py unpack news/news.enc.json /tmp/news.html
   묶기:   python3 news_pack.py pack /tmp/news.html news/news.enc.json news/news.enc.json
   회화 풀기: python3 news_pack.py en-unpack news/en.enc.json /tmp/en.json
+  회화 전부 풀기(나눈 것 합치기): python3 news_pack.py en-join news/en /tmp/en.json
   회화 묶기: python3 news_pack.py en-split /tmp/en.json news/news.enc.json news/en  (25편씩 나눔. 회화는 단계마다 맨 뒤에만 덧붙임)
 비밀번호 파일은 LM_PW 환경변수(기본 /home/claude/wk/study_pw.txt)에서 읽고 출력하지 않는다."""
 import sys,json,zlib,base64,os,time,re,subprocess,tempfile
@@ -66,5 +67,7 @@ c=sys.argv[1]
 if c=='unpack':open(sys.argv[3],'w',encoding='utf-8').write(unpack(sys.argv[2]));print('풀었음')
 elif c=='pack':pack(*sys.argv[2:5])
 elif c=='en-unpack':json.dump(enunpack(sys.argv[2]),open(sys.argv[3],'w',encoding='utf-8'),ensure_ascii=False,indent=0);print('풀었음')
+elif c=='en-join':
+    d=sys.argv[2];x=enunpack(d+'/x.enc.json');L=[e for g,m in enumerate(x['c']) for k in range(-(-m//x['n'])) for e in enunpack(f'{d}/{g}-{k}.enc.json')];json.dump(L,open(sys.argv[3],'w',encoding='utf-8'),ensure_ascii=False);print('합침',len(L),x['c'])
 elif c=='en-split':ensplit(*sys.argv[2:5])
 elif c=='en-pack':enpack(*sys.argv[2:5])
