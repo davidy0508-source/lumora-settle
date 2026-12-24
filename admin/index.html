@@ -1351,7 +1351,7 @@ body.viewer .vro-note{display:block}
   tb.insertAdjacentHTML('beforebegin','<div id="qban" hidden style="display:none;align-items:center;gap:10px;background:#FCEBEB;border:1.5px solid #E24B4A;border-radius:12px;padding:10px 12px;margin:0 0 10px;cursor:pointer"></div>');
   document.getElementById('qban').addEventListener('click',()=>document.getElementById('t-q').click());
   window.tabOrd=()=>{for(const id of ['t-v','t-w','t-p','t-q','t-l','t-x','t-i','t-c','t-r']){const e=document.getElementById(id);if(e)tb.appendChild(e);}};tabOrd();[800,2000,5000].forEach(t=>setTimeout(tabOrd,t));  // 순서: 실적·정산·프로모션·문의·손익·원천세·기사 정보·커피·렌탈 (2026-12-14)
-  for(const b of tb.querySelectorAll('[role=tab]'))if(b.id!=='t-q')b.addEventListener('click',()=>{document.body.classList.remove('qmode');document.getElementById('t-q').setAttribute('aria-selected','false');draw();});
+  tb.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[role=tab]');if(b&&b.id!=='t-q'){document.body.classList.remove('qmode');document.getElementById('t-q').setAttribute('aria-selected','false');draw();}},true);
   document.getElementById('t-q').addEventListener('click',()=>{document.body.classList.add('qmode');for(const b of tb.querySelectorAll('[role=tab]'))b.setAttribute('aria-selected',b.id==='t-q');draw();load();});
   return true;}
 
@@ -1551,7 +1551,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  function mount(){const tb=document.querySelector('.tabs');if(!tb||!document.getElementById('t-q')||document.getElementById('t-c'))return false;
   tb.insertAdjacentHTML('beforeend','<button type="button" role="tab" id="t-c" aria-selected="false" style="flex:0 0 auto">커피</button>');
   (document.getElementById('qsec')||tb).insertAdjacentHTML('afterend','<section id="csec"></section>');
-  for(const b of tb.querySelectorAll('[role=tab]'))if(b.id!=='t-c')b.addEventListener('click',()=>{document.body.classList.remove('cmode');document.getElementById('t-c').setAttribute('aria-selected','false');});
+  tb.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[role=tab]');if(b&&b.id!=='t-c'){document.body.classList.remove('cmode');document.getElementById('t-c').setAttribute('aria-selected','false');}},true);
   document.getElementById('t-c').addEventListener('click',()=>{document.body.classList.remove('qmode');document.body.classList.add('cmode');for(const b of tb.querySelectorAll('[role=tab]'))b.setAttribute('aria-selected',b.id==='t-c');draw();load();});
   return true;}
  async function qload(){if(window.ROLE==='view')return;try{const j=await call({act:'cfqlist'});if(j&&j.ok){CQ=j.list;badge();}}catch(e){}}
@@ -1679,7 +1679,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
 
   tb.insertAdjacentHTML('afterbegin','<button type="button" role="tab" id="t-v" aria-selected="false" style="flex:0 0 auto">실적</button>');
   tb.insertAdjacentHTML('afterend','<section id="vsec"></section>');
-  for(const b of tb.querySelectorAll('[role=tab]'))if(b.id!=='t-v')b.addEventListener('click',()=>{document.body.classList.remove('vmode');document.getElementById('t-v').setAttribute('aria-selected','false');});
+  tb.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[role=tab]');if(b&&b.id!=='t-v'){document.body.classList.remove('vmode');document.getElementById('t-v').setAttribute('aria-selected','false');}},true);  // 12/24: 나중에 생긴 탭(문의 등)도 실적 화면 끄기
   document.getElementById('t-v').addEventListener('click',()=>{document.body.classList.remove('qmode','cmode');document.body.classList.add('vmode');for(const b of tb.querySelectorAll('[role=tab]'))b.setAttribute('aria-selected',b.id==='t-v');draw();load();});
   document.querySelectorAll('#segwd button').forEach(b=>b.addEventListener('click',()=>document.getElementById('t-'+b.dataset.t).click()));
   {const g=id=>document.getElementById(id);const P=g('t-p'),R=g('t-r'),X=g('t-x'),I=g('t-i');if(P&&R)P.after(R);if(X&&I)X.after(I);else if(g('t-l')&&I)g('t-l').after(I);}  // 순서: 실적·정산·프로모션·렌탈·손익·원천세·기사 정보·문의·커피
@@ -1721,7 +1721,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
  const iv=setInterval(()=>{start().then(ok=>{if(ok)clearInterval(iv);});},40);setTimeout(()=>clearInterval(iv),120000);
 })();
 </script>
-<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612241805';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
+<script>/* 새 버전 자동 적용 (2026-12-13): 화면이 바뀌면 열려 있는 관리자 앱도 스스로 새로고침 */const APPV='202612242025';async function verChk(){try{const j=await (await fetch('/version.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==APPV&&!document.querySelector('input:focus,textarea:focus')){const k='lm_avr';const last=+sessionStorage.getItem(k)||0;if(Date.now()-last>60000){sessionStorage.setItem(k,Date.now());location.reload();}}}catch(e){}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verChk();});let __act=Date.now();['pointerdown','keydown','scroll'].forEach(t=>addEventListener(t,()=>{__act=Date.now();},{passive:true,capture:true}));setInterval(()=>{if(Date.now()-__act>60000)verChk();},2*60*1000);/* 켜 둔 채로도 2분마다 확인, 1분 넘게 손 안 댈 때만 새로고침 */</script>
 <script>/* 기사 앱 비밀번호 초기화 (2026-12-15) */
 (()=>{const X='https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
  const load=()=>fetch('../rider_pw.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{window.RPW=j||{};}).catch(()=>{window.RPW={};});load();
@@ -1764,7 +1764,7 @@ ${x.ans?`<div style="background:var(--soft);border-radius:8px;padding:8px 10px;m
   tb.insertAdjacentHTML('beforeend','<button type="button" role="tab" id="t-a" aria-selected="false" style="flex:0 0 auto">앱 설치</button>');
   (document.getElementById('qsec')||tb).insertAdjacentHTML('afterend','<section id="asec"></section>');
   const o=window.tabOrd;if(typeof o==='function')window.tabOrd=()=>{o();put();};[900,2100,5100,7000].forEach(t=>setTimeout(put,t));
-  for(const b of tb.querySelectorAll('[role=tab]'))if(b.id!=='t-a')b.addEventListener('click',()=>{document.body.classList.remove('amode');const a=document.getElementById('t-a');if(a)a.setAttribute('aria-selected','false');});
+  tb.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[role=tab]');if(b&&b.id!=='t-a'){document.body.classList.remove('amode');const a=document.getElementById('t-a');if(a)a.setAttribute('aria-selected','false');}},true);
   document.getElementById('t-a').addEventListener('click',()=>{document.body.classList.remove('qmode');document.body.classList.add('amode');for(const b of tb.querySelectorAll('[role=tab]'))b.setAttribute('aria-selected',b.id==='t-a');draw();load();window.scrollTo(0,0);});
   return true;}
  const iv=setInterval(()=>{if(window.ROLE&&(window.ROLE!=='admin'||window.STAFF)){clearInterval(iv);return;}if((window.ROLE==='admin'&&!window.STAFF)&&window.QADM&&document.getElementById('t-q')){if(mount())clearInterval(iv);}},40);
