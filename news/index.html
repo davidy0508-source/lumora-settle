@@ -68,23 +68,26 @@ async function plain(j,k){const o=JSON.parse(new TextDecoder().decode(await cryp
 let LAST=null,DAY='';const day=()=>new Date().toDateString();
 function paint(h,j){shown=j.i;LAST=[h,j];DAY=day();document.open();document.write(h);document.close();hook()}
 // 화면을 새로 쓰면 신호 연결이 지워지므로 다시 연결
-let touched=false,GK=null,busy=false,away=false,swNew=false;
+let TT=0,GK=null,busy=false,away=false,swNew=false;
+// 최근 2분 안에 만졌으면 읽는 중으로 봄
+const reading=()=>Date.now()-TT<120000;
 const talking=()=>{try{return speechSynthesis.speaking}catch(e){return false}};
 // 앱에 다시 들어올 때마다 새 글 확인 → 있으면 바로 바꿈(보던 탭 그대로)
 async function back(){
   if(document.hidden||!shown||!GK||busy)return;
-  busy=true;touched=false;
+  busy=true;TT=0;
   if(swNew){location.reload();return}
   if(DAY!==day()&&LAST)paint(...LAST);
   try{for(let i=0;i<3;i++){N=net();try{await N;break}catch(e){await new Promise(k=>setTimeout(k,1500))}}await fresh(GK)}finally{busy=false}
 }
-setInterval(()=>{if(!document.hidden&&shown&&GK&&!busy){N=net();N.catch(()=>{});fresh(GK)}},600000);
+// 켜 둔 채로도 1분마다 확인(바뀐 게 없으면 내용은 다시 안 받음)
+setInterval(()=>{if(!document.hidden&&shown&&GK&&!busy){N=net();N.catch(()=>{});fresh(GK)}},60000);
 function hook(){
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e});
   addEventListener('appinstalled',()=>{window.__bip=null;const b=document.getElementById('lmi');if(b)b.remove()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true;else if(away){away=false;back()}});
   addEventListener('pageshow',e=>{if(e.persisted)back()});addEventListener('online',back);
-  ['pointerdown','keydown','wheel','touchmove'].forEach(t=>addEventListener(t,()=>{touched=true},{once:true,passive:true}));
+  ['pointerdown','keydown','wheel','touchmove'].forEach(t=>addEventListener(t,()=>{TT=Date.now()},{passive:true}));
 }
 // 저장본을 먼저 보여 준 뒤 새 글이 있으면 바꿈. 이미 읽는 중이면 단추로 알림
 async function fresh(getKey){
@@ -92,7 +95,7 @@ async function fresh(getKey){
     const j=await N;if(j.i===shown)return;
     const h=await plain(j,await getKey(j));
     if(shown===j.i)return;
-    if(!talking()&&(!touched||scrollY<200)){paint(h,j);return}
+    if(!talking()&&(!reading()||scrollY<200)){paint(h,j);return}
     const o=document.getElementById('lmnew');if(o)o.remove();
     const b=document.createElement('button');b.id='lmnew';b.type='button';b.textContent='새 브리핑 보기';
     b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:99;min-height:48px;padding:0 22px;border:0;border-radius:99px;background:#C43D0A;color:#fff;font-weight:700;font-size:16px;box-shadow:0 4px 16px #0005';
@@ -127,7 +130,7 @@ async function auto(pw){
 const RD=new Promise(ok=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',ok,{once:true}):ok());
 RD.then(()=>{if(shown||!$('#f'))return;showInst();$('#f').addEventListener('submit',e=>{e.preventDefault();const pw=$('#pw').value;if(pw)submit(pw,$('#keep').checked)})});
 const sv=LS.get('lm_news_pw');if(sv){document.documentElement.classList.add('auto');auto(sv)}
-if('serviceWorker' in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!touched&&!talking())location.reload();else swNew=true});
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reading()&&!talking())location.reload();else swNew=true});
 if('serviceWorker' in navigator)setTimeout(()=>navigator.serviceWorker.register('/news/sw.js',{scope:'/news/',updateViaCache:'none'}).catch(()=>{}),sv?1500:0);
 })();
 </script>
