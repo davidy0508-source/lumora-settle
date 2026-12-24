@@ -1,0 +1,128 @@
+// 루모라 중앙 실시간 서버 (12/24 대표 "총 서버 → 가지치기")
+// 모든 앱이 여기로 올리고, 여기서 연결된 앱 전부로 바로 내려보낸다.
+// 1단계: 렌탈 배정 (관리자 앱 ↔ 비앤씨 정비관리 ↔ Claude 대화창)
+// 로그인 확인은 기존 저장창구(Apps Script)가 한다 → 비밀번호를 여기 두지 않는다.
+const GAS = 'https://script.google.com/macros/s/AKfycbwFVa9Vhkvy9W0alAbiCgUI3pTQrYkNzUs65E6aNA8Q1puRayl6XN0qNqJtBvtnlyv4/exec';
+const ORIGINS = ['https://lumora.ai.kr', 'https://www.lumora.ai.kr', 'https://lumora.pages.dev'];
+const okOrigin = o => !o || ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+\.lumora\.pages\.dev$/.test(o);
+const cors = o => ({ 'Access-Control-Allow-Origin': okOrigin(o) && o ? o : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' });
+
+async function gas(body) {
+  const r = await fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
+  try { return await r.json(); } catch (e) { return { ok: false, err: 'gas ' + r.status }; }
+}
+const clean = s => String(s == null ? '' : s).slice(0, 60);
+const keyOf = p => String(p || '').replace(/\s/g, '');
+
+export default {
+  async fetch(req, env) {
+    const u = new URL(req.url), o = req.headers.get('Origin');
+    if (req.method === 'OPTIONS') return new Response(null, { headers: cors(o) });
+    if (u.pathname === '/' ) return new Response('lumora hub', { headers: { 'content-type': 'text/plain' } });
+    if (!okOrigin(o)) return new Response('forbidden', { status: 403 });
+    const room = env.HUB.get(env.HUB.idFromName('rent'));
+    if (u.pathname === '/ws' || u.pathname === '/api') {
+      const r = await room.fetch(req);
+      if (u.pathname === '/api') { const h = new Headers(r.headers); for (const [k, v] of Object.entries(cors(o))) h.set(k, v); return new Response(r.body, { status: r.status, headers: h }); }
+      return r;
+    }
+    return new Response('not found', { status: 404 });
+  }
+};
+
+export class Hub {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.cache = null; }
+
+  async load() {
+    if (!this.cache) {
+      const g = await this.ctx.storage.get(['list', 'free', 'pend', 'ver', 'at']);
+      this.cache = { list: g.get('list') || [], free: g.get('free') || [], pend: g.get('pend') || {}, ver: g.get('ver') || 0, at: g.get('at') || 0 };
+    }
+    return this.cache;
+  }
+  async save(c) { c.ver++; c.at = Date.now(); await this.ctx.storage.put({ list: c.list, free: c.free, pend: c.pend, ver: c.ver, at: c.at }); }
+  view(c) { return { t: 'state', list: c.list, pend: Object.values(c.pend), ver: c.ver, at: c.at }; }
+  broadcast(c) {
+    const msg = JSON.stringify(this.view(c));
+    for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.role) { try { ws.send(msg); } catch (e) {} } }
+  }
+
+  // 로그인 확인 (저장창구가 판정). 관리자 = 관리자 비밀번호 해시, 비앤씨 = 이름 + 개인 비밀번호
+  async auth(m) {
+    if (m.app === 'admin' && /^[0-9a-f]{64}$/.test(m.adm || '')) {
+      const c = await this.load();
+      const j = await gas({ act: 'rentpush', adm: m.adm, list: m.list || c.list, free: m.free || c.free });
+      return j && j.ok ? { role: 'admin', who: '관리자' } : null;
+    }
+    if (m.app === 'bnc' && m.name && m.pin) {
+      const j = await gas({ act: 'login', name: clean(m.name), pin: String(m.pin).slice(0, 80) });
+      return j && j.ok ? { role: 'bnc', who: clean(m.name), admin: !!j.admin } : null;
+    }
+    return null;
+  }
+
+  normList(L) {
+    return (Array.isArray(L) ? L : []).slice(0, 200).map(x => ({ k: keyOf(x.k || x.p), p: clean(x.p), u: clean(x.u), ph: String(x.ph || '').replace(/\D/g, '').slice(0, 11), s: String(x.s || '').slice(0, 10), m: clean(x.m), y: clean(x.y), t: +x.t || 0 })).filter(x => x.k);
+  }
+
+  // 메시지 처리 (웹소켓·HTTP 공통). a = 로그인된 사람
+  async handle(a, m) {
+    const c = await this.load();
+    if (m.t === 'get') return this.view(c);
+    if (m.t === 'list' && a.role === 'admin') {
+      c.list = this.normList(m.list); if (Array.isArray(m.free)) c.free = m.free.slice(0, 100).map(clean);
+      // 관리자 값이 비앤씨 대기 수정과 같아졌거나 더 새로우면 대기 수정 정리
+      for (const [id, p] of Object.entries(c.pend)) { const x = c.list.find(y => y.k === p.k); if (x && ((x.u === p.u && x.ph === p.ph && x.s === p.s) || x.t >= p.at)) delete c.pend[id]; }
+      await this.save(c);
+      if (!m.skipGas && m.adm) this.ctx.waitUntil(gas({ act: 'rentpush', adm: m.adm, list: c.list, free: c.free }));
+      this.broadcast(c); return { t: 'ok', ver: c.ver };
+    }
+    if (m.t === 'edit' && (a.role === 'admin' || (a.role === 'bnc' && a.admin))) {
+      const k = keyOf(m.k); if (!k) return { t: 'err', err: '번호판 없음' };
+      const id = k + ':' + (+m.at || Date.now());
+      c.pend[id] = { id, k, u: clean(m.u), ph: String(m.ph || '').replace(/\D/g, '').slice(0, 11), s: String(m.s || '').slice(0, 10), at: +m.at || Date.now(), by: a.who + (m.src ? ' · ' + clean(m.src) : '') };
+      // 같은 차의 옛 대기 수정은 지움 (마지막 저장 우선)
+      for (const [j, p] of Object.entries(c.pend)) if (j !== id && p.k === k && p.at <= c.pend[id].at) delete c.pend[j];
+      await this.save(c); this.broadcast(c); return { t: 'ok', id, ver: c.ver };
+    }
+    if (m.t === 'ack' && a.role === 'admin') {
+      for (const id of (m.ids || [])) delete c.pend[id];
+      await this.save(c); this.broadcast(c); return { t: 'ok', ver: c.ver };
+    }
+    return { t: 'err', err: '권한 없음' };
+  }
+
+  async fetch(req) {
+    const u = new URL(req.url);
+    if (u.pathname === '/api') {
+      if (req.method !== 'POST') return new Response('POST only', { status: 405 });
+      let m; try { m = await req.json(); } catch (e) { return Response.json({ t: 'err', err: '형식' }, { status: 400 }); }
+      const a = await this.auth(m); if (!a) return Response.json({ t: 'err', err: '로그인 실패' }, { status: 401 });
+      return Response.json(await this.handle(a, m));
+    }
+    if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+    const [client, server] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ role: '', t0: Date.now() });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async webSocketMessage(ws, data) {
+    let m; try { m = JSON.parse(data); } catch (e) { return; }
+    let a = ws.deserializeAttachment() || {};
+    if (m.t === 'ping') { try { ws.send('{"t":"pong"}'); } catch (e) {} return; }
+    if (m.t === 'auth') {
+      const r = await this.auth(m);
+      if (!r) { try { ws.send(JSON.stringify({ t: 'err', err: '로그인 실패' })); ws.close(4001, 'auth'); } catch (e) {} return; }
+      a = { ...r, adm: m.app === 'admin' ? m.adm : '' }; ws.serializeAttachment(a);
+      if (m.app === 'admin' && Array.isArray(m.list)) await this.handle(a, { t: 'list', list: m.list, free: m.free, skipGas: true });
+      try { ws.send(JSON.stringify({ ...this.view(await this.load()), me: a.who, role: a.role })); } catch (e) {}
+      return;
+    }
+    if (!a.role) { try { ws.send(JSON.stringify({ t: 'err', err: '먼저 로그인' })); } catch (e) {} return; }
+    const r = await this.handle(a, { ...m, adm: a.adm });
+    if (r && r.t !== 'state') { try { ws.send(JSON.stringify({ ...r, rid: m.rid })); } catch (e) {} }
+  }
+  async webSocketClose(ws, code) { try { ws.close(code, 'bye'); } catch (e) {} }
+  async webSocketError(ws) { try { ws.close(1011, 'err'); } catch (e) {} }
+}
