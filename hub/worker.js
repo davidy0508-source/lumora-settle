@@ -13,6 +13,12 @@ async function gas(body) {
 }
 const clean = s => String(s == null ? '' : s).slice(0, 60);
 const keyOf = p => String(p || '').replace(/\s/g, '');
+const enc = new TextEncoder();
+const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const sha = async t => b64(await crypto.subtle.digest('SHA-256', enc.encode(t)));
+// 로그인 정보의 지문 (같은 사람·같은 비밀번호일 때만 열쇠가 맞음)
+const credOf = m => m.app === 'admin' ? 'a|' + (m.adm || '') : 'b|' + clean(m.name) + '|' + String(m.pin || '').slice(0, 80);
+const TOK_DAYS = 3;
 
 export default {
   async fetch(req, env) {
@@ -48,7 +54,30 @@ export class Hub {
   }
 
   // 로그인 확인 (저장창구가 판정). 관리자 = 관리자 비밀번호 해시, 비앤씨 = 이름 + 개인 비밀번호
+  async key() {
+    if (!this.hk) {
+      let raw = await this.ctx.storage.get('sk');
+      if (!raw) { raw = b64(crypto.getRandomValues(new Uint8Array(32))); await this.ctx.storage.put('sk', raw); }
+      this.hk = await crypto.subtle.importKey('raw', enc.encode(raw), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    }
+    return this.hk;
+  }
+  async sign(body) { return b64(await crypto.subtle.sign('HMAC', await this.key(), enc.encode(body))); }
+  async makeTok(r, m) {
+    const body = b64(enc.encode(JSON.stringify({ r: r.role, w: r.who, a: r.admin ? 1 : 0, c: await sha(credOf(m)), e: Date.now() + TOK_DAYS * 864e5 })));
+    return body + '.' + await this.sign(body);
+  }
+  async checkTok(m) {
+    const [body, sig] = String(m.tok || '').split('.');
+    if (!body || !sig || sig !== await this.sign(body)) return null;
+    let p; try { p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(body.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0)))); } catch (e) { return null; }
+    if (!p || p.e < Date.now() || p.c !== await sha(credOf(m))) return null;
+    if ((m.app === 'admin') !== (p.r === 'admin')) return null;
+    return { role: p.r, who: p.w, admin: !!p.a };
+  }
+
   async auth(m) {
+    if (m.tok) { const r = await this.checkTok(m); if (r) return { ...r, fast: true }; if (m.app === 'admin' && (!Array.isArray(m.list) || !m.list.length)) return null; }
     if (m.app === 'admin' && /^[0-9a-f]{64}$/.test(m.adm || '')) {
       // 확인은 저장창구 rentpush 로 함 → 반드시 지금 목록·빈 차를 같이 보냄 (빈 값으로 덮어쓰기 방지)
       if (!Array.isArray(m.list) || !m.list.length || !Array.isArray(m.free)) return null;
@@ -115,9 +144,10 @@ export class Hub {
     if (m.t === 'auth') {
       const r = await this.auth(m);
       if (!r) { try { ws.send(JSON.stringify({ t: 'err', err: '로그인 실패' })); ws.close(4001, 'auth'); } catch (e) {} return; }
-      a = { ...r, adm: m.app === 'admin' ? m.adm : '' }; ws.serializeAttachment(a);
-      if (m.app === 'admin' && Array.isArray(m.list)) await this.handle(a, { t: 'list', list: m.list, free: m.free, skipGas: true });
-      try { ws.send(JSON.stringify({ ...this.view(await this.load()), me: a.who, role: a.role })); } catch (e) {}
+      const tok = r.fast ? '' : await this.makeTok(r, m);
+      a = { role: r.role, who: r.who, admin: !!r.admin, adm: m.app === 'admin' ? m.adm : '' }; ws.serializeAttachment(a);
+      if (m.app === 'admin' && Array.isArray(m.list) && m.list.length) await this.handle(a, { t: 'list', list: m.list, free: m.free, skipGas: true });
+      try { ws.send(JSON.stringify({ ...this.view(await this.load()), me: a.who, role: a.role, ...(tok ? { tok } : {}) })); } catch (e) {}
       return;
     }
     if (!a.role) { try { ws.send(JSON.stringify({ t: 'err', err: '먼저 로그인' })); } catch (e) {} return; }
