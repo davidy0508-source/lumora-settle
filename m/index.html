@@ -526,7 +526,7 @@ function rentDraw(el,r){const fd=d=>d?String(d).slice(0,10).replace(/^(\d{4})-(\
  if(r.err){el.className='card';el.innerHTML='<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0">'+esc(r.err)+'</p>';return}
  if(!r.list||!r.list.length){el.className='card';el.innerHTML=/^00/.test(String(ME.phone||''))?'<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0;line-height:1.6">구글 계정에는 렌탈 차량이 연결되지 않아요. 렌탈 중인 기사님은 <b>기사앱 계정으로 로그인</b>하면 바로 보여요.</p><a class="btn full" href="/?bn=1" style="display:flex;align-items:center;justify-content:center">기사앱 계정으로 로그인</a>':'<div class="h">내 렌탈 차량</div><p class="mute" style="margin:0;line-height:1.6">이 이름·전화번호로 등록된 렌탈 차량이 없어요. 렌탈 계약 때 쓴 <b>실명과 전화번호</b>로 로그인했는지 확인해 주세요. 맞는데도 안 보이면 위 전화 버튼으로 문의해 주세요.</p>';return}
  el.className='card rnc';el.innerHTML=r.list.map((v,n)=>`<div style="${n?'border-top:1px solid var(--line);margin-top:12px;padding-top:12px':''}">
-   <div class="mute">내 렌탈 차량</div><div class="pl">${esc(v.plate)}</div><div class="mute" style="font-size:14px;margin-bottom:6px">${esc(v.model)}${v.year?' · '+esc(v.year)+'년식':''}</div>
+   <div class="mute">내 렌탈 차량</div><div class="pl">${esc(v.plate)}</div><div class="mute" style="font-size:14px;margin-bottom:6px">${esc(v.model)}${String(v.year||'').replace(/\D/g,'')?' · '+String(v.year).replace(/\D/g,'')+'년식':''}</div>
    <div class="kv2"><span>렌탈 시작</span><b>${fd(v.start)}</b></div>
    <div class="kv2"><span>정기검사 만기</span><b>${fd(v.inspDue)}${dd(v.inspDue)}</b></div>
    ${v.inspBook?`<div class="kv2"><span>검사 예약</span><b>${fd(v.inspBook)}${v.inspTime?' '+esc(v.inspTime):''}</b></div>`:''}
@@ -560,7 +560,7 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
 render();if(ME.tok){rtSync();loadReq();loadKmd();bikeSync();setTimeout(rentPull,1500)}
-const BNV='bnc-m-v49';   // sw.js 캐시 이름과 같게 유지
+const BNV='bnc-m-v50';   // sw.js 캐시 이름과 같게 유지
 async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
   if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
     try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
