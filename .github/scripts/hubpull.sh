@@ -5,6 +5,10 @@ cd "$(git rev-parse --show-toplevel)" || exit 0
 SHA=$(git rev-parse HEAD)
 PATHS=$(git diff-tree --no-commit-id --name-only -r HEAD | grep '\.json$' | python3 -c 'import sys,json;print(json.dumps([l.strip() for l in sys.stdin if l.strip()][:40]))')
 [ "$PATHS" = "[]" ] && exit 0
-R=$(curl -s -m 20 -X POST https://lumora-hub.lumora-kr.workers.dev/pull -H 'Content-Type: application/json' -d "{\"sha\":\"$SHA\",\"paths\":$PATHS}")
+for i in 1 2 3 4 5; do
+  R=$(curl -s -m 20 -X POST https://lumora-hub.lumora-kr.workers.dev/pull -H 'Content-Type: application/json' -d "{\"sha\":\"$SHA\",\"paths\":$PATHS}")
+  echo "$R" | grep -q '"skip":0' && break
+  sleep 2
+done
 echo "== 중앙 서버: ${R:-응답 없음}"
 exit 0
