@@ -12,7 +12,7 @@ GEN = {
 }
 def clean(x):
     i = str(x.get('id', ''))
-    if re.search(r'[^\x00-\x7f]', i):  # 아이디에 이름이 들어간 경우 → 해시로
+    if re.search(r'[^\x00-\x7f]', i) or re.search(r'01[016789]\d{7,8}', i):  # 아이디에 이름·전화번호가 들어간 경우 → 해시로
         i = i.split(':')[0] + ':h' + hashlib.sha256(i.encode()).hexdigest()[:12]
         x = dict(x, id=i)
     if i.startswith(('n:', 't:')):  # 전체 공지(공개 안내문)
