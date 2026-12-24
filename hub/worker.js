@@ -171,19 +171,17 @@ export class Hub {
     return { t: 'ok', changed: ch.length };
   }
   // 저장소 main 맨 위 커밋의 파일만 받음 (옛 커밋·다른 갈래로 되돌리기 막음). 깃허브 조회가 막히면 그냥 건너뜀 → 워크플로(약 20초)가 넣음
+  // 저장소에 올린 그 커밋 내용이 지금 main 내용과 같을 때만 넣음 (옛 커밋으로 되돌리기 막음). 다르거나 못 받으면 건너뜀 → 워크플로(약 20초)가 넣음
   async pull(m) {
     const sha = String(m && m.sha || ''); if (!/^[0-9a-f]{40}$/.test(sha)) return { t: 'err', err: 'sha' };
-    const paths = (Array.isArray(m.paths) ? m.paths : []).map(String).filter(FILE_OK).slice(0, 40); if (!paths.length) return { t: 'ok', changed: 0 };
+    const paths = [...new Set((Array.isArray(m.paths) ? m.paths : []).map(String))].filter(p => FILE_OK(p)).slice(0, 20); if (!paths.length) return { t: 'ok', changed: 0 };
     const now = Date.now(); if (now - (this.pullAt || 0) < 1500) return { t: 'skip', why: 'busy' }; this.pullAt = now;
-    let head = '';
-    try { const r = await fetch('https://api.github.com/repos/' + REPO + '/commits/main', { headers: { 'User-Agent': 'lumora-hub', Accept: 'application/vnd.github.sha' } }); if (r.ok) head = (await r.text()).trim(); else return { t: 'skip', why: 'gh ' + r.status }; } catch (e) { return { t: 'skip', why: 'gh' }; }
-    if (head !== sha) return { t: 'skip', why: 'not head' };
-    const files = [];
-    for (const p of paths) {
-      try { const r = await fetch('https://raw.githubusercontent.com/' + REPO + '/' + sha + '/' + p.split('/').map(encodeURIComponent).join('/'), { headers: { 'User-Agent': 'lumora-hub' } }); if (!r.ok) continue;
-        const d = await r.text(); if (d.length > 8e6) continue; files.push({ p, d, h: await gitSha(d) }); } catch (e) {}
-    }
-    return this.putFiles({ files });
+    const raw = async (ref, p) => { try { const r = await fetch('https://raw.githubusercontent.com/' + REPO + '/' + ref + '/' + p.split('/').map(encodeURIComponent).join('/'), { headers: { 'User-Agent': 'lumora-hub' } }); return r.ok ? await r.text() : null; } catch (e) { return null; } };
+    const files = [], skip = [];
+    await Promise.all(paths.map(async p => { const [a, b] = await Promise.all([raw(sha, p), raw('main', p)]);
+      if (a == null || a !== b || a.length > 8e6) { skip.push(p); return; } files.push({ p, d: a, h: await gitSha(a) }); }));
+    const r = files.length ? await this.putFiles({ files }) : { t: 'ok', changed: 0 };
+    return { ...r, skip: skip.length };
   }
   fmap(idx) { const o = {}; for (const [p, x] of Object.entries(idx)) o[p] = x.h; return o; }
   async getFile(p) {
