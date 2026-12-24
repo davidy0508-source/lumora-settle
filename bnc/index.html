@@ -445,6 +445,12 @@ function openV(id,kind,pre){const v=id?vById(id):(/\d/.test(pre||'')||!pre?{kind
  <button class="lnk" style="margin-top:14px;color:var(--bad)" data-delv="${esc(id)}">차량 삭제</button>`:''}`;
  sheet.hidden=false;panel.scrollTop=0}
 
+// 사진 찍고 바로 등록 (12/24 대표 시안 승인): 손님 차 / 렌탈 차량 짧은 등록 칸
+function openQV(kind,pl){const c=kind==='cust';cur={k:'v',id:null,orig:{kind,status:'대기',plate:pl||''}};
+ const chips=`<div class="f w"><span>차종 (한 번 누르기)</span><div class="chips">${NVM.map(m=>`<button type="button" class="chip" data-qvm="${esc(m)}">${esc(m)}</button>`).join('')}</div><input type="hidden" name="model" placeholder="차종 직접 입력" autocomplete="off"></div>`;
+ const odo=`<div class="f w"><span>현재 주행거리(km)</span><div class="camrow"><input type="number" inputmode="numeric" name="odo" id="qvOdo" aria-label="주행거리"><button type="button" class="btn cam" data-cam="vodo" aria-label="계기판 촬영">📷 계기판</button></div></div>`;
+ const fields=fld('plate','번호판',pl,'text','w')+chips+(c?`${fld('year','연식 (선택)','')}${fld('owner','손님 이름 (선택)','')}${fld('phone','연락처 (선택)','','tel','w')}${odo}`:`${fld('year','연식','')}${fld('insEnd','보험 만기','','date')}${odo}${fld('rider','기사 (없으면 비움 → 대기)','','text','w')}${fld('phone','기사 연락처 (선택)','','tel','w')}`);
+ panel.innerHTML=`<div class="ph"><b>${c?'손님 차 등록':'렌탈 차량 등록'}</b><button class="x" data-act="close" aria-label="닫기">×</button></div><form id="vf" class="fm">${fields}<button class="btn acc w" type="submit">등록</button></form>`;sheet.hidden=false;panel.scrollTop=0}
 async function saveV(f){const o=strip(cur.orig);for(const [k,val] of new FormData(f))o[k]=String(val).trim();
  if(!o.plate)return toast('번호판을 입력하세요');o.key=keyOf(o.plate);o.updated=Date.now();o.by=ME();
  const dup=S.v.find(x=>x.key===o.key&&x.id!==cur.id);if(dup){toast('이미 등록된 번호판입니다');return openV(dup.id)}
@@ -729,6 +735,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.nvm!==undefined){cur.nv.model=d.nvm;cur.nv.mx=d.nvm==='기타';if(cur.nv.mx)cur.nv.model='';cur.tbYi=null;drawNv();drawChips();if(cur.nv.mx)$('#nvMx')?.focus();return}
  if(d.cam){return camGo(d.cam)}
  if(d.act==='aiUse'){return aiUse()}
+ if(d.act==='aiRegC'||d.act==='aiRegR'){const t=($('#aiP')?.value||'').trim();if(!t)return toast('번호판을 넣어 주세요');$('#aiInline')?.remove();return openQV(d.act==='aiRegC'?'cust':'rental',t)}
+ if(d.qvm){const f=$('#vf');if(f){const m=d.qvm,x=f.querySelector('[name=model]');f.querySelectorAll('[data-qvm]').forEach(b=>b.classList.toggle('on',b===e.target.closest('[data-qvm]')));if(m==='기타'){x.type='text';x.value='';x.focus()}else{x.type='hidden';x.value=m}}return}
  if(d.act==='aiPick'){$('#aiP').value=d.p;return drawAiCand()}
  if(d.act==='camRetry'){close();$('#camIn').value='';return $('#camIn').click()}
  if(d.act==='camNew'){const p=($('#ocrPlate')?.value||'').trim();const ex=S.v.find(v=>v.key===keyOf(p));return ex?openV(ex.id):openV(null,'cust',p)}
@@ -798,8 +806,8 @@ async function aiCall(kind,img){if(window.BNC_DEMO){await new Promise(r=>setTime
  if(!j||j.setup){const r=await fetch(PROXY,{method:'POST',signal:ac.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({act:'ai_read'},b))});j=await r.json()}
  if(!j.ok)throw new Error(j.err||'읽지 못했습니다');return j}
  catch(e){throw new Error(e.name==='AbortError'?'응답이 늦습니다':(e.message||'읽지 못했습니다'))}finally{clearTimeout(tm)}}
-async function aiFile(f){const k=camFor;let img;try{img=await shrink(f,k==='odo'?1024:1280)}catch(e){return toast(e.message)}
- if(k==='odo'){toast('계기판 읽는 중…');try{const j=await aiCall('odo',img);if(!j.km)throw new Error('숫자를 찾지 못했습니다');const o=$('#jOdo');if(o){o.value=j.km;odoHint(true)}}catch(e){toast(e.message+' · 직접 입력해 주세요');$('#jOdo')?.focus()}return}
+async function aiFile(f){const k=camFor;let img;try{img=await shrink(f,k==='odo'||k==='vodo'?1024:1280)}catch(e){return toast(e.message)}
+ if(k==='odo'||k==='vodo'){toast('계기판 읽는 중…');try{const j=await aiCall('odo',img);if(!j.km)throw new Error('숫자를 찾지 못했습니다');const o=$(k==='vodo'?'#qvOdo':'#jOdo');if(o&&k==='vodo'){o.value=j.km;toast(Number(j.km).toLocaleString()+'km 넣었습니다');return}if(o){o.value=j.km;odoHint(true)}}catch(e){toast(e.message+' · 직접 입력해 주세요');$(k==='vodo'?'#qvOdo':'#jOdo')?.focus()}return}
  aiLast={k,img,list:null,err:''};
  if(k==='home')openAi();else drawAiInSheet();
  try{const j=await aiCall('plate',img);aiLast.list=(j.plates||[]).filter(x=>x.bike!==0&&x.p)}catch(e){aiLast.err=e.message;aiLast.list=[]}
@@ -811,8 +819,8 @@ function aiBody(){const L=aiLast.list;if(!L)return `<p class="mute">번호판 �
 function openAi(){cur={k:'ai'};panel.innerHTML=`<div class="ph"><b>번호판 사진</b><button class="x" data-act="close" aria-label="닫기">×</button></div><div class="aib"><img class="aiimg" src="${aiLast.img}" alt="찍은 사진">${aiBody()}</div>`;sheet.hidden=false;drawAiCand()}
 function drawAiInSheet(){let el=$('#aiInline');if(!el){$('#jfList').insertAdjacentHTML('beforebegin','<div id="aiInline" class="aib" style="margin-top:8px"></div>');el=$('#aiInline')}el.innerHTML=aiBody();drawAiCand()}
 function drawAiCand(){const el=$('#aiCand');if(!el)return;const t=($('#aiP')?.value||'').trim();const C=t?candidates(t):[];const ex=S.v.find(v=>v.key===keyOf(t));
- el.innerHTML=(C.length?`<p style="margin:4px 0 6px;font-weight:600">${ex?'등록된 차량입니다':'비슷한 등록 차량'}</p>`+C.map(v=>`<button type="button" class="hr" data-aiv="${esc(v.id)}"><span>${plate(v.plate)} ${isC(v)?'<span class="tag cust">손님</span>':'<span class="tag">렌탈</span>'}</span><span>${esc(who(v)||v.model||'')} · 이 차로 정비</span></button>`).join(''):t?'<p class="mute" style="margin:4px 0">처음 온 차입니다</p>':'')
- +(t&&!ex?`<button type="button" class="btn acc w" data-act="aiUse" style="margin-top:8px">새 손님 차로 정비 시작</button>`:'')}
+ el.innerHTML=(C.length?`<p style="margin:4px 0 6px;font-weight:600">${ex?'등록된 차량입니다':'비슷한 등록 차량'}</p>`+C.map(v=>`<button type="button" class="hr" data-aiv="${esc(v.id)}"><span>${plate(v.plate)} ${isC(v)?'<span class="tag cust">손님</span>':'<span class="tag">렌탈</span>'}</span><span>${esc(who(v)||v.model||'')} · 이 차로 정비</span></button>`).join(''):'')
+ +(t&&!ex?`<p class="aiNew">처음 온 차입니다 · 어떻게 등록할까요?</p><div class="aiReg"><button type="button" class="btn sub" data-act="aiRegC">손님 차 등록</button><button type="button" class="btn sub" data-act="aiRegR">렌탈 차량 등록</button></div><button type="button" class="btn acc w" data-act="aiUse" style="margin-top:8px;width:100%">새 손님 차로 정비 시작</button><p class="mute" style="margin:6px 0 0;font-size:13px">등록만 하고 닫거나, 바로 정비를 시작할 수 있습니다</p>`:'')}
 function aiUse(){const t=($('#aiP')?.value||'').trim();if(!t)return toast('번호판을 넣어 주세요');if(cur?.k==='j'){$('#aiInline')?.remove();return startNv(t,'')}openJ('');startNv(t,'')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-aiv]');if(!b)return;e.stopPropagation();const id=b.dataset.aiv;if(cur?.k==='j'){$('#aiInline')?.remove();pickV(id)}else openJ(id)},true);
 function pickV(id){const v=vById(id);if(!v)return;cur.nv=null;cur.vid=v.id;cur.tbYi=null;$('#jfV').value=v.id;$('#jfQ').value=v.plate+' · '+(who(v)||v.model||'');$('#jfList').innerHTML='';$('#nvBox').innerHTML='';drawChips();drawInfo()}
@@ -1108,7 +1116,7 @@ body:has(#sheet:not([hidden])) .camfab,body:has(#login:not([hidden])) .camfab{di
 .nvb .chips{margin:0}.nvb .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nvb label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .jinfo{margin-top:8px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
 .jinfo b{color:var(--ink)}#odoHint{display:block;margin-top:4px;font-size:13px}#odoHint.bad{color:#d33}
-.aib{display:grid;gap:10px}.aiimg{width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:#000}
+.aib{display:grid;gap:10px}.aiNew{margin:4px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#f5a524 16%,var(--card));color:var(--ink);font-weight:600;font-size:14px}.aiReg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.btn.sub{background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--acc);border-color:transparent;font-weight:700}.aiimg{width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:#000}
 </style>
 
 <style>
