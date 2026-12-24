@@ -65,12 +65,25 @@ window.lmData=async function(url,cb){
   try{const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error('net');const t=await r.text(),j=JSON.parse(t);if(j.i!==had){const d=await op(j);cb(d);try{const c=await caches.open(CN);await c.put(url,new Response(t))}catch(e){}}}catch(e){if(!had)throw e}
 };
 async function plain(j,k){const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.i)},k,ub(j.c))));KEY=k;return o.z?await unz(o.z):o.html}
-function paint(h,j){shown=j.i;document.open();document.write(h);document.close();hook()}
+let LAST=null,DAY='';const day=()=>new Date().toDateString();
+function paint(h,j){shown=j.i;LAST=[h,j];DAY=day();document.open();document.write(h);document.close();hook()}
 // 화면을 새로 쓰면 신호 연결이 지워지므로 다시 연결
-let touched=false;
+let touched=false,GK=null,busy=false,away=false,swNew=false;
+const talking=()=>{try{return speechSynthesis.speaking}catch(e){return false}};
+// 앱에 다시 들어올 때마다 새 글 확인 → 있으면 바로 바꿈(보던 탭 그대로)
+async function back(){
+  if(document.hidden||!shown||!GK||busy)return;
+  busy=true;touched=false;
+  if(swNew){location.reload();return}
+  if(DAY!==day()&&LAST)paint(...LAST);
+  try{for(let i=0;i<3;i++){N=net();try{await N;break}catch(e){await new Promise(k=>setTimeout(k,1500))}}await fresh(GK)}finally{busy=false}
+}
+setInterval(()=>{if(!document.hidden&&shown&&GK&&!busy){N=net();N.catch(()=>{});fresh(GK)}},600000);
 function hook(){
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e});
   addEventListener('appinstalled',()=>{window.__bip=null;const b=document.getElementById('lmi');if(b)b.remove()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true;else if(away){away=false;back()}});
+  addEventListener('pageshow',e=>{if(e.persisted)back()});addEventListener('online',back);
   ['pointerdown','keydown','wheel','touchmove'].forEach(t=>addEventListener(t,()=>{touched=true},{once:true,passive:true}));
 }
 // 저장본을 먼저 보여 준 뒤 새 글이 있으면 바꿈. 이미 읽는 중이면 단추로 알림
@@ -78,7 +91,9 @@ async function fresh(getKey){
   try{
     const j=await N;if(j.i===shown)return;
     const h=await plain(j,await getKey(j));
-    if(!touched){paint(h,j);return}
+    if(shown===j.i)return;
+    if(!talking()&&(!touched||scrollY<200)){paint(h,j);return}
+    const o=document.getElementById('lmnew');if(o)o.remove();
     const b=document.createElement('button');b.id='lmnew';b.type='button';b.textContent='새 브리핑 보기';
     b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:99;min-height:48px;padding:0 22px;border:0;border-radius:99px;background:#C43D0A;color:#fff;font-weight:700;font-size:16px;box-shadow:0 4px 16px #0005';
     b.onclick=()=>{paint(h,j);scrollTo(0,0)};document.body.append(b);
@@ -90,7 +105,7 @@ async function submit(pw,keep){
     let j;try{j=await N}catch(e){N=net();N.catch(()=>{});try{j=await N}catch(x){j=await C0;if(!j)throw x}}
     const k=await keyOf(j,pw),h=await plain(j,k);
     if(keep){LS.set('lm_news_pw',pw);await kput({id:j.s+':'+j.iter,k})}else{LS.del('lm_news_pw');await kdel()}
-    paint(h,j);
+    GK=j=>keyOf(j,pw);paint(h,j);
   }catch(e){
     $('#go').disabled=false;
     $('#err').textContent=(e&&e.name==='OperationError')?'비밀번호가 맞지 않아요':'불러오지 못했어요. 인터넷 연결을 확인해 주세요';
@@ -98,7 +113,7 @@ async function submit(pw,keep){
 }
 async function auto(pw){
   const sk=await K0;
-  const getKey=async j=>{const id=j.s+':'+j.iter;if(sk&&sk.id===id)return sk.k;const k=await keyOf(j,pw);kput({id,k});return k};
+  const getKey=async j=>{const id=j.s+':'+j.iter;if(sk&&sk.id===id)return sk.k;const k=await keyOf(j,pw);kput({id,k});return k};GK=getKey;
   try{
     const c=await C0;
     if(c){let h=null;try{h=await plain(c,await getKey(c))}catch(e){}if(h){paint(h,c);fresh(getKey);return}}
@@ -112,6 +127,7 @@ async function auto(pw){
 const RD=new Promise(ok=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',ok,{once:true}):ok());
 RD.then(()=>{if(shown||!$('#f'))return;showInst();$('#f').addEventListener('submit',e=>{e.preventDefault();const pw=$('#pw').value;if(pw)submit(pw,$('#keep').checked)})});
 const sv=LS.get('lm_news_pw');if(sv){document.documentElement.classList.add('auto');auto(sv)}
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!touched&&!talking())location.reload();else swNew=true});
 if('serviceWorker' in navigator)setTimeout(()=>navigator.serviceWorker.register('/news/sw.js',{scope:'/news/',updateViaCache:'none'}).catch(()=>{}),sv?1500:0);
 })();
 </script>
