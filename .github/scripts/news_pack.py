@@ -5,6 +5,7 @@
   회화 풀기: python3 news_pack.py en-unpack news/en.enc.json /tmp/en.json
   회화 전부 풀기(나눈 것 합치기): python3 news_pack.py en-join news/en /tmp/en.json
   회화 묶기: python3 news_pack.py en-split /tmp/en.json news/news.enc.json news/en  (25편씩 나눔. 회화는 단계마다 맨 뒤에만 덧붙임)
+  지난 글 묶기: python3 news_pack.py ar-pack /tmp/ar.json news/news.enc.json news/ar/날짜.enc.json  (글은 {"t":"오늘 탭","b":"신사업 탭"})
 비밀번호 파일은 LM_PW 환경변수(기본 /home/claude/wk/study_pw.txt)에서 읽고 출력하지 않는다."""
 import sys,json,zlib,base64,os,time,re,subprocess,tempfile
 from hashlib import pbkdf2_hmac
@@ -63,6 +64,11 @@ def ensplit(src,ref,out,n=25):
         T.append(t)
         for m in range(0,len(a),n):put(f'{g}-{m//n}',a[m:m+n])
     put('t',T);put('x',{'n':n,'c':[len(a) for a in G]});print('회화',[len(a) for a in G],'새로 쓴 파일',w[0],'개',w[1],'바이트')
+def arpack(src,ref,out):
+    o=json.load(open(src,encoding='utf-8'));assert set(o)=={'t','b'} and all(o.values())
+    j=json.load(open(ref));s=B(j['s']);it=j['iter'];k=key(s,it);AESGCM(k).decrypt(B(j['i']),B(j['c']),None);os.makedirs(os.path.dirname(out),exist_ok=True)
+    i=os.urandom(12);json.dump({'s':j['s'],'i':E(i),'c':E(AESGCM(k).encrypt(i,zlib.compress(json.dumps(o,ensure_ascii=False,separators=(',',':')).encode(),9),None)),'iter':it},open(out,'w'))
+    assert enunpack(out)==o;print('지난 글',os.path.getsize(out),'바이트')
 c=sys.argv[1]
 if c=='unpack':open(sys.argv[3],'w',encoding='utf-8').write(unpack(sys.argv[2]));print('풀었음')
 elif c=='pack':pack(*sys.argv[2:5])
@@ -71,3 +77,4 @@ elif c=='en-join':
     d=sys.argv[2];x=enunpack(d+'/x.enc.json');L=[e for g,m in enumerate(x['c']) for k in range(-(-m//x['n'])) for e in enunpack(f'{d}/{g}-{k}.enc.json')];json.dump(L,open(sys.argv[3],'w',encoding='utf-8'),ensure_ascii=False);print('합침',len(L),x['c'])
 elif c=='en-split':ensplit(*sys.argv[2:5])
 elif c=='en-pack':enpack(*sys.argv[2:5])
+elif c=='ar-pack':arpack(*sys.argv[2:5])
