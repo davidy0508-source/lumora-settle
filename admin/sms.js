@@ -68,5 +68,6 @@ function paint(){document.querySelectorAll('.smsbar i').forEach(i=>{i.textConten
 function addBtn(){if(!BOSS())return;document.querySelectorAll('.rseg').forEach(s=>{const p=s.previousElementSibling;if(p&&p.classList&&p.classList.contains('smsbar'))return;
   const b=document.createElement('button');b.type='button';b.className='smsbar';b.innerHTML='<b>💬 보낸 문자</b><i></i><span>보기 ›</span>';b.onclick=e=>{e.stopPropagation();show(null);};s.parentNode.insertBefore(b,s);paint();count();});}
 new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true});addBtn();
+/* 12/24 중앙 서버 'sig/sms' 신호 받으면 보낸 문자 줄·열린 목록 바로 다시 받음 (전엔 1분마다) */addEventListener('hubfile',e=>{if(!(e.detail&&e.detail.p==='sig/sms')||!BOSS())return;clearTimeout(window.__smsT);window.__smsT=setTimeout(()=>{CNTat=0;count();if(document.getElementById('smsv'))load();},300+Math.random()*700);});
 if(window.__smsPending){const p=window.__smsPending;window.__smsPending=null;setTimeout(()=>window.__smsOpen(p),300);}
 })();
