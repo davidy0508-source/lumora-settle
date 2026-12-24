@@ -179,9 +179,9 @@ export class Hub {
     const nc = 'n' + now, raw = async (ref, p) => { try { const r = await fetch('https://raw.githubusercontent.com/' + REPO + '/' + ref + '/' + p.split('/').map(encodeURIComponent).join('/') + (ref === 'main' ? '?' + nc : ''), { headers: { 'User-Agent': 'lumora-hub' }, cf: { cacheTtl: 0, cacheEverything: false } }); return r.ok ? await r.text() : null; } catch (e) { return null; } };
     const files = [], skip = [];
     await Promise.all(paths.map(async p => { const [a, b] = await Promise.all([raw(sha, p), raw('main', p)]);
-      if (a == null || a !== b || a.length > 8e6) { skip.push(p); return; } files.push({ p, d: a, h: await gitSha(a) }); }));
+      if (a == null || a !== b || a.length > 8e6) { skip.push(a == null ? 'x' : b == null ? 'm' : a !== b ? 'd' : 'big'); return; } files.push({ p, d: a, h: await gitSha(a) }); }));
     const r = files.length ? await this.putFiles({ files }) : { t: 'ok', changed: 0 };
-    return { ...r, skip: skip.length };
+    return { ...r, skip: skip.length, why: skip.join('') };
   }
   fmap(idx) { const o = {}; for (const [p, x] of Object.entries(idx)) o[p] = x.h; return o; }
   async getFile(p) {
