@@ -176,7 +176,7 @@ export class Hub {
     const sha = String(m && m.sha || ''); if (!/^[0-9a-f]{40}$/.test(sha)) return { t: 'err', err: 'sha' };
     const paths = [...new Set((Array.isArray(m.paths) ? m.paths : []).map(String))].filter(p => FILE_OK(p)).slice(0, 20); if (!paths.length) return { t: 'ok', changed: 0 };
     const now = Date.now(); if (now - (this.pullAt || 0) < 1500) return { t: 'skip', why: 'busy' }; this.pullAt = now;
-    const raw = async (ref, p) => { try { const r = await fetch('https://raw.githubusercontent.com/' + REPO + '/' + ref + '/' + p.split('/').map(encodeURIComponent).join('/'), { headers: { 'User-Agent': 'lumora-hub' } }); return r.ok ? await r.text() : null; } catch (e) { return null; } };
+    const nc = 'n' + now, raw = async (ref, p) => { try { const r = await fetch('https://raw.githubusercontent.com/' + REPO + '/' + ref + '/' + p.split('/').map(encodeURIComponent).join('/') + (ref === 'main' ? '?' + nc : ''), { headers: { 'User-Agent': 'lumora-hub' }, cf: { cacheTtl: 0, cacheEverything: false } }); return r.ok ? await r.text() : null; } catch (e) { return null; } };
     const files = [], skip = [];
     await Promise.all(paths.map(async p => { const [a, b] = await Promise.all([raw(sha, p), raw('main', p)]);
       if (a == null || a !== b || a.length > 8e6) { skip.push(p); return; } files.push({ p, d: a, h: await gitSha(a) }); }));
