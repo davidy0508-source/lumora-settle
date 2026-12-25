@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
     boolean smsOk = checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
       && checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED;
     boolean bat = ((PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName());
-    tv("✅ 등록된 폰이에요. 문자가 오면 바로 넘기고, 기사 문자·앱 문의 답장 초안은 알림으로 와요. 알림에서 [보내기]·[고쳐서 보내기]·[무시]를 누르면 돼요. 보내기는 아침 8시~밤 9시만. 위쪽 알림줄에 '루모라 문자 대기 중'이 떠 있으면 정상이에요.", 15, false);
+    tv("✅ 등록된 폰이에요. 문자가 오면 바로 넘기고, 기사 문자·앱 문의 답장 초안은 알림으로 와요. 알림에서 [보내기]·[고쳐서 보내기]·[무시]를 누르면 돼요. 보내기는 아침 8시~밤 9시만(오배달 안내는 밤에도 바로). 위쪽 알림줄에 '루모라 문자 대기 중'이 떠 있으면 정상이에요.", 15, false);
     tv((smsOk ? "✅" : "⚠️") + " 문자 권한 " + (smsOk ? "허용됨" : "필요해요"), 15, true);
     if (!smsOk) btn("문자 권한 허용 (보내기·읽기)").setOnClickListener(v -> perms());
     tv((CpScan.allowed(this) ? "✅ 문자 바로 넘기기 켜짐 (인증번호 문자는 안 넘김)" : "⚠️ 문자 바로 넘기기 꺼짐 (문자 읽기 권한 필요)") + " · 마지막 확인 " + Api.sp(this).getString("cp_seen", "아직 없음"), 14, false);

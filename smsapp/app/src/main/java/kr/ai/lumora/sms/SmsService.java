@@ -16,7 +16,7 @@ import android.os.HandlerThread;
 import android.os.IBinder;
 import java.util.Calendar;
 
-/** 바로 보내기 (12/19 대표 "다음번엔 바로바로"): 앱을 계속 켜 두고 30초마다 보낼 문자를 확인. 08~21시만 확인. */
+/** 바로 보내기 (12/19 대표 "다음번엔 바로바로"): 앱을 계속 켜 두고 30초마다 보낼 문자를 확인. 보낼 시간(밤엔 오배달 안내만)은 서버가 정함 (12/25 대표 "이건 바로바로"). */
 public class SmsService extends Service {
   static final int EVERY_SEC = 30;
   static volatile boolean running = false;
@@ -35,7 +35,7 @@ public class SmsService extends Service {
     nm.createNotificationChannel(new NotificationChannel("wait", "문자 대기 (항상 켜짐)", NotificationManager.IMPORTANCE_MIN));
     PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, InboxActivity.class), PendingIntent.FLAG_IMMUTABLE);
     Notification n = new Notification.Builder(this, "wait").setSmallIcon(android.R.drawable.sym_action_email)
-      .setContentTitle("루모라 문자 대기 중").setContentText("문자 받기·답장 초안·보내기 켜짐 (보내기는 아침 8시~밤 9시)")
+      .setContentTitle("루모라 문자 대기 중").setContentText("문자 받기·답장 초안·보내기 켜짐 (밤 9시~아침 8시엔 오배달 안내만)")
       .setOngoing(true).setContentIntent(open).build();
     if (Build.VERSION.SDK_INT >= 34) startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
     else startForeground(7, n);
@@ -45,9 +45,7 @@ public class SmsService extends Service {
         while (running) {
           int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
           try { MsgScan.tick(getApplicationContext(), true); } catch (Exception e) { /* 다음 차례에 다시 */ }
-          if (h >= 8 && h < 21) {
-            try { Api.run(getApplicationContext()); } catch (Exception e) { /* 인터넷 끊김 등: 다음 차례에 다시 */ }
-          }
+          try { Api.run(getApplicationContext()); } catch (Exception e) { /* 인터넷 끊김 등: 다음 차례에 다시 */ }
           try { Thread.sleep(EVERY_SEC * 1000L); } catch (InterruptedException e) { break; }
         }
       });

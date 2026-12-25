@@ -69,7 +69,7 @@ public class MsgScan {
       if (res.optInt("add") > 0) Api.log(c, "문자 " + res.optInt("add") + "건 넘김");
       notifyAll(c, res.optJSONArray("list"));
       int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-      if (res.optBoolean("auto") && h >= 8 && h < 21) { try { Api.run(c); } catch (Exception ignore) {} }
+      if (res.optBoolean("auto")) { try { Api.run(c); } catch (Exception ignore) {} }
     }
     return res;
   }
