@@ -107,4 +107,30 @@ public class CpScan {
       return b.toString("UTF-8");
     } catch (Exception e) { return ""; }
   }
+
+  /** 1.9: 사진 조각 번호 목록 */
+  static JSONArray mmsImgs(ContentResolver cr, long id) {
+    JSONArray a = new JSONArray();
+    try (Cursor p = cr.query(Uri.parse("content://mms/part"), new String[]{"_id", "ct"}, "mid=" + id, null, "_id ASC")) {
+      while (p != null && p.moveToNext()) { String ct = p.getString(1); if (ct != null && ct.startsWith("image/")) a.put(p.getLong(0)); }
+    } catch (Exception ignore) {}
+    return a;
+  }
+
+  /** 1.9: 사진을 긴 쪽 1600px JPEG 로 줄여서 base64 */
+  static String imgB64(ContentResolver cr, long partId) {
+    Uri u = Uri.parse("content://mms/part/" + partId);
+    try {
+      android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options(); o.inJustDecodeBounds = true;
+      try (InputStream in = cr.openInputStream(u)) { android.graphics.BitmapFactory.decodeStream(in, null, o); }
+      int s = 1; while (Math.max(o.outWidth, o.outHeight) / (s * 2) >= 1600) s *= 2;
+      android.graphics.BitmapFactory.Options o2 = new android.graphics.BitmapFactory.Options(); o2.inSampleSize = s;
+      android.graphics.Bitmap bm; try (InputStream in = cr.openInputStream(u)) { bm = android.graphics.BitmapFactory.decodeStream(in, null, o2); }
+      if (bm == null) return "";
+      int w = bm.getWidth(), h = bm.getHeight(), mx = Math.max(w, h);
+      if (mx > 1600) { float f = 1600f / mx; android.graphics.Bitmap b2 = android.graphics.Bitmap.createScaledBitmap(bm, Math.round(w * f), Math.round(h * f), true); if (b2 != bm) bm.recycle(); bm = b2; }
+      ByteArrayOutputStream b = new ByteArrayOutputStream(); bm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, b); bm.recycle();
+      return android.util.Base64.encodeToString(b.toByteArray(), android.util.Base64.NO_WRAP);
+    } catch (Throwable e) { return ""; }
+  }
 }

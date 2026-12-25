@@ -20,7 +20,10 @@ import java.util.regex.Pattern;
 public class MsgScan {
   static final Pattern OTP = Pattern.compile("인증\\s*번호|인증\\s*코드|승인\\s*번호|확인\\s*코드|보안\\s*코드|verification|OTP|일회용\\s*비밀번호", Pattern.CASE_INSENSITIVE);
 
+  static final java.util.List<Object[]> IMG = new java.util.ArrayList<>();
+
   static synchronized JSONObject tick(Context c, boolean run) {
+    IMG.clear();
     String sec = Api.sp(c).getString("sec", "");
     if (sec.isEmpty() || !CpScan.allowed(c)) return null;
     ContentResolver cr = c.getContentResolver();
@@ -50,6 +53,15 @@ public class MsgScan {
         if (last) res = r;
         i += 60;
       } while (i < L.length());
+      for (Object[] x : IMG) {   // 사진은 한 장씩 (작게 줄여서). 실패하면 위치를 안 올려서 다음에 다시 (서버가 겹친 건 거름)
+        JSONObject m = (JSONObject) x[0]; JSONArray im = (JSONArray) x[1];
+        for (int k = 0; k < im.length(); k++) {
+          String b64 = CpScan.imgB64(cr, im.getLong(k)); if (b64.isEmpty()) continue;
+          JSONObject r = Api.post(new JSONObject().put("act", "msgimg").put("sec", sec).put("addr", m.optString("addr")).put("ms", m.optLong("ms"))
+            .put("box", m.optString("box")).put("n", k + 1).put("of", im.length()).put("b64", b64));
+          if (!r.optBoolean("ok")) { Api.log(c, "사진 넘기기 실패: " + r.optString("err")); return null; }
+        }
+      }
     } catch (Exception e) { return null; }   // 인터넷 끊김: 위치를 안 올렸으니 다음에 다시
     p.edit().putLong("m_si", mx[0]).putLong("m_mi", mx[1]).putLong("m_so", mx[2]).putLong("m_mo", mx[3])
       .putLong("cp_sms", mx[0]).putLong("cp_mms", mx[1]).putString("cp_seen", Api.now()).apply();
@@ -78,8 +90,12 @@ public class MsgScan {
       while (q != null && q.moveToNext()) {
         long id = q.getLong(0); if (id > mx[k]) mx[k] = id;
         String body = CpScan.mmsText(cr, id);
-        if (body.trim().isEmpty() || OTP.matcher(body).find()) continue;
-        L.put(new JSONObject().put("addr", addr(cr, id, type)).put("ms", q.getLong(1) * 1000L).put("body", body).put("box", box));
+        if (OTP.matcher(body).find()) continue;
+        JSONArray im = CpScan.mmsImgs(cr, id);   // 1.9 (12/25 대표 "사진도 읽어줬으면"): 사진 문자도 넘김
+        if (im.length() > 0) body = (body.trim().isEmpty() ? "" : body + "\n") + "[사진 " + im.length() + "장]";
+        if (body.trim().isEmpty()) continue;
+        JSONObject m = new JSONObject().put("addr", addr(cr, id, type)).put("ms", q.getLong(1) * 1000L).put("body", body).put("box", box);
+        L.put(m); if (im.length() > 0) IMG.add(new Object[]{m, im});
       }
     }
   }
