@@ -55,5 +55,5 @@ async function qcRes(mk){const L=QC.items,R=await MS.qref(mk,L,BIKE.year).catch(
  $('#qshop').onclick=()=>{rMnt.seg='shop';location.hash='#mnt'};
  $('#qedit').onclick=()=>{QC.st='edit';rQcmp2()};
  $('#qsave').onclick=()=>{const nm=Object.keys(MAP);const it=[...new Set(L.filter(x=>x.k!=='labor').map(x=>{const n=x.k==='tf'?'앞 타이어':x.k==='pf'?'앞 브레이크 패드':x.k==='drv'?'구동계 세트 (벨트 포함)':nm.find(n=>MAP[n]===x.k);return n||String(x.n||'').trim().slice(0,30)}).filter(Boolean))];
-  QPRE={items:it,cost:tot,memo:'견적서 비교로 저장'};QC={st:'start',items:[],total:null,mk:QC.mk};location.hash='#madd'}}
+  QPRE={items:it,cost:tot,memo:'견적서 비교로 저장',qj:nc?(over>0?'hi':'ok'):''};QC={st:'start',items:[],total:null,mk:QC.mk};location.hash='#madd'}}
 window.rQcmp2=rQcmp2;

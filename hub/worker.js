@@ -54,6 +54,12 @@ export default {
       const r = await room.fetch(req); const h = new Headers(r.headers); for (const [k, v] of Object.entries(cors(o))) h.set(k, v);
       return new Response(r.body, { status: r.status, headers: h });
     }
+    // 12/25 정비소 후기·별점: 읽기는 누구나(GET), 쓰기·신고는 바이크노트 로그인 손님만(POST)
+    if (u.pathname === '/rv') {
+      if (req.method !== 'GET' && req.method !== 'POST') return new Response('no', { status: 405 });
+      const r = await room.fetch(req); const h = new Headers(r.headers); for (const [k, v] of Object.entries(cors(o))) h.set(k, v); h.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      return new Response(r.body, { status: r.status, headers: h });
+    }
     if (u.pathname === '/ws' || u.pathname === '/api') {
       const r = await room.fetch(req);
       if (u.pathname === '/api') { const h = new Headers(r.headers); for (const [k, v] of Object.entries(cors(o))) h.set(k, v); return new Response(r.body, { status: r.status, headers: h }); }
@@ -256,6 +262,49 @@ export class Hub {
     return { ok: true, st, mk: mk ? mk.v : -1, hs: b.hs, bike: b.bike, jobs: b.jobs, reqs: b.reqs, rent: this.rentFor(c.list, phone, b.nm, b.rent), at, src, stale };
   }
 
+  // ── 정비소 후기·별점 (12/25 대표 승인 시안) ──
+  // 이 앱에 그 정비소 정비 기록이 있는 로그인 손님만 · 정비소마다 1명 1개(다시 쓰면 바뀜) · 이름·전화 없이 "기종 타는 손님" · 글 속 전화번호·링크는 가림 · 신고 3번이면 숨김
+  async rvAll() { if (!this.rvS) this.rvS = (await this.ctx.storage.get('rvsum')) || {}; return this.rvS; }
+  rvSum(L) { const v = L.filter(r => !r.h); if (!v.length) return null; const t = {}; v.forEach(r => (r.tg || []).forEach(g => { t[g] = (t[g] || 0) + 1; }));
+    const q = v.filter(r => r.qj === 'ok' || r.qj === 'hi'); return { n: v.length, s: Math.round(v.reduce((a, r) => a + r.s, 0) / v.length * 10) / 10, t, q: q.length, qo: q.filter(r => r.qj === 'ok').length }; }
+  async rvOne(n) { const sk = keyOf(n).slice(0, 40); if (!sk) return { ok: false }; const L = (await this.ctx.storage.get('rv:' + sk)) || [];
+    return { ok: true, sum: this.rvSum(L), list: L.filter(r => !r.h).sort((a, b) => b.at - a.at).slice(0, 60).map(r => ({ id: r.id, s: r.s, tg: r.tg, tx: r.tx, md: r.md, it: r.it, d: r.d, qj: r.qj || '', at: r.at })) }; }
+  async rvSave(sk, L) { L = L.slice(-300); await this.ctx.storage.put('rv:' + sk, L); const S = await this.rvAll(), x = this.rvSum(L); if (x) S[sk] = x; else delete S[sk]; await this.ctx.storage.put('rvsum', S); }
+  async rvBundle(m, ip, need) {
+    const phone = String(m && m.phone || '').replace(/\D/g, ''), tok = String(m && m.tok || ''), name = clean(m && m.cname).slice(0, 20);
+    if (!/^(01\d{8,9}|00\d{12})$/.test(phone) || !/^[0-9a-f]{32}$/.test(tok)) { this.bad(ip); return { r: { ok: false, err: '다시 로그인해 주세요', relogin: true } }; }
+    const id = await sha('cu|' + phone + '|' + tok), k = await this.cuKey(phone, tok); let b = null; const e = await this.ctx.storage.get('cu:' + id);
+    if (e) { try { const dc = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); b = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: dc(e.iv) }, k, dc(e.d)))); } catch (x) { b = null; } }
+    if (!b || (need && !need(b))) { const r = await this.cuFetch(phone, tok, name, id, k, 1); if (!r.ok) { if (r.relogin) this.bad(ip); return { r }; } b = r.b; }
+    if (!/^[0-9a-f]{16}$/.test(b.hs || '')) return { r: { ok: false, err: '다시 로그인해 주세요', relogin: true } };
+    return { b, pid: (await this.stPid(b.hs)).slice(0, 14) };
+  }
+  async rvPost(m, ip) {
+    const op = String(m && m.op || ''), sk = keyOf(m && m.shop).slice(0, 40);
+    if (op === 'adel') { if (!this.env.HUB_WRITE || m.w !== this.env.HUB_WRITE) { this.bad(ip); return { ok: false }; } const L = (await this.ctx.storage.get('rv:' + sk)) || []; const r = L.find(x => x.id === m.id); if (!r) return { ok: false, err: '없음' }; r.h = 1; await this.rvSave(sk, L); return { ok: true }; }
+    if (!sk) return { ok: false, err: '정비소를 확인해 주세요' };
+    const bk = b => { try { return JSON.parse(b.bike || '{}') || {}; } catch (e) { return {}; } };
+    const mine = b => (Array.isArray(bk(b).hist) ? bk(b).hist : []).filter(h => h && keyOf(h.shop) === sk);
+    const A = await this.rvBundle(m, ip, op === 'add' ? b => mine(b).length > 0 : null); if (A.r) return A.r;
+    const L = (await this.ctx.storage.get('rv:' + sk)) || [];
+    if (op === 'my') { const r = L.find(x => x.p === A.pid && !x.h); return { ok: true, can: mine(A.b).length > 0, my: r ? { s: r.s, tg: r.tg, tx: r.tx } : null }; }
+    if (op === 'del') { const n = L.filter(x => x.p !== A.pid); if (n.length !== L.length) await this.rvSave(sk, n); return { ok: true }; }
+    if (op === 'rp') { const r = L.find(x => x.id === m.id); if (!r) return { ok: false, err: '없는 후기예요' }; if (r.p === A.pid) return { ok: false, err: '내 후기예요' };
+      r.rp = r.rp || []; if (!r.rp.includes(A.pid)) r.rp.push(A.pid); if (r.rp.length >= 3) r.h = 1; await this.rvSave(sk, L); return { ok: true }; }
+    if (op !== 'add') return { ok: false, err: '형식' };
+    const H = mine(A.b); if (!H.length) return { ok: false, err: '이 정비소 정비 기록을 먼저 저장해 주세요', need: 1 };
+    const s = Math.round(+m.s); if (!(s >= 1 && s <= 5)) return { ok: false, err: '별점을 골라 주세요' };
+    const TG = ['ok', 'ex', 'fa', 'ki', 're', 'hi', 'sl'], tg = [...new Set((Array.isArray(m.tg) ? m.tg : []).map(String).filter(g => TG.includes(g)))];
+    const tx = String(m.tx || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300)
+      .replace(/https?:\/\/\S+|www\.\S+/gi, '(링크 가림)').replace(/(?:\+?\d[\d\s\-.]{6,}\d)/g, '(번호 가림)').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '(메일 가림)').slice(0, 200);
+    const h = H.find(x => x.id === m.hid) || H.slice().sort((a, b) => String(b.d || '').localeCompare(String(a.d || '')))[0];
+    const it = (Array.isArray(h.items) ? h.items : []).slice(0, 4).map(x => clean(x).slice(0, 24)).filter(Boolean);
+    const old = L.find(x => x.p === A.pid), rest = L.filter(x => x.p !== A.pid);
+    const rid = old && old.id || b64(crypto.getRandomValues(new Uint8Array(6)));
+    rest.push({ id: rid, p: A.pid, s, tg, tx, md: clean(bk(A.b).model).slice(0, 20), it, d: /^\d{4}-\d{2}/.test(String(h.d || '')) ? String(h.d).slice(0, 7) : '', qj: ['ok', 'hi'].includes(h.qj) ? h.qj : '', at: Date.now(), rp: old && old.rp || [], h: old && old.h || 0 });
+    await this.rvSave(sk, rest); return { ok: true, sum: this.rvSum(rest) };
+  }
+
   // ── 손님 통계 장부 (12/25 대표 "손님데이터를 쌓고 싶은거지") ──
   // 이름·전화·번호판·메모 없이 기종·연식·km·교체·정비 항목·가격·정비소만. 가명 번호(pid)는 저장창구 손님 지문(hs)+서버 비밀로 만듦 → 서버 비밀 없이는 사람을 못 찾음(개인정보 보호법 제28조의2·28조의4)
   async stKey() { if (!this.sK) { let raw = await this.ctx.storage.get('sk'); if (!raw) { await this.key(); raw = await this.ctx.storage.get('sk'); } this.sK = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('stk|' + raw)), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']); this.sR = raw; } return this.sK; }
@@ -330,6 +379,13 @@ export class Hub {
       if (this.lim(ip, 'cu', 240, 60000) || this.isBad(ip)) return tooMany();
       let m; try { m = await req.json(); } catch (e) { return Response.json({ ok: false, err: '형식' }, { status: 400 }); }
       return Response.json(await this.cu(m, ip), { headers: { 'cache-control': 'no-store' } });
+    }
+    if (u.pathname === '/rv') {
+      if (req.method === 'GET') { if (this.lim(ip, 'rvg', 600, 60000)) return tooMany(); const n = u.searchParams.get('n');
+        return Response.json(n ? await this.rvOne(n) : { ok: true, s: await this.rvAll() }, { headers: { 'cache-control': n ? 'no-store' : 'public, max-age=30' } }); }
+      if (this.lim(ip, 'rvp', 30, 60000) || this.isBad(ip)) return tooMany();
+      let m; try { m = await req.json(); } catch (e) { return Response.json({ ok: false, err: '형식' }, { status: 400 }); }
+      return Response.json(await this.rvPost(m, ip), { headers: { 'cache-control': 'no-store' } });
     }
     if (u.pathname === '/sig') {
       let m; try { m = await req.json(); } catch (e) { return Response.json({ t: 'err' }, { status: 400 }); }
