@@ -8,6 +8,9 @@
 <link rel="manifest" href="/m/manifest.webmanifest">
 <link rel="icon" href="/m/bn-192.png">
 <link rel="apple-touch-icon" href="/m/bn-192.png">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://accounts.google.com">
 <style>
 [hidden]{display:none!important}
 :root{--acc:#1C1C1C;--acc2:#127F57;--ink:#17191B;--bg:#F3F1EE;--card:#fff;--mute:#5E656B;--line:#E6E3DF;--soft:#F3F1EE;--accbg:#EAF6F0}
@@ -377,18 +380,29 @@ function renderLogin(){$('#nav').hidden=true;const rc=!!ls.get('rcode');$('#app'
  <p class="err" id="lerr" role="alert" style="margin:0;text-align:center"></p>
  <p class="note" style="margin:0;text-align:center;line-height:1.6">비밀번호 없이 구글 계정으로 바로 시작해요.<br>휴대폰을 바꿔도 기록이 그대로 남아요.</p></div>
  <p style="text-align:center;margin:20px 0 0"><a href="/?bn=1" id="lrider" style="color:var(--mute,#6b7280);font-size:14px;text-decoration:underline;text-underline-offset:3px">기사앱 계정으로 로그인</a></p></main></div>`;
+ if(!renderLogin.w){renderLogin.w=1;fetch(X,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:'{"act":"cu_glogin","cred":""}'}).catch(()=>{})}
  gsiLoad().then(()=>{const el=$('#gbtn');if(!el||!el.isConnected)return;google.accounts.id.initialize({client_id:GCID,callback:gCred,ux_mode:'popup',auto_select:false,cancel_on_tap_outside:true,use_fedcm_for_prompt:true});
   el.innerHTML='';google.accounts.id.renderButton(el,{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'pill',logo_alignment:'center',width:Math.max(220,Math.min(360,el.clientWidth||320)),locale:'ko'})})
  .catch(()=>{const el=$('#gbtn');if(el)el.innerHTML='<span class="err" style="text-align:center">구글 로그인을 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요.</span>'})}
-async function gCred(resp){const e=$('#lerr');if(e)e.textContent='확인하는 중이에요…';
- try{const r=await api({act:'cu_glogin',cred:resp&&resp.credential});if(!r||!r.ok)throw new Error((r&&r.err)||'로그인하지 못했어요');
+let GLP=null,GLT=0;
+function jwtP(c){try{const b=String(c||'').split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))))}catch(e){return null}}
+function gDone(r){if(!r||!r.ok)throw new Error((r&&r.err)||'로그인하지 못했어요');
   ME={name:r.name,phone:r.phone,tok:r.tok,hs:r.hs};['name','phone','tok','hs'].forEach(k=>ls.set(k,ME[k]));ls.set('email',r.email||'');ls.set('tel',r.tel||'');
   KMD=null;ls.set('kmd','null');ls.set('kmdf','');RT=null;ls.set('rt','null');ls.set('pend','');RENT=null;RENT_T=0;ls.set('rent','null');
   BIKE={};if(r.bike){try{BIKE=JSON.parse(r.bike)||{}}catch(x){BIKE={}}}ls.set('bike',JSON.stringify(BIKE));ls.set('seen',JSON.stringify((BIKE.hist||[]).map(h=>h.id)));
-  bnJobs(r.jobs);location.hash=(!BIKE.model||!Number(BIKE.km))?'#setup':'#home';render();loadReq()}
- catch(x){if(e)e.textContent=x.message||'로그인하지 못했어요'}}
+  bnJobs(r.jobs);return r}
+async function gCred(resp){const e=$('#lerr'),c=resp&&resp.credential,pl=jwtP(c);
+ if(!pl||!pl.email){if(e)e.textContent='확인하는 중이에요…';try{gDone(await api({act:'cu_glogin',cred:c}));location.hash=(!BIKE.model||!Number(BIKE.km))?'#setup':'#home';render();loadReq()}catch(x){if(e)e.textContent=x.message||'로그인하지 못했어요'}return}
+ // 서버 확인을 기다리지 않고 '처음 한 번만' 화면을 바로 보여 줌 (확인은 뒤에서)
+ const t=++GLT;ls.set('email',String(pl.email).slice(0,80));BIKE={};
+ GLP=api({act:'cu_glogin',cred:c}).then(gDone);
+ history.replaceState(null,'','#setup');rSetup(1);
+ GLP.then(()=>{if(t!==GLT)return;GLP=null;loadReq();const sc=document.querySelector('#smd');
+   if(!sc){render();return}if(BIKE.model&&Number(BIKE.km)&&!rSetup.touched){location.hash='#home'}
+   else if(sc){if(BIKE.model&&!sc.value)sc.value=BIKE.model;const y=$('#syr'),k=$('#skm'),tl=$('#stl');if(y&&!y.value&&BIKE.year)y.value=BIKE.year;if(k&&!k.value&&Number(BIKE.km))k.value=BIKE.km;if(tl&&!tl.value&&ls.get('tel'))tl.value=ls.get('tel')}})
+ .catch(x=>{if(t!==GLT)return;GLP=null;ME.tok='';ls.set('tok','');history.replaceState(null,'','#home');renderLogin();const e2=$('#lerr');if(e2)e2.textContent=x.message||'로그인하지 못했어요'})}
 // 처음 한 번만 (구글 로그인 뒤): 내 오토바이·주행거리·전화번호(선택)
-function rSetup(){$('#nav').hidden=true;const em=ls.get('email');
+function rSetup(pre){$('#nav').hidden=true;rSetup.touched=0;const em=ls.get('email');
  $('#app').innerHTML=`<div class="login"><div class="hd"><div><span class="brand"><img src="/m/bn-192.png" alt="" class="lg" width="30" height="30" decoding="async">LUMORA<small>바이크노트</small></span></div><h1>처음 한 번만</h1><p style="margin:8px 0 0;opacity:.85;font-size:15px">내 오토바이를 알려 주시면 교체 시기를 챙겨 드려요.</p></div>
  <main><div class="card" style="display:flex;flex-direction:column;gap:12px">
  ${em?`<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--bg2,#f2f4f6);font-size:14px"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.4 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(em)}</span></div>`:''}
@@ -398,8 +412,10 @@ function rSetup(){$('#nav').hidden=true;const em=ls.get('email');
  <p class="err" id="serr" role="alert" style="margin:0"></p><button class="btn acc full" id="sgo" type="button">시작하기</button>
  <button type="button" id="sskip" style="background:none;border:0;color:var(--mute,#6b7280);font-size:14px;padding:6px;cursor:pointer">나중에 할게요</button></div></main></div>`;
  const mi=$('#smd');mi.onclick=()=>{if(!mi.readOnly)return;msLoad().then(()=>MS.pick(MS.mKey(mi.value),(k,n)=>{mi.value=n},{name:mi.value,free:()=>{mi.readOnly=false;mi.value='';mi.placeholder='기종 직접 입력';mi.focus()}})).catch(()=>{mi.readOnly=false;mi.focus()})};
- $('#sskip').onclick=()=>{location.hash='#home'};
- $('#sgo').onclick=async()=>{const er=$('#serr'),md=mi.value.trim().slice(0,30),yr=$('#syr').value.replace(/\D/g,'').slice(0,4),km=Number($('#skm').value.replace(/\D/g,''))||0,tl=$('#stl').value.replace(/\D/g,'');
+ $('#app').firstElementChild.addEventListener('input',()=>{rSetup.touched=1});mi.addEventListener('click',()=>{rSetup.touched=1});
+ const wl=async(b)=>{if(!GLP)return true;const er=$('#serr'),tx=b.textContent;b.disabled=true;b.textContent='확인하는 중…';try{await GLP;return true}catch(x){return false}finally{if(b.isConnected){b.disabled=false;b.textContent=tx}}};
+ $('#sskip').onclick=async function(){if(await wl(this))location.hash='#home'};
+ $('#sgo').onclick=async function(){if(!await wl(this))return;const er=$('#serr'),md=mi.value.trim().slice(0,30),yr=$('#syr').value.replace(/\D/g,'').slice(0,4),km=Number($('#skm').value.replace(/\D/g,''))||0,tl=$('#stl').value.replace(/\D/g,'');
   if(yr&&(+yr<1980||+yr>new Date().getFullYear()+1)){er.textContent='연식을 확인해 주세요';return}if(tl&&!/^01\d{8,9}$/.test(tl)){er.textContent='전화번호를 확인해 주세요';return}
   if(md)BIKE.model=md;if(yr)BIKE.year=yr;if(km&&km!==Number(BIKE.km)){BIKE.km=km;BIKE.kmAt=new Date().toISOString()}saveBike();
   if(tl!==(ls.get('tel')||'')){ls.set('tel',tl);api({act:'cu_tel',tel:tl}).catch(()=>{})}location.hash='#home'}}
