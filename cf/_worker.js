@@ -79,7 +79,7 @@ async function quote(q, e) {
     method: 'POST',
     headers: {'content-type': 'application/json', 'x-api-key': String(e.ANTHROPIC_KEY).trim(), 'anthropic-version': '2023-06-01'},
     body: JSON.stringify({
-      model: e.AI_QMODEL || 'claude-sonnet-5-5', max_tokens: 1500, thinking: {type: 'disabled'},
+      model: e.AI_QMODEL || 'claude-sonnet-5-5', max_tokens: 1500, thinking: {type: 'between_tools'},
       messages: [{role: 'user', content: [
         {type: 'image', source: {type: 'base64', media_type: 'image/jpeg', data: img}},
         {type: 'text', text: QUOTE}]}]
