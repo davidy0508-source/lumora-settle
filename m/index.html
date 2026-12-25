@@ -533,17 +533,17 @@ function bindPics(){const re=()=>{$('#picw').innerHTML=picUI();bindPics()};
 
 // 앱 안 카메라 (2026-12-16): 바깥 카메라 앱을 열면 폰이 앱을 정리해 "메모리 부족"이 뜨는 문제 → 화면 안에서 바로 촬영
 let CAM=null;
-async function camOpen(done,mx){
+async function camOpen(done,mx){if(document.getElementById('camov'))return;
  const ov=document.createElement('div');ov.id='camov';ov.innerHTML='<video playsinline autoplay muted></video><div class="cbar"><button type="button" class="cx" aria-label="닫기">✕</button><button type="button" class="cs" aria-label="촬영"></button><button type="button" class="cf" aria-label="카메라 전환">⟲</button></div><div class="cmsg"></div>';
  document.body.appendChild(ov);const v=ov.querySelector('video');let face='environment';
  const stop=()=>{if(CAM){CAM.getTracks().forEach(t=>t.stop());CAM=null}};
- const start=async()=>{stop();try{CAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:face},width:{ideal:1920},height:{ideal:1080}},audio:false});v.srcObject=CAM;ov.querySelector('.cmsg').textContent=''}catch(e){ov.querySelector('.cmsg').textContent='카메라를 쓸 수 없어요. 폰 설정에서 카메라 권한을 허용하거나 [앨범]으로 올려 주세요.'}};
- const close=()=>{stop();ov.remove()};
+ const start=async()=>{stop();try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:face},width:{ideal:1920},height:{ideal:1080}},audio:false});if(!ov.isConnected){st.getTracks().forEach(t=>t.stop());return}CAM=st;v.srcObject=CAM;ov.querySelector('.cmsg').textContent=''}catch(e){ov.querySelector('.cmsg').textContent='카메라를 쓸 수 없어요. 폰 설정에서 카메라 권한을 허용하거나 [앨범]으로 올려 주세요.'}};
+ const close=()=>{stop();v.srcObject=null;ov.remove();window.LCAM&&LCAM.off()};window.LCAM&&LCAM.on(close);
  ov.querySelector('.cx').onclick=close;
  ov.querySelector('.cf').onclick=()=>{face=face==='environment'?'user':'environment';start()};
- ov.querySelector('.cs').onclick=()=>{if(!v.videoWidth)return;const m=mx||1024,k=Math.min(1,m/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',mx?.82:.68);close();done(d)};
+ ov.querySelector('.cs').onclick=()=>{if(!v.videoWidth)return;const m=mx||1024,k=Math.min(1,m/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',mx?.82:.68);c.width=c.height=0;close();done(d)};
  await start();}
-function shrink(f,mx){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=mx||1024,s=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',mx?.82:.68))};im.onerror=no;im.src=u})}
+function shrink(f,mx){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=mx||1024,s=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',mx?.82:.68);c.width=c.height=0;ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 function chipsUI(id,list,multi){return `<div class="chips" id="${id}">${list.map(x=>`<button type="button" class="chip" aria-pressed="false" data-c="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
 function bindChips(id,multi){document.querySelectorAll('#'+id+' .chip').forEach(b=>b.onclick=()=>{if(!multi)document.querySelectorAll('#'+id+' .chip').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')})}
 const picked=id=>[...document.querySelectorAll('#'+id+' .chip[aria-pressed=true]')].map(b=>b.dataset.c);
@@ -674,7 +674,7 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
 render();if(ME.tok){rtSync();loadKmd();cuAll(1).then(j=>{if(!j){bikeSync();loadReq();rentPull()}})}
-const BNV='bnc-m-v57';   // sw.js 캐시 이름과 같게 유지
+const BNV='bnc-m-v58';   // sw.js 캐시 이름과 같게 유지
 async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
   if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
     try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
@@ -689,5 +689,5 @@ function bnBurst(){clearTimeout(bnBurst._t);let n=0;const go=()=>{if(document.vi
 setInterval(()=>{if(document.visibilityState==='visible'&&ME.tok&&!BNQ.busy&&!bikeSync.on&&!location.hash.startsWith('#madd'))bikeSync();},15000);   // 열어 둔 동안 15초마다 기사앱 기록 확인
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME.tok)bikeSync()});
 </script>
-<script src="/incam.js?v=1" defer></script><script src="/rt.js?v=4" defer></script></body>
+<script src="/incam.js?v=2" defer></script><script src="/rt.js?v=4" defer></script></body>
 </html>
