@@ -109,7 +109,8 @@ img{-webkit-user-drag:none}
 .obc .obs{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #EEECE9}.obc .obs:first-of-type{margin-top:8px}.obc .no{width:28px;height:28px;border-radius:50%;background:#EEECE9;color:var(--mute);display:grid;place-items:center;font-weight:800;font-size:14px;flex-shrink:0}.obc .obs.on .no{background:var(--ink,#1A1A1A);color:#fff}.obc .obs.ok .no{background:#169C6B;color:#fff}.obc .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.obc .tx b{font-size:15px}.obc .obs:not(.on):not(.ok) .tx{opacity:.5}.obc .tx small{font-size:12.5px;color:var(--mute)}.obc .obs .btn{height:40px;padding:0 16px;flex-shrink:0}
 .nxc .nx{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:10px}.nxc .nm{font-size:14px;color:var(--mute)}.nxc .lf{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.15}.nxc .lf small{font-size:14px;font-weight:600;margin-left:3px}.nxc .lf.w{color:#B35C00;font-size:22px}.nxc .nx .btn{height:42px;padding:0 14px;flex-shrink:0}.nxc .pb{height:8px;border-radius:4px;background:#EEECE9;margin:12px 0 2px;overflow:hidden}.nxc .pb i{display:block;height:100%;background:#169C6B;border-radius:4px}.nxc .pb i.w{background:#E07B00}
 .tiles.t3{grid-template-columns:1fr 1fr 1fr}.tiles.t3 .tile{min-height:96px;padding:14px 12px}.bnr .bb{display:flex;gap:6px;flex-shrink:0}.bnr .bb a,.bnr .bb button{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;border:1px solid #E2E0DC;background:none;color:inherit;padding:0}
-.nxc .nal{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px;border-radius:14px;border:0;background:#EEF7F2;color:inherit;text-align:left;cursor:pointer;font:inherit}.nxc .nal>span:first-child{font-size:20px}.nxc .nal>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}.nxc .nal b{font-size:14.5px;color:#0F7A52}.nxc .nal small{font-size:12px;color:var(--mute)}.nxc .nal i{font-style:normal;color:#0F7A52;font-size:20px}.nxc .nal[hidden]{display:none}
+.nxc .nal{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px;border-radius:14px;border:0;background:#EEF7F2;color:inherit;text-align:left;cursor:pointer;font:inherit}.nxc .nal>span:first-child{font-size:20px}
+.iosg{position:fixed;inset:0;z-index:320}.iosg .bk{position:absolute;inset:0;background:#0008}.iosg .sh{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#fff;color:#17191B;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));font-size:15px;line-height:1.5}.iosg h3{margin:0 0 8px;font-size:18px}.iosg .st{display:flex;gap:10px;margin:10px 0;align-items:flex-start}.iosg .st>b{background:#17191B;color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:none}.iosg p{color:#6B6560;font-size:13px;margin:6px 0 0}.iosg .ok{margin-top:14px;width:100%;min-height:48px;border:0;border-radius:14px;background:#17191B;color:#fff;font:inherit;font-weight:700;cursor:pointer}.nxc .nal>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}.nxc .nal b{font-size:14.5px;color:#0F7A52}.nxc .nal small{font-size:12px;color:var(--mute)}.nxc .nal i{font-style:normal;color:#0F7A52;font-size:20px}.nxc .nal[hidden]{display:none}
 .callb{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:16px;background:#169C6B;color:#fff;font-weight:800;font-size:17px}
 .pc2{background:var(--card);border-radius:18px;padding:16px}.pc2 .r{display:flex;justify-content:space-between;align-items:center;gap:8px}.pc2 .r b{font-size:16.5px}
 .pill{font-size:12.5px;font-weight:800;border-radius:99px;padding:4px 10px;white-space:nowrap;background:var(--soft);color:var(--mute)}.pill.wn{background:#FFF1E2;color:#B35C00}.pill.ok{background:var(--accbg);color:var(--acc2)}.pill.dn{background:#B35C00;color:#fff}
@@ -136,6 +137,18 @@ img{-webkit-user-drag:none}
  B.onclick=async()=>{if(!ev)return;ev.prompt();const r=await ev.userChoice;if(r.outcome==='accepted')el.hidden=true;ev=null};
  document.getElementById('instX').onclick=()=>{el.hidden=true;try{localStorage.setItem('inst_off',Date.now())}catch(e){}};
  addEventListener('appinstalled',()=>el.hidden=true);})();
+</script>
+<script>
+// 12/25 카톡·네이버 등 앱 속 브라우저: 구글 로그인이 막힘 → Safari/크롬으로 열기 (로그인 전만)
+(()=>{const ua=navigator.userAgent;if(!/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|BAND\//i.test(ua))return;let t='';try{t=localStorage.getItem('bm_tok')||''}catch(e){}if(t)return;
+ const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),kk=/KAKAOTALK/i.test(ua),u=location.href,br=ios?'Safari로':'크롬으로',app=kk?'카카오톡':'이 앱';
+ const go=kk?'kakaotalk://web/openExternal?url='+encodeURIComponent(u):ios?'x-safari-'+u:'intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end';
+ const o=document.createElement('div');o.id='iab';o.setAttribute('role','dialog');o.setAttribute('aria-label',br+' 열기');
+ o.style.cssText='position:fixed;inset:0;z-index:999;background:#17191B;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:28px 28px calc(28px + env(safe-area-inset-bottom));font-size:16px;line-height:1.55;overflow-y:auto';
+ o.innerHTML='<div style="max-width:420px;width:100%;margin:0 auto"><img src="/m/bn-192.png" alt="" width="64" height="64" style="border-radius:16px;margin-bottom:18px"><div style="font-size:22px;font-weight:800;margin-bottom:10px">'+app+' 안에서는<br>구글 로그인이 안 돼요</div><div style="opacity:.85">구글이 앱 속 브라우저 로그인을 막아요.<br>아래 버튼을 누르면 '+br+' 열려요.</div><a id="iabGo" href="'+go+'" style="margin-top:24px;min-height:52px;border-radius:14px;background:#169C6B;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;text-decoration:none">'+br+' 열기</a><button type="button" id="iabCp" style="margin-top:10px;width:100%;min-height:44px;border:0;background:none;color:#fff;opacity:.75;font:inherit;cursor:pointer">주소 복사하기</button><div id="iabM" aria-live="polite" style="min-height:22px;text-align:center;font-size:14px;opacity:.85"></div></div>';
+ document.body.appendChild(o);
+ document.getElementById('iabCp').onclick=async()=>{const M=document.getElementById('iabM');let ok=0;try{await navigator.clipboard.writeText(u);ok=1}catch(e){try{const x=document.createElement('textarea');x.value=u;x.style.cssText='position:fixed;opacity:0;font-size:16px';document.body.appendChild(x);x.select();ok=document.execCommand('copy');x.remove()}catch(e2){}}
+  M.textContent=ok?'주소를 복사했어요. '+(ios?'Safari':'크롬')+' 주소창에 붙여 넣어 주세요':'주소: '+u};})();
 </script>
 <div class="app" id="app"></div>
 <nav class="bot" id="nav" hidden><div>
@@ -343,7 +356,7 @@ function rMnt(){const seg=rMnt.seg||'all',foc=rMnt.focus;rMnt.focus=0;
 let QC={st:'start',items:[],total:null,mk:''},QPRE=null,QCP=null;
 function rQcmp(){(QCP||(QCP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='/m/qc.js?v=2';s.onload=ok;s.onerror=()=>{QCP=null;no()};document.head.appendChild(s)}))).then(()=>window.rQcmp2()).catch(()=>{toast('인터넷 연결을 확인해 주세요')})}
 // 정비소 후기·별점 (12/25): 화면 코드는 들어갈 때만 불러옴 (/m/rv.js)
-let RVJ=null;const rvJs=()=>RVJ||(RVJ=new Promise((ok,no)=>{const s=document.createElement('script');s.src='/m/rv.js?v=1';s.onload=ok;s.onerror=()=>{RVJ=null;no()};document.head.appendChild(s)}));
+let RVJ=null;const rvJs=()=>RVJ||(RVJ=new Promise((ok,no)=>{const s=document.createElement('script');s.src='/m/rv.js?v=2';s.onload=ok;s.onerror=()=>{RVJ=null;no()};document.head.appendChild(s)}));
 function rShop(){rvJs().then(()=>window.rShop2()).catch(()=>{toast('인터넷 연결을 확인해 주세요')})}
 function rvAsk(shop,hid){let k={};try{k=JSON.parse(ls.get('rvsk')||'{}')||{}}catch(e){}const key=String(shop).replace(/\s/g,'');if(k[key]&&Date.now()-k[key]<30*864e5)return;rvJs().then(()=>window.rvSheet(shop,hid,1)).catch(()=>{})}
 function rMadd(){const sel=new Set(),today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
@@ -637,7 +650,12 @@ window.addEventListener('hubfile',e=>{if(e.detail&&e.detail.p==='sig/cu'&&ME&&ME
 async function loadReq(re){try{if(await cuAll(1)){if(re)render();return}const r=await api({act:'cu_mine'});if(r.ok){REQ=r.list||[];ls.set('req',JSON.stringify(REQ));if(re||['home','req'].includes(view()))render()}}catch(e){}}
 
 // ── 알림 (웹 푸시: 답변·완료)
-async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hidden=true;fcmReg();return}if(!('serviceWorker' in navigator)||!('PushManager' in window)){b.hidden=true;return}
+function IOSW(){const ua=navigator.userAgent;return (/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches}
+function iosGuide(){if($('#iosg'))return;const o=document.createElement('div');o.id='iosg';o.className='iosg';o.setAttribute('role','dialog');o.setAttribute('aria-label','홈 화면에 추가하기');
+ const st=(n,t)=>`<div class="st"><b>${n}</b><span>${t}</span></div>`;
+ o.innerHTML=`<div class="bk"></div><div class="sh"><h3>📲 아이폰: 홈 화면에 추가하기</h3>${st(1,'화면 아래 <b>공유 버튼(□↑)</b>을 눌러요')}${st(2,'<b>홈 화면에 추가</b>를 눌러요')}${st(3,'홈 화면의 <b>바이크노트</b> 아이콘으로 열고 <b>알림 받기</b>를 눌러요')}<p>홈 화면 앱은 처음 한 번 구글 로그인을 다시 해요</p><button type="button" class="ok">알겠어요</button></div>`;
+ document.body.appendChild(o);const x=()=>o.remove();o.querySelector('.bk').onclick=x;o.querySelector('.ok').onclick=x;o.querySelector('.ok').focus()}
+async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hidden=true;fcmReg();return}if(!('serviceWorker' in navigator)||!('PushManager' in window)){if(IOSW()){if(b.classList.contains('nal'))b.innerHTML='<span aria-hidden="true">📲</span><span><b>홈 화면에 추가하면 교체 알림이 와요</b><small>아이폰은 Safari 공유 버튼(□↑) → 홈 화면에 추가</small></span><i aria-hidden="true">›</i>';else b.textContent='📲 홈 화면에 추가하고 알림 받기';b.hidden=false;b.onclick=iosGuide}else b.hidden=true;return}
  try{const r=await navigator.serviceWorker.getRegistration('/m/');const s=r&&await r.pushManager.getSubscription();if(s&&Notification.permission==='granted'){b.hidden=true;return}}catch(e){}
  if(Notification.permission==='denied'){if(b.classList.contains('nal')){const q=b.querySelector('small');if(q)q.textContent='알림이 차단돼 있어요 · 폰 설정에서 허용해 주세요'}else b.textContent='🔕 알림이 차단돼 있어요 (폰 설정에서 허용)';b.disabled=true;return}
  b.onclick=async()=>{b.disabled=true;try{const r=await navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'});await navigator.serviceWorker.ready;
@@ -651,7 +669,7 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
 render();if(ME.tok){rtSync();loadKmd();cuAll(1).then(j=>{if(!j){bikeSync();loadReq();rentPull()}})}
-const BNV='bnc-m-v55';   // sw.js 캐시 이름과 같게 유지
+const BNV='bnc-m-v56';   // sw.js 캐시 이름과 같게 유지
 async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
   if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
     try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
