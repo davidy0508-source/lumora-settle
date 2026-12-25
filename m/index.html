@@ -536,8 +536,8 @@ function rentOld(){return api({act:'cu_rent'}).then(r=>{RENT_P=null;if(r&&r.ok){
 const HUBCU='https://lumora-hub.lumora-kr.workers.dev/cu';let CUP=null,CUT=0;
 function cuAll(force){if(!ME.tok||!ME.phone)return Promise.resolve(null);if(CUP)return CUP;if(!force&&Date.now()-CUT<15e3)return Promise.resolve(null);
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000),csb=csBody();
- CUP=fetch(HUBCU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({phone:ME.phone,cname:ME.name,tok:ME.tok},csb)),signal:ac.signal,credentials:'omit'}).then(r=>r.json())
-  .then(j=>{if(j&&j.relogin){logout();return null}if(!j||!j.ok)return null;CUT=Date.now();if(csb.st){if(ls.get('cs_mk')===String(csb.mk)&&ls.get('cs_st')===(csb.st==='off'?'0':'1'))ls.set('csq','')}else if(ls.get('csq')!=='1'){if(j.mk===0||j.mk===1){ls.set('cs_mk',String(j.mk));ls.set('cs','1');const q=document.querySelector('.cs');if(q&&q.querySelector('#csok').textContent.includes('시작'))q.remove()}if(j.st===0||j.st===1)ls.set('cs_st',String(j.st))}cuApply(j);return j}).catch(()=>null).finally(()=>{clearTimeout(tm);CUP=null});return CUP}
+ CUP=fetch(HUBCU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({phone:ME.phone,cname:ME.name,tok:ME.tok},csb,force===2?{fresh:1}:{})),signal:ac.signal,credentials:'omit'}).then(r=>r.json())
+  .then(j=>{if(j&&j.relogin){logout();return null}if(!j||!j.ok)return null;CUT=Date.now();if(csb.st){if(ls.get('cs_mk')===String(csb.mk)&&ls.get('cs_st')===(csb.st==='off'?'0':'1'))ls.set('csq','')}else if(ls.get('csq')!=='1'){if(j.mk===0||j.mk===1){ls.set('cs_mk',String(j.mk));ls.set('cs','1');const q=document.querySelector('.cs');if(q&&q.querySelector('#csok').textContent.includes('시작'))q.remove()}if(j.st===0||j.st===1)ls.set('cs_st',String(j.st))}cuApply(j);if(j.stale)setTimeout(()=>cuAll(2),30);return j}).catch(()=>null).finally(()=>{clearTimeout(tm);CUP=null});return CUP}   // stale = 서버 보관본 먼저(빠름), 바로 뒤에서 새로 받음
 /* 개인정보·알림 동의 (12/25 대표 "구글로 로그인하기 할때 동의"): [필수] 안내 / [안내] 가명 통계(동의 불필요, 끌 수 있음 — 보호법 제28조의2) / [선택] 홍보 연락(제22조①7호, 처음엔 꺼짐, 안 해도 앱 그대로 — 제22조⑤) */
 function csBody(){return ls.get('csq')==='1'?{st:ls.get('cs_st')==='0'?'off':'on',mk:ls.get('cs_mk')==='1'?1:0}:{}}
 function csSheet(first){if(document.querySelector('.cs'))return;const st=ls.get('cs_st')!=='0',mk=ls.get('cs_mk')==='1';
@@ -597,7 +597,7 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
 render();if(ME.tok){rtSync();loadKmd();cuAll(1).then(j=>{if(!j){bikeSync();loadReq();rentPull()}})}
-const BNV='bnc-m-v52';   // sw.js 캐시 이름과 같게 유지
+const BNV='bnc-m-v53';   // sw.js 캐시 이름과 같게 유지
 async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
   if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
     try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}

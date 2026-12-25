@@ -241,7 +241,9 @@ export class Hub {
     if (e) { try { const iv = Uint8Array.from(atob(e.iv.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), ct = Uint8Array.from(atob(e.d.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
       b = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, k, ct))); at = e.at; } catch (x) { b = null; } }
     let src = 'hub';
-    if (!b || at <= gen) {   // 처음이거나 손님 쪽이 바뀐 뒤 → 저장창구에서 새로
+    let stale = 0;
+    if (b && at <= gen && !m.fresh) stale = 1;   // 12/25 대표 "내 렌탈정보 불러오기가 늦다": 'cu' 신호는 손님 누구든 저장하면 올라감 → 보관본을 바로 주고, 앱이 뒤에서 fresh 로 다시 받음 (보관본이 풀렸다 = 열쇠 맞음)
+    else if (!b || at <= gen) {   // 처음이거나 손님 쪽이 바뀐 뒤 → 저장창구에서 새로
       const r = await this.cuFetch(phone, tok, name, id, k, !!m.bg);
       if (r.ok) { b = r.b; at = r.at; src = 'gas'; }
       else if (!b) { if (r.relogin) this.bad(ip); return r; }
@@ -251,7 +253,7 @@ export class Hub {
     // 홍보 연락 선택 동의 (제22조①7호·⑤, 12/25 대표 "구글 로그인 때 동의") — 손님 지문(hs)별 동의 여부·시각 기록
     let mk = null; if (okh) { if (m.mk === 0 || m.mk === 1) { mk = { v: m.mk, at: Date.now() }; await this.ctx.storage.put('mk:' + b.hs, mk); } else mk = (await this.ctx.storage.get('mk:' + b.hs)) || null; }
     const c = await this.load();
-    return { ok: true, st, mk: mk ? mk.v : -1, hs: b.hs, bike: b.bike, jobs: b.jobs, reqs: b.reqs, rent: this.rentFor(c.list, phone, b.nm, b.rent), at, src };
+    return { ok: true, st, mk: mk ? mk.v : -1, hs: b.hs, bike: b.bike, jobs: b.jobs, reqs: b.reqs, rent: this.rentFor(c.list, phone, b.nm, b.rent), at, src, stale };
   }
 
   // ── 손님 통계 장부 (12/25 대표 "손님데이터를 쌓고 싶은거지") ──
