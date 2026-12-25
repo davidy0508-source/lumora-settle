@@ -353,7 +353,8 @@ function rMnt(){const seg=rMnt.seg||'all',foc=rMnt.focus;rMnt.focus=0;
   if(foc)setTimeout(()=>m.input.focus(),60);
  }).catch(()=>{const el=$('#msx');if(el)el.innerHTML='<p class="note">정비 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>'})}
 // 견적서 사진 가격 비교 (12/25): 화면 코드는 들어갈 때만 불러옴 (/m/qc.js)
-let QC={st:'start',items:[],total:null,mk:''},QPRE=null,QCP=null;
+let QC={st:'start',items:[],total:null,mk:''},QPRE=null,QCP=null,PRP=null;
+function prJs(){return PRP||(PRP=new Promise((ok,no)=>{if(window.PR)return ok();const s=document.createElement('script');s.src='/m/pr.js?v=1';s.onload=ok;s.onerror=()=>{PRP=null;no()};document.head.appendChild(s)}))}
 function rQcmp(){(QCP||(QCP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='/m/qc.js?v=2';s.onload=ok;s.onerror=()=>{QCP=null;no()};document.head.appendChild(s)}))).then(()=>window.rQcmp2()).catch(()=>{toast('인터넷 연결을 확인해 주세요')})}
 // 정비소 후기·별점 (12/25): 화면 코드는 들어갈 때만 불러옴 (/m/rv.js)
 let RVJ=null;const rvJs=()=>RVJ||(RVJ=new Promise((ok,no)=>{const s=document.createElement('script');s.src='/m/rv.js?v=2';s.onload=ok;s.onerror=()=>{RVJ=null;no()};document.head.appendChild(s)}));
@@ -362,6 +363,7 @@ function rvAsk(shop,hid){let k={};try{k=JSON.parse(ls.get('rvsk')||'{}')||{}}cat
 function rMadd(){const sel=new Set(),today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
  /* 수정 (12/18): #madd/<id> 로 열면 그 이력을 불러와 고침 */const eid=decodeURIComponent((location.hash.split('/')[1]||'')),E=eid?(BIKE.hist||[]).find(h=>h.id===eid):null;if(E)(E.items||[]).forEach(x=>sel.add(x));
  $('#app').innerHTML=`${sub(E?'정비 이력 수정':'정비 이력 등록','#mnt')}<main><section class="card" style="display:flex;flex-direction:column;gap:14px">
+ ${E?'':'<div id="prm"></div>'}
  <div><label class="mute" for="md">정비한 날</label><input class="in" id="md" type="date" value="${E?esc(E.d||''):today}" max="${today}"></div>
  <div><label class="mute" for="mk">그때 주행거리 (km)</label><input class="in" id="mk" inputmode="numeric" placeholder="예) 12400" value="${E?(E.km||''):(BIKE.km||'')}"></div>
  <div><label class="mute">정비소</label><button type="button" class="shopb" id="ms"></button><div id="msacts"></div></div>
@@ -369,15 +371,16 @@ function rMadd(){const sel=new Set(),today=new Date(Date.now()+9*36e5).toISOStri
  <div><label class="mute" for="mc">비용 (원, 선택)</label><input class="in" id="mc" inputmode="numeric" placeholder="예) 35000" value="${E&&E.cost?E.cost:''}"></div>
  <div><label class="mute" for="mm">메모 (선택)</label><textarea class="in" id="mm" placeholder="예) 합성유로 교체">${E?esc(E.memo||''):''}</textarea></div>
  <button class="btn acc full" id="msv" style="height:52px">${E?'수정하기':'등록하기'}</button></section></main>`;
- const drawSel=()=>{$('#msel').innerHTML=[...sel].map(x=>`<button type="button" class="chip" aria-pressed="true" data-x="${esc(x)}" style="height:34px">${esc(x)} ✕</button>`).join('');document.querySelectorAll('#msel [data-x]').forEach(b=>b.onclick=()=>{sel.delete(b.dataset.x);drawSel();drawC()})};
+ const unc=new Set();const drawSel=()=>{$('#msel').innerHTML=[...sel].map(x=>`<button type="button" class="chip${unc.has(x)?' prY':''}" aria-pressed="true" data-x="${esc(x)}" style="height:34px">${esc(x)} ✕</button>`).join('');document.querySelectorAll('#msel [data-x]').forEach(b=>b.onclick=()=>{sel.delete(b.dataset.x);unc.delete(b.dataset.x);drawSel();drawC()})};
  const drawC=()=>{const q=$('#mi').value.trim(),Q=nq(q);let L=MX.filter(x=>!Q||nq(x).includes(Q)||sHit(x,q));
   $('#mic').innerHTML=L.map(x=>`<button type="button" class="chip" aria-pressed="${sel.has(x)}" data-c="${esc(x)}">${nq(x).includes(Q)?hl(x,q):sMark(x,sHit(x,q))}</button>`).join('')+(q&&!/^[ㄱ-ㅎ\s]+$/.test(q)&&!MX.some(x=>nq(x)===Q)?`<button type="button" class="chip" data-add="1">+ '${esc(q)}' 직접 추가</button>`:'');
-  document.querySelectorAll('#mic [data-c]').forEach(b=>b.onclick=()=>{const x=b.dataset.c;sel.has(x)?sel.delete(x):sel.add(x);drawSel();drawC()});
+  document.querySelectorAll('#mic [data-c]').forEach(b=>b.onclick=()=>{const x=b.dataset.c;sel.has(x)?sel.delete(x):sel.add(x);unc.delete(x);drawSel();drawC()});
   const a=$('#mic [data-add]');if(a)a.onclick=()=>{sel.add(q.slice(0,30));$('#mi').value='';drawSel();drawC()}};
  let shop=E?(E.shop||''):SHOP_BNC;const drawShop=()=>{const b=shop===SHOP_BNC,sh=SHOPS.find(x=>x[1]===shop);$('#ms').className='shopb'+(b?' bnc':'');$('#ms').innerHTML=`${b?'<span class="lg">B&amp;C</span>':'<span class="lg o">🔧</span>'}<span class="c"><b>${esc(shop||'정비소 고르기')}${b?'<em>제휴</em>':''}</b><small>${b?'세류동 · 바이크노트 제휴 정비소':sh?esc(sh[0]):shop?'직접 입력한 정비소':'목록에서 찾거나 직접 입력'}</small></span><span class="ch">${shop?'바꾸기':'고르기'}</span>`;const ac=document.getElementById('msacts');if(ac)ac.innerHTML=shopActs(shop);};
  $('#ms').onclick=()=>shopPick(shop,v=>{shop=v;drawShop();});drawShop();
  let qj='';if(!E&&QPRE){qj=QPRE.qj||'';QPRE.items.forEach(x=>sel.add(x));if(QPRE.cost)$('#mc').value=QPRE.cost.toLocaleString('ko-KR');$('#mm').value=QPRE.memo;QPRE=null}
  $('#mi').oninput=drawC;drawC();drawSel();
+ if(!E)prJs().then(()=>{if(view()==='madd'&&$('#prm'))PR.bind({sel,unc,drawSel,drawC,shop:v=>{shop=v;drawShop()}})}).catch(()=>{});   // 사진으로 채우기 (12/25, /m/pr.js)
  $('#msv').onclick=()=>{const d=$('#md').value,km=Number($('#mk').value.replace(/\D/g,''))||0,cost=Number($('#mc').value.replace(/\D/g,''))||0;
   if(!d){toast('정비한 날을 골라 주세요');return}if(!sel.size){toast('정비 항목을 하나 이상 골라 주세요');return}
   const h={id:E?E.id:Date.now().toString(36),d,km,shop:String(shop||'').trim().slice(0,40),items:[...sel],cost,memo:$('#mm').value.trim().slice(0,200),u:Date.now()};if(!E&&BIKE.rp)h.pl=BIKE.rp;if(qj)h.qj=qj;
@@ -473,9 +476,11 @@ function pkSheet(x,done){const o=document.createElement('div');o.className='psh'
  setTimeout(()=>o.querySelector('#pkk').focus(),50);}
 function kmSheet(done){const o=document.createElement('div');o.className='psh';
  o.innerHTML=`<div class="bk"></div><div class="bd" role="dialog" aria-label="계기판 주행거리"><div class="gr"></div><h2>계기판 주행거리</h2>
+ <button type="button" class="btn line full" id="kscam" style="height:48px;margin-bottom:10px">📷 계기판 찍어서 넣기</button><div id="ksr"></div>
  <div><label class="mute" for="ksk">지금 계기판에 보이는 km</label><input class="in" id="ksk" inputmode="numeric" placeholder="예) 18500" value="${Number(BIKE.km)||''}"></div>
  <div class="bt"><button type="button" class="btn line" id="ksc" style="height:50px">취소</button><button type="button" class="btn acc" id="kss" style="height:50px">저장</button></div></div>`;
  document.body.appendChild(o);const close=()=>o.remove();o.querySelector('.bk').onclick=close;o.querySelector('#ksc').onclick=close;
+ o.querySelector('#kscam').onclick=()=>prJs().then(()=>PR.kmSheet(o)).catch(()=>toast('인터넷 연결을 확인해 주세요'));
  o.querySelector('#kss').onclick=()=>{const v=Number(String(o.querySelector('#ksk').value).replace(/\D/g,''));if(!v){toast('주행거리를 숫자로 입력해 주세요');return}if(Number(BIKE.km)&&v<Number(BIKE.km)&&!confirm('전에 넣은 숫자보다 작아요. 그래도 저장할까요?'))return;close();BIKE.km=v;BIKE.kmAt=new Date().toISOString();saveBike();toast('저장했어요');done()};
  setTimeout(()=>o.querySelector('#ksk').focus(),50);}
 function rHome(){setTimeout(dueSync,800);const S=status(),top=S.filter(x=>x.known).slice(0,3),km=kmNow(),est=kmEst().km>0;setTimeout(()=>dlogBind('hdl',rHome),0);
@@ -669,7 +674,7 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
 render();if(ME.tok){rtSync();loadKmd();cuAll(1).then(j=>{if(!j){bikeSync();loadReq();rentPull()}})}
-const BNV='bnc-m-v56';   // sw.js 캐시 이름과 같게 유지
+const BNV='bnc-m-v57';   // sw.js 캐시 이름과 같게 유지
 async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
   if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
     try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
