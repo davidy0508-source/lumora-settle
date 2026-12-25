@@ -143,7 +143,7 @@ const css=`.ms input::-webkit-search-cancel-button,.ms input::-webkit-search-dec
 .ms details{margin-top:6px}.ms summary{list-style:none;font-size:13px;color:var(--m);text-align:center;padding:8px;cursor:pointer}.ms summary::-webkit-details-marker{display:none}
 .ms .src{font-size:12.5px;line-height:1.7;color:var(--m)}.ms .src a{color:var(--g);text-decoration:none}
 .ms ul{margin:6px 0 0;padding-left:18px;font-size:14.5px;line-height:1.7}
-.ms .rc{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--c);border:1px solid var(--l);border-radius:16px;padding:14px 16px;font-size:15px;width:100%;text-align:left;color:var(--k);font:inherit;cursor:pointer}.ms .rc small{display:block;color:var(--m);font-size:12.5px;margin-top:3px}.ms .rc>b{white-space:nowrap}
+.ms .qcb{display:flex;gap:12px;align-items:center;background:var(--c);border-radius:16px;padding:14px 16px;margin-bottom:12px;color:var(--k)}.ms .qcb b{font-size:16px}.ms .qcb small{display:block;color:var(--m,#5E656B);font-size:13px;margin-top:2px}.ms .qcbb{height:44px;padding:0 14px;border-radius:12px;border:0;background:#1C1C1C;color:#fff;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer;font-family:inherit}.ms .rc{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--c);border:1px solid var(--l);border-radius:16px;padding:14px 16px;font-size:15px;width:100%;text-align:left;color:var(--k);font:inherit;cursor:pointer}.ms .rc small{display:block;color:var(--m);font-size:12.5px;margin-top:3px}.ms .rc>b{white-space:nowrap}
 .ms .ra{display:flex;gap:6px;margin-top:10px}.ms .ra button{flex:1;height:38px;border-radius:10px;border:1px solid var(--l);background:var(--c);color:var(--k);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
 .ms .pt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid var(--l);width:100%;border-left:0;border-right:0;border-bottom:0;background:none;font:inherit;color:var(--k);text-align:left;cursor:pointer}.ms .pt:first-of-type{border-top:0}.ms .pt small{display:block;color:var(--m);font-size:12.5px;margin-top:2px}.ms .pt>span:last-child{font-weight:700;white-space:nowrap}
 .ms .mp{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:14px;border:0;background:var(--k);color:var(--c);font:inherit;font-size:16px;font-weight:800;width:100%;cursor:pointer}
@@ -277,7 +277,7 @@ ${k[3]&&k[3].length?`<div class="cd"><div class="tt"><b>이럴 때 점검하세�
   if(st.seg==='shop')h=shopsView(q);
   else if(st.seg==='rec'){const L=q?recMatch(q,pk):recs(),tot=L.reduce((n,r)=>n+(+r.cost||0),0);
    h=(o.addLabel?`<button type="button" class="mp" data-add="1">＋ ${esc(o.addLabel)}</button>`:'')+(L.length?`<p class="sm" style="margin:0 2px">${q?`'${esc(q)}' `:''}${L.length}건${tot?' · 합계 '+won(tot)+'원':''}</p>`+L.map(r=>recCard(r,pk?'':q)).join(''):`<p class="em">${q?`'${esc(q)}' 기록이 없어요.`:'아직 정비 기록이 없어요.'}</p>`);}
-  else if(st.seg==='price'){const m=mk||st.mk;st.mk=m;h=!m?mChips('')+NOM:mChips(m)+(pk?partCard(m,pk):/\D/.test(parse(q).rest)?(allView(m,q)||`<p class="em">'${esc(q)}' 정품 부품이 없어요.</p>`):modelList(m));}
+  else if(st.seg==='price'){const m=mk||st.mk;st.mk=m;h=(o.onQuote&&!q?`<div class="qcb"><span aria-hidden="true" style="font-size:30px">📄</span><span style="flex:1"><b>받은 견적서, 비싼지 확인해 보세요</b><small>견적서 사진 한 장 → 항목마다 공식 소비자가·보통 공임과 비교</small></span><button type="button" class="qcbb" data-qcmp="1">사진 찍기</button></div>`:'')+(!m?mChips('')+NOM:mChips(m)+(pk?partCard(m,pk):/\D/.test(parse(q).rest)?(allView(m,q)||`<p class="em">'${esc(q)}' 정품 부품이 없어요.</p>`):modelList(m)));}
   else{ if(!q){const R=recs().slice(0,3);h=`<div class="lb">차종</div>${mChips('')}<div class="lb">자주 찾는 정비</div>${pChips()}<div class="lb">최근 내 기록</div>${R.length?R.map(r=>`<button type="button" class="rc" data-sg2="rec"><span><b>${esc((r.items||[]).join(' · ')||'정비')}</b><small>${[md(r.d),r.km?won(r.km)+'km':'',r.shop].filter(Boolean).map(esc).join(' · ')}</small></span><b>${r.cost?won(r.cost)+'원':''}</b></button>`).join(''):'<p class="em" style="padding:6px">아직 기록이 없어요.</p>'}${o.addLabel?`<button type="button" class="mp" data-add="1">＋ ${esc(o.addLabel)}</button>`:''}`;}
    else if(pk&&!(mk||my))h=mChips('')+NOM;
    else if(pk){const m=mk||my,R=recMatch(q,pk);h=partCard(m,pk)+(R.length?`<div class="lb">내 기록 ${R.length}건</div>`+R.slice(0,5).map(r=>`<button type="button" class="rc" data-sg2="rec"><span><b>${ymd(r.d)}</b><small>${[r.km?won(r.km)+'km':'',r.shop].filter(Boolean).map(esc).join(' · ')}</small></span><b>${r.cost?won(r.cost)+'원':''}</b></button>`).join(''):'');}
@@ -293,6 +293,7 @@ ${k[3]&&k[3].length?`<div class="cd"><div class="tt"><b>이럴 때 점검하세�
  const setSeg=s=>{st.seg=s;el.querySelectorAll('[data-sg]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.sg===s));if(o.onSeg)o.onSeg(s);draw();};
  rs.onclick=e=>{const t=e.target.closest('button,[data-go]');if(!t)return;const d=t.dataset;
   if(d.ca){let v;try{v=JSON.parse(d.ca)}catch(_){return}const C=cGet(),i=C.findIndex(x=>x.k===v.k);if(i>=0)C.splice(i,1);else C.push(v);cSet(C);const on=i<0;t.classList.toggle('on',on);t.textContent=on?'✓':'+';t.setAttribute('aria-label',v.nm+(on?' 빼기':' 견적에 담기'));cBar();return;}
+  if(d.qcmp){if(o.onQuote)o.onQuote();return;}
   if(d.yr){const [m,i]=d.yr.split('|');st.yr[m]=+i;draw();}
   if(d.tw){st.tw=+d.tw;draw();}
   if(d.alm){st.alN=(st.alN||30)+50;draw();}
@@ -318,5 +319,21 @@ ${k[3]&&k[3].length?`<div class="cd"><div class="tt"><b>이럴 때 점검하세�
   else if(d.sp)o.onMap&&o.onMap(d.sp);};
  draw();
  return {draw,setSeg,input:inp,back};}
-window.MS={mount,parse,K,P,M,MAPK,grp,pick,catLoad,mKey,mName};
+
+// 견적서 사진 비교 (12/25): 항목마다 보통 가격 범위. 손님 화면에는 정확한 기준 금액 대신 범위·판정만
+const r1k=v=>Math.round(v/1000)*1000;
+const qYr=(mk,yr)=>{const D=TB[mk];if(!D||!D.y.length)return null;const y=String(yr||'').replace(/\D/g,'').slice(-2);let i=D.y.length-1;if(y){const j=D.y.findIndex(x=>x[1].includes('('+y)||x[1].includes(y+')'));if(j>=0)i=j;}return D.y[i];};
+const qParts=(mk,k,yr)=>{const Y=qYr(mk,yr);if(!Y)return [];const ks=K[k]?K[k][2]:[k];let I=ks.flatMap(kk=>(Y[2][kk]||[]).map(x=>[/롤러/.test(x[0])&&x[2]<6000?x[2]*6:x[2],x[3],kk,x[0],x[4]])).filter(x=>x[0]>0&&x[4]!=='X');
+ if(k==='oil')I=I.filter(x=>x[2]==='oil');if(k==='drv'){const J=I.filter(x=>x[3].startsWith('구동계 세트'));if(J.length)I=J;}return I;};
+async function qref(mk,L,yr){try{await catLoad();}catch(_){}if(mk&&hasD(mk))try{await tbLoad(mk);}catch(_){}
+ const m=M.find(x=>x[0]===mk),br=m&&m[4]?m[4]+' ':'',sep=L.some(x=>x.k==='labor');let hrs=0;
+ const out=L.map(x=>{if(x.k==='labor'||x.k==='etc'||!mk)return null;const I=qParts(mk,x.k,yr);
+  const v=I.flatMap(i=>sep?[i[0],vat(i[0],i[1],i[2])]:[vat(i[0],i[1],i[2])]),R=P.filter(r=>r[0]===mk&&K[x.k]&&K[x.k][2].includes(r[1]));
+  if(I.length)hrs+=Math.min(...I.map(i=>i[1]||0));
+  const all=[...v.map(a=>[a*.85,a*1.15]),...R.map(r=>[r[5]*.85,r[5]*(r[6]?1.5:1.15)])];if(!all.length)return null;
+  const lo=r1k(Math.min(...all.map(a=>a[0]))),hi=r1k(Math.max(...all.map(a=>a[1])));
+  const src=v.length?br+'공식 가격 기준':R.some(r=>r[4]==='part')?'온라인 판매가 · 12월 확인':'정비소 가격 · 12월 확인';return {lo,hi,src};});
+ return L.map((x,i)=>{if(x.k!=='labor')return out[i];if(!hrs)return {lo:10000,hi:30000,src:'보통 공임 기준'};const n=Math.max(10000,hrs*45000*1.1),mn=Math.round(hrs*60);
+  return {lo:r1k(n*.6),hi:r1k(n*1.5+5000),src:'보통 작업시간 약 '+(mn<60?Math.max(10,Math.round(mn/10)*10)+'분':(Math.round(mn/30)/2)+'시간')};});}
+window.MS={mount,parse,K,P,M,MAPK,grp,pick,catLoad,mKey,mName,qref};
 })();

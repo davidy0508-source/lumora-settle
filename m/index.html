@@ -336,9 +336,12 @@ function rMnt(){const seg=rMnt.seg||'all',foc=rMnt.focus;rMnt.focus=0;
    shops:SHOPS,bnc:{name:SHOP_BNC,addr:'수원시 '+BNC_LOC.gu+' '+BNC_LOC.addr,tel:SHOP.tel},onMap:mapSheet,addLabel:'정비 기록 남기기',
    onAdd:()=>{location.hash='#madd'},onEdit:id=>{location.hash='#madd/'+encodeURIComponent(id)},
    onDel:(id,re)=>{if(!confirm('이 정비 기록을 지울까요?'))return;BIKE.hist=(BIKE.hist||[]).filter(h=>h.id!==id);BIKE.del=[...(BIKE.del||[]),id];saveBike();toast('지웠어요');re()},
-   onSeg:x=>{rMnt.seg=x},histNav:1});
+   onSeg:x=>{rMnt.seg=x},histNav:1,onQuote:()=>{QC.st='start';location.hash='#qcmp'}});
   if(foc)setTimeout(()=>m.input.focus(),60);
  }).catch(()=>{const el=$('#msx');if(el)el.innerHTML='<p class="note">정비 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>'})}
+// 견적서 사진 가격 비교 (12/25): 화면 코드는 들어갈 때만 불러옴 (/m/qc.js)
+let QC={st:'start',items:[],total:null,mk:''},QPRE=null,QCP=null;
+function rQcmp(){(QCP||(QCP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='/m/qc.js?v=1';s.onload=ok;s.onerror=()=>{QCP=null;no()};document.head.appendChild(s)}))).then(()=>window.rQcmp2()).catch(()=>{toast('인터넷 연결을 확인해 주세요')})}
 function rMadd(){const sel=new Set(),today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
  /* 수정 (12/18): #madd/<id> 로 열면 그 이력을 불러와 고침 */const eid=decodeURIComponent((location.hash.split('/')[1]||'')),E=eid?(BIKE.hist||[]).find(h=>h.id===eid):null;if(E)(E.items||[]).forEach(x=>sel.add(x));
  $('#app').innerHTML=`${sub(E?'정비 이력 수정':'정비 이력 등록','#mnt')}<main><section class="card" style="display:flex;flex-direction:column;gap:14px">
@@ -356,6 +359,7 @@ function rMadd(){const sel=new Set(),today=new Date(Date.now()+9*36e5).toISOStri
   const a=$('#mic [data-add]');if(a)a.onclick=()=>{sel.add(q.slice(0,30));$('#mi').value='';drawSel();drawC()}};
  let shop=E?(E.shop||''):SHOP_BNC;const drawShop=()=>{const b=shop===SHOP_BNC,sh=SHOPS.find(x=>x[1]===shop);$('#ms').className='shopb'+(b?' bnc':'');$('#ms').innerHTML=`${b?'<span class="lg">B&amp;C</span>':'<span class="lg o">🔧</span>'}<span class="c"><b>${esc(shop||'정비소 고르기')}${b?'<em>제휴</em>':''}</b><small>${b?'세류동 · 바이크노트 제휴 정비소':sh?esc(sh[0]):shop?'직접 입력한 정비소':'목록에서 찾거나 직접 입력'}</small></span><span class="ch">${shop?'바꾸기':'고르기'}</span>`;const ac=document.getElementById('msacts');if(ac)ac.innerHTML=shopActs(shop);};
  $('#ms').onclick=()=>shopPick(shop,v=>{shop=v;drawShop();});drawShop();
+ if(!E&&QPRE){QPRE.items.forEach(x=>sel.add(x));if(QPRE.cost)$('#mc').value=QPRE.cost.toLocaleString('ko-KR');$('#mm').value=QPRE.memo;QPRE=null}
  $('#mi').oninput=drawC;drawC();drawSel();
  $('#msv').onclick=()=>{const d=$('#md').value,km=Number($('#mk').value.replace(/\D/g,''))||0,cost=Number($('#mc').value.replace(/\D/g,''))||0;
   if(!d){toast('정비한 날을 골라 주세요');return}if(!sel.size){toast('정비 항목을 하나 이상 골라 주세요');return}
@@ -370,11 +374,11 @@ const REQ_ON=false;
 
 function CALL(t){return `<a class="bigb o" href="tel:${SHOP.tel}" style="min-height:96px;flex-direction:row;align-items:center;gap:14px"><span style="flex-shrink:0">${I.tel}</span><span style="flex:1"><span style="font-size:18px">전화로 정비 문의</span><br><span style="font-size:13px;font-weight:500;opacity:.92">${esc(t||'제휴 정비소로 바로 연결돼요')}</span></span></a><p class="mute" style="text-align:center;margin:0;font-size:12.5px">사진 견적·정비 예약은 준비 중이에요</p>`}
 function BIG(){return REQ_ON?`<div class="big"><a class="bigb o" href="#quote">${I.cam}<span>사진으로<br>견적 문의</span></a><a class="bigb" href="#book"><span style="color:var(--acc)">${I.cal}</span><span>정비<br>예약하기</span></a></div>`:CALL()}
-function view(){let v=(location.hash||'#home').slice(1).split('/')[0];if(!REQ_ON&&['quote','book','sos'].includes(v))v='req';return ['home','req','quote','book','mnt','madd','bike','rent','sos','setup'].includes(v)?v:'home'}
+function view(){let v=(location.hash||'#home').slice(1).split('/')[0];if(!REQ_ON&&['quote','book','sos'].includes(v))v='req';return ['home','req','quote','book','mnt','madd','qcmp','bike','rent','sos','setup'].includes(v)?v:'home'}
 function render(){if(!ME.tok){renderLogin();return}
  const nq=document.querySelector('.nreq');if(nq)nq.textContent=REQ_ON?'견적·예약':'정비 문의';
- const v=view();$('#nav').hidden=false;document.querySelectorAll('nav.bot a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='quote'||v==='book')&&a.dataset.v==='req'||v==='sos'&&a.dataset.v==='rent'||v==='madd'&&a.dataset.v==='mnt'));
- ({home:rHome,req:rReq,quote:rQuote,book:rBook,mnt:rMnt,madd:rMadd,bike:rBike,rent:rRent,sos:rSos,setup:rSetup})[v]();window.scrollTo(0,0);if(v!=='setup'&&ls.get('cs')!=='1'&&!document.querySelector('.cs'))setTimeout(()=>{if(ME.tok&&ls.get('cs')!=='1'&&!document.querySelector('.cs'))csSheet(1)},300)}
+ const v=view();$('#nav').hidden=false;document.querySelectorAll('nav.bot a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='quote'||v==='book')&&a.dataset.v==='req'||v==='sos'&&a.dataset.v==='rent'||(v==='madd'||v==='qcmp')&&a.dataset.v==='mnt'));
+ ({home:rHome,req:rReq,quote:rQuote,book:rBook,mnt:rMnt,madd:rMadd,qcmp:rQcmp,bike:rBike,rent:rRent,sos:rSos,setup:rSetup})[v]();window.scrollTo(0,0);if(v!=='setup'&&ls.get('cs')!=='1'&&!document.querySelector('.cs'))setTimeout(()=>{if(ME.tok&&ls.get('cs')!=='1'&&!document.querySelector('.cs'))csSheet(1)},300)}
 function sub(title,back='#home'){return `<div class="sub"><a class="back" href="${back}" aria-label="뒤로">${I.back}</a><h1>${esc(title)}</h1></div>`}
 
 function gsiLoad(){if(window.google&&google.accounts&&google.accounts.id)return Promise.resolve();return gsiLoad.p||(gsiLoad.p=new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://accounts.google.com/gsi/client';x.async=true;x.onload=ok;x.onerror=()=>{gsiLoad.p=null;no(new Error('load'))};document.head.appendChild(x)}))}
@@ -441,7 +445,7 @@ function phist(k,B){B=B||BIKE;const out=[];(B.hist||[]).filter(h=>rpOn(B,h)).for
  return out.sort((a,b)=>(b.km-a.km)||String(b.d).localeCompare(String(a.d)));}
 function plogAdd(k,km,d){BIKE.plog=[...(BIKE.plog||[]),Object.assign({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),k,km,d:d||'',u:Date.now()},BIKE.rp?{pl:BIKE.rp}:{})].slice(-300);}
 function planFor(m){const c=cls(m);return c==='750'?D750:c==='350'?D350:D125}
-let MSP=null;function msLoad(){return MSP||(MSP=new Promise((ok,no)=>{if(window.MS)return ok();const s=document.createElement('script');s.src='/m/mnt.js?v=44';s.onload=ok;s.onerror=()=>{MSP=null;no()};document.head.appendChild(s)}))}
+let MSP=null;function msLoad(){return MSP||(MSP=new Promise((ok,no)=>{if(window.MS)return ok();const s=document.createElement('script');s.src='/m/mnt.js?v=45';s.onload=ok;s.onerror=()=>{MSP=null;no()};document.head.appendChild(s)}))}
 function pkSheet(x,done){const o=document.createElement('div');o.className='psh';const km=kmNow();
  o.innerHTML=`<div class="bk"></div><div class="bd" role="dialog" aria-label="${esc(x.n)} 교체 기록"><div class="gr"></div><h2>${esc(x.n)} 교체 기록</h2>
  <div><label class="mute" for="pkd">교체한 날 (모르면 비워 두세요)</label><input class="in" id="pkd" type="date" max="${DT()}"></div>
@@ -507,7 +511,7 @@ function bindPics(){const re=()=>{$('#picw').innerHTML=picUI();bindPics()};
 
 // 앱 안 카메라 (2026-12-16): 바깥 카메라 앱을 열면 폰이 앱을 정리해 "메모리 부족"이 뜨는 문제 → 화면 안에서 바로 촬영
 let CAM=null;
-async function camOpen(done){
+async function camOpen(done,mx){
  const ov=document.createElement('div');ov.id='camov';ov.innerHTML='<video playsinline autoplay muted></video><div class="cbar"><button type="button" class="cx" aria-label="닫기">✕</button><button type="button" class="cs" aria-label="촬영"></button><button type="button" class="cf" aria-label="카메라 전환">⟲</button></div><div class="cmsg"></div>';
  document.body.appendChild(ov);const v=ov.querySelector('video');let face='environment';
  const stop=()=>{if(CAM){CAM.getTracks().forEach(t=>t.stop());CAM=null}};
@@ -515,9 +519,9 @@ async function camOpen(done){
  const close=()=>{stop();ov.remove()};
  ov.querySelector('.cx').onclick=close;
  ov.querySelector('.cf').onclick=()=>{face=face==='environment'?'user':'environment';start()};
- ov.querySelector('.cs').onclick=()=>{if(!v.videoWidth)return;const m=1024,k=Math.min(1,m/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.68);close();done(d)};
+ ov.querySelector('.cs').onclick=()=>{if(!v.videoWidth)return;const m=mx||1024,k=Math.min(1,m/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',mx?.82:.68);close();done(d)};
  await start();}
-function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=1024,s=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.68))};im.onerror=no;im.src=u})}
+function shrink(f,mx){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=mx||1024,s=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',mx?.82:.68))};im.onerror=no;im.src=u})}
 function chipsUI(id,list,multi){return `<div class="chips" id="${id}">${list.map(x=>`<button type="button" class="chip" aria-pressed="false" data-c="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
 function bindChips(id,multi){document.querySelectorAll('#'+id+' .chip').forEach(b=>b.onclick=()=>{if(!multi)document.querySelectorAll('#'+id+' .chip').forEach(x=>x!==b&&x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')})}
 const picked=id=>[...document.querySelectorAll('#'+id+' .chip[aria-pressed=true]')].map(b=>b.dataset.c);
@@ -643,7 +647,7 @@ async function pushBtn(){const b=$('#pushb');if(!b)return;if(ls.get('fcm')){b.hi
 addEventListener('hashchange',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/m/sw.js',{scope:'/m/'}).catch(()=>{});
 render();if(ME.tok){rtSync();loadKmd();cuAll(1).then(j=>{if(!j){bikeSync();loadReq();rentPull()}})}
-const BNV='bnc-m-v53';   // sw.js 캐시 이름과 같게 유지
+const BNV='bnc-m-v54';   // sw.js 캐시 이름과 같게 유지
 async function bnVer(){try{const t=await fetch('/m/sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const v=(t.match(/bnc-m-v\d+/)||[])[0];
   if(v&&v!==BNV){const k='bm_reload_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');if(ls.get('pend')==='1')await bnPush(true).catch(()=>{});
     try{const r=await navigator.serviceWorker.getRegistration('/m/');if(r)await r.update();}catch(e){}setTimeout(()=>location.reload(),300);}}catch(e){}}
