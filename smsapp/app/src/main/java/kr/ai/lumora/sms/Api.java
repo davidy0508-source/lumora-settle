@@ -61,6 +61,11 @@ public class Api {
       JSONObject m = L.getJSONObject(i);
       String to = m.optString("to"), text = m.optString("text"), no = m.optString("no"), who = m.optString("name");
       boolean ok = true; String err = "";
+      String img = m.optString("img", "");
+      if (!img.isEmpty()) {   // 1.11 그림 문자 (비앤씨 견적서·영수증)
+        try { err = Mms.send(c, sm, to, text, android.util.Base64.decode(img, android.util.Base64.DEFAULT), m.optString("subj", "")); ok = err.isEmpty(); }
+        catch (Exception e) { ok = false; err = "그림 문자: " + e.getMessage(); }
+      } else
       try {
         ArrayList<String> parts = sm.divideMessage(text);
         if (parts.size() <= 1) sm.sendTextMessage(to, null, text, null, null);
