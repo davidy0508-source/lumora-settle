@@ -14,6 +14,7 @@
 #gsOut .gn code{font:inherit;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--soft);border-radius:4px;padding:0 4px;color:var(--ink)}
 #gsOut .gv{flex:none;max-width:46%;text-align:right;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}#gsOut .gv div{font-size:12px;color:var(--mute);font-weight:500;margin-top:3px}
 #gsOut .gv.na{font-size:13px;color:var(--mute);font-weight:500}
+#gsOut .gv.w{white-space:normal;max-width:52%;font-size:15px;line-height:1.35;word-break:keep-all}
 #gsOut .gm{width:100%;margin-top:8px;min-height:40px}
 #gsOut .gq{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#gsOut .gq button{border:1px dashed var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:34px}
 #gsOut .ge{color:var(--mute);font-size:14px;margin:12px 0 0;line-height:1.5}
@@ -53,9 +54,15 @@ const toks=(q,fm)=>{let t=q.toLowerCase();if(fm){const raw=t.replace(/\s/g,'');c
  return t.split(/\s+/).filter(Boolean).map(w=>AL[w]||(w.endsWith('패드')&&w.length>2?[w,'패드']:[w]))};
 const hit=(txt,T)=>{const x=n0(txt);return T.every(a=>a.some(w=>x.includes(n0(w))))};
 const yrs=(D,m)=>{const L=D.y.filter((y,i)=>m&(1<<i)).map(y=>(y.match(/20\d\d/)||[''])[0]).filter(Boolean);const u=[...new Set(L)];if(!u.length)return '';return u.length>2?u[0]+'~'+u[u.length-1]:u.join('·')};
-const COL={our:'var(--acc)',tb:'#2f7de1',all:'#7a5af5',sj:'#1f9d6b',mn:'#c98a12'},NM={our:'우리',tb:'토비스',all:'정품',sj:'시중가',mn:'매뉴얼'};let flt='';
+const COL={iv:'#2F7D5B',our:'var(--acc)',tb:'#2f7de1',all:'#7a5af5',sj:'#1f9d6b',mn:'#c98a12'},NM={iv:'교체 시기',our:'우리',tb:'토비스',all:'정품',sj:'시중가',mn:'매뉴얼'};let flt='';
 const row=(name,sub,val,vsub,na)=>`<div class="gr"><div class="gn"><b>${esc(name)}</b>${sub?`<div>${sub}</div>`:''}</div><div class="gv${na?' na':''}">${val}${vsub?`<div>${vsub}</div>`:''}</div></div>`;
 const grp=(k,title,rows,lim,note)=>{if(!rows.length)return '';const m=more[k]||flt?rows.length:lim;return `<div class="gs${k==='all'?' full':''}" data-k="${k}"><div class="gh"><i style="background:${COL[k]}"></i>${title}${note?` <small>${note}</small>`:''}<em>${rows.length}건</em></div>`+rows.slice(0,m).join('')+(rows.length>m?`<button type="button" class="btn gm" data-more="${k}">${rows.length-m}건 더 보기</button>`:'')+'</div>'};
+/* 교체 시기: 배달용 권장 = 바이크노트 m/index.html D125·D350·D750 과 같은 값 (12/26 대표 승인) */
+const DV={'125':[['엔진오일',1000,'1,000~1,500km (합성유)'],['에어필터',4500,'월 1회 정도'],['앞 타이어',10000],['뒤 타이어',10000],['앞 브레이크 패드',6000],['뒤 브레이크 패드',6000],['구동계 세트 (벨트 포함)',20000,'20,000~30,000km'],['미션오일',10000],['냉각수',10000],['점화플러그',10000],['브레이크액',10000],['사이드 스탠드',25000]],
+'350':[['엔진오일',1000,'1,000~1,500km'],['오일필터',4500,'오일 3번에 1번'],['에어필터',4500,'오일 3번에 1번 ~ 7,000km'],['앞 타이어',8000,'8,000~12,000km'],['뒤 타이어',8000,'8,000~12,000km'],['앞 브레이크 패드',6000,'6,000~11,000km'],['뒤 브레이크 패드',6000,'6,000~11,000km'],['구동계 세트 (벨트 포함)',25000,'25,000~30,000km'],['미션오일',10000],['점화플러그',30000],['냉각수',10000],['브레이크액',10000]],
+'750':[['엔진오일',1000,'1,000~1,500km'],['오일필터',4500,'오일 3번에 1번'],['체인 윤활·장력 점검',1000],['앞 타이어',8000],['뒤 타이어',8000],['앞 브레이크 패드',6000],['뒤 브레이크 패드',6000],['DCT 오일',20000],['냉각수',10000],['브레이크액',10000]]};
+const dcls=n=>{const x=Math.max(0,...(String(n||'').match(/\d{3,4}/g)||[]).map(Number));return x>=600?'750':x>=250?'350':'125'};
+const days=t=>{if(!/km/.test(t)||/번|월|년/.test(t))return '';const a=(t.replace(/\([^)]*\)/g,'').match(/[\d,]+/g)||[]).map(v=>+v.replace(/,/g,'')).filter(v=>v>=500);if(!a.length)return '';const d=a.map(v=>Math.round(v/100));return '약 '+(d.length>1&&d[0]!==d[d.length-1]?d[0]+'~'+d[d.length-1]:d[0])+'일'};
 const QS=['엔진오일','브레이크패드','구동계','앞 타이어','배터리','오일필터','점화플러그'];
 const OURA={'벨트':'구동계','롤러':'구동계','무브볼':'구동계','클러치':'구동계','슬라이드':'구동계','풀리':'구동계','브레이크패드':'패드','라이닝':'패드','타이어':'타이어','오일':'오일'};
 const hitOur=(n,q)=>{const x=n0(n);return q.split(/\s+/).filter(Boolean).every(w=>{w=n0(w);return x.includes(w)||(OURA[w]&&x.includes(n0(OURA[w])))||(w.endsWith('패드')&&x.includes('패드'))})};
@@ -83,7 +90,17 @@ async function go(){const my=++seq;const q=I.value.trim();if(!q){await catP();if
  /* 5. 정비 매뉴얼 */
  const mr=[],seen=new Set();MN.forEach(m=>{if(!m)return;for(const [k,v] of [...(m.cap||[]),...(m.lim||[])]){const key=k+v;if(seen.has(key))continue;if(hit(k+' '+v,T)||T.some(a=>a.some(w=>n0(k).includes(n0(w))))){seen.add(key);mr.push(`<div class="gr"><div class="gn"><b>${esc(k)}</b><div>${esc(v)}</div></div><div class="gv na">${esc(m.n)}<div>${esc(m.y||'')}</div></div></div>`)}}});
  G.mn=[mr,'정비 매뉴얼','오일량·규격·한계값',6];
- const ks=['our','tb','all','sj','mn'].filter(k=>G[k]&&G[k][0].length);const tot=ks.reduce((a,k)=>a+G[k][0].length,0);
+ /* 0. 교체 시기 (제조사 매뉴얼 정기점검표 + 배달용 권장) */
+ {const QW=q.toLowerCase().split(/\s+/).map(n0).filter(w=>w&&!(fm&&fm.k.includes(w))&&!/^20\d\d/.test(w));const SW=QW.flatMap(w=>[w,...(AL[w]||[]).map(n0).filter(x=>x.length>=2&&!['오일','라이트','램프','미러'].includes(x))]);const main=k=>SW.some(w=>n0(k).includes(w));
+  const yk=+((yr.match(/20\d\d/)||[0])[0]);const ML=MN.filter(m=>m&&(m.per||[]).some(x=>!/확인 중/.test(x[1]))).filter((m,i,A)=>{if(!yk||A.length<2)return i===0||!yk&&false;const a=+((String(m.y).match(/20\d\d/g)||[0])[0]),b=+((String(m.y).match(/20\d\d/g)||[])[1]||9999);return yk>=a&&yk<=b});
+  const M=ML[0];const per=M?(M.per||[]).filter(([k,v])=>hit(k+' '+v,T)||T.some(a=>a.some(w=>n0(k).includes(n0(w))))):[];let pm=per.filter(x=>main(x[0]));if(!pm.length)pm=per;const pr=per.filter(x=>!pm.includes(x));
+  const dl=DV[dcls(mname)].filter(x=>hit(x[0],T));let dm=dl.filter(x=>main(x[0]));if(!dm.length)dm=dl;
+  const R=[];const src='제조사 정기점검표 · 일반 주행 기준';
+  pm.forEach(([k,v])=>R.push(row(pm.length>1?'제조사 매뉴얼 · '+k:'제조사 매뉴얼',src,esc(v),'',0).replace('class="gv"','class="gv w"')));
+  dm.forEach(x=>{const t=x[2]||won(x[1])+'km';R.push(row(dm.length>1?'배달용 권장 · '+x[0]:'배달용 권장','하루 100km 넘게 타는 배달 기준'+(/합성유/.test(t)?' · 합성유':''),esc(t.replace(/\s*\(합성유\)/,'')),days(t),0).replace('class="gv"','class="gv w"'))});
+  if(pr.length)R.push(`<div class="gr"><div class="gn"><b>같이 보면 좋은 것</b><div>${pr.map(([k,v])=>esc(k)+' <code>'+esc(v)+'</code>').join(' · ')}</div></div></div>`);
+  G.iv=[R,'교체 시기',M&&pm.length?esc(M.n+' '+(M.y||'')):'매뉴얼 주기표 준비 중',8];}
+ const ks=['iv','our','tb','all','sj','mn'].filter(k=>G[k]&&G[k][0].length);const tot=ks.reduce((a,k)=>a+G[k][0].length,0);
  if(!tot){O.innerHTML=msg(`<b>${esc(mname)}</b>에서 "${esc(q)}"에 맞는 것이 없습니다. 다른 이름으로 쳐 보세요.`,1);return}
  if(flt&&!ks.includes(flt))flt='';
  const bar=`<div class="gf"><button type="button" data-flt="" class="${flt?'':'on'}">전체<b>${tot}</b></button>${ks.map(k=>`<button type="button" data-flt="${k}" class="${flt===k?'on':''}">${NM[k]}<b>${G[k][0].length}</b></button>`).join('')}</div>`;

@@ -1179,7 +1179,7 @@ body:has(#sheet:not([hidden])) .camfab,body:has(#login:not([hidden])) .camfab{di
 .gsSel{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:6px;margin-top:10px}.gsSel select{min-width:0;font-size:15px;min-height:42px;padding:0 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 </style>
 <script>/* 통합 검색은 단가 탭을 열거나 화면이 한가할 때 불러옴 */
-(()=>{let d=0;const ld=()=>{if(d)return;d=1;const s=document.createElement('script');s.src='gs.js?v=3';document.body.appendChild(s)};
+(()=>{let d=0;const ld=()=>{if(d)return;d=1;const s=document.createElement('script');s.src='gs.js?v=4';document.body.appendChild(s)};
 const I=document.getElementById('gq');if(!I)return;I.addEventListener('focus',ld,{once:true});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-v="prices"]'))ld()},true);
 const hc=()=>{if(location.hash==='#prices')ld()};hc();addEventListener('hashchange',hc);addEventListener('load',()=>setTimeout(()=>window.requestIdleCallback?requestIdleCallback(ld,{timeout:1500}):ld(),2500))})();
